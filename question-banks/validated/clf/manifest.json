@@ -10,10 +10,10 @@
   "validator": null,
   "notes": "items lists reviewed CLF rows. valid rows passed a shared-responsibility spot-check against the AWS Shared Responsibility Model. counts are the live app table.",
   "counts": {
-    "valid": 706,
-    "needs_edit": 113,
+    "valid": 721,
+    "needs_edit": 114,
     "retire": 45,
-    "pending_review": 278
+    "pending_review": 262
   },
   "items": [
     {
@@ -956,6 +956,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
     },
     {
+      "id": "clf:chunked_ccp_questions_03.csv:51",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 51,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current GuardDuty, Macie, Database Migration Service, Storage Gateway, Lightsail, or Application Discovery Service. Source: https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_03.csv:53",
       "status": "valid",
       "file": "chunked_ccp_questions_03.csv",
@@ -1573,6 +1580,13 @@
       "notes": "Full shutdown. AWS Snowmobile Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_05.csv:54",
+      "status": "valid",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 54,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current GuardDuty, Macie, Database Migration Service, Storage Gateway, Lightsail, or Application Discovery Service. Source: https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_05.csv:55",
       "status": "valid",
       "file": "chunked_ccp_questions_05.csv",
@@ -1685,11 +1699,25 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon RDS or Amazon Aurora: managed relational databases, Multi-AZ failover, read replicas, and AWS-managed operating system patching. Source: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_06.csv:19",
+      "status": "valid",
+      "file": "chunked_ccp_questions_06.csv",
+      "question_number": 19,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current GuardDuty, Macie, Database Migration Service, Storage Gateway, Lightsail, or Application Discovery Service. Source: https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_06.csv:2",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_06.csv",
       "question_number": 2,
       "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_06.csv:20",
+      "status": "valid",
+      "file": "chunked_ccp_questions_06.csv",
+      "question_number": 20,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current GuardDuty, Macie, Database Migration Service, Storage Gateway, Lightsail, or Application Discovery Service. Source: https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
     },
     {
       "id": "clf:chunked_ccp_questions_06.csv:21",
@@ -2210,6 +2238,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_07.csv:7",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 7,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current GuardDuty, Macie, Database Migration Service, Storage Gateway, Lightsail, or Application Discovery Service. Source: https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_07.csv:8",
       "status": "valid",
       "file": "chunked_ccp_questions_07.csv",
@@ -2413,6 +2448,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
     },
     {
+      "id": "clf:chunked_ccp_questions_08.csv:38",
+      "status": "valid",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 38,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current GuardDuty, Macie, Database Migration Service, Storage Gateway, Lightsail, or Application Discovery Service. Source: https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_08.csv:39",
       "status": "valid",
       "file": "chunked_ccp_questions_08.csv",
@@ -2566,6 +2608,13 @@
       "file": "chunked_ccp_questions_08.csv",
       "question_number": 6,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_08.csv:7",
+      "status": "valid",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 7,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current GuardDuty, Macie, Database Migration Service, Storage Gateway, Lightsail, or Application Discovery Service. Source: https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
     },
     {
       "id": "clf:chunked_ccp_questions_08.csv:8",
@@ -3085,6 +3134,13 @@
       "file": "chunked_ccp_questions_10.csv",
       "question_number": 44,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Beanstalk, Amazon Redshift, or Amazon ElastiCache. Sources: https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html https://docs.aws.amazon.com/redshift/latest/mgmt/welcome.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_10.csv:45",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 45,
+      "notes": "Needs edit. The stem says Much AWS services. Storage Gateway and Direct Connect are still the services that extend an on-premises architecture. Source: https://docs.aws.amazon.com/storagegateway/latest/tgw/WhatIsStorageGateway.html"
     },
     {
       "id": "clf:chunked_ccp_questions_10.csv:48",
@@ -4365,6 +4421,13 @@
       "notes": "Out of scope for CLF-C02: Amazon GameLift. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_14.csv:37",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 37,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current GuardDuty, Macie, Database Migration Service, Storage Gateway, Lightsail, or Application Discovery Service. Source: https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_14.csv:39",
       "status": "valid",
       "file": "chunked_ccp_questions_14.csv",
@@ -4582,6 +4645,20 @@
       "notes": "Needs edit. Trading capital expense for variable expense is one of the six advantages, and the keyed set leaves that advantage unmarked. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_15.csv:23",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 23,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current GuardDuty, Macie, Database Migration Service, Storage Gateway, Lightsail, or Application Discovery Service. Source: https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:24",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 24,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current GuardDuty, Macie, Database Migration Service, Storage Gateway, Lightsail, or Application Discovery Service. Source: https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_15.csv:27",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_15.csv",
@@ -4706,6 +4783,13 @@
       "file": "chunked_ccp_questions_15.csv",
       "question_number": 51,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: per-second On-Demand billing, Spot for interruptible work, Dedicated Hosts, Auto Scaling, and AWS securing the hypervisor. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:52",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 52,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current GuardDuty, Macie, Database Migration Service, Storage Gateway, Lightsail, or Application Discovery Service. Source: https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
     },
     {
       "id": "clf:chunked_ccp_questions_15.csv:53",
@@ -4951,6 +5035,13 @@
       "file": "chunked_ccp_questions_16.csv",
       "question_number": 42,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Route 53 DNS, Amazon SQS queues, Amazon SNS notifications, or AWS KMS encryption keys. Source: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Welcome.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_16.csv:43",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 43,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current GuardDuty, Macie, Database Migration Service, Storage Gateway, Lightsail, or Application Discovery Service. Source: https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
     },
     {
       "id": "clf:chunked_ccp_questions_16.csv:45",
@@ -5304,6 +5395,13 @@
       "notes": "Renamed to AWS Health. AWS Personal Health Dashboard Source: https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_17.csv:47",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 47,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current GuardDuty, Macie, Database Migration Service, Storage Gateway, Lightsail, or Application Discovery Service. Source: https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_17.csv:48",
       "status": "valid",
       "file": "chunked_ccp_questions_17.csv",
@@ -5386,6 +5484,13 @@
       "file": "chunked_ccp_questions_17.csv",
       "question_number": 6,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_17.csv:60",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 60,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current GuardDuty, Macie, Database Migration Service, Storage Gateway, Lightsail, or Application Discovery Service. Source: https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
     },
     {
       "id": "clf:chunked_ccp_questions_17.csv:8",
@@ -5563,6 +5668,13 @@
       "file": "chunked_ccp_questions_18.csv",
       "question_number": 39,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EBS, Amazon EFS, or Amazon DynamoDB. Sources: https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_18.csv:4",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 4,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current GuardDuty, Macie, Database Migration Service, Storage Gateway, Lightsail, or Application Discovery Service. Source: https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
     },
     {
       "id": "clf:chunked_ccp_questions_18.csv:40",
