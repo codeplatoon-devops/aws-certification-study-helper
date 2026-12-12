@@ -51,7 +51,7 @@ const SHUTDOWN_PHRASES: { phrase: string; service: string }[] = [
   { phrase: 'Snowmobile', service: 'AWS Snowmobile' },
 ]
 
-const LIFECYCLE: Array<LifecycleFlag & { phrase: string }> = [
+const LIFECYCLE: Array<LifecycleFlag & { phrase: string; unless?: string }> = [
   ...SHUTDOWN_PHRASES.map((rule) => ({
     ...rule,
     status: 'retire' as const,
@@ -126,12 +126,21 @@ const LIFECYCLE: Array<LifecycleFlag & { phrase: string }> = [
     reason: 'CloudEndure Disaster Recovery was discontinued. Use AWS Elastic Disaster Recovery.',
     source: 'https://docs.aws.amazon.com/drs/latest/userguide/FAQ.html',
   },
+  {
+    phrase: 'SageMaker',
+    unless: 'SageMaker AI',
+    service: 'Amazon SageMaker',
+    status: 'needs_edit',
+    reason: 'Renamed to Amazon SageMaker AI.',
+    source: 'https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html',
+  },
 ]
 
 export function productLifecycleFlags(text: string): LifecycleFlag[] {
   const found: LifecycleFlag[] = []
   for (const rule of LIFECYCLE) {
     if (!text.includes(rule.phrase)) continue
+    if (rule.unless && text.includes(rule.unless)) continue
     if (found.some((item) => item.service === rule.service)) continue
     found.push({
       status: rule.status,

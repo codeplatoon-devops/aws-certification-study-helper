@@ -141,6 +141,10 @@ test('retired products are retired and renamed calculators need edit', () => {
   const cloudendure = productLifecycleFlags('CloudEndure Disaster Recovery mirrors a Region.')
   assert.equal(strongestLifecycleStatus(cloudendure), 'needs_edit')
   assert.match(lifecycleNote(cloudendure), /Elastic Disaster Recovery/)
+  const sageMaker = productLifecycleFlags('Amazon SageMaker Model Registry tracks models.')
+  assert.equal(strongestLifecycleStatus(sageMaker), 'needs_edit')
+  assert.match(lifecycleNote(sageMaker), /SageMaker AI/)
+  assert.equal(productLifecycleFlags('Amazon SageMaker AI Model Registry tracks models.').length, 0)
 })
 
 test('only valid manifest items are drawable', () => {

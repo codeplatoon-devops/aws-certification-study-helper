@@ -11,9 +11,9 @@
   "notes": "items lists reviewed CLF rows. valid rows passed a shared-responsibility spot-check against the AWS Shared Responsibility Model. counts are the live app table.",
   "counts": {
     "valid": 288,
-    "needs_edit": 60,
+    "needs_edit": 62,
     "retire": 42,
-    "pending_review": 752
+    "pending_review": 750
   },
   "items": [
     {
@@ -990,6 +990,14 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
     },
     {
+      "cert": "clf",
+      "id": "clf:chunked_ccp_questions_08.csv:47",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 47,
+      "notes": "Renamed to Amazon SageMaker AI. Amazon SageMaker Source: https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_08.csv:49",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_08.csv",
@@ -1401,6 +1409,14 @@
       "file": "chunked_ccp_questions_11.csv",
       "question_number": 40,
       "notes": "Renamed to Amazon OpenSearch Service. Amazon Elasticsearch Service Source: https://docs.aws.amazon.com/opensearch-service/latest/developerguide/rename.html"
+    },
+    {
+      "cert": "clf",
+      "id": "clf:chunked_ccp_questions_11.csv:41",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 41,
+      "notes": "Renamed to Amazon SageMaker AI. Amazon SageMaker Source: https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html"
     },
     {
       "id": "clf:chunked_ccp_questions_11.csv:42",
