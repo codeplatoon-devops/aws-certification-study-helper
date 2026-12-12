@@ -10,10 +10,10 @@
   "validator": null,
   "notes": "items lists reviewed CLF rows. valid rows passed a shared-responsibility spot-check against the AWS Shared Responsibility Model. counts are the live app table.",
   "counts": {
-    "valid": 15,
-    "needs_edit": 44,
+    "valid": 57,
+    "needs_edit": 47,
     "retire": 42,
-    "pending_review": 1041
+    "pending_review": 996
   },
   "items": [
     {
@@ -283,6 +283,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
     },
     {
+      "id": "clf:chunked_ccp_questions_06.csv:38",
+      "status": "valid",
+      "file": "chunked_ccp_questions_06.csv",
+      "question_number": 38,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
       "id": "clf:chunked_ccp_questions_06.csv:39",
       "status": "retire",
       "file": "chunked_ccp_questions_06.csv",
@@ -304,6 +311,13 @@
       "notes": "Full shutdown. Amazon Elastic Transcoder Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_06.csv:57",
+      "status": "valid",
+      "file": "chunked_ccp_questions_06.csv",
+      "question_number": 57,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
       "id": "clf:chunked_ccp_questions_07.csv:3",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_07.csv",
@@ -311,10 +325,38 @@
       "notes": "Current exam-guide name is Amazon EMR. Amazon Elastic MapReduce Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-in-scope-services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_07.csv:48",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 48,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_07.csv:51",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 51,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_08.csv:19",
+      "status": "valid",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 19,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
       "id": "clf:chunked_ccp_questions_08.csv:2",
       "status": "valid",
       "file": "chunked_ccp_questions_08.csv",
       "question_number": 2,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_08.csv:3",
+      "status": "valid",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 3,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
     },
     {
@@ -330,6 +372,27 @@
       "file": "chunked_ccp_questions_08.csv",
       "question_number": 33,
       "notes": "Renamed to Amazon OpenSearch Service. Amazon Elasticsearch Service Source: https://docs.aws.amazon.com/opensearch-service/latest/developerguide/rename.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_08.csv:36",
+      "status": "valid",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 36,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_08.csv:37",
+      "status": "valid",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 37,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_08.csv:40",
+      "status": "valid",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 40,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
     },
     {
       "id": "clf:chunked_ccp_questions_08.csv:52",
@@ -353,6 +416,13 @@
       "notes": "Full shutdown. AWS Mobile Hub Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_09.csv:11",
+      "status": "valid",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 11,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
       "id": "clf:chunked_ccp_questions_09.csv:13",
       "status": "retire",
       "file": "chunked_ccp_questions_09.csv",
@@ -365,6 +435,13 @@
       "file": "chunked_ccp_questions_09.csv",
       "question_number": 36,
       "notes": "Closed to new customers and in maintenance mode. AWS Data Pipeline Source: https://docs.aws.amazon.com/datapipeline/latest/DeveloperGuide/what-is-datapipeline.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_09.csv:38",
+      "status": "valid",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 38,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
     },
     {
       "id": "clf:chunked_ccp_questions_09.csv:47",
@@ -381,11 +458,25 @@
       "notes": "Full shutdown. Amazon Lumberyard Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_10.csv:4",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 4,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
       "id": "clf:chunked_ccp_questions_10.csv:40",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_10.csv",
       "question_number": 40,
       "notes": "Retired. Use the AWS Pricing Calculator. AWS Simple Monthly Calculator Source: https://aws.amazon.com/blogs/aws-cloud-financial-management/la-time-to-say-goodbye-to-the-simple-monthly-calculator/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_10.csv:43",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 43,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
     },
     {
       "id": "clf:chunked_ccp_questions_10.csv:48",
@@ -409,11 +500,25 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
     },
     {
+      "id": "clf:chunked_ccp_questions_11.csv:38",
+      "status": "valid",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 38,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
       "id": "clf:chunked_ccp_questions_11.csv:40",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_11.csv",
       "question_number": 40,
       "notes": "Renamed to Amazon OpenSearch Service. Amazon Elasticsearch Service Source: https://docs.aws.amazon.com/opensearch-service/latest/developerguide/rename.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_11.csv:45",
+      "status": "valid",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 45,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
     },
     {
       "id": "clf:chunked_ccp_questions_11.csv:57",
@@ -444,6 +549,13 @@
       "notes": "Full shutdown. Amazon Lumberyard Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_12.csv:29",
+      "status": "valid",
+      "file": "chunked_ccp_questions_12.csv",
+      "question_number": 29,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
       "id": "clf:chunked_ccp_questions_12.csv:47",
       "status": "retire",
       "file": "chunked_ccp_questions_12.csv",
@@ -451,11 +563,32 @@
       "notes": "Full shutdown. AWS Mobile Hub Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_12.csv:49",
+      "status": "valid",
+      "file": "chunked_ccp_questions_12.csv",
+      "question_number": 49,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
       "id": "clf:chunked_ccp_questions_12.csv:5",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_12.csv",
       "question_number": 5,
       "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_12.csv:54",
+      "status": "valid",
+      "file": "chunked_ccp_questions_12.csv",
+      "question_number": 54,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_12.csv:58",
+      "status": "valid",
+      "file": "chunked_ccp_questions_12.csv",
+      "question_number": 58,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
     },
     {
       "id": "clf:chunked_ccp_questions_12.csv:8",
@@ -479,6 +612,20 @@
       "notes": "Full shutdown. Amazon Pinpoint Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_13.csv:12",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_13.csv",
+      "question_number": 12,
+      "notes": "Needs edit. The keyed answer says hosted workloads are automatically compliant. AWS compliance reports do not make a customer workload compliant. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_13.csv:14",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_13.csv",
+      "question_number": 14,
+      "notes": "Needs edit. The keyed answer says customers inherit user and access management. Customers manage their own access. Inherited controls are physical and environmental. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
       "id": "clf:chunked_ccp_questions_13.csv:16",
       "status": "valid",
       "file": "chunked_ccp_questions_13.csv",
@@ -493,11 +640,32 @@
       "notes": "Retired. Use the AWS Pricing Calculator. AWS Simple Monthly Calculator Source: https://aws.amazon.com/blogs/aws-cloud-financial-management/la-time-to-say-goodbye-to-the-simple-monthly-calculator/"
     },
     {
+      "id": "clf:chunked_ccp_questions_13.csv:32",
+      "status": "valid",
+      "file": "chunked_ccp_questions_13.csv",
+      "question_number": 32,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_13.csv:35",
+      "status": "valid",
+      "file": "chunked_ccp_questions_13.csv",
+      "question_number": 35,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
       "id": "clf:chunked_ccp_questions_13.csv:36",
       "status": "retire",
       "file": "chunked_ccp_questions_13.csv",
       "question_number": 36,
       "notes": "Full shutdown. AWS Snowball Edge Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_13.csv:37",
+      "status": "valid",
+      "file": "chunked_ccp_questions_13.csv",
+      "question_number": 37,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
     },
     {
       "id": "clf:chunked_ccp_questions_13.csv:5",
@@ -528,11 +696,25 @@
       "notes": "Full shutdown. AWS Snowmobile Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_13.csv:7",
+      "status": "valid",
+      "file": "chunked_ccp_questions_13.csv",
+      "question_number": 7,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
       "id": "clf:chunked_ccp_questions_14.csv:13",
       "status": "retire",
       "file": "chunked_ccp_questions_14.csv",
       "question_number": 13,
       "notes": "Full shutdown. Amazon Mechanical Turk Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_14.csv:15",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 15,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
     },
     {
       "id": "clf:chunked_ccp_questions_14.csv:16",
@@ -563,6 +745,20 @@
       "notes": "Out of scope for CLF-C02: Amazon GameLift. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_14.csv:44",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 44,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_14.csv:47",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 47,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
       "id": "clf:chunked_ccp_questions_14.csv:48",
       "status": "retire",
       "file": "chunked_ccp_questions_14.csv",
@@ -575,6 +771,13 @@
       "file": "chunked_ccp_questions_14.csv",
       "question_number": 5,
       "notes": "Full shutdown. AWS Snowmobile Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:1",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 1,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
     },
     {
       "id": "clf:chunked_ccp_questions_15.csv:13",
@@ -598,11 +801,46 @@
       "notes": "Closed to new customers and in maintenance mode. AWS Data Pipeline Source: https://docs.aws.amazon.com/datapipeline/latest/DeveloperGuide/what-is-datapipeline.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_15.csv:28",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 28,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:3",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 3,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:39",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 39,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:43",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 43,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
       "id": "clf:chunked_ccp_questions_15.csv:53",
       "status": "retire",
       "file": "chunked_ccp_questions_15.csv",
       "question_number": 53,
       "notes": "Full shutdown. AWS OpsWorks Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:55",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 55,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
     },
     {
       "id": "clf:chunked_ccp_questions_15.csv:8",
@@ -619,6 +857,13 @@
       "notes": "Full shutdown. AWS Server Migration Service Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_16.csv:35",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 35,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
       "id": "clf:chunked_ccp_questions_16.csv:36",
       "status": "retire",
       "file": "chunked_ccp_questions_16.csv",
@@ -626,11 +871,25 @@
       "notes": "Full shutdown. Amazon Lumberyard Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_16.csv:39",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 39,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
       "id": "clf:chunked_ccp_questions_16.csv:41",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_16.csv",
       "question_number": 41,
       "notes": "Retired. Use the AWS Pricing Calculator. AWS Simple Monthly Calculator Source: https://aws.amazon.com/blogs/aws-cloud-financial-management/la-time-to-say-goodbye-to-the-simple-monthly-calculator/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_16.csv:47",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 47,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
     },
     {
       "id": "clf:chunked_ccp_questions_16.csv:60",
@@ -654,6 +913,27 @@
       "notes": "Retired. Use the AWS Pricing Calculator. AWS Simple Monthly Calculator Source: https://aws.amazon.com/blogs/aws-cloud-financial-management/la-time-to-say-goodbye-to-the-simple-monthly-calculator/"
     },
     {
+      "id": "clf:chunked_ccp_questions_17.csv:16",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 16,
+      "notes": "Needs edit. The keyed answer says the customer patches the Amazon RDS guest OS. Amazon RDS manages operating system and database patching. Source: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_UpgradeDBInstance.Maintenance.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_17.csv:22",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 22,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_17.csv:24",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 24,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
       "id": "clf:chunked_ccp_questions_17.csv:36",
       "status": "retire",
       "file": "chunked_ccp_questions_17.csv",
@@ -668,11 +948,32 @@
       "notes": "Closed to new customers and in maintenance mode. AWS Data Pipeline Source: https://docs.aws.amazon.com/datapipeline/latest/DeveloperGuide/what-is-datapipeline.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_17.csv:40",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 40,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
       "id": "clf:chunked_ccp_questions_17.csv:55",
       "status": "retire",
       "file": "chunked_ccp_questions_17.csv",
       "question_number": 55,
       "notes": "Full shutdown. AWS OpsWorks Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_17.csv:6",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 6,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_18.csv:12",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 12,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
     },
     {
       "id": "clf:chunked_ccp_questions_18.csv:42",
@@ -696,6 +997,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
     },
     {
+      "id": "clf:chunked_ccp_questions_18.csv:60",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 60,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
       "id": "clf:chunked_ccp_questions_19.csv:1",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_19.csv",
@@ -708,6 +1016,13 @@
       "file": "chunked_ccp_questions_19.csv",
       "question_number": 14,
       "notes": "Full shutdown. AWS OpsWorks Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_19.csv:21",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 21,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
     },
     {
       "id": "clf:chunked_ccp_questions_19.csv:26",
