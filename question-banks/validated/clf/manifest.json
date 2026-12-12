@@ -10,10 +10,10 @@
   "validator": null,
   "notes": "items lists reviewed CLF rows. valid rows passed a shared-responsibility spot-check against the AWS Shared Responsibility Model. counts are the live app table.",
   "counts": {
-    "valid": 797,
-    "needs_edit": 123,
+    "valid": 811,
+    "needs_edit": 125,
     "retire": 45,
-    "pending_review": 177
+    "pending_review": 161
   },
   "items": [
     {
@@ -2553,6 +2553,13 @@
       "notes": "Renamed to the Amazon S3 Glacier storage classes. Amazon Glacier Source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_07.csv:11",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 11,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for tagging, loose coupling, global infrastructure, or the Cost and Usage Report. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_07.csv:12",
       "status": "valid",
       "file": "chunked_ccp_questions_07.csv",
@@ -2574,11 +2581,32 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current IAM: users, groups, roles, policies, least privilege, and temporary credentials for applications. Source: https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_07.csv:15",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 15,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for tagging, loose coupling, global infrastructure, or the Cost and Usage Report. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_07.csv:16",
       "status": "valid",
       "file": "chunked_ccp_questions_07.csv",
       "question_number": 16,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EBS, Amazon EFS, or Amazon DynamoDB. Sources: https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_07.csv:17",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 17,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for tagging, loose coupling, global infrastructure, or the Cost and Usage Report. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_07.csv:18",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 18,
+      "notes": "Needs edit. One keyed answer says Marketplace software runs on AWS or any other cloud vendor. AWS Marketplace software runs on AWS. Source: https://aws.amazon.com/marketplace/"
     },
     {
       "id": "clf:chunked_ccp_questions_07.csv:19",
@@ -2651,11 +2679,32 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_07.csv:28",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 28,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for tagging, loose coupling, global infrastructure, or the Cost and Usage Report. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_07.csv:29",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 29,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for tagging, loose coupling, global infrastructure, or the Cost and Usage Report. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_07.csv:3",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_07.csv",
       "question_number": 3,
       "notes": "Current exam-guide name is Amazon EMR. Amazon Elastic MapReduce Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-in-scope-services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_07.csv:30",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 30,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for tagging, loose coupling, global infrastructure, or the Cost and Usage Report. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_07.csv:31",
@@ -2679,6 +2728,13 @@
       "notes": "Needs edit. Customers can penetration test permitted services without prior approval. Source: https://aws.amazon.com/security/penetration-testing/"
     },
     {
+      "id": "clf:chunked_ccp_questions_07.csv:34",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 34,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for tagging, loose coupling, global infrastructure, or the Cost and Usage Report. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_07.csv:35",
       "status": "valid",
       "file": "chunked_ccp_questions_07.csv",
@@ -2693,11 +2749,25 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_07.csv:37",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 37,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for tagging, loose coupling, global infrastructure, or the Cost and Usage Report. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_07.csv:38",
       "status": "valid",
       "file": "chunked_ccp_questions_07.csv",
       "question_number": 38,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: On-Demand and Spot use, Dedicated Hosts, instance store, AMIs, and customer patching of the guest operating system. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_07.csv:39",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 39,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for tagging, loose coupling, global infrastructure, or the Cost and Usage Report. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_07.csv:4",
@@ -2712,6 +2782,13 @@
       "file": "chunked_ccp_questions_07.csv",
       "question_number": 40,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_07.csv:41",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 41,
+      "notes": "Needs edit. AWS Quick Starts were folded into the AWS Solutions library. Source: https://aws.amazon.com/solutions/"
     },
     {
       "id": "clf:chunked_ccp_questions_07.csv:42",
@@ -2761,6 +2838,13 @@
       "file": "chunked_ccp_questions_07.csv",
       "question_number": 48,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_07.csv:49",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 49,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for tagging, loose coupling, global infrastructure, or the Cost and Usage Report. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_07.csv:5",
@@ -2819,6 +2903,27 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon RDS or Amazon Aurora: managed relational databases, Multi-AZ failover, read replicas, and AWS-managed operating system patching. Source: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_07.csv:57",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 57,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for tagging, loose coupling, global infrastructure, or the Cost and Usage Report. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_07.csv:58",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 58,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for tagging, loose coupling, global infrastructure, or the Cost and Usage Report. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_07.csv:59",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 59,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for tagging, loose coupling, global infrastructure, or the Cost and Usage Report. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_07.csv:6",
       "status": "valid",
       "file": "chunked_ccp_questions_07.csv",
@@ -2845,6 +2950,13 @@
       "file": "chunked_ccp_questions_07.csv",
       "question_number": 8,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon RDS or Amazon Aurora: managed relational databases, Multi-AZ failover, read replicas, and AWS-managed operating system patching. Source: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_07.csv:9",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 9,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for tagging, loose coupling, global infrastructure, or the Cost and Usage Report. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_08.csv:1",
