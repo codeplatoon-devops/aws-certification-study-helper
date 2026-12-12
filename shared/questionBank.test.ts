@@ -138,6 +138,9 @@ test('retired products are retired and renamed calculators need edit', () => {
   const scheduled = productLifecycleFlags('Scheduled RIs cannot be exchanged.')
   assert.equal(strongestLifecycleStatus(scheduled), 'needs_edit')
   assert.match(lifecycleNote(scheduled), /no longer sells/)
+  const cloudendure = productLifecycleFlags('CloudEndure Disaster Recovery mirrors a Region.')
+  assert.equal(strongestLifecycleStatus(cloudendure), 'needs_edit')
+  assert.match(lifecycleNote(cloudendure), /Elastic Disaster Recovery/)
 })
 
 test('only valid manifest items are drawable', () => {

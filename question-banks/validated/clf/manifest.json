@@ -10,12 +10,19 @@
   "validator": null,
   "notes": "items lists reviewed CLF rows. valid rows passed a shared-responsibility spot-check against the AWS Shared Responsibility Model. counts are the live app table.",
   "counts": {
-    "valid": 205,
-    "needs_edit": 57,
+    "valid": 288,
+    "needs_edit": 60,
     "retire": 42,
-    "pending_review": 838
+    "pending_review": 752
   },
   "items": [
+    {
+      "id": "clf:chunked_ccp_questions_01.csv:10",
+      "status": "valid",
+      "file": "chunked_ccp_questions_01.csv",
+      "question_number": 10,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
     {
       "id": "clf:chunked_ccp_questions_01.csv:12",
       "status": "retire",
@@ -43,6 +50,13 @@
       "file": "chunked_ccp_questions_01.csv",
       "question_number": 20,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_01.csv:21",
+      "status": "valid",
+      "file": "chunked_ccp_questions_01.csv",
+      "question_number": 21,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_01.csv:27",
@@ -136,6 +150,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_01.csv:7",
+      "status": "valid",
+      "file": "chunked_ccp_questions_01.csv",
+      "question_number": 7,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_01.csv:9",
       "status": "valid",
       "file": "chunked_ccp_questions_01.csv",
@@ -157,11 +178,25 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_02.csv:26",
+      "status": "valid",
+      "file": "chunked_ccp_questions_02.csv",
+      "question_number": 26,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_02.csv:28",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_02.csv",
       "question_number": 28,
       "notes": "Closed to new customers and in maintenance mode. AWS Data Pipeline Source: https://docs.aws.amazon.com/datapipeline/latest/DeveloperGuide/what-is-datapipeline.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_02.csv:29",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_02.csv",
+      "question_number": 29,
+      "notes": "CloudEndure Disaster Recovery was discontinued. Use AWS Elastic Disaster Recovery. CloudEndure Source: https://docs.aws.amazon.com/drs/latest/userguide/FAQ.html"
     },
     {
       "id": "clf:chunked_ccp_questions_02.csv:33",
@@ -176,6 +211,20 @@
       "file": "chunked_ccp_questions_02.csv",
       "question_number": 36,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_02.csv:4",
+      "status": "valid",
+      "file": "chunked_ccp_questions_02.csv",
+      "question_number": 4,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_02.csv:49",
+      "status": "valid",
+      "file": "chunked_ccp_questions_02.csv",
+      "question_number": 49,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_02.csv:57",
@@ -204,6 +253,20 @@
       "file": "chunked_ccp_questions_02.csv",
       "question_number": 60,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_03.csv:1",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 1,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_03.csv:11",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 11,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_03.csv:16",
@@ -255,6 +318,20 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_03.csv:27",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 27,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_03.csv:29",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 29,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_03.csv:3",
       "status": "retire",
       "file": "chunked_ccp_questions_03.csv",
@@ -295,6 +372,20 @@
       "file": "chunked_ccp_questions_03.csv",
       "question_number": 50,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_03.csv:53",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 53,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_03.csv:58",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 58,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_04.csv:14",
@@ -346,6 +437,20 @@
       "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_04.csv:35",
+      "status": "valid",
+      "file": "chunked_ccp_questions_04.csv",
+      "question_number": 35,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_04.csv:37",
+      "status": "valid",
+      "file": "chunked_ccp_questions_04.csv",
+      "question_number": 37,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_04.csv:43",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_04.csv",
@@ -358,6 +463,13 @@
       "file": "chunked_ccp_questions_04.csv",
       "question_number": 48,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_04.csv:49",
+      "status": "valid",
+      "file": "chunked_ccp_questions_04.csv",
+      "question_number": 49,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_04.csv:51",
@@ -388,6 +500,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_05.csv:11",
+      "status": "valid",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 11,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_05.csv:12",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_05.csv",
@@ -414,6 +533,20 @@
       "file": "chunked_ccp_questions_05.csv",
       "question_number": 22,
       "notes": "Full shutdown. AWS Server Migration Service Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_05.csv:25",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 25,
+      "notes": "CloudEndure Disaster Recovery was discontinued. Use AWS Elastic Disaster Recovery. CloudEndure Source: https://docs.aws.amazon.com/drs/latest/userguide/FAQ.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_05.csv:27",
+      "status": "valid",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 27,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_05.csv:35",
@@ -479,6 +612,13 @@
       "notes": "Full shutdown. AWS Snowmobile Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_05.csv:8",
+      "status": "valid",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 8,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_06.csv:2",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_06.csv",
@@ -491,6 +631,20 @@
       "file": "chunked_ccp_questions_06.csv",
       "question_number": 21,
       "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_06.csv:28",
+      "status": "valid",
+      "file": "chunked_ccp_questions_06.csv",
+      "question_number": 28,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_06.csv:29",
+      "status": "valid",
+      "file": "chunked_ccp_questions_06.csv",
+      "question_number": 29,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_06.csv:34",
@@ -526,6 +680,13 @@
       "file": "chunked_ccp_questions_06.csv",
       "question_number": 40,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_06.csv:44",
+      "status": "valid",
+      "file": "chunked_ccp_questions_06.csv",
+      "question_number": 44,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_06.csv:46",
@@ -584,11 +745,32 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_07.csv:12",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 12,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_07.csv:13",
       "status": "valid",
       "file": "chunked_ccp_questions_07.csv",
       "question_number": 13,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_07.csv:19",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 19,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_07.csv:27",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 27,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_07.csv:3",
@@ -612,11 +794,32 @@
       "notes": "Needs edit. Customers can penetration test permitted services without prior approval. Source: https://aws.amazon.com/security/penetration-testing/"
     },
     {
+      "id": "clf:chunked_ccp_questions_07.csv:35",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 35,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_07.csv:36",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 36,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_07.csv:40",
       "status": "valid",
       "file": "chunked_ccp_questions_07.csv",
       "question_number": 40,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_07.csv:44",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 44,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_07.csv:48",
@@ -654,6 +857,27 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_08.csv:10",
+      "status": "valid",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 10,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_08.csv:17",
+      "status": "valid",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 17,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_08.csv:18",
+      "status": "valid",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 18,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_08.csv:19",
       "status": "valid",
       "file": "chunked_ccp_questions_08.csv",
@@ -673,6 +897,13 @@
       "file": "chunked_ccp_questions_08.csv",
       "question_number": 20,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_08.csv:29",
+      "status": "valid",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 29,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_08.csv:3",
@@ -822,11 +1053,25 @@
       "notes": "Full shutdown. Amazon Mechanical Turk Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_09.csv:19",
+      "status": "valid",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 19,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_09.csv:26",
       "status": "valid",
       "file": "chunked_ccp_questions_09.csv",
       "question_number": 26,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_09.csv:28",
+      "status": "valid",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 28,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_09.csv:3",
@@ -892,6 +1137,13 @@
       "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_09.csv:48",
+      "status": "valid",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 48,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_09.csv:51",
       "status": "valid",
       "file": "chunked_ccp_questions_09.csv",
@@ -911,6 +1163,34 @@
       "file": "chunked_ccp_questions_09.csv",
       "question_number": 56,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_09.csv:58",
+      "status": "valid",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 58,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_09.csv:7",
+      "status": "valid",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 7,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_10.csv:11",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 11,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_10.csv:14",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 14,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_10.csv:17",
@@ -969,6 +1249,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_10.csv:38",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 38,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_10.csv:4",
       "status": "valid",
       "file": "chunked_ccp_questions_10.csv",
@@ -1004,11 +1291,25 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_10.csv:57",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 57,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_10.csv:59",
       "status": "valid",
       "file": "chunked_ccp_questions_10.csv",
       "question_number": 59,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_10.csv:6",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 6,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_10.csv:60",
@@ -1039,6 +1340,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_11.csv:12",
+      "status": "valid",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 12,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_11.csv:15",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_11.csv",
@@ -1060,6 +1368,20 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_11.csv:26",
+      "status": "valid",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 26,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_11.csv:28",
+      "status": "valid",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 28,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_11.csv:38",
       "status": "valid",
       "file": "chunked_ccp_questions_11.csv",
@@ -1079,6 +1401,13 @@
       "file": "chunked_ccp_questions_11.csv",
       "question_number": 40,
       "notes": "Renamed to Amazon OpenSearch Service. Amazon Elasticsearch Service Source: https://docs.aws.amazon.com/opensearch-service/latest/developerguide/rename.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_11.csv:42",
+      "status": "valid",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 42,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_11.csv:44",
@@ -1107,6 +1436,13 @@
       "file": "chunked_ccp_questions_11.csv",
       "question_number": 57,
       "notes": "Closed to new customers and in maintenance mode. AWS Data Pipeline Source: https://docs.aws.amazon.com/datapipeline/latest/DeveloperGuide/what-is-datapipeline.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_11.csv:7",
+      "status": "valid",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 7,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_11.csv:8",
@@ -1165,6 +1501,13 @@
       "notes": "Full shutdown. Amazon Lumberyard Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_12.csv:25",
+      "status": "valid",
+      "file": "chunked_ccp_questions_12.csv",
+      "question_number": 25,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_12.csv:26",
       "status": "valid",
       "file": "chunked_ccp_questions_12.csv",
@@ -1186,11 +1529,25 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_12.csv:37",
+      "status": "valid",
+      "file": "chunked_ccp_questions_12.csv",
+      "question_number": 37,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_12.csv:38",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_12.csv",
       "question_number": 38,
       "notes": "Needs edit. Infrastructure event management is included with Unified Operations, not Business Support. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_12.csv:41",
+      "status": "valid",
+      "file": "chunked_ccp_questions_12.csv",
+      "question_number": 41,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_12.csv:47",
@@ -1212,6 +1569,13 @@
       "file": "chunked_ccp_questions_12.csv",
       "question_number": 5,
       "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_12.csv:50",
+      "status": "valid",
+      "file": "chunked_ccp_questions_12.csv",
+      "question_number": 50,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_12.csv:54",
@@ -1254,6 +1618,13 @@
       "file": "chunked_ccp_questions_13.csv",
       "question_number": 10,
       "notes": "Full shutdown. Amazon Pinpoint Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_13.csv:11",
+      "status": "valid",
+      "file": "chunked_ccp_questions_13.csv",
+      "question_number": 11,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_13.csv:12",
@@ -1305,6 +1676,20 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_13.csv:26",
+      "status": "valid",
+      "file": "chunked_ccp_questions_13.csv",
+      "question_number": 26,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_13.csv:29",
+      "status": "valid",
+      "file": "chunked_ccp_questions_13.csv",
+      "question_number": 29,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_13.csv:32",
       "status": "valid",
       "file": "chunked_ccp_questions_13.csv",
@@ -1338,6 +1723,13 @@
       "file": "chunked_ccp_questions_13.csv",
       "question_number": 37,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_13.csv:38",
+      "status": "valid",
+      "file": "chunked_ccp_questions_13.csv",
+      "question_number": 38,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_13.csv:47",
@@ -1473,6 +1865,13 @@
       "notes": "Closed to new customers and in maintenance mode. AWS Data Pipeline Source: https://docs.aws.amazon.com/datapipeline/latest/DeveloperGuide/what-is-datapipeline.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_14.csv:25",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 25,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_14.csv:26",
       "status": "valid",
       "file": "chunked_ccp_questions_14.csv",
@@ -1480,11 +1879,25 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_14.csv:3",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 3,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_14.csv:31",
       "status": "valid",
       "file": "chunked_ccp_questions_14.csv",
       "question_number": 31,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_14.csv:32",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 32,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_14.csv:33",
@@ -1506,6 +1919,13 @@
       "file": "chunked_ccp_questions_14.csv",
       "question_number": 36,
       "notes": "Out of scope for CLF-C02: Amazon GameLift. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_14.csv:39",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 39,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_14.csv:44",
@@ -1548,6 +1968,13 @@
       "file": "chunked_ccp_questions_14.csv",
       "question_number": 53,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_14.csv:56",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 56,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_14.csv:6",
@@ -1627,6 +2054,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_15.csv:32",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 32,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_15.csv:39",
       "status": "valid",
       "file": "chunked_ccp_questions_15.csv",
@@ -1655,6 +2089,20 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
     },
     {
+      "id": "clf:chunked_ccp_questions_15.csv:44",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 44,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:47",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 47,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_15.csv:5",
       "status": "valid",
       "file": "chunked_ccp_questions_15.csv",
@@ -1676,6 +2124,20 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
     },
     {
+      "id": "clf:chunked_ccp_questions_15.csv:56",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 56,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:7",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 7,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_15.csv:8",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_15.csv",
@@ -1688,6 +2150,13 @@
       "file": "chunked_ccp_questions_16.csv",
       "question_number": 10,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_16.csv:12",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 12,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_16.csv:17",
@@ -1725,11 +2194,25 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_16.csv:24",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 24,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_16.csv:27",
       "status": "valid",
       "file": "chunked_ccp_questions_16.csv",
       "question_number": 27,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_16.csv:29",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 29,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_16.csv:35",
@@ -1744,6 +2227,13 @@
       "file": "chunked_ccp_questions_16.csv",
       "question_number": 36,
       "notes": "Full shutdown. Amazon Lumberyard Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_16.csv:38",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 38,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_16.csv:39",
@@ -1793,6 +2283,20 @@
       "file": "chunked_ccp_questions_16.csv",
       "question_number": 60,
       "notes": "Full shutdown. Amazon Pinpoint Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_16.csv:7",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 7,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_16.csv:8",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 8,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_16.csv:9",
@@ -1858,6 +2362,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_17.csv:31",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 31,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_17.csv:32",
       "status": "valid",
       "file": "chunked_ccp_questions_17.csv",
@@ -1907,11 +2418,32 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_17.csv:43",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 43,
+      "notes": "Needs edit. The question asks for the highest redundancy, and deploying across two Regions is more isolated than multiple Availability Zones in one Region. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_17.csv:44",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 44,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_17.csv:50",
       "status": "valid",
       "file": "chunked_ccp_questions_17.csv",
       "question_number": 50,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_17.csv:54",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 54,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_17.csv:55",
@@ -1949,6 +2481,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_18.csv:18",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 18,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_18.csv:2",
       "status": "valid",
       "file": "chunked_ccp_questions_18.csv",
@@ -1970,6 +2509,27 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_18.csv:27",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 27,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_18.csv:30",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 30,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_18.csv:31",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 31,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_18.csv:40",
       "status": "valid",
       "file": "chunked_ccp_questions_18.csv",
@@ -1982,6 +2542,13 @@
       "file": "chunked_ccp_questions_18.csv",
       "question_number": 42,
       "notes": "Renamed to Amazon OpenSearch Service. Amazon Elasticsearch Service Source: https://docs.aws.amazon.com/opensearch-service/latest/developerguide/rename.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_18.csv:47",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 47,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_18.csv:5",
@@ -2096,6 +2663,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_19.csv:32",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 32,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_19.csv:33",
       "status": "valid",
       "file": "chunked_ccp_questions_19.csv",
@@ -2117,6 +2691,27 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_19.csv:44",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 44,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_19.csv:47",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 47,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_19.csv:51",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 51,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_19.csv:52",
       "status": "valid",
       "file": "chunked_ccp_questions_19.csv",
@@ -2129,6 +2724,13 @@
       "file": "chunked_ccp_questions_19.csv",
       "question_number": 54,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_19.csv:60",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 60,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
       "id": "clf:chunked_ccp_questions_19.csv:7",

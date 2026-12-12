@@ -119,6 +119,13 @@ const LIFECYCLE: Array<LifecycleFlag & { phrase: string }> = [
     source:
       'https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_PurchaseScheduledInstances.html',
   },
+  {
+    phrase: 'CloudEndure',
+    service: 'CloudEndure',
+    status: 'needs_edit',
+    reason: 'CloudEndure Disaster Recovery was discontinued. Use AWS Elastic Disaster Recovery.',
+    source: 'https://docs.aws.amazon.com/drs/latest/userguide/FAQ.html',
+  },
 ]
 
 export function productLifecycleFlags(text: string): LifecycleFlag[] {
