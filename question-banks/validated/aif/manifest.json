@@ -8,7 +8,7 @@
   },
   "validatedAt": null,
   "validator": null,
-  "notes": "194 AIF rows were ingested on 2026-12-12 as pending_review. Question 181 had commas in an unquoted stem and was skipped. The parser now keeps that stem, so the row is still absent from the app table until a status-preserving ingest. This file lists only items a reviewer marks valid.",
+  "notes": "195 AIF rows are pending_review in the app, including question 181 after the unquoted-comma parse fix. This file lists only items a reviewer marks valid.",
   "counts": {
     "valid": 0,
     "needs_edit": 0,
