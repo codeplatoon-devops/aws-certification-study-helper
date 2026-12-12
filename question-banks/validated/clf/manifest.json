@@ -10,10 +10,10 @@
   "validator": null,
   "notes": "items lists reviewed CLF rows. valid rows passed a shared-responsibility spot-check against the AWS Shared Responsibility Model. counts are the live app table.",
   "counts": {
-    "valid": 889,
+    "valid": 907,
     "needs_edit": 137,
     "retire": 45,
-    "pending_review": 71
+    "pending_review": 53
   },
   "items": [
     {
@@ -5919,6 +5919,20 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_15.csv:11",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 11,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for infrastructure as code, Direct Connect, high availability, or the Acceptable Use Policy. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:12",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 12,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for infrastructure as code, Direct Connect, high availability, or the Acceptable Use Policy. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_15.csv:13",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_15.csv",
@@ -5947,11 +5961,25 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_15.csv:17",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 17,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for infrastructure as code, Direct Connect, high availability, or the Acceptable Use Policy. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_15.csv:18",
       "status": "valid",
       "file": "chunked_ccp_questions_15.csv",
       "question_number": 18,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: per-second On-Demand billing, Spot for interruptible work, Dedicated Hosts, Auto Scaling, and AWS securing the hypervisor. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:19",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 19,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for infrastructure as code, Direct Connect, high availability, or the Acceptable Use Policy. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_15.csv:2",
@@ -5996,6 +6024,20 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current GuardDuty, Macie, Database Migration Service, Storage Gateway, Lightsail, or Application Discovery Service. Source: https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_15.csv:25",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 25,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for infrastructure as code, Direct Connect, high availability, or the Acceptable Use Policy. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:26",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 26,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for infrastructure as code, Direct Connect, high availability, or the Acceptable Use Policy. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_15.csv:27",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_15.csv",
@@ -6008,6 +6050,13 @@
       "file": "chunked_ccp_questions_15.csv",
       "question_number": 28,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:29",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 29,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for infrastructure as code, Direct Connect, high availability, or the Acceptable Use Policy. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_15.csv:3",
@@ -6045,11 +6094,39 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_15.csv:34",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 34,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for infrastructure as code, Direct Connect, high availability, or the Acceptable Use Policy. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:35",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 35,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for infrastructure as code, Direct Connect, high availability, or the Acceptable Use Policy. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:36",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 36,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for infrastructure as code, Direct Connect, high availability, or the Acceptable Use Policy. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_15.csv:37",
       "status": "valid",
       "file": "chunked_ccp_questions_15.csv",
       "question_number": 37,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:38",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 38,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for infrastructure as code, Direct Connect, high availability, or the Acceptable Use Policy. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_15.csv:39",
@@ -6064,6 +6141,20 @@
       "file": "chunked_ccp_questions_15.csv",
       "question_number": 4,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:40",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 40,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for infrastructure as code, Direct Connect, high availability, or the Acceptable Use Policy. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:41",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 41,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for infrastructure as code, Direct Connect, high availability, or the Acceptable Use Policy. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_15.csv:42",
@@ -6087,6 +6178,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_15.csv:45",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 45,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for infrastructure as code, Direct Connect, high availability, or the Acceptable Use Policy. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_15.csv:46",
       "status": "valid",
       "file": "chunked_ccp_questions_15.csv",
@@ -6101,6 +6199,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_15.csv:48",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 48,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for infrastructure as code, Direct Connect, high availability, or the Acceptable Use Policy. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_15.csv:49",
       "status": "valid",
       "file": "chunked_ccp_questions_15.csv",
@@ -6113,6 +6218,13 @@
       "file": "chunked_ccp_questions_15.csv",
       "question_number": 5,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:50",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 50,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for infrastructure as code, Direct Connect, high availability, or the Acceptable Use Policy. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_15.csv:51",
@@ -6157,6 +6269,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_15.csv:57",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 57,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for infrastructure as code, Direct Connect, high availability, or the Acceptable Use Policy. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_15.csv:58",
       "status": "valid",
       "file": "chunked_ccp_questions_15.csv",
@@ -6176,6 +6295,13 @@
       "file": "chunked_ccp_questions_15.csv",
       "question_number": 6,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: per-second On-Demand billing, Spot for interruptible work, Dedicated Hosts, Auto Scaling, and AWS securing the hypervisor. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:60",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 60,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for infrastructure as code, Direct Connect, high availability, or the Acceptable Use Policy. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_15.csv:7",
