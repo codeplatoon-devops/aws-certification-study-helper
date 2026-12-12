@@ -10,10 +10,10 @@
   "validator": null,
   "notes": "items lists reviewed CLF rows. valid rows passed a shared-responsibility spot-check against the AWS Shared Responsibility Model. counts are the live app table.",
   "counts": {
-    "valid": 504,
-    "needs_edit": 102,
+    "valid": 518,
+    "needs_edit": 103,
     "retire": 42,
-    "pending_review": 494
+    "pending_review": 479
   },
   "items": [
     {
@@ -101,6 +101,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current CloudTrail API auditing or CloudWatch metrics and alarms. Sources: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html and https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_01.csv:30",
+      "status": "valid",
+      "file": "chunked_ccp_questions_01.csv",
+      "question_number": 30,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon CloudFront: a global CDN that caches at edge locations and lowers latency. Source: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_01.csv:32",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_01.csv",
@@ -127,6 +134,13 @@
       "file": "chunked_ccp_questions_01.csv",
       "question_number": 36,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current IAM: users, groups, roles, policies, least privilege, and temporary credentials for applications. Source: https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_01.csv:40",
+      "status": "valid",
+      "file": "chunked_ccp_questions_01.csv",
+      "question_number": 40,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon CloudFront: a global CDN that caches at edge locations and lowers latency. Source: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
     },
     {
       "id": "clf:chunked_ccp_questions_01.csv:41",
@@ -337,6 +351,13 @@
       "file": "chunked_ccp_questions_02.csv",
       "question_number": 33,
       "notes": "Full shutdown. AWS Snowmobile Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_02.csv:35",
+      "status": "valid",
+      "file": "chunked_ccp_questions_02.csv",
+      "question_number": 35,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon CloudFront: a global CDN that caches at edge locations and lowers latency. Source: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
     },
     {
       "id": "clf:chunked_ccp_questions_02.csv:36",
@@ -1279,6 +1300,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_06.csv:30",
+      "status": "valid",
+      "file": "chunked_ccp_questions_06.csv",
+      "question_number": 30,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon CloudFront: a global CDN that caches at edge locations and lowers latency. Source: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_06.csv:33",
       "status": "valid",
       "file": "chunked_ccp_questions_06.csv",
@@ -1319,6 +1347,13 @@
       "file": "chunked_ccp_questions_06.csv",
       "question_number": 39,
       "notes": "Full shutdown. Amazon Elastic Transcoder Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_06.csv:4",
+      "status": "valid",
+      "file": "chunked_ccp_questions_06.csv",
+      "question_number": 4,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon CloudFront: a global CDN that caches at edge locations and lowers latency. Source: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
     },
     {
       "id": "clf:chunked_ccp_questions_06.csv:40",
@@ -1468,6 +1503,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EBS, Amazon EFS, or Amazon DynamoDB. Sources: https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_07.csv:21",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 21,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon CloudFront: a global CDN that caches at edge locations and lowers latency. Source: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_07.csv:22",
       "status": "valid",
       "file": "chunked_ccp_questions_07.csv",
@@ -1501,6 +1543,13 @@
       "file": "chunked_ccp_questions_07.csv",
       "question_number": 31,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_07.csv:32",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 32,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon CloudFront: a global CDN that caches at edge locations and lowers latency. Source: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
     },
     {
       "id": "clf:chunked_ccp_questions_07.csv:33",
@@ -2280,6 +2329,20 @@
       "file": "chunked_ccp_questions_10.csv",
       "question_number": 30,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_10.csv:31",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 31,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon CloudFront: a global CDN that caches at edge locations and lowers latency. Source: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_10.csv:37",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 37,
+      "notes": "Needs edit. The stem says tower latency instead of lower latency. Amazon CloudFront is still the CDN. Source: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
     },
     {
       "id": "clf:chunked_ccp_questions_10.csv:38",
@@ -3196,6 +3259,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_14.csv:11",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 11,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon CloudFront: a global CDN that caches at edge locations and lowers latency. Source: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_14.csv:12",
       "status": "valid",
       "file": "chunked_ccp_questions_14.csv",
@@ -3250,6 +3320,13 @@
       "file": "chunked_ccp_questions_14.csv",
       "question_number": 2,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_14.csv:22",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 22,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon CloudFront: a global CDN that caches at edge locations and lowers latency. Source: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
     },
     {
       "id": "clf:chunked_ccp_questions_14.csv:23",
@@ -3798,6 +3875,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
     },
     {
+      "id": "clf:chunked_ccp_questions_16.csv:48",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 48,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon CloudFront: a global CDN that caches at edge locations and lowers latency. Source: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_16.csv:49",
       "status": "valid",
       "file": "chunked_ccp_questions_16.csv",
@@ -3908,6 +3992,13 @@
       "file": "chunked_ccp_questions_17.csv",
       "question_number": 19,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_17.csv:2",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 2,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon CloudFront: a global CDN that caches at edge locations and lowers latency. Source: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
     },
     {
       "id": "clf:chunked_ccp_questions_17.csv:22",
@@ -4412,6 +4503,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_19.csv:28",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 28,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon CloudFront: a global CDN that caches at edge locations and lowers latency. Source: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_19.csv:3",
       "status": "valid",
       "file": "chunked_ccp_questions_19.csv",
@@ -4537,6 +4635,13 @@
       "file": "chunked_ccp_questions_19.csv",
       "question_number": 54,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_19.csv:57",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 57,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon CloudFront: a global CDN that caches at edge locations and lowers latency. Source: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
     },
     {
       "id": "clf:chunked_ccp_questions_19.csv:58",
