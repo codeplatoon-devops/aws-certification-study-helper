@@ -10,10 +10,10 @@
   "validator": null,
   "notes": "items lists reviewed CLF rows. valid rows passed a shared-responsibility spot-check against the AWS Shared Responsibility Model. counts are the live app table.",
   "counts": {
-    "valid": 768,
-    "needs_edit": 120,
+    "valid": 782,
+    "needs_edit": 121,
     "retire": 45,
-    "pending_review": 209
+    "pending_review": 194
   },
   "items": [
     {
@@ -1706,6 +1706,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Route 53 DNS, Amazon SQS queues, Amazon SNS notifications, or AWS KMS encryption keys. Source: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Welcome.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_05.csv:10",
+      "status": "valid",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 10,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for loose coupling, tracing, storage class selection, or cost analysis. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_05.csv:11",
       "status": "valid",
       "file": "chunked_ccp_questions_05.csv",
@@ -1755,6 +1762,13 @@
       "notes": "Full shutdown. Amazon Chime Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_05.csv:18",
+      "status": "valid",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 18,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for loose coupling, tracing, storage class selection, or cost analysis. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_05.csv:19",
       "status": "valid",
       "file": "chunked_ccp_questions_05.csv",
@@ -1776,6 +1790,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: horizontal scaling, On-Demand and Spot purchasing, Dedicated Hosts for bring-your-own-license, and customer patching of the guest operating system. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_05.csv:21",
+      "status": "valid",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 21,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for loose coupling, tracing, storage class selection, or cost analysis. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_05.csv:22",
       "status": "retire",
       "file": "chunked_ccp_questions_05.csv",
@@ -1790,11 +1811,25 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_05.csv:24",
+      "status": "valid",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 24,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for loose coupling, tracing, storage class selection, or cost analysis. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_05.csv:25",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_05.csv",
       "question_number": 25,
       "notes": "CloudEndure Disaster Recovery was discontinued. Use AWS Elastic Disaster Recovery. CloudEndure Source: https://docs.aws.amazon.com/drs/latest/userguide/FAQ.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_05.csv:26",
+      "status": "valid",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 26,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for loose coupling, tracing, storage class selection, or cost analysis. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_05.csv:27",
@@ -1809,6 +1844,13 @@
       "file": "chunked_ccp_questions_05.csv",
       "question_number": 28,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: horizontal scaling, On-Demand and Spot purchasing, Dedicated Hosts for bring-your-own-license, and customer patching of the guest operating system. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_05.csv:29",
+      "status": "valid",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 29,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for loose coupling, tracing, storage class selection, or cost analysis. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_05.csv:3",
@@ -1832,6 +1874,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: horizontal scaling, On-Demand and Spot purchasing, Dedicated Hosts for bring-your-own-license, and customer patching of the guest operating system. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_05.csv:32",
+      "status": "valid",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 32,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for loose coupling, tracing, storage class selection, or cost analysis. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_05.csv:33",
       "status": "valid",
       "file": "chunked_ccp_questions_05.csv",
@@ -1853,6 +1902,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_05.csv:36",
+      "status": "valid",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 36,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for loose coupling, tracing, storage class selection, or cost analysis. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_05.csv:37",
       "status": "valid",
       "file": "chunked_ccp_questions_05.csv",
@@ -1867,6 +1923,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_05.csv:39",
+      "status": "valid",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 39,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for loose coupling, tracing, storage class selection, or cost analysis. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_05.csv:4",
       "status": "valid",
       "file": "chunked_ccp_questions_05.csv",
@@ -1879,6 +1942,13 @@
       "file": "chunked_ccp_questions_05.csv",
       "question_number": 40,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon VPC: isolated networks, subnets, security groups, network ACLs, flow logs, and internet gateways. Source: https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_05.csv:41",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 41,
+      "notes": "Needs edit. The keyed answer is the AWS TCO Calculator, and the AWS Pricing Calculator is marked incorrect. AWS cost estimates now use the Pricing Calculator. Source: https://calculator.aws/"
     },
     {
       "id": "clf:chunked_ccp_questions_05.csv:42",
@@ -1907,6 +1977,20 @@
       "file": "chunked_ccp_questions_05.csv",
       "question_number": 45,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon RDS or Amazon Aurora: managed relational databases, Multi-AZ failover, read replicas, and AWS-managed operating system patching. Source: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_05.csv:46",
+      "status": "valid",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 46,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for loose coupling, tracing, storage class selection, or cost analysis. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_05.csv:47",
+      "status": "valid",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 47,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for loose coupling, tracing, storage class selection, or cost analysis. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_05.csv:48",
@@ -1944,6 +2028,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon RDS or Amazon Aurora: managed relational databases, Multi-AZ failover, read replicas, and AWS-managed operating system patching. Source: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_05.csv:52",
+      "status": "valid",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 52,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for loose coupling, tracing, storage class selection, or cost analysis. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_05.csv:53",
       "status": "retire",
       "file": "chunked_ccp_questions_05.csv",
@@ -1972,6 +2063,13 @@
       "notes": "Closed to new customers and in maintenance mode. AWS Data Pipeline Source: https://docs.aws.amazon.com/datapipeline/latest/DeveloperGuide/what-is-datapipeline.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_05.csv:57",
+      "status": "valid",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 57,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for loose coupling, tracing, storage class selection, or cost analysis. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_05.csv:58",
       "status": "valid",
       "file": "chunked_ccp_questions_05.csv",
@@ -1984,6 +2082,13 @@
       "file": "chunked_ccp_questions_05.csv",
       "question_number": 59,
       "notes": "Full shutdown. AWS Snowmobile Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_05.csv:6",
+      "status": "valid",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 6,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for loose coupling, tracing, storage class selection, or cost analysis. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_05.csv:60",
