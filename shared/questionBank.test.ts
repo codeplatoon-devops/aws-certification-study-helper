@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { clfOutOfScopeServices, currencyNote } from './bankCurrency.ts'
 import {
   assertRequiredHeaders,
   detectMultiSelect,
@@ -91,6 +92,18 @@ test('parseCsv + headers gate', () => {
   assert.equal(rows.length, 1)
   const parsed = parseBankRow(rows[0] as typeof SINGLE)
   assert.equal(parsed.ok, true)
+})
+
+test('CLF currency flags only official out-of-scope service names', () => {
+  assert.deepEqual(clfOutOfScopeServices('Use AWS CodeDeploy for the fleet.'), [
+    'AWS CodeDeploy',
+  ])
+  assert.deepEqual(clfOutOfScopeServices('Amazon Personalize recommends products.'), [
+    'Amazon Personalize',
+  ])
+  assert.deepEqual(clfOutOfScopeServices('Amazon S3 stores objects.'), [])
+  assert.match(currencyNote(['AWS CodeDeploy']), /CLF-C02/)
+  assert.match(currencyNote(['AWS CodeDeploy']), /clf-02-out-of-scope-services/)
 })
 
 test('only valid manifest items are drawable', () => {

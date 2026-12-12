@@ -3,17 +3,130 @@
   "source": {
     "repo": "codeplatoon-devops/aico-instructor-resources",
     "path": "resources/ccp-questions",
-    "gitSha": "PENDING_AUDIT",
-    "fetchedAt": null
+    "gitSha": "3040c5a9ea7dfd117d29f0edc34f5b691af0795c",
+    "fetchedAt": "2026-12-12"
   },
   "validatedAt": null,
   "validator": null,
-  "notes": "Empty until CCP currency + curriculum-use audit completes. Fixture items live under fixtures/ for unit tests only.",
+  "notes": "items lists the 16 CLF rows set to needs_edit because they name a service on the official CLF-C02 out-of-scope list. counts.pending_review is the remaining app-table rows, which are not copied here. Nothing is valid.",
   "counts": {
     "valid": 0,
-    "needs_edit": 0,
+    "needs_edit": 16,
     "retire": 0,
-    "pending_review": 0
+    "pending_review": 1126
   },
-  "items": []
+  "items": [
+    {
+      "id": "clf:chunked_ccp_questions_03.csv:21",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 21,
+      "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_03.csv:22",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 22,
+      "notes": "Out of scope for CLF-C02: Amazon Personalize. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_04.csv:16",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_04.csv",
+      "question_number": 16,
+      "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_04.csv:32",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_04.csv",
+      "question_number": 32,
+      "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_05.csv:13",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 13,
+      "notes": "Out of scope for CLF-C02: Amazon Personalize. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_05.csv:44",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 44,
+      "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_05.csv:49",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 49,
+      "notes": "Out of scope for CLF-C02: Amazon Personalize. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_06.csv:2",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_06.csv",
+      "question_number": 2,
+      "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_06.csv:21",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_06.csv",
+      "question_number": 21,
+      "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_09.csv:47",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 47,
+      "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_10.csv:48",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 48,
+      "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_12.csv:5",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_12.csv",
+      "question_number": 5,
+      "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_12.csv:9",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_12.csv",
+      "question_number": 9,
+      "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_14.csv:35",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 35,
+      "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_14.csv:36",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 36,
+      "notes": "Out of scope for CLF-C02: Amazon GameLift. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:20",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 20,
+      "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    }
+  ]
 }
