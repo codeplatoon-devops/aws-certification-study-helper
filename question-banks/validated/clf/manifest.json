@@ -10,10 +10,10 @@
   "validator": null,
   "notes": "items lists reviewed CLF rows. valid rows passed a shared-responsibility spot-check against the AWS Shared Responsibility Model. counts are the live app table.",
   "counts": {
-    "valid": 677,
-    "needs_edit": 111,
+    "valid": 706,
+    "needs_edit": 113,
     "retire": 45,
-    "pending_review": 309
+    "pending_review": 278
   },
   "items": [
     {
@@ -155,6 +155,13 @@
       "file": "chunked_ccp_questions_01.csv",
       "question_number": 30,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon CloudFront: a global CDN that caches at edge locations and lowers latency. Source: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_01.csv:31",
+      "status": "valid",
+      "file": "chunked_ccp_questions_01.csv",
+      "question_number": 31,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
     },
     {
       "id": "clf:chunked_ccp_questions_01.csv:32",
@@ -998,6 +1005,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Beanstalk, Amazon Redshift, or Amazon ElastiCache. Sources: https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html https://docs.aws.amazon.com/redshift/latest/mgmt/welcome.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_04.csv:1",
+      "status": "valid",
+      "file": "chunked_ccp_questions_04.csv",
+      "question_number": 1,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_04.csv:10",
       "status": "valid",
       "file": "chunked_ccp_questions_04.csv",
@@ -1489,6 +1503,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon VPC: isolated networks, subnets, security groups, network ACLs, flow logs, and internet gateways. Source: https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_05.csv:42",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 42,
+      "notes": "Needs edit. AWS Config records configuration changes and Trusted Advisor runs best-practice checks. Neither is a real-time vulnerability auditor. Amazon Inspector assesses vulnerabilities. Source: https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_05.csv:43",
       "status": "retire",
       "file": "chunked_ccp_questions_05.csv",
@@ -1888,6 +1909,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_06.csv:8",
+      "status": "valid",
+      "file": "chunked_ccp_questions_06.csv",
+      "question_number": 8,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_07.csv:1",
       "status": "valid",
       "file": "chunked_ccp_questions_07.csv",
@@ -2217,6 +2245,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current CloudTrail API auditing or CloudWatch metrics and alarms. Sources: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html and https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_08.csv:14",
+      "status": "valid",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 14,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_08.csv:16",
       "status": "valid",
       "file": "chunked_ccp_questions_08.csv",
@@ -2285,6 +2320,13 @@
       "file": "chunked_ccp_questions_08.csv",
       "question_number": 25,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EBS, Amazon EFS, or Amazon DynamoDB. Sources: https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_08.csv:26",
+      "status": "valid",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 26,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
     },
     {
       "id": "clf:chunked_ccp_questions_08.csv:27",
@@ -2411,6 +2453,13 @@
       "file": "chunked_ccp_questions_08.csv",
       "question_number": 43,
       "notes": "Renamed to the Amazon S3 Glacier storage classes. Amazon Glacier Source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_08.csv:44",
+      "status": "valid",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 44,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
     },
     {
       "id": "clf:chunked_ccp_questions_08.csv:46",
@@ -2652,6 +2701,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_09.csv:34",
+      "status": "valid",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 34,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_09.csv:35",
       "status": "valid",
       "file": "chunked_ccp_questions_09.csv",
@@ -2856,6 +2912,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_10.csv:18",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 18,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_10.csv:2",
       "status": "valid",
       "file": "chunked_ccp_questions_10.csv",
@@ -2954,6 +3017,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_10.csv:35",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 35,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_10.csv:37",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_10.csv",
@@ -2987,6 +3057,13 @@
       "file": "chunked_ccp_questions_10.csv",
       "question_number": 40,
       "notes": "Retired. Use the AWS Pricing Calculator. AWS Simple Monthly Calculator Source: https://aws.amazon.com/blogs/aws-cloud-financial-management/la-time-to-say-goodbye-to-the-simple-monthly-calculator/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_10.csv:41",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 41,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
     },
     {
       "id": "clf:chunked_ccp_questions_10.csv:42",
@@ -3149,6 +3226,13 @@
       "file": "chunked_ccp_questions_11.csv",
       "question_number": 17,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_11.csv:18",
+      "status": "valid",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 18,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
     },
     {
       "id": "clf:chunked_ccp_questions_11.csv:19",
@@ -3460,6 +3544,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_12.csv:13",
+      "status": "valid",
+      "file": "chunked_ccp_questions_12.csv",
+      "question_number": 13,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
+    },
+    {
       "cert": "clf",
       "id": "clf:chunked_ccp_questions_12.csv:14",
       "status": "needs_edit",
@@ -3699,6 +3790,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Route 53 DNS, Amazon SQS queues, Amazon SNS notifications, or AWS KMS encryption keys. Source: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Welcome.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_12.csv:53",
+      "status": "valid",
+      "file": "chunked_ccp_questions_12.csv",
+      "question_number": 53,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_12.csv:54",
       "status": "valid",
       "file": "chunked_ccp_questions_12.csv",
@@ -3732,6 +3830,13 @@
       "file": "chunked_ccp_questions_12.csv",
       "question_number": 59,
       "notes": "The service name is AWS Direct Connect. Amazon Direct Connect Source: https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_12.csv:6",
+      "status": "valid",
+      "file": "chunked_ccp_questions_12.csv",
+      "question_number": 6,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
     },
     {
       "id": "clf:chunked_ccp_questions_12.csv:60",
@@ -3789,6 +3894,13 @@
       "file": "chunked_ccp_questions_13.csv",
       "question_number": 12,
       "notes": "Needs edit. The keyed answer says hosted workloads are automatically compliant. AWS compliance reports do not make a customer workload compliant. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_13.csv:13",
+      "status": "valid",
+      "file": "chunked_ccp_questions_13.csv",
+      "question_number": 13,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
     },
     {
       "id": "clf:chunked_ccp_questions_13.csv:14",
@@ -3957,6 +4069,13 @@
       "file": "chunked_ccp_questions_13.csv",
       "question_number": 44,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_13.csv:46",
+      "status": "valid",
+      "file": "chunked_ccp_questions_13.csv",
+      "question_number": 46,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
     },
     {
       "id": "clf:chunked_ccp_questions_13.csv:47",
@@ -4253,6 +4372,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_14.csv:4",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 4,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_14.csv:40",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_14.csv",
@@ -4272,6 +4398,13 @@
       "file": "chunked_ccp_questions_14.csv",
       "question_number": 44,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_14.csv:45",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 45,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
     },
     {
       "id": "clf:chunked_ccp_questions_14.csv:46",
@@ -4321,6 +4454,13 @@
       "file": "chunked_ccp_questions_14.csv",
       "question_number": 53,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_14.csv:55",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 55,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
     },
     {
       "id": "clf:chunked_ccp_questions_14.csv:56",
@@ -4489,6 +4629,13 @@
       "file": "chunked_ccp_questions_15.csv",
       "question_number": 33,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:37",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 37,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
     },
     {
       "id": "clf:chunked_ccp_questions_15.csv:39",
@@ -5030,6 +5177,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current IAM: users, groups, roles, policies, least privilege, and temporary credentials for applications. Source: https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_17.csv:26",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 26,
+      "notes": "Needs edit. The stem says on-demand of AWS security. AWS Artifact is still the source of on-demand security and compliance documentation. Source: https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_17.csv:29",
       "status": "valid",
       "file": "chunked_ccp_questions_17.csv",
@@ -5176,6 +5330,13 @@
       "file": "chunked_ccp_questions_17.csv",
       "question_number": 51,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_17.csv:52",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 52,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
     },
     {
       "id": "clf:chunked_ccp_questions_17.csv:53",
@@ -5333,6 +5494,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_18.csv:26",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 26,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_18.csv:27",
       "status": "valid",
       "file": "chunked_ccp_questions_18.csv",
@@ -5345,6 +5513,13 @@
       "file": "chunked_ccp_questions_18.csv",
       "question_number": 28,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current CloudTrail API auditing or CloudWatch metrics and alarms. Sources: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html and https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_18.csv:29",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 29,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
     },
     {
       "id": "clf:chunked_ccp_questions_18.csv:30",
@@ -5395,6 +5570,13 @@
       "file": "chunked_ccp_questions_18.csv",
       "question_number": 40,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_18.csv:41",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 41,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
     },
     {
       "id": "clf:chunked_ccp_questions_18.csv:42",
@@ -5644,6 +5826,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon CloudFront: a global CDN that caches at edge locations and lowers latency. Source: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_19.csv:29",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 29,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_19.csv:3",
       "status": "valid",
       "file": "chunked_ccp_questions_19.csv",
@@ -5656,6 +5845,13 @@
       "file": "chunked_ccp_questions_19.csv",
       "question_number": 30,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current IAM: users, groups, roles, policies, least privilege, and temporary credentials for applications. Source: https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_19.csv:31",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 31,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
     },
     {
       "id": "clf:chunked_ccp_questions_19.csv:32",
@@ -5757,6 +5953,20 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_19.csv:49",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 49,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_19.csv:5",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 5,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_19.csv:50",
       "status": "valid",
       "file": "chunked_ccp_questions_19.csv",
@@ -5797,6 +6007,13 @@
       "file": "chunked_ccp_questions_19.csv",
       "question_number": 55,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: per-second On-Demand billing, Spot for interruptible work, Dedicated Hosts, Auto Scaling, and AWS securing the hypervisor. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_19.csv:56",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 56,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
     },
     {
       "id": "clf:chunked_ccp_questions_19.csv:57",
