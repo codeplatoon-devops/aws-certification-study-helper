@@ -10,10 +10,10 @@
   "validator": null,
   "notes": "items lists reviewed CLF rows. valid rows passed a shared-responsibility spot-check against the AWS Shared Responsibility Model. counts are the live app table.",
   "counts": {
-    "valid": 565,
-    "needs_edit": 105,
+    "valid": 598,
+    "needs_edit": 107,
     "retire": 42,
-    "pending_review": 430
+    "pending_review": 395
   },
   "items": [
     {
@@ -38,6 +38,20 @@
       "notes": "Full shutdown. AWS OpsWorks Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_01.csv:13",
+      "status": "valid",
+      "file": "chunked_ccp_questions_01.csv",
+      "question_number": 13,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_01.csv:14",
+      "status": "valid",
+      "file": "chunked_ccp_questions_01.csv",
+      "question_number": 14,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_01.csv:16",
       "status": "valid",
       "file": "chunked_ccp_questions_01.csv",
@@ -57,6 +71,13 @@
       "file": "chunked_ccp_questions_01.csv",
       "question_number": 18,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EBS, Amazon EFS, or Amazon DynamoDB. Sources: https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_01.csv:19",
+      "status": "valid",
+      "file": "chunked_ccp_questions_01.csv",
+      "question_number": 19,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_01.csv:20",
@@ -575,6 +596,13 @@
       "file": "chunked_ccp_questions_03.csv",
       "question_number": 13,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_03.csv:14",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 14,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_03.csv:15",
@@ -1125,6 +1153,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_05.csv:15",
+      "status": "valid",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 15,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_05.csv:16",
       "status": "valid",
       "file": "chunked_ccp_questions_05.csv",
@@ -1207,6 +1242,13 @@
       "file": "chunked_ccp_questions_05.csv",
       "question_number": 35,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_05.csv:38",
+      "status": "valid",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 38,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_05.csv:4",
@@ -1650,6 +1692,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current IAM: users, groups, roles, policies, least privilege, and temporary credentials for applications. Source: https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_07.csv:25",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 25,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_07.csv:27",
       "status": "valid",
       "file": "chunked_ccp_questions_07.csv",
@@ -1795,6 +1844,20 @@
       "file": "chunked_ccp_questions_07.csv",
       "question_number": 53,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_07.csv:54",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 54,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_07.csv:55",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 55,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_07.csv:56",
@@ -2071,6 +2134,13 @@
       "notes": "AWS no longer sells Scheduled Instances. Scheduled Reserved Instances Source: https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_PurchaseScheduledInstances.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_08.csv:5",
+      "status": "valid",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 5,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_08.csv:52",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_08.csv",
@@ -2344,6 +2414,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_09.csv:52",
+      "status": "valid",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 52,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_09.csv:54",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_09.csv",
@@ -2499,6 +2576,20 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon CloudFront: a global CDN that caches at edge locations and lowers latency. Source: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_10.csv:33",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 33,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_10.csv:34",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 34,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_10.csv:37",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_10.csv",
@@ -2546,6 +2637,13 @@
       "file": "chunked_ccp_questions_10.csv",
       "question_number": 48,
       "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_10.csv:49",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 49,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_10.csv:50",
@@ -2752,6 +2850,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EBS, Amazon EFS, or Amazon DynamoDB. Sources: https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_11.csv:33",
+      "status": "valid",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 33,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_11.csv:34",
       "status": "valid",
       "file": "chunked_ccp_questions_11.csv",
@@ -2886,6 +2991,13 @@
       "notes": "Renamed to the Amazon S3 Glacier storage classes. Amazon Glacier Source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_11.csv:59",
+      "status": "valid",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 59,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_11.csv:6",
       "status": "valid",
       "file": "chunked_ccp_questions_11.csv",
@@ -2933,6 +3045,13 @@
       "file": "chunked_ccp_questions_12.csv",
       "question_number": 10,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_12.csv:11",
+      "status": "valid",
+      "file": "chunked_ccp_questions_12.csv",
+      "question_number": 11,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_12.csv:12",
@@ -3041,6 +3160,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_12.csv:33",
+      "status": "valid",
+      "file": "chunked_ccp_questions_12.csv",
+      "question_number": 33,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_12.csv:34",
       "status": "valid",
       "file": "chunked_ccp_questions_12.csv",
@@ -3081,6 +3207,13 @@
       "file": "chunked_ccp_questions_12.csv",
       "question_number": 42,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current IAM: users, groups, roles, policies, least privilege, and temporary credentials for applications. Source: https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_12.csv:43",
+      "status": "valid",
+      "file": "chunked_ccp_questions_12.csv",
+      "question_number": 43,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_12.csv:47",
@@ -3280,6 +3413,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_13.csv:27",
+      "status": "valid",
+      "file": "chunked_ccp_questions_13.csv",
+      "question_number": 27,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_13.csv:29",
       "status": "valid",
       "file": "chunked_ccp_questions_13.csv",
@@ -3315,6 +3455,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_13.csv:34",
+      "status": "valid",
+      "file": "chunked_ccp_questions_13.csv",
+      "question_number": 34,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_13.csv:35",
       "status": "valid",
       "file": "chunked_ccp_questions_13.csv",
@@ -3348,6 +3495,13 @@
       "file": "chunked_ccp_questions_13.csv",
       "question_number": 39,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current IAM: users, groups, roles, policies, least privilege, and temporary credentials for applications. Source: https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_13.csv:4",
+      "status": "valid",
+      "file": "chunked_ccp_questions_13.csv",
+      "question_number": 4,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_13.csv:44",
@@ -3453,6 +3607,13 @@
       "file": "chunked_ccp_questions_13.csv",
       "question_number": 8,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current IAM: users, groups, roles, policies, least privilege, and temporary credentials for applications. Source: https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_13.csv:9",
+      "status": "valid",
+      "file": "chunked_ccp_questions_13.csv",
+      "question_number": 9,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_14.csv:1",
@@ -3665,6 +3826,13 @@
       "notes": "Full shutdown. Amazon Pinpoint Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_14.csv:49",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 49,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_14.csv:5",
       "status": "retire",
       "file": "chunked_ccp_questions_14.csv",
@@ -3712,6 +3880,13 @@
       "file": "chunked_ccp_questions_14.csv",
       "question_number": 60,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_14.csv:9",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 9,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_15.csv:1",
@@ -3768,6 +3943,13 @@
       "file": "chunked_ccp_questions_15.csv",
       "question_number": 21,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon S3: object storage, storage classes, versioning, and static website hosting. Source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:22",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 22,
+      "notes": "Needs edit. Trading capital expense for variable expense is one of the six advantages, and the keyed set leaves that advantage unmarked. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_15.csv:27",
@@ -4092,6 +4274,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current IAM: users, groups, roles, policies, least privilege, and temporary credentials for applications. Source: https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_16.csv:40",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 40,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_16.csv:41",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_16.csv",
@@ -4169,6 +4358,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_16.csv:58",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 58,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_16.csv:6",
       "status": "valid",
       "file": "chunked_ccp_questions_16.csv",
@@ -4209,6 +4405,20 @@
       "file": "chunked_ccp_questions_17.csv",
       "question_number": 10,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon RDS or Amazon Aurora: managed relational databases, Multi-AZ failover, read replicas, and AWS-managed operating system patching. Source: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_17.csv:11",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 11,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_17.csv:12",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 12,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_17.csv:13",
@@ -4258,6 +4468,13 @@
       "file": "chunked_ccp_questions_17.csv",
       "question_number": 2,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon CloudFront: a global CDN that caches at edge locations and lowers latency. Source: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_17.csv:20",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 20,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_17.csv:22",
@@ -4457,6 +4674,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current CloudTrail API auditing or CloudWatch metrics and alarms. Sources: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html and https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_17.csv:58",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 58,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_17.csv:6",
       "status": "valid",
       "file": "chunked_ccp_questions_17.csv",
@@ -4632,6 +4856,13 @@
       "file": "chunked_ccp_questions_18.csv",
       "question_number": 44,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_18.csv:45",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 45,
+      "notes": "Needs edit. Scaling up and down with demand is elasticity. The keyed answer says scalability, and elasticity is listed as a wrong choice. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "cert": "clf",
@@ -4985,6 +5216,20 @@
       "file": "chunked_ccp_questions_19.csv",
       "question_number": 58,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current IAM: users, groups, roles, policies, least privilege, and temporary credentials for applications. Source: https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_19.csv:59",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 59,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_19.csv:6",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 6,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_19.csv:60",
