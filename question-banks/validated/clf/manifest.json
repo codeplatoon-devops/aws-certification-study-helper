@@ -10,10 +10,10 @@
   "validator": null,
   "notes": "items lists reviewed CLF rows. valid rows passed a shared-responsibility spot-check against the AWS Shared Responsibility Model. counts are the live app table.",
   "counts": {
-    "valid": 815,
-    "needs_edit": 127,
+    "valid": 828,
+    "needs_edit": 131,
     "retire": 45,
-    "pending_review": 155
+    "pending_review": 138
   },
   "items": [
     {
@@ -3415,11 +3415,32 @@
       "notes": "Full shutdown. Amazon Mechanical Turk Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_09.csv:14",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 14,
+      "notes": "Needs edit. The keyed name is Amazon AutoScaling. The service names are Amazon EC2 Auto Scaling and AWS Auto Scaling."
+    },
+    {
       "id": "clf:chunked_ccp_questions_09.csv:15",
       "status": "valid",
       "file": "chunked_ccp_questions_09.csv",
       "question_number": 15,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon RDS or Amazon Aurora: managed relational databases, Multi-AZ failover, read replicas, and AWS-managed operating system patching. Source: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_09.csv:16",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 16,
+      "notes": "Needs edit. The keyed answer stops in the middle of the sentence about components functioning when other components fail. The idea is loose coupling."
+    },
+    {
+      "id": "clf:chunked_ccp_questions_09.csv:17",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 17,
+      "notes": "Needs edit. APN Consulting Partners and APN Technology Partners were replaced by the Services and Software partner paths. Source: https://aws.amazon.com/partners/"
     },
     {
       "id": "clf:chunked_ccp_questions_09.csv:18",
@@ -3436,11 +3457,39 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_09.csv:2",
+      "status": "valid",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 2,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for cost allocation, Auto Scaling, physical security, or loose coupling. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_09.csv:20",
       "status": "valid",
       "file": "chunked_ccp_questions_09.csv",
       "question_number": 20,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_09.csv:21",
+      "status": "valid",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 21,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for cost allocation, Auto Scaling, physical security, or loose coupling. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_09.csv:22",
+      "status": "valid",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 22,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for cost allocation, Auto Scaling, physical security, or loose coupling. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_09.csv:23",
+      "status": "valid",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 23,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for cost allocation, Auto Scaling, physical security, or loose coupling. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_09.csv:24",
@@ -3450,11 +3499,25 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon VPC: isolated networks, subnets, security groups, network ACLs, flow logs, and internet gateways. Source: https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_09.csv:25",
+      "status": "valid",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 25,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for cost allocation, Auto Scaling, physical security, or loose coupling. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_09.csv:26",
       "status": "valid",
       "file": "chunked_ccp_questions_09.csv",
       "question_number": 26,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_09.csv:27",
+      "status": "valid",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 27,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for cost allocation, Auto Scaling, physical security, or loose coupling. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_09.csv:28",
@@ -3490,6 +3553,13 @@
       "file": "chunked_ccp_questions_09.csv",
       "question_number": 31,
       "notes": "Renamed to the Amazon S3 Glacier storage classes. Amazon Glacier Source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_09.csv:32",
+      "status": "valid",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 32,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for cost allocation, Auto Scaling, physical security, or loose coupling. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_09.csv:33",
@@ -3548,6 +3618,20 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: On-Demand and Spot use, Dedicated Hosts, instance store, AMIs, and customer patching of the guest operating system. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_09.csv:40",
+      "status": "valid",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 40,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for cost allocation, Auto Scaling, physical security, or loose coupling. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_09.csv:41",
+      "status": "valid",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 41,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for cost allocation, Auto Scaling, physical security, or loose coupling. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_09.csv:42",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_09.csv",
@@ -3604,6 +3688,20 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon RDS or Amazon Aurora: managed relational databases, Multi-AZ failover, read replicas, and AWS-managed operating system patching. Source: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_09.csv:5",
+      "status": "valid",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 5,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for cost allocation, Auto Scaling, physical security, or loose coupling. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_09.csv:50",
+      "status": "valid",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 50,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for cost allocation, Auto Scaling, physical security, or loose coupling. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_09.csv:51",
       "status": "valid",
       "file": "chunked_ccp_questions_09.csv",
@@ -3616,6 +3714,13 @@
       "file": "chunked_ccp_questions_09.csv",
       "question_number": 52,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_09.csv:53",
+      "status": "valid",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 53,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for cost allocation, Auto Scaling, physical security, or loose coupling. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_09.csv:54",
@@ -3653,6 +3758,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_09.csv:59",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 59,
+      "notes": "Needs edit. The keyed answer is the AWS TCO Calculator. AWS cost estimates now use the Pricing Calculator. Source: https://calculator.aws/"
+    },
+    {
       "id": "clf:chunked_ccp_questions_09.csv:6",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_09.csv",
@@ -3673,6 +3785,13 @@
       "file": "chunked_ccp_questions_09.csv",
       "question_number": 7,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_09.csv:8",
+      "status": "valid",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 8,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for cost allocation, Auto Scaling, physical security, or loose coupling. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_09.csv:9",
