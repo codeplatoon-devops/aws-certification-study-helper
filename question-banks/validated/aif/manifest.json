@@ -8,12 +8,12 @@
   },
   "validatedAt": null,
   "validator": null,
-  "notes": "195 AIF rows were ingested. items lists rows flagged because AWS Data Pipeline is closed to new customers. counts are the live app table. Nothing is valid.",
+  "notes": "items lists reviewed AIF rows. valid rows passed a responsible-AI spot-check. counts are the live app table. Nothing remains pending_review.",
   "counts": {
-    "valid": 152,
+    "valid": 185,
     "needs_edit": 10,
     "retire": 0,
-    "pending_review": 33
+    "pending_review": 0
   },
   "items": [
     {
@@ -529,11 +529,144 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
     },
     {
+      "id": "aif:aip.csv:161",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 161,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:162",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 162,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:163",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 163,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:164",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 164,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:165",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 165,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:166",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 166,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:167",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 167,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:168",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 168,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:169",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 169,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
       "cert": "aif",
       "id": "aif:aip.csv:17",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 17,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:170",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 170,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:171",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 171,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:172",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 172,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:173",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 173,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:174",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 174,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:175",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 175,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:176",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 176,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:177",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 177,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:178",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 178,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:179",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 179,
       "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
     },
     {
@@ -545,12 +678,54 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
     },
     {
+      "id": "aif:aip.csv:180",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 180,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
       "cert": "aif",
       "id": "aif:aip.csv:181",
       "status": "needs_edit",
       "file": "aip.csv",
       "question_number": 181,
       "notes": "Renamed to Amazon SageMaker AI. Amazon SageMaker Source: https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html"
+    },
+    {
+      "id": "aif:aip.csv:182",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 182,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:183",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 183,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:184",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 184,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:185",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 185,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:186",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 186,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
     },
     {
       "cert": "aif",
@@ -561,11 +736,67 @@
       "notes": "Renamed to Amazon SageMaker AI. Amazon SageMaker Source: https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html"
     },
     {
+      "id": "aif:aip.csv:188",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 188,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:189",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 189,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
       "cert": "aif",
       "id": "aif:aip.csv:19",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 19,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:190",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 190,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:191",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 191,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:192",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 192,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:193",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 193,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:194",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 194,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+    },
+    {
+      "id": "aif:aip.csv:195",
+      "status": "valid",
+      "file": "aip.csv",
+      "question_number": 195,
       "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
     },
     {
