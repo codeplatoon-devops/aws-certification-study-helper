@@ -10,10 +10,10 @@
   "validator": null,
   "notes": "items lists reviewed CLF rows. valid rows passed a shared-responsibility spot-check against the AWS Shared Responsibility Model. counts are the live app table.",
   "counts": {
-    "valid": 907,
-    "needs_edit": 137,
+    "valid": 920,
+    "needs_edit": 140,
     "retire": 45,
-    "pending_review": 53
+    "pending_review": 37
   },
   "items": [
     {
@@ -6325,11 +6325,25 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon VPC: isolated networks, subnets, security groups, network ACLs, flow logs, and internet gateways. Source: https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_16.csv:1",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 1,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for variable cost, loose coupling, abuse reporting, or hybrid connectivity. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_16.csv:10",
       "status": "valid",
       "file": "chunked_ccp_questions_16.csv",
       "question_number": 10,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_16.csv:11",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 11,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for variable cost, loose coupling, abuse reporting, or hybrid connectivity. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_16.csv:12",
@@ -6351,6 +6365,20 @@
       "file": "chunked_ccp_questions_16.csv",
       "question_number": 14,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon VPC: isolated networks, subnets, security groups, network ACLs, flow logs, and internet gateways. Source: https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_16.csv:15",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 15,
+      "notes": "Needs edit. AWS Budgets alerts you and can run optional actions. It does not by itself set a hard resource limit that prevents all overspending. Source: https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_16.csv:16",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 16,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for variable cost, loose coupling, abuse reporting, or hybrid connectivity. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_16.csv:17",
@@ -6381,11 +6409,25 @@
       "notes": "Full shutdown. AWS Server Migration Service Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_16.csv:20",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 20,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for variable cost, loose coupling, abuse reporting, or hybrid connectivity. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_16.csv:21",
       "status": "valid",
       "file": "chunked_ccp_questions_16.csv",
       "question_number": 21,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_16.csv:22",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 22,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for variable cost, loose coupling, abuse reporting, or hybrid connectivity. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_16.csv:23",
@@ -6409,6 +6451,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon VPC: isolated networks, subnets, security groups, network ACLs, flow logs, and internet gateways. Source: https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_16.csv:26",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 26,
+      "notes": "Needs edit. The keyed name is Amazon AutoScaling. The service names are Amazon EC2 Auto Scaling and AWS Auto Scaling."
+    },
+    {
       "id": "clf:chunked_ccp_questions_16.csv:27",
       "status": "valid",
       "file": "chunked_ccp_questions_16.csv",
@@ -6430,6 +6479,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_16.csv:3",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 3,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for variable cost, loose coupling, abuse reporting, or hybrid connectivity. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_16.csv:30",
       "status": "valid",
       "file": "chunked_ccp_questions_16.csv",
@@ -6444,6 +6500,27 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Route 53 DNS, Amazon SQS queues, Amazon SNS notifications, or AWS KMS encryption keys. Source: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Welcome.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_16.csv:32",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 32,
+      "notes": "Needs edit. The keyed answer is the AWS TCO Calculator. AWS cost estimates now use the Pricing Calculator. Source: https://calculator.aws/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_16.csv:33",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 33,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for variable cost, loose coupling, abuse reporting, or hybrid connectivity. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_16.csv:34",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 34,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for variable cost, loose coupling, abuse reporting, or hybrid connectivity. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_16.csv:35",
       "status": "valid",
       "file": "chunked_ccp_questions_16.csv",
@@ -6456,6 +6533,13 @@
       "file": "chunked_ccp_questions_16.csv",
       "question_number": 36,
       "notes": "Full shutdown. Amazon Lumberyard Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_16.csv:37",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 37,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for variable cost, loose coupling, abuse reporting, or hybrid connectivity. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_16.csv:38",
@@ -6507,6 +6591,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current GuardDuty, Macie, Database Migration Service, Storage Gateway, Lightsail, or Application Discovery Service. Source: https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_16.csv:44",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 44,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for variable cost, loose coupling, abuse reporting, or hybrid connectivity. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_16.csv:45",
       "status": "valid",
       "file": "chunked_ccp_questions_16.csv",
@@ -6542,11 +6633,25 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current IAM: users, groups, roles, policies, least privilege, and temporary credentials for applications. Source: https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_16.csv:5",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 5,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for variable cost, loose coupling, abuse reporting, or hybrid connectivity. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_16.csv:50",
       "status": "valid",
       "file": "chunked_ccp_questions_16.csv",
       "question_number": 50,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon VPC: isolated networks, subnets, security groups, network ACLs, flow logs, and internet gateways. Source: https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_16.csv:51",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 51,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for variable cost, loose coupling, abuse reporting, or hybrid connectivity. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_16.csv:52",
@@ -6561,6 +6666,13 @@
       "file": "chunked_ccp_questions_16.csv",
       "question_number": 53,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current CloudTrail API auditing or CloudWatch metrics and alarms. Sources: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html and https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_16.csv:54",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 54,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for variable cost, loose coupling, abuse reporting, or hybrid connectivity. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_16.csv:55",
