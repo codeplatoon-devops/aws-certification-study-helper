@@ -1,5 +1,11 @@
 # AWS resource validation
 
+## Decisions
+
+Do not ask permission before an action. Choose the option that best fits these project rules and is easiest to undo. Before continuing, record that choice as a reversible checkpoint: a normal git commit on the current branch whose message names the decision. That commit does not need a separate ask. Do not push, force-push, or rewrite history to make the checkpoint.
+
+Stop when the action cannot be undone. Say what you would do and wait. That includes deleting cloud resources, expanding IAM, rotating or printing secrets, and deploying outside account `388691194728`.
+
 Before creating, changing, or calling an AWS resource installed, load the matching agent skill and check the live resource in account `388691194728` (profile `codeplatoon`, region `us-east-1`). A process exit code of 0 is not success when the log shows `CREATE_FAILED` or `ROLLBACK_COMPLETE`.
 
 The Powertools coding-agent skill is installed at `~/.agents/skills/building-lambda-functions-with-powertools-python`. Its `references/` files are the source for each Python Lambda utility. Reinstall when that library changes:
