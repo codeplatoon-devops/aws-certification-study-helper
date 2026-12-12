@@ -149,6 +149,9 @@ test('retired products are retired and renamed calculators need edit', () => {
   assert.equal(strongestLifecycleStatus(health), 'needs_edit')
   assert.match(lifecycleNote(health), /AWS Health/)
   assert.equal(productLifecycleFlags('AWS Health Dashboard shows events.').length, 0)
+  const events = productLifecycleFlags('AWS CloudWatch Events routes findings.')
+  assert.equal(strongestLifecycleStatus(events), 'needs_edit')
+  assert.match(lifecycleNote(events), /EventBridge/)
 })
 
 test('only valid manifest items are drawable', () => {

@@ -141,6 +141,13 @@ const LIFECYCLE: Array<LifecycleFlag & { phrase: string; unless?: string }> = [
     reason: 'Renamed to AWS Health.',
     source: 'https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html',
   },
+  {
+    phrase: 'CloudWatch Events',
+    service: 'Amazon CloudWatch Events',
+    status: 'needs_edit',
+    reason: 'Renamed to Amazon EventBridge.',
+    source: 'https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html',
+  },
 ]
 
 export function productLifecycleFlags(text: string): LifecycleFlag[] {
