@@ -2,6 +2,10 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
+/* Fluent 2 ships light and dark in one file. `.e-dark-mode` selects the dark tokens. */
+@import "@syncfusion/ej2-fluent2-theme/styles/grid/index.css";
+@import "@syncfusion/ej2-fluent2-theme/styles/chat-ui/index.css";
+@import "@syncfusion/ej2-fluent2-theme/styles/tooltip/index.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -115,6 +119,11 @@
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.556 0 0);
+}
+
+/* Block the composer while a reply is in flight. Chat UI clears it before messageSend. */
+.tutor-chat-locked .e-footer {
+  pointer-events: none;
 }
 
 @layer base {

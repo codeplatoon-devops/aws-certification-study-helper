@@ -1,5 +1,13 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import {
+  ChatUIComponent,
+  MessageDirective,
+  MessagesDirective,
+  type MessageModel,
+  type MessageSendEventArgs,
+  type UserModel,
+} from '@syncfusion/ej2-react-interactive-chat'
 import { useStudentProfile } from '@/auth/StudentProfileProvider'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -8,11 +16,9 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { Label } from '@/components/ui/label'
 import { dataClient } from '@/lib/amplifyData'
 import { listAttempts } from '@/lib/attempts'
 import { listStudyMaterials } from '@/lib/listAll'
@@ -27,6 +33,13 @@ import {
   type TutorCitation,
 } from '@/lib/tutorSources'
 import { runTutorTools } from '@/lib/tutorTools'
+import {
+  decideTutorSend,
+  formatMessageStamp,
+  lockChatComposer,
+  restoreChatDraft,
+  transcriptStillOpen,
+} from '@/lib/tutorSendGate'
 import type { Schema } from '../../amplify/data/resource'
 
 type Material = Schema['Material']['type']
@@ -133,6 +146,12 @@ function CitationList({ citations }: { citations: TutorCitation[] }) {
   )
 }
 
+const TUTOR_USER: UserModel = { id: 'tutor', user: 'Tutor' }
+
+function messageKey(message: ChatMessage, index: number) {
+  return `${message.at}-${index}`
+}
+
 export function TutorPage() {
   const [searchParams] = useSearchParams()
   const { profile, checkIns, preferredName } = useStudentProfile()
@@ -140,7 +159,6 @@ export function TutorPage() {
   const [threads, setThreads] = useState<TutorThread[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
   const [messages, setMessages] = useState<ChatMessage[]>([])
-  const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [contextLoading, setContextLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -154,10 +172,27 @@ export function TutorPage() {
   const explainStarted = useRef(false)
   const profileRef = useRef(profile)
   const checkInsRef = useRef(checkIns)
+  const messagesRef = useRef(messages)
+  const activeIdRef = useRef(activeId)
+  const busyRef = useRef(busy)
+  const contextLoadingRef = useRef(true)
+  const viewRef = useRef(0)
+  const busyTokenRef = useRef(0)
+  const chatRef = useRef<ChatUIComponent | null>(null)
+  const sendRef = useRef<
+    (
+      text: string,
+      prior: ChatMessage[],
+      threadId: string | null,
+      view: number,
+    ) => Promise<void>
+  >(async () => {})
 
   materialsRef.current = materials
   profileRef.current = profile
   checkInsRef.current = checkIns
+  messagesRef.current = messages
+  activeIdRef.current = activeId
 
   async function loadThreads() {
     const { data, errors } = await dataClient.models.TutorThread.list({
@@ -171,123 +206,168 @@ export function TutorPage() {
     return sorted
   }
 
+  const releaseOpenConversation = useCallback(() => {
+    viewRef.current += 1
+    busyTokenRef.current += 1
+    busyRef.current = false
+    setBusy(false)
+  }, [])
+
+  const beginBusy = useCallback(() => {
+    const token = busyTokenRef.current + 1
+    busyTokenRef.current = token
+    busyRef.current = true
+    setBusy(true)
+    return token
+  }, [])
+
+  const endBusy = useCallback((token: number) => {
+    if (busyTokenRef.current !== token) return
+    busyRef.current = false
+    setBusy(false)
+  }, [])
+
   async function sendMessage(
     text: string,
     prior: ChatMessage[],
     threadId: string | null,
+    view: number,
   ) {
-    let recentAttempts: Awaited<ReturnType<typeof listAttempts>> = []
-    try {
-      recentAttempts = await listAttempts(5)
-    } catch {
-      recentAttempts = []
+    const stillOpen = () => transcriptStillOpen(view, viewRef.current)
+    const userMessage: ChatMessage = {
+      role: 'user',
+      content: text,
+      at: new Date().toISOString(),
+    }
+    const pending: ChatMessage[] = [...prior, userMessage]
+    if (stillOpen()) {
+      setMessages(pending)
+      setError(null)
     }
 
-    const tools = await runTutorTools({
-      message: text,
-      materials: materialsRef.current,
-      profile: profileRef.current,
-      checkIns: checkInsRef.current,
-      recentAttempts,
-    })
+    let persisted = false
+    try {
+      let recentAttempts: Awaited<ReturnType<typeof listAttempts>> = []
+      try {
+        recentAttempts = await listAttempts(5)
+      } catch {
+        recentAttempts = []
+      }
 
-    setUsedSample(tools.usedSample)
-    setRetrievalMode(tools.retrieval)
-    setLastTools(tools.toolsUsed)
-
-    const nextMessages: ChatMessage[] = [
-      ...prior,
-      { role: 'user', content: text, at: new Date().toISOString() },
-    ]
-    setMessages(nextMessages)
-    setInput('')
-
-    const { data, errors } = await dataClient.mutations.tutorChat({
-      message: text,
-      context: tools.context,
-      historyJson: JSON.stringify(
-        nextMessages.slice(0, -1).map((m) => ({
-          role: m.role,
-          content: m.content,
-        })),
-      ),
-      ...(tools.studentContext
-        ? { studentContext: tools.studentContext }
-        : {}),
-      sourcesJson: sourcesCatalogJson(tools.sources),
-    })
-    if (errors?.length) throw new Error(errors.map((e) => e.message).join('; '))
-
-    const payload =
-      typeof data === 'string'
-        ? (JSON.parse(data) as {
-            reply?: string
-            followUps?: string[]
-            citations?: unknown
-          })
-        : ((data ?? {}) as {
-            reply?: string
-            followUps?: string[]
-            citations?: unknown
-          })
-
-    const reply = String(payload.reply ?? '').trim()
-    if (!reply) throw new Error('Empty tutor reply')
-
-    const citations = resolveCitations(payload.citations, tools.sources)
-
-    const withAssistant: ChatMessage[] = [
-      ...nextMessages,
-      {
-        role: 'assistant',
-        content: reply,
-        at: new Date().toISOString(),
-        citations,
-        toolsUsed: tools.toolsUsed,
-      },
-    ]
-    setMessages(withAssistant)
-    setFollowUps(
-      Array.isArray(payload.followUps)
-        ? payload.followUps.map(String).filter(Boolean)
-        : [],
-    )
-
-    const title =
-      text.length > 48 ? `${text.slice(0, 45)}…` : text || 'Tutor chat'
-    const messagesJson = JSON.stringify(withAssistant)
-    const updatedAt = new Date().toISOString()
-
-    if (threadId) {
-      const { errors: upErr } = await dataClient.models.TutorThread.update({
-        id: threadId,
-        messagesJson,
-        usedSampleContext: tools.usedSample,
-        updatedAt,
+      const tools = await runTutorTools({
+        message: text,
+        materials: materialsRef.current,
+        profile: profileRef.current,
+        checkIns: checkInsRef.current,
+        recentAttempts,
       })
-      if (upErr?.length) throw new Error(upErr.map((e) => e.message).join('; '))
-    } else {
-      const { data: created, errors: createErr } =
-        await dataClient.models.TutorThread.create({
-          title,
+
+      const { data, errors } = await dataClient.mutations.tutorChat({
+        message: text,
+        context: tools.context,
+        historyJson: JSON.stringify(
+          prior.map((m) => ({
+            role: m.role,
+            content: m.content,
+          })),
+        ),
+        ...(tools.studentContext
+          ? { studentContext: tools.studentContext }
+          : {}),
+        sourcesJson: sourcesCatalogJson(tools.sources),
+      })
+      if (errors?.length) throw new Error(errors.map((e) => e.message).join('; '))
+
+      const payload =
+        typeof data === 'string'
+          ? (JSON.parse(data) as {
+              reply?: string
+              followUps?: string[]
+              citations?: unknown
+            })
+          : ((data ?? {}) as {
+              reply?: string
+              followUps?: string[]
+              citations?: unknown
+            })
+
+      const reply = String(payload.reply ?? '').trim()
+      if (!reply) throw new Error('Empty tutor reply')
+
+      const citations = resolveCitations(payload.citations, tools.sources)
+      const withAssistant: ChatMessage[] = [
+        ...pending,
+        {
+          role: 'assistant',
+          content: reply,
+          at: new Date().toISOString(),
+          citations,
+          toolsUsed: tools.toolsUsed,
+        },
+      ]
+      const title =
+        text.length > 48 ? `${text.slice(0, 45)}…` : text || 'Tutor chat'
+      const messagesJson = JSON.stringify(withAssistant)
+      const updatedAt = new Date().toISOString()
+      let createdId: string | null = null
+
+      if (threadId) {
+        const { errors: upErr } = await dataClient.models.TutorThread.update({
+          id: threadId,
           messagesJson,
           usedSampleContext: tools.usedSample,
           updatedAt,
         })
-      if (createErr?.length) {
-        throw new Error(createErr.map((e) => e.message).join('; '))
+        if (upErr?.length) throw new Error(upErr.map((e) => e.message).join('; '))
+      } else {
+        const { data: created, errors: createErr } =
+          await dataClient.models.TutorThread.create({
+            title,
+            messagesJson,
+            usedSampleContext: tools.usedSample,
+            updatedAt,
+          })
+        if (createErr?.length) {
+          throw new Error(createErr.map((e) => e.message).join('; '))
+        }
+        createdId = created?.id ?? null
       }
-      setActiveId(created?.id ?? null)
+      persisted = true
+
+      if (stillOpen()) {
+        setMessages(withAssistant)
+        setUsedSample(tools.usedSample)
+        setRetrievalMode(tools.retrieval)
+        setLastTools(tools.toolsUsed)
+        setFollowUps(
+          Array.isArray(payload.followUps)
+            ? payload.followUps.map(String).filter(Boolean)
+            : [],
+        )
+        if (!threadId) setActiveId(createdId)
+      }
+      track('tutor_message_sent', {
+        messageLength: text.length,
+        citationCount: citations.length,
+        toolCount: tools.toolsUsed.length,
+      })
+    } catch (err) {
+      if (!persisted && stillOpen()) {
+        setMessages(prior)
+        restoreChatDraft(chatRef.current?.element, text)
+      }
+      throw err
     }
-    track('tutor_message_sent', {
-      messageLength: text.length,
-      citationCount: citations.length,
-      toolCount: tools.toolsUsed.length,
-    })
-    await loadThreads()
+
+    try {
+      await loadThreads()
+    } catch {
+      // The reply is already saved. A stale sidebar is recoverable.
+    }
   }
 
   useEffect(() => {
+    contextLoadingRef.current = true
     void (async () => {
       setContextLoading(true)
       try {
@@ -297,6 +377,7 @@ export function TutorPage() {
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to load tutor')
       } finally {
+        contextLoadingRef.current = false
         setContextLoading(false)
       }
     })()
@@ -309,19 +390,22 @@ export function TutorPage() {
     if (!seed) return
     explainStarted.current = true
     const prompt = formatExplainPrompt(seed)
-    setBusy(true)
+    const token = beginBusy()
     setError(null)
+    viewRef.current += 1
+    const view = viewRef.current
     setActiveId(null)
     setMessages([])
     setFollowUps([])
-    void sendMessage(prompt, [], null)
+    void sendMessage(prompt, [], null, view)
       .catch((err) => {
         setError(err instanceof Error ? err.message : 'Tutor request failed')
       })
-      .finally(() => setBusy(false))
-  }, [contextLoading, searchParams])
+      .finally(() => endBusy(token))
+  }, [beginBusy, contextLoading, endBusy, searchParams])
 
   function openThread(thread: TutorThread) {
+    releaseOpenConversation()
     setActiveId(thread.id ?? null)
     setMessages(parseMessages(thread.messagesJson))
     setUsedSample(Boolean(thread.usedSampleContext))
@@ -331,6 +415,7 @@ export function TutorPage() {
   }
 
   function startNewThread() {
+    releaseOpenConversation()
     setActiveId(null)
     setMessages([])
     setFollowUps([])
@@ -338,20 +423,99 @@ export function TutorPage() {
     setError(null)
   }
 
-  async function onSend(event: FormEvent) {
-    event.preventDefault()
-    const text = input.trim()
-    if (!text) return
-    setBusy(true)
-    setError(null)
-    try {
-      await sendMessage(text, messages, activeId)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Tutor request failed')
-    } finally {
-      setBusy(false)
+  sendRef.current = sendMessage
+
+  const studentUser = useMemo<UserModel>(
+    () => ({
+      id: 'student',
+      user:
+        preferredName && preferredName !== 'there' ? preferredName : 'You',
+    }),
+    [preferredName],
+  )
+
+  const citationsById = useMemo(() => {
+    const map = new Map<string, TutorCitation[]>()
+    messages.forEach((message, index) => {
+      if (message.citations?.length) {
+        map.set(messageKey(message, index), message.citations)
+      }
+    })
+    return map
+  }, [messages])
+  const citationsRef = useRef(citationsById)
+  citationsRef.current = citationsById
+
+  const messageTemplate = useCallback((ctx: { message?: MessageModel }) => {
+    const message = ctx?.message
+    const citations = message?.id
+      ? citationsRef.current.get(message.id)
+      : undefined
+    const stamp = formatMessageStamp(message?.timeStamp)
+    return (
+      <div>
+        <div className="mb-1 flex items-baseline justify-between gap-3">
+          <span className="text-xs font-medium">
+            {message?.author?.user ?? 'Tutor'}
+          </span>
+          {stamp ? (
+            <time className="text-muted-foreground text-[10px]">
+              {stamp}
+            </time>
+          ) : null}
+        </div>
+        <p className="whitespace-pre-wrap text-sm">{message?.text}</p>
+        {citations?.length ? <CitationList citations={citations} /> : null}
+      </div>
+    )
+  }, [])
+
+  const messageToolbarSettings = useMemo(
+    () => ({
+      items: [
+        {
+          type: 'Button' as const,
+          iconCss: 'e-icons e-chat-copy',
+          tooltip: 'Copy',
+        },
+      ],
+      itemClicked: (args: { message?: MessageModel }) => {
+        const text = args.message?.text
+        if (!text) return
+        void navigator.clipboard.writeText(text).catch(() => {
+          setError("Couldn't copy that message.")
+        })
+      },
+    }),
+    [],
+  )
+
+  const onMessageSend = useCallback((args: MessageSendEventArgs) => {
+    args.cancel = true
+    const decision = decideTutorSend(
+      args.message?.text ?? '',
+      busyRef.current,
+      contextLoadingRef.current,
+    )
+    if (decision.action === 'ignore') return
+    if (decision.action === 'restore') {
+      restoreChatDraft(chatRef.current?.element, decision.text)
+      return
     }
-  }
+    const token = beginBusy()
+    setError(null)
+    const view = viewRef.current
+    void sendRef
+      .current(decision.text, messagesRef.current, activeIdRef.current, view)
+      .catch((err) => {
+        setError(err instanceof Error ? err.message : 'Tutor request failed')
+      })
+      .finally(() => endBusy(token))
+  }, [beginBusy, endBusy])
+
+  useEffect(() => {
+    lockChatComposer(chatRef.current?.element, busy || contextLoading)
+  }, [busy, contextLoading, messages])
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
@@ -363,9 +527,8 @@ export function TutorPage() {
             : ''}
         </h1>
         <p className="text-muted-foreground text-sm">
-          Grounded in your course materials, Cycle schedule, and private study
-          profile — with clickable source citations. Commercial texts (e.g.
-          Olson) stay gated.
+          Grounded in your study materials and private study profile, with
+          clickable source citations.
         </p>
       </div>
 
@@ -428,73 +591,52 @@ export function TutorPage() {
               ))}
             </div>
           </CardHeader>
-          <CardContent className="flex flex-1 flex-col gap-3 overflow-auto">
-            {messages.length === 0 ? (
-              <p className="text-muted-foreground text-sm">
-                Ask about airway, ECG, pharma, or anything in your chapters.
-                Replies cite course files, schedule, and approved supplements.
-              </p>
-            ) : (
-              messages.map((m, i) => (
-                <div
-                  key={`${m.at}-${i}`}
-                  className={`rounded-md border px-3 py-2 text-sm ${
-                    m.role === 'user' ? 'bg-muted/40 ml-6' : 'mr-6'
-                  }`}
-                >
-                  <p className="text-muted-foreground mb-1 text-[10px] uppercase">
-                    {m.role}
-                  </p>
-                  <p className="whitespace-pre-wrap">{m.content}</p>
-                  {m.role === 'assistant' && m.citations?.length ? (
-                    <CitationList citations={m.citations} />
-                  ) : null}
-                </div>
-              ))
-            )}
-            {followUps.length > 0 ? (
-              <div className="flex flex-wrap gap-2">
-                {followUps.map((q) => (
-                  <Button
-                    key={q}
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={busy}
-                    onClick={() => setInput(q)}
-                  >
-                    {q}
-                  </Button>
-                ))}
-              </div>
-            ) : null}
-          </CardContent>
-          <CardFooter>
-            <form className="flex w-full flex-col gap-2" onSubmit={onSend}>
-              <Label htmlFor="tutor-input" className="sr-only">
-                Message
-              </Label>
-              <textarea
-                id="tutor-input"
-                rows={3}
-                className="border-input bg-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-2"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="Explain junctional rhythms…"
-                disabled={busy}
-              />
-              <Button
-                type="submit"
-                disabled={busy || contextLoading || !input.trim()}
-              >
-                {contextLoading
-                  ? 'Loading context…'
+          <CardContent className={busy || contextLoading ? 'tutor-chat-locked pt-0' : 'pt-0'}>
+            <ChatUIComponent
+              ref={chatRef}
+              id="tutor-chat"
+              cssClass="tutor-chat"
+              user={studentUser}
+              height="520px"
+              width="100%"
+              showHeader={false}
+              showTimeStamp={false}
+              showTimeBreak
+              autoScrollToBottom
+              placeholder={
+                contextLoading
+                  ? 'Loading your materials…'
                   : busy
-                    ? 'Thinking…'
-                    : 'Send'}
-              </Button>
-            </form>
-          </CardFooter>
+                    ? 'Tutor is replying…'
+                    : 'Ask about a CLF or AIF topic…'
+              }
+              suggestions={busy ? [] : followUps}
+              typingUsers={busy ? [TUTOR_USER] : []}
+              messageSend={onMessageSend}
+              messageTemplate={messageTemplate}
+              emptyChatTemplate={() => (
+                <p className="text-muted-foreground px-4 py-6 text-sm">
+                  Ask about a CLF or AIF topic from your materials. Replies
+                  cite those files.
+                </p>
+              )}
+              messageToolbarSettings={messageToolbarSettings}
+            >
+              <MessagesDirective>
+                {messages.map((message, index) => (
+                  <MessageDirective
+                    key={messageKey(message, index)}
+                    id={messageKey(message, index)}
+                    text={message.content}
+                    author={
+                      message.role === 'user' ? studentUser : TUTOR_USER
+                    }
+                    timeStamp={new Date(message.at)}
+                  />
+                ))}
+              </MessagesDirective>
+            </ChatUIComponent>
+          </CardContent>
         </Card>
       </div>
     </div>

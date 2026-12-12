@@ -20,12 +20,12 @@ import {
   copyText,
   downloadText,
 } from '@/lib/exportAttempt'
+import { attemptDate } from '@/lib/attemptDate'
 import { track } from '@/lib/telemetry'
 
 type Row = {
   id: string
-  completedAt: string
-  dateLabel: string
+  completedAt: Date | null
   scope: string
   scorePercent: number
   questionCount: number
@@ -35,10 +35,7 @@ type Row = {
 function toRows(attempts: Attempt[]): Row[] {
   return attempts.map((a) => ({
     id: a.id!,
-    completedAt: a.completedAt ?? '',
-    dateLabel: a.completedAt
-      ? new Date(a.completedAt).toLocaleString()
-      : '—',
+    completedAt: attemptDate(a.completedAt),
     scope: a.scope,
     scorePercent: a.scorePercent,
     questionCount: a.questionCount,
@@ -140,7 +137,13 @@ export function HistoryPage() {
           height="420"
         >
           <ColumnsDirective>
-            <ColumnDirective field="dateLabel" headerText="Date" width="180" />
+            <ColumnDirective
+              field="completedAt"
+              headerText="Date"
+              width="190"
+              type="dateTime"
+              format={{ type: 'dateTime', format: 'MMM d, yyyy, h:mm a' }}
+            />
             <ColumnDirective field="scope" headerText="Scope" width="280" />
             <ColumnDirective
               field="scorePercent"

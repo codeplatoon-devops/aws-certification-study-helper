@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { ThemeToggle } from '@/components/ThemeToggle'
 import {
   Card,
   CardContent,
@@ -11,7 +12,10 @@ import {
 /** Public self-signup is off. Students enter through Identity Center. */
 export function SignUpPage() {
   return (
-    <div className="flex min-h-svh items-center justify-center p-6">
+    <div className="relative flex min-h-svh items-center justify-center p-6">
+      <div className="absolute top-4 right-4">
+        <ThemeToggle />
+      </div>
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle>Sign-up is closed</CardTitle>

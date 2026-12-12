@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/auth/AuthProvider'
 import { useStudentProfile } from '@/auth/StudentProfileProvider'
+import { ThemeToggle } from '@/components/ThemeToggle'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
 import {
@@ -214,6 +215,7 @@ export function SettingsPage() {
               <option value="large">Large</option>
               <option value="xl">Extra large / more spacing</option>
             </select>
+            <ThemeToggle labeled />
           </CardContent>
         </Card>
 
