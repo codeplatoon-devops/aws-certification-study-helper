@@ -10,10 +10,10 @@
   "validator": null,
   "notes": "items lists reviewed CLF rows. valid rows passed a shared-responsibility spot-check against the AWS Shared Responsibility Model. counts are the live app table.",
   "counts": {
-    "valid": 541,
-    "needs_edit": 103,
+    "valid": 565,
+    "needs_edit": 105,
     "retire": 42,
-    "pending_review": 456
+    "pending_review": 430
   },
   "items": [
     {
@@ -164,6 +164,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon RDS or Amazon Aurora: managed relational databases, Multi-AZ failover, read replicas, and AWS-managed operating system patching. Source: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_01.csv:42",
+      "status": "valid",
+      "file": "chunked_ccp_questions_01.csv",
+      "question_number": 42,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_01.csv:43",
       "status": "valid",
       "file": "chunked_ccp_questions_01.csv",
@@ -290,6 +297,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_02.csv:11",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_02.csv",
+      "question_number": 11,
+      "notes": "Needs edit. AWS Organizations calls the top account the management account. The older name was master account. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_02.csv:16",
       "status": "valid",
       "file": "chunked_ccp_questions_02.csv",
@@ -379,6 +393,13 @@
       "file": "chunked_ccp_questions_02.csv",
       "question_number": 33,
       "notes": "Full shutdown. AWS Snowmobile Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_02.csv:34",
+      "status": "valid",
+      "file": "chunked_ccp_questions_02.csv",
+      "question_number": 34,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
     },
     {
       "id": "clf:chunked_ccp_questions_02.csv:35",
@@ -549,6 +570,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_03.csv:13",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 13,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_03.csv:15",
       "status": "valid",
       "file": "chunked_ccp_questions_03.csv",
@@ -568,6 +596,13 @@
       "file": "chunked_ccp_questions_03.csv",
       "question_number": 17,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_03.csv:18",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 18,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
     },
     {
       "id": "clf:chunked_ccp_questions_03.csv:2",
@@ -597,6 +632,13 @@
       "file": "chunked_ccp_questions_03.csv",
       "question_number": 22,
       "notes": "Out of scope for CLF-C02: Amazon Personalize. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_03.csv:23",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 23,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
     },
     {
       "id": "clf:chunked_ccp_questions_03.csv:24",
@@ -767,11 +809,25 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon RDS or Amazon Aurora: managed relational databases, Multi-AZ failover, read replicas, and AWS-managed operating system patching. Source: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_03.csv:7",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 7,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_04.csv:10",
       "status": "valid",
       "file": "chunked_ccp_questions_04.csv",
       "question_number": 10,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon S3: object storage, storage classes, versioning, and static website hosting. Source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_04.csv:12",
+      "status": "valid",
+      "file": "chunked_ccp_questions_04.csv",
+      "question_number": 12,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
     },
     {
       "id": "clf:chunked_ccp_questions_04.csv:14",
@@ -908,6 +964,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_04.csv:42",
+      "status": "valid",
+      "file": "chunked_ccp_questions_04.csv",
+      "question_number": 42,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_04.csv:43",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_04.csv",
@@ -948,6 +1011,13 @@
       "file": "chunked_ccp_questions_04.csv",
       "question_number": 49,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_04.csv:5",
+      "status": "valid",
+      "file": "chunked_ccp_questions_04.csv",
+      "question_number": 5,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
     },
     {
       "id": "clf:chunked_ccp_questions_04.csv:51",
@@ -1048,6 +1118,13 @@
       "notes": "Out of scope for CLF-C02: Amazon Personalize. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_05.csv:14",
+      "status": "valid",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 14,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_05.csv:16",
       "status": "valid",
       "file": "chunked_ccp_questions_05.csv",
@@ -1081,6 +1158,13 @@
       "file": "chunked_ccp_questions_05.csv",
       "question_number": 22,
       "notes": "Full shutdown. AWS Server Migration Service Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_05.csv:23",
+      "status": "valid",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 23,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
     },
     {
       "id": "clf:chunked_ccp_questions_05.csv:25",
@@ -2106,6 +2190,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_09.csv:20",
+      "status": "valid",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 20,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_09.csv:24",
       "status": "valid",
       "file": "chunked_ccp_questions_09.csv",
@@ -2661,6 +2752,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EBS, Amazon EFS, or Amazon DynamoDB. Sources: https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_11.csv:34",
+      "status": "valid",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 34,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_11.csv:38",
       "status": "valid",
       "file": "chunked_ccp_questions_11.csv",
@@ -3147,6 +3245,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Lambda: event-driven serverless compute, request and duration pricing, and AWS-managed capacity and operating system. Source: https://docs.aws.amazon.com/lambda/latest/dg/welcome.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_13.csv:21",
+      "status": "valid",
+      "file": "chunked_ccp_questions_13.csv",
+      "question_number": 21,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_13.csv:23",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_13.csv",
@@ -3243,6 +3348,13 @@
       "file": "chunked_ccp_questions_13.csv",
       "question_number": 39,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current IAM: users, groups, roles, policies, least privilege, and temporary credentials for applications. Source: https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_13.csv:44",
+      "status": "valid",
+      "file": "chunked_ccp_questions_13.csv",
+      "question_number": 44,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
     },
     {
       "id": "clf:chunked_ccp_questions_13.csv:47",
@@ -3560,6 +3672,13 @@
       "notes": "Full shutdown. AWS Snowmobile Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_14.csv:52",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 52,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_14.csv:53",
       "status": "valid",
       "file": "chunked_ccp_questions_14.csv",
@@ -3614,6 +3733,13 @@
       "file": "chunked_ccp_questions_15.csv",
       "question_number": 13,
       "notes": "Closed to new customers and in maintenance mode. AWS Data Pipeline Source: https://docs.aws.amazon.com/datapipeline/latest/DeveloperGuide/what-is-datapipeline.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:14",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 14,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
     },
     {
       "id": "clf:chunked_ccp_questions_15.csv:16",
@@ -3726,6 +3852,13 @@
       "file": "chunked_ccp_questions_15.csv",
       "question_number": 44,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:46",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 46,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
     },
     {
       "id": "clf:chunked_ccp_questions_15.csv:47",
@@ -4029,6 +4162,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current CloudTrail API auditing or CloudWatch metrics and alarms. Sources: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html and https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_16.csv:57",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 57,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_16.csv:6",
       "status": "valid",
       "file": "chunked_ccp_questions_16.csv",
@@ -4254,6 +4394,13 @@
       "notes": "Renamed to AWS Health. AWS Personal Health Dashboard Source: https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_17.csv:48",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 48,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_17.csv:5",
       "status": "valid",
       "file": "chunked_ccp_questions_17.csv",
@@ -4266,6 +4413,13 @@
       "file": "chunked_ccp_questions_17.csv",
       "question_number": 50,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_17.csv:51",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 51,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
     },
     {
       "id": "clf:chunked_ccp_questions_17.csv:53",
@@ -4287,6 +4441,13 @@
       "file": "chunked_ccp_questions_17.csv",
       "question_number": 55,
       "notes": "Full shutdown. AWS OpsWorks Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_17.csv:56",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 56,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
     },
     {
       "id": "clf:chunked_ccp_questions_17.csv:57",
@@ -4466,6 +4627,13 @@
       "notes": "Renamed to Amazon OpenSearch Service. Amazon Elasticsearch Service Source: https://docs.aws.amazon.com/opensearch-service/latest/developerguide/rename.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_18.csv:44",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 44,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
+    },
+    {
       "cert": "clf",
       "id": "clf:chunked_ccp_questions_18.csv:46",
       "status": "needs_edit",
@@ -4501,6 +4669,13 @@
       "file": "chunked_ccp_questions_18.csv",
       "question_number": 51,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon S3: object storage, storage classes, versioning, and static website hosting. Source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_18.csv:52",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 52,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
     },
     {
       "id": "clf:chunked_ccp_questions_18.csv:53",
@@ -4634,6 +4809,13 @@
       "file": "chunked_ccp_questions_19.csv",
       "question_number": 23,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Route 53 DNS, Amazon SQS queues, Amazon SNS notifications, or AWS KMS encryption keys. Source: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Welcome.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_19.csv:24",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 24,
+      "notes": "Needs edit. AWS Organizations calls the top account the management account. The older name was master account. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html"
     },
     {
       "id": "clf:chunked_ccp_questions_19.csv:26",
