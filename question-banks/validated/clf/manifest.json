@@ -8,12 +8,12 @@
   },
   "validatedAt": null,
   "validator": null,
-  "notes": "items lists CLF rows flagged from the official out-of-scope list or from AWS full-shutdown and product-retirement notices. counts are the live app table. Nothing is valid.",
+  "notes": "items lists CLF rows flagged from the official CLF-C02 out-of-scope list or the AWS full-shutdown list, plus the Simple Monthly Calculator and AWS Data Pipeline. counts are the live app table. Nothing is valid.",
   "counts": {
     "valid": 0,
     "needs_edit": 38,
-    "retire": 16,
-    "pending_review": 1088
+    "retire": 42,
+    "pending_review": 1062
   },
   "items": [
     {
@@ -45,6 +45,20 @@
       "notes": "Closed to new customers and in maintenance mode. AWS Data Pipeline Source: https://docs.aws.amazon.com/datapipeline/latest/DeveloperGuide/what-is-datapipeline.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_02.csv:33",
+      "status": "retire",
+      "file": "chunked_ccp_questions_02.csv",
+      "question_number": 33,
+      "notes": "Full shutdown. AWS Snowmobile Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_03.csv:16",
+      "status": "retire",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 16,
+      "notes": "Full shutdown. AWS IQ Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_03.csv:21",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_03.csv",
@@ -73,11 +87,25 @@
       "notes": "Closed to new customers and in maintenance mode. AWS Data Pipeline Source: https://docs.aws.amazon.com/datapipeline/latest/DeveloperGuide/what-is-datapipeline.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_03.csv:36",
+      "status": "retire",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 36,
+      "notes": "Full shutdown. AWS Snowmobile Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_04.csv:16",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_04.csv",
       "question_number": 16,
       "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_04.csv:20",
+      "status": "retire",
+      "file": "chunked_ccp_questions_04.csv",
+      "question_number": 20,
+      "notes": "Full shutdown. Amazon Chime Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
       "id": "clf:chunked_ccp_questions_04.csv:32",
@@ -108,6 +136,20 @@
       "notes": "Out of scope for CLF-C02: Amazon Personalize. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_05.csv:17",
+      "status": "retire",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 17,
+      "notes": "Full shutdown. Amazon Chime Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_05.csv:22",
+      "status": "retire",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 22,
+      "notes": "Full shutdown. AWS Server Migration Service Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_05.csv:43",
       "status": "retire",
       "file": "chunked_ccp_questions_05.csv",
@@ -129,11 +171,25 @@
       "notes": "Out of scope for CLF-C02: Amazon Personalize. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_05.csv:53",
+      "status": "retire",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 53,
+      "notes": "Full shutdown. AWS Snowmobile Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_05.csv:56",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_05.csv",
       "question_number": 56,
       "notes": "Closed to new customers and in maintenance mode. AWS Data Pipeline Source: https://docs.aws.amazon.com/datapipeline/latest/DeveloperGuide/what-is-datapipeline.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_05.csv:59",
+      "status": "retire",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 59,
+      "notes": "Full shutdown. AWS Snowmobile Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
       "id": "clf:chunked_ccp_questions_06.csv:2",
@@ -164,6 +220,13 @@
       "notes": "Full shutdown. Amazon Elastic Transcoder Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_08.csv:30",
+      "status": "retire",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 30,
+      "notes": "Full shutdown. AWS Server Migration Service Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_08.csv:52",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_08.csv",
@@ -176,6 +239,20 @@
       "file": "chunked_ccp_questions_08.csv",
       "question_number": 56,
       "notes": "Closed to new customers and in maintenance mode. AWS Data Pipeline Source: https://docs.aws.amazon.com/datapipeline/latest/DeveloperGuide/what-is-datapipeline.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_09.csv:1",
+      "status": "retire",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 1,
+      "notes": "Full shutdown. AWS Mobile Hub Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_09.csv:13",
+      "status": "retire",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 13,
+      "notes": "Full shutdown. Amazon Mechanical Turk Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
       "id": "clf:chunked_ccp_questions_09.csv:36",
@@ -192,6 +269,13 @@
       "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_10.csv:25",
+      "status": "retire",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 25,
+      "notes": "Full shutdown. Amazon Lumberyard Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_10.csv:40",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_10.csv",
@@ -204,6 +288,13 @@
       "file": "chunked_ccp_questions_10.csv",
       "question_number": 48,
       "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_10.csv:9",
+      "status": "retire",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 9,
+      "notes": "Full shutdown. AWS CodeStar Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
       "id": "clf:chunked_ccp_questions_11.csv:57",
@@ -220,6 +311,20 @@
       "notes": "Retired. Use the AWS Pricing Calculator. AWS Simple Monthly Calculator Source: https://aws.amazon.com/blogs/aws-cloud-financial-management/la-time-to-say-goodbye-to-the-simple-monthly-calculator/"
     },
     {
+      "id": "clf:chunked_ccp_questions_12.csv:2",
+      "status": "retire",
+      "file": "chunked_ccp_questions_12.csv",
+      "question_number": 2,
+      "notes": "Full shutdown. Amazon Lumberyard Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_12.csv:47",
+      "status": "retire",
+      "file": "chunked_ccp_questions_12.csv",
+      "question_number": 47,
+      "notes": "Full shutdown. AWS Mobile Hub Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_12.csv:5",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_12.csv",
@@ -227,11 +332,25 @@
       "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_12.csv:8",
+      "status": "retire",
+      "file": "chunked_ccp_questions_12.csv",
+      "question_number": 8,
+      "notes": "Full shutdown. AWS Server Migration Service Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_12.csv:9",
       "status": "retire",
       "file": "chunked_ccp_questions_12.csv",
       "question_number": 9,
       "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_13.csv:10",
+      "status": "retire",
+      "file": "chunked_ccp_questions_13.csv",
+      "question_number": 10,
+      "notes": "Full shutdown. Amazon Pinpoint Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
       "id": "clf:chunked_ccp_questions_13.csv:23",
@@ -255,11 +374,32 @@
       "notes": "Retired. Use the AWS Pricing Calculator. AWS Simple Monthly Calculator Source: https://aws.amazon.com/blogs/aws-cloud-financial-management/la-time-to-say-goodbye-to-the-simple-monthly-calculator/"
     },
     {
+      "id": "clf:chunked_ccp_questions_13.csv:57",
+      "status": "retire",
+      "file": "chunked_ccp_questions_13.csv",
+      "question_number": 57,
+      "notes": "Full shutdown. AWS CodeStar Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_13.csv:58",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_13.csv",
       "question_number": 58,
       "notes": "Retired. Use the AWS Pricing Calculator. AWS Simple Monthly Calculator Source: https://aws.amazon.com/blogs/aws-cloud-financial-management/la-time-to-say-goodbye-to-the-simple-monthly-calculator/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_13.csv:59",
+      "status": "retire",
+      "file": "chunked_ccp_questions_13.csv",
+      "question_number": 59,
+      "notes": "Full shutdown. AWS Snowmobile Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_14.csv:13",
+      "status": "retire",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 13,
+      "notes": "Full shutdown. Amazon Mechanical Turk Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
       "id": "clf:chunked_ccp_questions_14.csv:16",
@@ -288,6 +428,20 @@
       "file": "chunked_ccp_questions_14.csv",
       "question_number": 36,
       "notes": "Out of scope for CLF-C02: Amazon GameLift. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_14.csv:48",
+      "status": "retire",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 48,
+      "notes": "Full shutdown. Amazon Pinpoint Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_14.csv:5",
+      "status": "retire",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 5,
+      "notes": "Full shutdown. AWS Snowmobile Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
       "id": "clf:chunked_ccp_questions_15.csv:13",
@@ -325,11 +479,32 @@
       "notes": "Retired. Use the AWS Pricing Calculator. AWS Simple Monthly Calculator Source: https://aws.amazon.com/blogs/aws-cloud-financial-management/la-time-to-say-goodbye-to-the-simple-monthly-calculator/"
     },
     {
+      "id": "clf:chunked_ccp_questions_16.csv:2",
+      "status": "retire",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 2,
+      "notes": "Full shutdown. AWS Server Migration Service Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_16.csv:36",
+      "status": "retire",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 36,
+      "notes": "Full shutdown. Amazon Lumberyard Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_16.csv:41",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_16.csv",
       "question_number": 41,
       "notes": "Retired. Use the AWS Pricing Calculator. AWS Simple Monthly Calculator Source: https://aws.amazon.com/blogs/aws-cloud-financial-management/la-time-to-say-goodbye-to-the-simple-monthly-calculator/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_16.csv:60",
+      "status": "retire",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 60,
+      "notes": "Full shutdown. Amazon Pinpoint Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
       "id": "clf:chunked_ccp_questions_16.csv:9",
@@ -393,6 +568,13 @@
       "file": "chunked_ccp_questions_19.csv",
       "question_number": 26,
       "notes": "Full shutdown. AWS OpsWorks Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_19.csv:42",
+      "status": "retire",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 42,
+      "notes": "Full shutdown. AWS CodeStar Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     }
   ]
 }

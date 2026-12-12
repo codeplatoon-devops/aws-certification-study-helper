@@ -112,6 +112,16 @@ test('CLF currency flags only official out-of-scope service names', () => {
   assert.match(currencyNote(['AWS CodeDeploy']), /clf-02-out-of-scope-services/)
 })
 
+test('full-shutdown names retire and in-scope names do not', () => {
+  assert.equal(
+    strongestLifecycleStatus(productLifecycleFlags('Amazon Pinpoint sends the campaign.')),
+    'retire',
+  )
+  assert.equal(productLifecycleFlags('pinpoint the root cause').length, 0)
+  assert.equal(productLifecycleFlags('Amazon Inspector scans the account.').length, 0)
+  assert.equal(productLifecycleFlags('AWS WAF filters requests.').length, 0)
+})
+
 test('retired products are retired and renamed calculators need edit', () => {
   const retired = productLifecycleFlags('Use AWS OpsWorks and Elastic Transcoder.')
   assert.equal(strongestLifecycleStatus(retired), 'retire')

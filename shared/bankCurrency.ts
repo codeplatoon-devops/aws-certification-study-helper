@@ -39,7 +39,25 @@ export type LifecycleFlag = {
 const FULL_SHUTDOWN =
   'https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html'
 
+const SHUTDOWN_PHRASES: { phrase: string; service: string }[] = [
+  { phrase: 'Mobile Hub', service: 'AWS Mobile Hub' },
+  { phrase: 'CodeStar', service: 'AWS CodeStar' },
+  { phrase: 'Pinpoint', service: 'Amazon Pinpoint' },
+  { phrase: 'Server Migration Service', service: 'AWS Server Migration Service' },
+  { phrase: 'AWS IQ', service: 'AWS IQ' },
+  { phrase: 'Lumberyard', service: 'Amazon Lumberyard' },
+  { phrase: 'Amazon Chime', service: 'Amazon Chime' },
+  { phrase: 'Mechanical Turk', service: 'Amazon Mechanical Turk' },
+  { phrase: 'Snowmobile', service: 'AWS Snowmobile' },
+]
+
 const LIFECYCLE: Array<LifecycleFlag & { phrase: string }> = [
+  ...SHUTDOWN_PHRASES.map((rule) => ({
+    ...rule,
+    status: 'retire' as const,
+    reason: 'Full shutdown.',
+    source: FULL_SHUTDOWN,
+  })),
   {
     phrase: 'OpsWorks',
     service: 'AWS OpsWorks',
