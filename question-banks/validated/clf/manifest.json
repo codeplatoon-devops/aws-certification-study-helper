@@ -10,10 +10,10 @@
   "validator": null,
   "notes": "items lists reviewed CLF rows. valid rows passed a shared-responsibility spot-check against the AWS Shared Responsibility Model. counts are the live app table.",
   "counts": {
-    "valid": 920,
-    "needs_edit": 140,
+    "valid": 931,
+    "needs_edit": 141,
     "retire": 45,
-    "pending_review": 37
+    "pending_review": 25
   },
   "items": [
     {
@@ -6745,6 +6745,13 @@
       "notes": "Retired. Use the AWS Pricing Calculator. AWS Simple Monthly Calculator Source: https://aws.amazon.com/blogs/aws-cloud-financial-management/la-time-to-say-goodbye-to-the-simple-monthly-calculator/"
     },
     {
+      "id": "clf:chunked_ccp_questions_17.csv:1",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 1,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for cost forecasts, loose coupling, global infrastructure, or programmatic access. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_17.csv:10",
       "status": "valid",
       "file": "chunked_ccp_questions_17.csv",
@@ -6801,6 +6808,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EBS, Amazon EFS, or Amazon DynamoDB. Sources: https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_17.csv:18",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 18,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for cost forecasts, loose coupling, global infrastructure, or programmatic access. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_17.csv:19",
       "status": "valid",
       "file": "chunked_ccp_questions_17.csv",
@@ -6822,11 +6836,25 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_17.csv:21",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 21,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for cost forecasts, loose coupling, global infrastructure, or programmatic access. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_17.csv:22",
       "status": "valid",
       "file": "chunked_ccp_questions_17.csv",
       "question_number": 22,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_17.csv:23",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 23,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for cost forecasts, loose coupling, global infrastructure, or programmatic access. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_17.csv:24",
@@ -6850,11 +6878,32 @@
       "notes": "Needs edit. The stem says on-demand of AWS security. AWS Artifact is still the source of on-demand security and compliance documentation. Source: https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_17.csv:27",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 27,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for cost forecasts, loose coupling, global infrastructure, or programmatic access. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_17.csv:28",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 28,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for cost forecasts, loose coupling, global infrastructure, or programmatic access. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_17.csv:29",
       "status": "valid",
       "file": "chunked_ccp_questions_17.csv",
       "question_number": 29,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_17.csv:3",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 3,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for cost forecasts, loose coupling, global infrastructure, or programmatic access. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_17.csv:30",
@@ -6885,6 +6934,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EBS, Amazon EFS, or Amazon DynamoDB. Sources: https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_17.csv:34",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 34,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for cost forecasts, loose coupling, global infrastructure, or programmatic access. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_17.csv:35",
       "status": "valid",
       "file": "chunked_ccp_questions_17.csv",
@@ -6904,6 +6960,13 @@
       "file": "chunked_ccp_questions_17.csv",
       "question_number": 37,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_17.csv:38",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 38,
+      "notes": "Needs edit. The keyed answer is the AWS TCO Calculator. AWS cost estimates now use the Pricing Calculator. Source: https://calculator.aws/"
     },
     {
       "id": "clf:chunked_ccp_questions_17.csv:39",
@@ -6984,6 +7047,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_17.csv:49",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 49,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for cost forecasts, loose coupling, global infrastructure, or programmatic access. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_17.csv:5",
       "status": "valid",
       "file": "chunked_ccp_questions_17.csv",
@@ -7054,6 +7124,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_17.csv:59",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 59,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for cost forecasts, loose coupling, global infrastructure, or programmatic access. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_17.csv:6",
       "status": "valid",
       "file": "chunked_ccp_questions_17.csv",
@@ -7066,6 +7143,13 @@
       "file": "chunked_ccp_questions_17.csv",
       "question_number": 60,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current GuardDuty, Macie, Database Migration Service, Storage Gateway, Lightsail, or Application Discovery Service. Source: https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_17.csv:7",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 7,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for cost forecasts, loose coupling, global infrastructure, or programmatic access. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_17.csv:8",
