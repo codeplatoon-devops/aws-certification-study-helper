@@ -10,10 +10,10 @@
   "validator": null,
   "notes": "items lists reviewed CLF rows. valid rows passed a shared-responsibility spot-check against the AWS Shared Responsibility Model. counts are the live app table.",
   "counts": {
-    "valid": 518,
+    "valid": 541,
     "needs_edit": 103,
     "retire": 42,
-    "pending_review": 479
+    "pending_review": 456
   },
   "items": [
     {
@@ -87,6 +87,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Route 53 DNS, Amazon SQS queues, Amazon SNS notifications, or AWS KMS encryption keys. Source: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Welcome.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_01.csv:26",
+      "status": "valid",
+      "file": "chunked_ccp_questions_01.csv",
+      "question_number": 26,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_01.csv:27",
       "status": "retire",
       "file": "chunked_ccp_questions_01.csv",
@@ -134,6 +141,13 @@
       "file": "chunked_ccp_questions_01.csv",
       "question_number": 36,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current IAM: users, groups, roles, policies, least privilege, and temporary credentials for applications. Source: https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_01.csv:39",
+      "status": "valid",
+      "file": "chunked_ccp_questions_01.csv",
+      "question_number": 39,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_01.csv:40",
@@ -283,6 +297,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon VPC: isolated networks, subnets, security groups, network ACLs, flow logs, and internet gateways. Source: https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_02.csv:17",
+      "status": "valid",
+      "file": "chunked_ccp_questions_02.csv",
+      "question_number": 17,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_02.csv:19",
       "status": "valid",
       "file": "chunked_ccp_questions_02.csv",
@@ -344,6 +365,13 @@
       "file": "chunked_ccp_questions_02.csv",
       "question_number": 30,
       "notes": "Renamed to the Amazon S3 Glacier storage classes. Amazon Glacier Source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_02.csv:31",
+      "status": "valid",
+      "file": "chunked_ccp_questions_02.csv",
+      "question_number": 31,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_02.csv:33",
@@ -697,6 +725,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon RDS or Amazon Aurora: managed relational databases, Multi-AZ failover, read replicas, and AWS-managed operating system patching. Source: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_03.csv:5",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 5,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_03.csv:50",
       "status": "valid",
       "file": "chunked_ccp_questions_03.csv",
@@ -829,6 +864,13 @@
       "file": "chunked_ccp_questions_04.csv",
       "question_number": 30,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current IAM: users, groups, roles, policies, least privilege, and temporary credentials for applications. Source: https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_04.csv:31",
+      "status": "valid",
+      "file": "chunked_ccp_questions_04.csv",
+      "question_number": 31,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_04.csv:32",
@@ -1713,6 +1755,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_08.csv:11",
+      "status": "valid",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 11,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_08.csv:13",
       "status": "valid",
       "file": "chunked_ccp_questions_08.csv",
@@ -1774,6 +1823,13 @@
       "file": "chunked_ccp_questions_08.csv",
       "question_number": 23,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Route 53 DNS, Amazon SQS queues, Amazon SNS notifications, or AWS KMS encryption keys. Source: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Welcome.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_08.csv:24",
+      "status": "valid",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 24,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_08.csv:25",
@@ -1980,6 +2036,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_08.csv:8",
+      "status": "valid",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 8,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_08.csv:9",
       "status": "valid",
       "file": "chunked_ccp_questions_08.csv",
@@ -2062,6 +2125,13 @@
       "file": "chunked_ccp_questions_09.csv",
       "question_number": 28,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_09.csv:29",
+      "status": "valid",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 29,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_09.csv:3",
@@ -2387,6 +2457,13 @@
       "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_10.csv:50",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 50,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_10.csv:51",
       "status": "valid",
       "file": "chunked_ccp_questions_10.csv",
@@ -2491,6 +2568,13 @@
       "file": "chunked_ccp_questions_11.csv",
       "question_number": 15,
       "notes": "AWS no longer sells Scheduled Instances. Scheduled Reserved Instances Source: https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_PurchaseScheduledInstances.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_11.csv:17",
+      "status": "valid",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 17,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_11.csv:19",
@@ -2646,6 +2730,13 @@
       "file": "chunked_ccp_questions_11.csv",
       "question_number": 46,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon RDS or Amazon Aurora: managed relational databases, Multi-AZ failover, read replicas, and AWS-managed operating system patching. Source: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_11.csv:48",
+      "status": "valid",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 48,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_11.csv:51",
@@ -3252,6 +3343,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current IAM: users, groups, roles, policies, least privilege, and temporary credentials for applications. Source: https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_14.csv:1",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 1,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_14.csv:10",
       "status": "valid",
       "file": "chunked_ccp_questions_14.csv",
@@ -3348,6 +3446,13 @@
       "file": "chunked_ccp_questions_14.csv",
       "question_number": 26,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_14.csv:28",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 28,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_14.csv:29",
@@ -3497,6 +3602,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
     },
     {
+      "id": "clf:chunked_ccp_questions_15.csv:10",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 10,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_15.csv:13",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_15.csv",
@@ -3572,6 +3684,13 @@
       "file": "chunked_ccp_questions_15.csv",
       "question_number": 32,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:33",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 33,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_15.csv:39",
@@ -4135,6 +4254,13 @@
       "notes": "Renamed to AWS Health. AWS Personal Health Dashboard Source: https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_17.csv:5",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 5,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_17.csv:50",
       "status": "valid",
       "file": "chunked_ccp_questions_17.csv",
@@ -4177,6 +4303,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
     },
     {
+      "id": "clf:chunked_ccp_questions_17.csv:8",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 8,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_17.csv:9",
       "status": "valid",
       "file": "chunked_ccp_questions_17.csv",
@@ -4189,6 +4322,13 @@
       "file": "chunked_ccp_questions_18.csv",
       "question_number": 1,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon S3: object storage, storage classes, versioning, and static website hosting. Source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_18.csv:10",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 10,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_18.csv:11",
@@ -4231,6 +4371,13 @@
       "file": "chunked_ccp_questions_18.csv",
       "question_number": 18,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_18.csv:19",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 19,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_18.csv:2",
@@ -4609,6 +4756,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_19.csv:50",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 50,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_19.csv:51",
       "status": "valid",
       "file": "chunked_ccp_questions_19.csv",
@@ -4670,6 +4824,13 @@
       "file": "chunked_ccp_questions_19.csv",
       "question_number": 9,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_20.csv:2",
+      "status": "valid",
+      "file": "chunked_ccp_questions_20.csv",
+      "question_number": 2,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
     }
   ]
 }
