@@ -67,6 +67,21 @@ test('parseBankRow rejects duplicate options', () => {
   assert.equal(dup.ok, false)
 })
 
+test('parseCsv keeps commas inside an unquoted question', () => {
+  const csv = `question_number,question,correct_choices,incorrect_choices,metadata,explanations,tags
+181,Which service builds, trains, and deploys models?,"[""Amazon SageMaker.""]","[""AWS Batch.""]","{}","[]","[]"
+`
+  const { rows } = parseCsv(csv)
+  const parsed = parseBankRow(rows[0] as typeof SINGLE)
+  assert.equal(parsed.ok, true)
+  if (!parsed.ok) return
+  assert.equal(
+    parsed.question.stem,
+    'Which service builds, trains, and deploys models?',
+  )
+  assert.deepEqual(parsed.question.correctChoices, ['Amazon SageMaker.'])
+})
+
 test('parseCsv + headers gate', () => {
   const csv = `question_number,question,correct_choices,incorrect_choices,metadata,explanations,tags
 1,"Stem?","[""A.""]","[""B.""]","{}","[]","[]"

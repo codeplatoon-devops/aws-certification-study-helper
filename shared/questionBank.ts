@@ -230,13 +230,35 @@ export function parseCsv(text: string): { headers: string[]; rows: Record<string
   if (rows.length === 0) return { headers: [], rows: [] }
   const headers = rows[0].map((h) => h.trim())
   const records = rows.slice(1).map((cols) => {
+    const aligned = alignQuestionCommas(headers, cols)
     const rec: Record<string, string> = {}
     headers.forEach((h, idx) => {
-      rec[h] = cols[idx] ?? ''
+      rec[h] = aligned[idx] ?? ''
     })
     return rec
   })
   return { headers, rows: records }
+}
+
+/**
+ * Some upstream rows leave the question unquoted. Commas in that stem become
+ * extra cells, and the quoted JSON columns shift off the header. Join those
+ * extra cells back into `question`. Quoted JSON cells stay intact.
+ */
+export function alignQuestionCommas(headers: string[], cols: string[]): string[] {
+  if (cols.length <= headers.length) return cols
+  const questionIndex = headers.indexOf('question')
+  if (questionIndex < 0) return cols
+  const tailCount = headers.length - questionIndex - 1
+  if (tailCount < 1 || cols.length < questionIndex + tailCount + 1) return cols
+  const question = cols
+    .slice(questionIndex, cols.length - tailCount)
+    .join(',')
+  return [
+    ...cols.slice(0, questionIndex),
+    question,
+    ...cols.slice(cols.length - tailCount),
+  ]
 }
 
 export function assertRequiredHeaders(headers: string[]): ParseIssue[] {

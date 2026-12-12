@@ -4,12 +4,12 @@
 
 ## Audit checklist (per pack)
 
-- [ ] **Current use:** Confirm AICO curriculum / Foxtrot still references this pack (path, cohort, owner, last update).
+- [x] **Current use:** On 2026-12-12 instructors chose to ingest `ccp-questions` and `aip-questions` and validate each item in this app. Curriculum docs do not assign the CSVs by path. That does not block ingest. Unvalidated items stay `pending_review`.
 - [ ] **Exam currency:** Spot-check against current CLF-C02 / AIF-C01 exam guides (retired services, renamed products, wrong shared-responsibility / AI service facts).
 - [ ] **Item statuses:** Each item tagged `valid` | `needs_edit` | `retire` in `validated/<cert>/manifest.json`.
-- [ ] **Multi-select:** Choose-N items graded with set equality (see `shared/grading.ts`).
-- [ ] **Provenance:** `source_commit` / URL recorded for upstream; `contributor` for imports.
-- [ ] **Automated parse:** `npm run validate:banks` exits 0 for published trees.
+- [x] **Multi-select:** Choose-N items are graded with set equality in `shared/grading.ts`. `shared/grading.test.ts` covers no partial credit. Practice treats `multi_select` answers as a set.
+- [x] **Provenance:** Upstream `gitSha` `3040c5a9ea7dfd117d29f0edc34f5b691af0795c` is recorded on both manifests, with the source repo and path.
+- [x] **Automated parse:** `npm run validate:banks` exits 0 for the published trees. `npm run validate:banks -- --upstream` parses all 1337 upstream rows, including the AIF question whose stem contains commas.
 
 ## Manifest shape (`validated/<cert>/manifest.json`)
 

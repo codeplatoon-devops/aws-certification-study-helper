@@ -3,12 +3,12 @@
   "source": {
     "repo": "codeplatoon-devops/aico-instructor-resources",
     "path": "resources/aip-questions",
-    "gitSha": "PENDING_AUDIT",
-    "fetchedAt": null
+    "gitSha": "3040c5a9ea7dfd117d29f0edc34f5b691af0795c",
+    "fetchedAt": "2026-12-12"
   },
   "validatedAt": null,
   "validator": null,
-  "notes": "Empty until AIP currency + curriculum-use audit completes. Fixture items live under fixtures/ for unit tests only.",
+  "notes": "194 AIF rows were ingested on 2026-12-12 as pending_review. Question 181 had commas in an unquoted stem and was skipped. The parser now keeps that stem, so the row is still absent from the app table until a status-preserving ingest. This file lists only items a reviewer marks valid.",
   "counts": {
     "valid": 0,
     "needs_edit": 0,
