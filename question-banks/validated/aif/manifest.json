@@ -1,0 +1,19 @@
+{
+  "cert": "aif",
+  "source": {
+    "repo": "codeplatoon-devops/aico-instructor-resources",
+    "path": "resources/aip-questions",
+    "gitSha": "PENDING_AUDIT",
+    "fetchedAt": null
+  },
+  "validatedAt": null,
+  "validator": null,
+  "notes": "Empty until AIP currency + curriculum-use audit completes. Fixture items live under fixtures/ for unit tests only.",
+  "counts": {
+    "valid": 0,
+    "needs_edit": 0,
+    "retire": 0,
+    "pending_review": 0
+  },
+  "items": []
+}

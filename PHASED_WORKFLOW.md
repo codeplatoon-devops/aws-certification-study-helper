@@ -1,0 +1,98 @@
+# AWS Certification Study Helper — Phased Workflow
+
+**Product:** AWS Certification Study Helper for AICO Foxtrot (Code Platoon)
+**Tracks:** CLF-C02 (Cloud Practitioner) and AIF-C01 (AI Practitioner)
+**Account:** `388691194728` only, profile `codeplatoon`, region `us-east-1`
+**Stack:** React + Vite + TypeScript + shadcn/ui + Tailwind + selective Syncfusion + Amplify Gen 2 + Bedrock (Grok chat, Titan embeddings) + Terraform glue
+**Source of tasks:** [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md)
+
+Paramedic Study Buddy stays a separate repo and a separate AWS account. Do not deploy this app to `570912405222`, and do not reuse its Cognito pool or xAI key.
+
+---
+
+## Definition of Done (v1)
+
+Ship when the checklist in [`README.md`](./README.md) is green. Stop there.
+
+1. A student signs in with Code Platoon IAM Identity Center. Materials and attempts stay isolated per Cognito `sub`.
+2. Validated CLF and AIF bank practice works, including multi-select, with deterministic scores.
+3. Contributor CSVs are documented and land as `pending_review` until validated.
+4. Optional AI generate, tutor, and grade run on Bedrock and stay inside approved materials.
+5. Amplify Hosting is in the Code Platoon account. Terraform owns the Identity Center app glue.
+6. [`INSTRUCTOR_REVIEW.md`](./INSTRUCTOR_REVIEW.md) attack checks pass. Production chat does not call `api.x.ai`.
+
+---
+
+## Phase 0 — Fork and rename
+
+**Status:** Done. Ready for Phase 1.
+
+Done when all of the following are true:
+
+- Product name is AWS Certification Study Helper in the package, shell, login, about, and README.
+- [`COPYRIGHT.md`](./COPYRIGHT.md) states the Code Platoon material policy.
+- `.env.example` and `.cursor/rules/project.mdc` name the `codeplatoon` profile, Bedrock model ids, and no `XAI_API_KEY`.
+- `npm run ci` passes on a clean tree (it copies `amplify_outputs.stub.json` only when `amplify_outputs.json` is missing).
+- This file no longer instructs anyone to build the paramedic app.
+
+The GitHub remote is the source of truth for this tree. Do not commit `.env.local`, live `amplify_outputs.json`, Terraform state, or `terraform.tfvars`.
+
+---
+
+## Phase 1 — Terraform glue
+
+**Status:** Applied in account `388691194728`. Identity Center group `foxtrot-students` exists and is assigned to the custom SAML app. Monthly budget `aws-cert-study-foxtrot` is $100, filtered to `Project=aws-cert-study`, with alerts to the temporary inbox. See [`infra/SAML_APPLICATION.md`](./infra/SAML_APPLICATION.md).
+
+The budget matches `user:Project$aws-cert-study` only. Amplify stacks receive `Project` and `Cohort` in [`amplify/backend.ts`](./amplify/backend.ts) on the next deploy. Both cost allocation tags are already Active in account `388691194728` (checked 2026-12-12). The budget still cannot see spend until a deploy creates resources with those tags.
+
+The `foxtrot-students` assignment is already applied. Confirm the caller is still `388691194728` before any later `terraform apply`.
+
+---
+
+## Phase 2 — SSO
+
+**Status:** Sign-in works on this machine for an Identity Center user in `foxtrot-students`. These items stay open and do not block Phase 3: prove owner isolation with a second user, point the portal tile at the hosted login page (Phase 6 URL), and run `/code-review` before any student uses it.
+
+Already true: Cognito domain `foxtrot-cert-study`, SAML provider `CodePlatoonIDC`, hosted UI callback `http://localhost:5173/`, and public self-signup off. `foxtrot-students` has the allow-listed students plus `steve`. Assignment required stays on from the console. Staff are not in that group. The login page offers **Sign in with Code Platoon AWS**. Attempts stay owner-scoped. Unauthenticated identities are off.
+
+Order:
+
+1. `ampx sandbox --once` with `AWS_PROFILE=codeplatoon` and `AWS_REGION=us-east-1`. Confirm the caller is `388691194728` first. This creates the Cognito user pool and domain in Code Platoon. It also applies the `Project` and `Cohort` tags added in `amplify/backend.ts`.
+2. In the Identity Center console, create the custom SAML application using [`infra/SAML_APPLICATION.md`](./infra/SAML_APPLICATION.md). ACS URL is `https://<prefix>.auth.us-east-1.amazoncognito.com/saml2/idpresponse`. Do not assign `foxtrot-students` in the console.
+3. Put the application ARN, metadata URL, and issuer into `infra/terraform.tfvars`. `terraform plan` must show only the group assignment. The ARN check rejects any other application.
+4. In [`amplify/auth/resource.ts`](./amplify/auth/resource.ts), add the Identity Center SAML provider from that metadata URL, turn on hosted UI, and turn off public self-signup for students.
+5. In [`src/pages/LoginPage.tsx`](./src/pages/LoginPage.tsx), make **Sign in with Code Platoon AWS** the student path via `signInWithRedirect`. [`src/auth/AuthProvider.tsx`](./src/auth/AuthProvider.tsx) already handles that redirect result. Keep email/password as a local fallback until the redirect works.
+6. Confirm attempts, tutor threads, and flashcards stay owner-scoped by Cognito `sub`. Unauthenticated identities stay off.
+7. Run `/code-review` on the federation before any student uses it.
+
+**Done when:** A Foxtrot user can sign in through Identity Center, land in this app, and see only their own data.
+
+## Phase 3 — Bedrock chat
+
+**Status:** Done on 2026-12-12. Ready for Phase 4.
+
+Chat uses the Lambda role and application inference profile `aws-cert-study-foxtrot-grok` (`Project=aws-cert-study`, `Cohort=foxtrot`). No personal xAI key in this product. The `CHAT_PROVIDER=xai` escape hatch is not the Foxtrot path. The foxtrot sandbox Lambda calls that profile. A three-question generate, verify, and grade smoke passed on 2026-12-12.
+
+## Phase 4 — Domain retarget
+
+Prompts, scenarios, and sample context still contain paramedic leftovers (clinical wording, EMS Systems Act supplement, chapter-style course pack). Replace those with CLF/AIF domains and a Foxtrot schedule. Empty states point at the class library.
+
+This phase is still open. Do not treat the Cursor plan’s older “completed” mark as the code.
+
+## Phase 5 — Question banks and corpus
+
+Upstream CCP/AIP CSVs stay quarantined until validation. Practice shows only `status=valid` items. Contributor CSVs follow [`question-banks/SCHEMA.md`](./question-banks/SCHEMA.md). AI mode uses an approved CLF/AIF corpus, separate from the banks.
+
+## Phase 6 — Hosting and cohort gate
+
+Amplify Hosting URL, Cognito and Identity Center callbacks, Foxtrot-only access, and a smoke pass: SSO, CLF bank, AIF bank, isolated attempts, optional Bedrock generate. Run `/code-review` on auth federation, IAM, CSV import, and the chat adapter before inviting the cohort.
+
+---
+
+## Working rules
+
+- One phase at a time. If scope starts to grow, stay in the current phase.
+- Confirm the caller identity before any cloud change.
+- Prefer `ampx sandbox --once`. No always-on EC2, NAT, or RDS.
+- Syncfusion license and any credentials stay in env only.
+- Study aid only. Unvalidated banks and unofficial exam dumps stay out of student Practice.

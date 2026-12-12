@@ -1,0 +1,77 @@
+---
+description: AWS Certification Study Helper stack, DoD, multi-tenant, and secret rules
+alwaysApply: true
+---
+
+# AWS Certification Study Helper — Project Rules
+
+## Stack (locked)
+
+- React + Vite + TypeScript
+- shadcn/ui + Tailwind CSS (`shadcn` package stays in dependencies for theme CSS; add components with `npx shadcn@latest add …`)
+- Selective Syncfusion (Community License) for Grid/Charts
+- AWS Amplify Gen 2 (Cognito + IAM Identity Center SAML SSO, Storage/S3, Hosting)
+- Amazon Bedrock for chat (Grok via Chat Completions) and Titan embeddings
+- Terraform for Code Platoon account glue only (Identity Center app, budgets/tags)—not a full app rewrite
+
+Do not introduce alternate frameworks, UI kits, or AI providers without an explicit decision.
+
+## Audience & quality bar
+
+This product will be reviewed and stress-tested by AICO instructors. Prefer:
+
+- Explicit validation gates (no unvalidated question banks in student Practice)
+- Deterministic scoring for bank MC (including multi-select)
+- Tests for parsers, validators, and graders
+- Clear disclaimers (study aid, not official AWS exam content)
+- Documented contributor CSV contract
+
+## Definition of Done
+
+Ship v1 when the checklist in `README.md` is green. Stop there. Further polish belongs in a v1.1 milestone.
+
+## Phase discipline
+
+Work from `docs/IMPLEMENTATION_PLAN.md`. Prefer bank practice + SSO + Bedrock adapter before expanding AI tutor polish.
+
+## Multi-tenant isolation
+
+- Every student’s materials, attempts, and progress must be isolated.
+- Prefer Cognito `sub` as the isolation key (federated IdC users still receive a Cognito `sub`).
+- S3 keys must be user-scoped (e.g. `private/${userId}/materials/`).
+- Never query or display another user’s data. Client filters are not enough — enforce ownership in Amplify auth rules / IAM / data authorization.
+- Shared class library (`ClassMaterial`) is authenticated-read only; attempts/tutor/flashcards remain owner-private.
+
+## Syncfusion
+
+- Community License only.
+- Register the license key early in app boot from `VITE_SYNCFUSION_LICENSE`.
+- Never commit the license key. Prefer Material or Fluent themes so components sit cleanly with shadcn/Tailwind.
+
+## Bedrock (chat + embeddings)
+
+- Chat and embeddings use **IAM on the Amplify Function role** — no personal xAI API keys in this product.
+- Never expose Bedrock credentials via `VITE_*` or any client bundle.
+- Default chat model: `us.xai.grok-4.7` (env-overridable). Embeddings: `amazon.titan-embed-text-v2:0`.
+- Prompts must stay within approved study materials / validated banks; prefer structured JSON.
+- Never hardcode keys, never commit `.env` / `.env.local`.
+
+## Question banks
+
+- Upstream CCP/AIP CSVs from `aico-instructor-resources` are **not** student-visible until validated.
+- Statuses: `valid` | `needs_edit` | `retire` | `pending_review`.
+- Only `valid` items appear in Practice bank mode.
+- Contributor CSVs must match `question-banks/SCHEMA.md` and pass `npm run validate:banks`.
+
+## Secrets & env
+
+- Use `.env.example` as the contract; real values live only in local `.env.local` or Amplify hosting / function env.
+- Do not commit Amplify outputs that contain secrets. Ignore `.amplify/` sandbox artifacts.
+
+## AWS account
+
+Deploy to Code Platoon account `388691194728` (profile `codeplatoon`). Confirm caller identity before mutating cloud resources.
+
+Prefer `ampx sandbox --once` (no long-running watcher). Avoid always-on compute (EC2, NAT, RDS). Cognito / S3 / AppSync/DynamoDB on-demand only.
+
+Do **not** deploy this app to the personal Paramedic account (`570912405222`) or share its Cognito / xAI secrets.

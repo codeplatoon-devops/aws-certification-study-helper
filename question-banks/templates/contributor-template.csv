@@ -1,0 +1,3 @@
+question_number,question,correct_choices,incorrect_choices,metadata,explanations,tags,cert,domain,contributor,license_note
+1,"Which AWS service provides object storage? (Select ONE)","[""Amazon S3.""]","[""Amazon EBS."", ""Amazon EFS."", ""Amazon EC2 Instance Store.""]","{""source"":""contributor""}","[""S3 is object storage; EBS/EFS are block/file.""]","[""s3""]",clf,"Cloud Concepts",YourName,Original for AICO Foxtrot
+2,"Which actions support responsible AI? (Choose TWO)","[""Implement regular bias audits."", ""Establish human review for high-impact decisions.""]","[""Disable all logging to reduce cost."", ""Ignore demographic performance gaps.""]","{""source"":""contributor""}",[],"[""responsible-ai""]",aif,"Domain 1",YourName,Original for AICO Foxtrot

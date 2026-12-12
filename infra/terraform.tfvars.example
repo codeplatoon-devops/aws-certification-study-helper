@@ -1,0 +1,12 @@
+budget_limit_usd = 100
+
+# Required. This placeholder fails validation on purpose.
+# The working copy is gitignored terraform.tfvars.
+# Replace it with a real inbox before plan or apply.
+# ACTUAL alerts fire at 80 and 100 percent. FORECASTED fires at 100 percent.
+budget_notification_emails = ["REPLACE_WITH_REAL_INBOX"]
+
+# Leave these empty until the console SAML application exists.
+# saml_application_arn = "arn:aws:sso::388691194728:application/ssoins-722331951ebea01a/apl-..."
+# saml_metadata_url    = "https://portal.sso.us-east-1.amazonaws.com/saml/metadata/..."
+# saml_issuer_url      = "https://portal.sso.us-east-1.amazonaws.com/saml/assertion/..."

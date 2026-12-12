@@ -1,0 +1,3 @@
+question_number,question,correct_choices,incorrect_choices,metadata,explanations,tags,cert
+1,Which AWS service provides object storage?,"[""Amazon S3.""]","[""Amazon EBS."", ""Amazon EFS."", ""Amazon EC2 Instance Store.""]","{""source"":""fixture""}","[""S3 is object storage.""]","[""s3""]",clf
+2,Which of the following are related to reliability of AWS? (Choose TWO),"[""Automatically provisioning new resources to meet demand."", ""Ability to recover quickly from failures.""]","[""Applying least privilege to all resources."", ""All AWS services are Global Services.""]","{""source"":""fixture""}",[],"[""reliability""]",clf

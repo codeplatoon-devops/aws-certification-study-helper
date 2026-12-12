@@ -1,0 +1,87 @@
+# AWS Certification Study Helper
+
+Multi-tenant practice app for **AWS Certified Cloud Practitioner (CLF-C02)** and **AWS Certified AI Practitioner (AIF-C01)**, built for Code Platoon / AICO Foxtrot students.
+
+**Forked from** [Paramedic Study Buddy](https://github.com/Bigessfour/Paramedic_Study_Buddy) — separate repo, separate AWS account, **no personal xAI API key**.
+
+**Stack:** React (Vite) + TypeScript + shadcn/ui + Tailwind + Syncfusion (Community) + Amplify Gen 2 + Amazon Bedrock (Grok chat + Titan embeddings) + Terraform glue (Identity Center)
+
+> Study aid only — not a substitute for official AWS training, Skill Builder, or certification exams.
+
+Instructor attack surface & review checklist: [`INSTRUCTOR_REVIEW.md`](./INSTRUCTOR_REVIEW.md). Implementation plan: [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md).
+
+---
+
+## Quality bar (instructor scrutiny)
+
+1. **Validated banks only** — Upstream CCP/AIP CSVs from [aico-instructor-resources](https://github.com/codeplatoon-devops/aico-instructor-resources/tree/main/resources) stay quarantined until currency + curriculum-use audit. Practice draws only `status=valid` items.
+2. **Deterministic MC scoring** — Including multi-select (Choose TWO) via set equality ([`shared/grading.ts`](./shared/grading.ts)).
+3. **Multi-tenant isolation** — Cognito `sub` ownership on attempts/tutor/flashcards; shared class library is authenticated-read.
+4. **SSO** — IAM Identity Center → Cognito (production). No student access keys in the browser.
+5. **Bedrock IAM** — Chat/embeddings on the Lambda role in account `388691194728`.
+6. **CI** — `npm run ci` runs lint, unit tests, `validate:banks`, and build.
+
+---
+
+## Definition of Done (v1)
+
+1. Student signs in with Code Platoon Identity Center; materials/attempts isolated per user.
+2. Validated CLF and AIF bank practice works (including multi-select) with deterministic scores.
+3. Contributor CSV path documented; imports land as `pending_review` until validated.
+4. Optional AI generate/tutor/grade via Bedrock grounded in approved materials (fail closed).
+5. Deployed to Code Platoon Amplify hosting; Terraform owns IdC app glue.
+6. `INSTRUCTOR_REVIEW.md` attack tests pass; no `api.x.ai` in production path.
+
+---
+
+## Local development
+
+```bash
+npm install
+cp .env.example .env.local   # Syncfusion + optional ingest
+# amplify_outputs.json from sandbox (gitignored)
+```
+
+AWS (Code Platoon only):
+
+```bash
+export AWS_PROFILE=codeplatoon
+export AWS_REGION=us-east-1
+aws sts get-caller-identity   # must show 388691194728
+npm run sandbox:once
+```
+
+```bash
+npm run dev
+npm test
+npm run validate:banks
+npm run ci
+```
+
+---
+
+## Question banks
+
+| Path                                                                 | Role                                                      |
+| -------------------------------------------------------------------- | --------------------------------------------------------- |
+| [`question-banks/SCHEMA.md`](./question-banks/SCHEMA.md)             | CSV contract                                              |
+| [`question-banks/VALIDATION.md`](./question-banks/VALIDATION.md)     | Audit gate                                                |
+| [`question-banks/CONTRIBUTING.md`](./question-banks/CONTRIBUTING.md) | Instructor CSV drops                                      |
+| `question-banks/incoming/`                                           | Contributor uploads → `pending_review`                    |
+| `question-banks/upstream/`                                           | Quarantine mirrors                                        |
+| `question-banks/validated/`                                          | Student-visible after audit (empty until audit completes) |
+| `question-banks/fixtures/`                                           | Unit-test samples only                                    |
+
+Upstream mapping: `ccp-questions` → CLF, `aip-questions` → AIF.
+
+---
+
+## Copyright & material use
+
+See [`COPYRIGHT.md`](./COPYRIGHT.md). Do not ingest commercial exam dumps without permission. Prefer instructor-authored and Code Platoon–approved materials.
+
+---
+
+## Routes (inherited shell)
+
+`/dashboard`, `/materials`, `/practice`, `/history`, `/tutor`, `/flashcards`, `/progress`, `/review`, `/requests`, `/contact`, `/settings`, `/about`
