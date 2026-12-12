@@ -10,10 +10,10 @@
   "validator": null,
   "notes": "items lists reviewed CLF rows. valid rows passed a shared-responsibility spot-check against the AWS Shared Responsibility Model. counts are the live app table.",
   "counts": {
-    "valid": 843,
+    "valid": 856,
     "needs_edit": 132,
     "retire": 45,
-    "pending_review": 122
+    "pending_review": 109
   },
   "items": [
     {
@@ -4236,6 +4236,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_11.csv:11",
+      "status": "valid",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 11,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for total cost of ownership, loose coupling, shared controls, or global infrastructure. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_11.csv:12",
       "status": "valid",
       "file": "chunked_ccp_questions_11.csv",
@@ -4250,11 +4257,25 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current IAM: users, groups, roles, policies, least privilege, and temporary credentials for applications. Source: https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_11.csv:14",
+      "status": "valid",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 14,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for total cost of ownership, loose coupling, shared controls, or global infrastructure. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_11.csv:15",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_11.csv",
       "question_number": 15,
       "notes": "AWS no longer sells Scheduled Instances. Scheduled Reserved Instances Source: https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_PurchaseScheduledInstances.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_11.csv:16",
+      "status": "valid",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 16,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for total cost of ownership, loose coupling, shared controls, or global infrastructure. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_11.csv:17",
@@ -4283,6 +4304,20 @@
       "file": "chunked_ccp_questions_11.csv",
       "question_number": 2,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current CloudTrail API auditing or CloudWatch metrics and alarms. Sources: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html and https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_11.csv:20",
+      "status": "valid",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 20,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for total cost of ownership, loose coupling, shared controls, or global infrastructure. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_11.csv:21",
+      "status": "valid",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 21,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for total cost of ownership, loose coupling, shared controls, or global infrastructure. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_11.csv:22",
@@ -4320,11 +4355,25 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_11.csv:27",
+      "status": "valid",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 27,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for total cost of ownership, loose coupling, shared controls, or global infrastructure. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_11.csv:28",
       "status": "valid",
       "file": "chunked_ccp_questions_11.csv",
       "question_number": 28,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_11.csv:29",
+      "status": "valid",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 29,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for total cost of ownership, loose coupling, shared controls, or global infrastructure. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_11.csv:3",
@@ -4367,6 +4416,27 @@
       "file": "chunked_ccp_questions_11.csv",
       "question_number": 34,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_11.csv:35",
+      "status": "valid",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 35,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for total cost of ownership, loose coupling, shared controls, or global infrastructure. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_11.csv:36",
+      "status": "valid",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 36,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for total cost of ownership, loose coupling, shared controls, or global infrastructure. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_11.csv:37",
+      "status": "valid",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 37,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for total cost of ownership, loose coupling, shared controls, or global infrastructure. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_11.csv:38",
@@ -4452,6 +4522,27 @@
       "file": "chunked_ccp_questions_11.csv",
       "question_number": 48,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_11.csv:49",
+      "status": "valid",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 49,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for total cost of ownership, loose coupling, shared controls, or global infrastructure. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_11.csv:5",
+      "status": "valid",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 5,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for total cost of ownership, loose coupling, shared controls, or global infrastructure. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_11.csv:50",
+      "status": "valid",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 50,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for total cost of ownership, loose coupling, shared controls, or global infrastructure. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_11.csv:51",
