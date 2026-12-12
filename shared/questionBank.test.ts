@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { clfOutOfScopeServices, currencyNote } from './bankCurrency.ts'
+import {
+  clfOutOfScopeServices,
+  currencyNote,
+  lifecycleNote,
+  productLifecycleFlags,
+  strongestLifecycleStatus,
+} from './bankCurrency.ts'
 import {
   assertRequiredHeaders,
   detectMultiSelect,
@@ -104,6 +110,17 @@ test('CLF currency flags only official out-of-scope service names', () => {
   assert.deepEqual(clfOutOfScopeServices('Amazon S3 stores objects.'), [])
   assert.match(currencyNote(['AWS CodeDeploy']), /CLF-C02/)
   assert.match(currencyNote(['AWS CodeDeploy']), /clf-02-out-of-scope-services/)
+})
+
+test('retired products are retired and renamed calculators need edit', () => {
+  const retired = productLifecycleFlags('Use AWS OpsWorks and Elastic Transcoder.')
+  assert.equal(strongestLifecycleStatus(retired), 'retire')
+  const calculator = productLifecycleFlags(
+    'Estimate the bill with the Simple Monthly Calculator.',
+  )
+  assert.equal(strongestLifecycleStatus(calculator), 'needs_edit')
+  assert.equal(productLifecycleFlags('Build a data pipeline in AWS Glue.').length, 0)
+  assert.match(lifecycleNote(calculator), /Pricing Calculator/)
 })
 
 test('only valid manifest items are drawable', () => {

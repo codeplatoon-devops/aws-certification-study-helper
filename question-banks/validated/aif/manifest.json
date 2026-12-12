@@ -8,12 +8,20 @@
   },
   "validatedAt": null,
   "validator": null,
-  "notes": "195 AIF rows are pending_review in the app, including question 181 after the unquoted-comma parse fix. This file lists only items a reviewer marks valid.",
+  "notes": "195 AIF rows were ingested. items lists rows flagged because AWS Data Pipeline is closed to new customers. counts are the live app table. Nothing is valid.",
   "counts": {
     "valid": 0,
-    "needs_edit": 0,
+    "needs_edit": 1,
     "retire": 0,
-    "pending_review": 0
+    "pending_review": 194
   },
-  "items": []
+  "items": [
+    {
+      "id": "aif:aip.csv:145",
+      "status": "needs_edit",
+      "file": "aip.csv",
+      "question_number": 145,
+      "notes": "Closed to new customers and in maintenance mode. AWS Data Pipeline Source: https://docs.aws.amazon.com/datapipeline/latest/DeveloperGuide/what-is-datapipeline.html"
+    }
+  ]
 }

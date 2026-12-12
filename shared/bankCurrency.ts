@@ -26,3 +26,85 @@ export function clfOutOfScopeServices(text: string): string[] {
 export function currencyNote(services: string[]): string {
   return `Out of scope for CLF-C02: ${services.join(', ')}. Source: ${CLF_OUT_OF_SCOPE_SOURCE}`
 }
+
+export type LifecycleStatus = 'needs_edit' | 'retire'
+
+export type LifecycleFlag = {
+  status: LifecycleStatus
+  service: string
+  reason: string
+  source: string
+}
+
+const FULL_SHUTDOWN =
+  'https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html'
+
+const LIFECYCLE: Array<LifecycleFlag & { phrase: string }> = [
+  {
+    phrase: 'OpsWorks',
+    service: 'AWS OpsWorks',
+    status: 'retire',
+    reason: 'Full shutdown.',
+    source: FULL_SHUTDOWN,
+  },
+  {
+    phrase: 'Elastic Transcoder',
+    service: 'Amazon Elastic Transcoder',
+    status: 'retire',
+    reason: 'Full shutdown.',
+    source: FULL_SHUTDOWN,
+  },
+  {
+    phrase: 'Snowball Edge',
+    service: 'AWS Snowball Edge',
+    status: 'retire',
+    reason: 'Full shutdown.',
+    source: FULL_SHUTDOWN,
+  },
+  {
+    phrase: 'Simple Monthly Calculator',
+    service: 'AWS Simple Monthly Calculator',
+    status: 'needs_edit',
+    reason: 'Retired. Use the AWS Pricing Calculator.',
+    source:
+      'https://aws.amazon.com/blogs/aws-cloud-financial-management/la-time-to-say-goodbye-to-the-simple-monthly-calculator/',
+  },
+  {
+    phrase: 'AWS Data Pipeline',
+    service: 'AWS Data Pipeline',
+    status: 'needs_edit',
+    reason: 'Closed to new customers and in maintenance mode.',
+    source:
+      'https://docs.aws.amazon.com/datapipeline/latest/DeveloperGuide/what-is-datapipeline.html',
+  },
+]
+
+export function productLifecycleFlags(text: string): LifecycleFlag[] {
+  const found: LifecycleFlag[] = []
+  for (const rule of LIFECYCLE) {
+    if (!text.includes(rule.phrase)) continue
+    if (found.some((item) => item.service === rule.service)) continue
+    found.push({
+      status: rule.status,
+      service: rule.service,
+      reason: rule.reason,
+      source: rule.source,
+    })
+  }
+  return found
+}
+
+export function strongestLifecycleStatus(
+  flags: LifecycleFlag[],
+): LifecycleStatus | null {
+  if (flags.some((flag) => flag.status === 'retire')) return 'retire'
+  if (flags.length > 0) return 'needs_edit'
+  return null
+}
+
+export function lifecycleNote(flags: LifecycleFlag[]): string {
+  return flags
+    .map((flag) => `${flag.reason} ${flag.service} Source: ${flag.source}`)
+    .join(' ')
+    .slice(0, 500)
+}
