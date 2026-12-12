@@ -145,6 +145,10 @@ test('retired products are retired and renamed calculators need edit', () => {
   assert.equal(strongestLifecycleStatus(sageMaker), 'needs_edit')
   assert.match(lifecycleNote(sageMaker), /SageMaker AI/)
   assert.equal(productLifecycleFlags('Amazon SageMaker AI Model Registry tracks models.').length, 0)
+  const health = productLifecycleFlags('Open the Personal Health Dashboard.')
+  assert.equal(strongestLifecycleStatus(health), 'needs_edit')
+  assert.match(lifecycleNote(health), /AWS Health/)
+  assert.equal(productLifecycleFlags('AWS Health Dashboard shows events.').length, 0)
 })
 
 test('only valid manifest items are drawable', () => {

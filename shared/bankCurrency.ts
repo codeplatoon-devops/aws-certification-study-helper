@@ -134,6 +134,13 @@ const LIFECYCLE: Array<LifecycleFlag & { phrase: string; unless?: string }> = [
     reason: 'Renamed to Amazon SageMaker AI.',
     source: 'https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html',
   },
+  {
+    phrase: 'Personal Health Dashboard',
+    service: 'AWS Personal Health Dashboard',
+    status: 'needs_edit',
+    reason: 'Renamed to AWS Health.',
+    source: 'https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html',
+  },
 ]
 
 export function productLifecycleFlags(text: string): LifecycleFlag[] {

@@ -10,10 +10,10 @@
   "validator": null,
   "notes": "items lists reviewed CLF rows. valid rows passed a shared-responsibility spot-check against the AWS Shared Responsibility Model. counts are the live app table.",
   "counts": {
-    "valid": 288,
-    "needs_edit": 62,
+    "valid": 285,
+    "needs_edit": 74,
     "retire": 42,
-    "pending_review": 750
+    "pending_review": 741
   },
   "items": [
     {
@@ -290,6 +290,14 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
     },
     {
+      "cert": "clf",
+      "id": "clf:chunked_ccp_questions_03.csv:20",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 20,
+      "notes": "Renamed to AWS Health. AWS Personal Health Dashboard Source: https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_03.csv:21",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_03.csv",
@@ -424,10 +432,11 @@
     },
     {
       "id": "clf:chunked_ccp_questions_04.csv:25",
-      "status": "valid",
+      "status": "needs_edit",
       "file": "chunked_ccp_questions_04.csv",
       "question_number": 25,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+      "notes": "Renamed to AWS Health. AWS Personal Health Dashboard Source: https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html",
+      "cert": "clf"
     },
     {
       "id": "clf:chunked_ccp_questions_04.csv:32",
@@ -1180,6 +1189,14 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
+      "cert": "clf",
+      "id": "clf:chunked_ccp_questions_09.csv:60",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 60,
+      "notes": "Renamed to AWS Health. AWS Personal Health Dashboard Source: https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_09.csv:7",
       "status": "valid",
       "file": "chunked_ccp_questions_09.csv",
@@ -1325,6 +1342,14 @@
       "file": "chunked_ccp_questions_10.csv",
       "question_number": 60,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "cert": "clf",
+      "id": "clf:chunked_ccp_questions_10.csv:7",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 7,
+      "notes": "Renamed to AWS Health. AWS Personal Health Dashboard Source: https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html"
     },
     {
       "id": "clf:chunked_ccp_questions_10.csv:9",
@@ -1496,6 +1521,14 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
     },
     {
+      "cert": "clf",
+      "id": "clf:chunked_ccp_questions_12.csv:14",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_12.csv",
+      "question_number": 14,
+      "notes": "Renamed to AWS Health. AWS Personal Health Dashboard Source: https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_12.csv:15",
       "status": "valid",
       "file": "chunked_ccp_questions_12.csv",
@@ -1627,6 +1660,14 @@
       "file": "chunked_ccp_questions_12.csv",
       "question_number": 9,
       "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+    },
+    {
+      "cert": "clf",
+      "id": "clf:chunked_ccp_questions_13.csv:1",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_13.csv",
+      "question_number": 1,
+      "notes": "Renamed to AWS Health. AWS Personal Health Dashboard Source: https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html"
     },
     {
       "id": "clf:chunked_ccp_questions_13.csv:10",
@@ -2448,6 +2489,14 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
+      "cert": "clf",
+      "id": "clf:chunked_ccp_questions_17.csv:46",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 46,
+      "notes": "Renamed to AWS Health. AWS Personal Health Dashboard Source: https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_17.csv:50",
       "status": "valid",
       "file": "chunked_ccp_questions_17.csv",
@@ -2505,10 +2554,11 @@
     },
     {
       "id": "clf:chunked_ccp_questions_18.csv:2",
-      "status": "valid",
+      "status": "needs_edit",
       "file": "chunked_ccp_questions_18.csv",
       "question_number": 2,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+      "notes": "Renamed to AWS Health. AWS Personal Health Dashboard Source: https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html",
+      "cert": "clf"
     },
     {
       "id": "clf:chunked_ccp_questions_18.csv:20",
@@ -2546,6 +2596,14 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
+      "cert": "clf",
+      "id": "clf:chunked_ccp_questions_18.csv:38",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 38,
+      "notes": "Renamed to AWS Health. AWS Personal Health Dashboard Source: https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_18.csv:40",
       "status": "valid",
       "file": "chunked_ccp_questions_18.csv",
@@ -2560,6 +2618,14 @@
       "notes": "Renamed to Amazon OpenSearch Service. Amazon Elasticsearch Service Source: https://docs.aws.amazon.com/opensearch-service/latest/developerguide/rename.html"
     },
     {
+      "cert": "clf",
+      "id": "clf:chunked_ccp_questions_18.csv:46",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 46,
+      "notes": "Renamed to AWS Health. AWS Personal Health Dashboard Source: https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_18.csv:47",
       "status": "valid",
       "file": "chunked_ccp_questions_18.csv",
@@ -2568,10 +2634,11 @@
     },
     {
       "id": "clf:chunked_ccp_questions_18.csv:5",
-      "status": "valid",
+      "status": "needs_edit",
       "file": "chunked_ccp_questions_18.csv",
       "question_number": 5,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+      "notes": "Renamed to AWS Health. AWS Personal Health Dashboard Source: https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html",
+      "cert": "clf"
     },
     {
       "id": "clf:chunked_ccp_questions_18.csv:53",
@@ -2691,6 +2758,14 @@
       "file": "chunked_ccp_questions_19.csv",
       "question_number": 33,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "cert": "clf",
+      "id": "clf:chunked_ccp_questions_19.csv:34",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 34,
+      "notes": "Renamed to AWS Health. AWS Personal Health Dashboard Source: https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html"
     },
     {
       "id": "clf:chunked_ccp_questions_19.csv:42",
