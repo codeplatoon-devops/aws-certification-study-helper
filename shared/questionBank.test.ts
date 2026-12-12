@@ -156,6 +156,12 @@ test('retired products are retired and renamed calculators need edit', () => {
   assert.equal(strongestLifecycleStatus(glacier), 'needs_edit')
   assert.match(lifecycleNote(glacier), /S3 Glacier/)
   assert.equal(productLifecycleFlags('Amazon S3 Glacier Deep Archive stores archives.').length, 0)
+  const directConnect = productLifecycleFlags('Amazon Direct Connect links a data center.')
+  assert.equal(strongestLifecycleStatus(directConnect), 'needs_edit')
+  assert.match(lifecycleNote(directConnect), /AWS Direct Connect/)
+  assert.equal(productLifecycleFlags('AWS Direct Connect links a data center.').length, 0)
+  const classic = productLifecycleFlags('EC2 ClassicLink connects a VPC.')
+  assert.equal(strongestLifecycleStatus(classic), 'needs_edit')
 })
 
 test('only valid manifest items are drawable', () => {

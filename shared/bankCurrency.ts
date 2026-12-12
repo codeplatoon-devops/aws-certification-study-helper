@@ -155,6 +155,20 @@ const LIFECYCLE: Array<LifecycleFlag & { phrase: string; unless?: string }> = [
     reason: 'Renamed to the Amazon S3 Glacier storage classes.',
     source: 'https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html',
   },
+  {
+    phrase: 'Amazon Direct Connect',
+    service: 'Amazon Direct Connect',
+    status: 'needs_edit',
+    reason: 'The service name is AWS Direct Connect.',
+    source: 'https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html',
+  },
+  {
+    phrase: 'ClassicLink',
+    service: 'EC2-ClassicLink',
+    status: 'needs_edit',
+    reason: 'EC2-Classic and ClassicLink were retired.',
+    source: 'https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-classic-platform.html',
+  },
 ]
 
 export function productLifecycleFlags(text: string): LifecycleFlag[] {
