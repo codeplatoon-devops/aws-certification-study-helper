@@ -10,10 +10,10 @@
   "validator": null,
   "notes": "items lists reviewed CLF rows. valid rows passed a shared-responsibility spot-check against the AWS Shared Responsibility Model. counts are the live app table.",
   "counts": {
-    "valid": 741,
+    "valid": 756,
     "needs_edit": 117,
     "retire": 45,
-    "pending_review": 239
+    "pending_review": 224
   },
   "items": [
     {
@@ -927,6 +927,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_03.csv:19",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 19,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS fundamentals: hybrid connectivity, cost reports, tagging, shared controls, or managed-service operations. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_03.csv:2",
       "status": "valid",
       "file": "chunked_ccp_questions_03.csv",
@@ -970,6 +977,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_03.csv:25",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 25,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS fundamentals: hybrid connectivity, cost reports, tagging, shared controls, or managed-service operations. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_03.csv:26",
       "status": "valid",
       "file": "chunked_ccp_questions_03.csv",
@@ -1005,6 +1019,13 @@
       "notes": "Full shutdown. AWS OpsWorks Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_03.csv:30",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 30,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS fundamentals: hybrid connectivity, cost reports, tagging, shared controls, or managed-service operations. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_03.csv:31",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_03.csv",
@@ -1024,6 +1045,13 @@
       "file": "chunked_ccp_questions_03.csv",
       "question_number": 33,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Lambda: event-driven serverless compute, request and duration pricing, and AWS-managed capacity and operating system. Source: https://docs.aws.amazon.com/lambda/latest/dg/welcome.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_03.csv:34",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 34,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS fundamentals: hybrid connectivity, cost reports, tagging, shared controls, or managed-service operations. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_03.csv:35",
@@ -1061,11 +1089,25 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_03.csv:4",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 4,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS fundamentals: hybrid connectivity, cost reports, tagging, shared controls, or managed-service operations. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_03.csv:40",
       "status": "valid",
       "file": "chunked_ccp_questions_03.csv",
       "question_number": 40,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current CloudTrail API auditing or CloudWatch metrics and alarms. Sources: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html and https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_03.csv:41",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 41,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS fundamentals: hybrid connectivity, cost reports, tagging, shared controls, or managed-service operations. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_03.csv:42",
@@ -1075,11 +1117,25 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon S3: object storage, storage classes, versioning, and static website hosting. Source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_03.csv:43",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 43,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS fundamentals: hybrid connectivity, cost reports, tagging, shared controls, or managed-service operations. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_03.csv:44",
       "status": "valid",
       "file": "chunked_ccp_questions_03.csv",
       "question_number": 44,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current IAM: users, groups, roles, policies, least privilege, and temporary credentials for applications. Source: https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_03.csv:45",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 45,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS fundamentals: hybrid connectivity, cost reports, tagging, shared controls, or managed-service operations. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_03.csv:46",
@@ -1103,6 +1159,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon RDS or Amazon Aurora: managed relational databases, Multi-AZ failover, read replicas, and AWS-managed operating system patching. Source: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_03.csv:49",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 49,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS fundamentals: hybrid connectivity, cost reports, tagging, shared controls, or managed-service operations. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_03.csv:5",
       "status": "valid",
       "file": "chunked_ccp_questions_03.csv",
@@ -1124,6 +1187,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current GuardDuty, Macie, Database Migration Service, Storage Gateway, Lightsail, or Application Discovery Service. Source: https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_03.csv:52",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 52,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS fundamentals: hybrid connectivity, cost reports, tagging, shared controls, or managed-service operations. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_03.csv:53",
       "status": "valid",
       "file": "chunked_ccp_questions_03.csv",
@@ -1136,6 +1206,27 @@
       "file": "chunked_ccp_questions_03.csv",
       "question_number": 54,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current CloudTrail API auditing or CloudWatch metrics and alarms. Sources: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html and https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_03.csv:55",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 55,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS fundamentals: hybrid connectivity, cost reports, tagging, shared controls, or managed-service operations. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_03.csv:56",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 56,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS fundamentals: hybrid connectivity, cost reports, tagging, shared controls, or managed-service operations. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_03.csv:57",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 57,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS fundamentals: hybrid connectivity, cost reports, tagging, shared controls, or managed-service operations. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_03.csv:58",
@@ -1159,6 +1250,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon RDS or Amazon Aurora: managed relational databases, Multi-AZ failover, read replicas, and AWS-managed operating system patching. Source: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_03.csv:60",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 60,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS fundamentals: hybrid connectivity, cost reports, tagging, shared controls, or managed-service operations. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_03.csv:7",
       "status": "valid",
       "file": "chunked_ccp_questions_03.csv",
@@ -1171,6 +1269,13 @@
       "file": "chunked_ccp_questions_03.csv",
       "question_number": 8,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Beanstalk, Amazon Redshift, or Amazon ElastiCache. Sources: https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html https://docs.aws.amazon.com/redshift/latest/mgmt/welcome.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_03.csv:9",
+      "status": "valid",
+      "file": "chunked_ccp_questions_03.csv",
+      "question_number": 9,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS fundamentals: hybrid connectivity, cost reports, tagging, shared controls, or managed-service operations. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_04.csv:1",
