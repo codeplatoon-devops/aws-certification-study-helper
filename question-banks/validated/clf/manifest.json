@@ -10,10 +10,10 @@
   "validator": null,
   "notes": "items lists reviewed CLF rows. valid rows passed a shared-responsibility spot-check against the AWS Shared Responsibility Model. counts are the live app table.",
   "counts": {
-    "valid": 877,
-    "needs_edit": 135,
+    "valid": 889,
+    "needs_edit": 137,
     "retire": 45,
-    "pending_review": 85
+    "pending_review": 71
   },
   "items": [
     {
@@ -5520,6 +5520,13 @@
       "notes": "Full shutdown. Amazon Mechanical Turk Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_14.csv:14",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 14,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for Regions, high availability, Direct Connect, or cost visibility. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_14.csv:15",
       "status": "valid",
       "file": "chunked_ccp_questions_14.csv",
@@ -5562,6 +5569,20 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_14.csv:20",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 20,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for Regions, high availability, Direct Connect, or cost visibility. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_14.csv:21",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 21,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for Regions, high availability, Direct Connect, or cost visibility. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_14.csv:22",
       "status": "valid",
       "file": "chunked_ccp_questions_14.csv",
@@ -5576,6 +5597,13 @@
       "notes": "Closed to new customers and in maintenance mode. AWS Data Pipeline Source: https://docs.aws.amazon.com/datapipeline/latest/DeveloperGuide/what-is-datapipeline.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_14.csv:24",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 24,
+      "notes": "Needs edit. The keyed answer is the AWS TCO Calculator. AWS cost estimates now use the Pricing Calculator. Source: https://calculator.aws/"
+    },
+    {
       "id": "clf:chunked_ccp_questions_14.csv:25",
       "status": "valid",
       "file": "chunked_ccp_questions_14.csv",
@@ -5588,6 +5616,13 @@
       "file": "chunked_ccp_questions_14.csv",
       "question_number": 26,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_14.csv:27",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 27,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for Regions, high availability, Direct Connect, or cost visibility. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_14.csv:28",
@@ -5667,6 +5702,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current GuardDuty, Macie, Database Migration Service, Storage Gateway, Lightsail, or Application Discovery Service. Source: https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_14.csv:38",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 38,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for Regions, high availability, Direct Connect, or cost visibility. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_14.csv:39",
       "status": "valid",
       "file": "chunked_ccp_questions_14.csv",
@@ -5688,11 +5730,25 @@
       "notes": "Needs edit. The keyed answer is Amazon VPC. Hybrid connectivity to an on-premises network is AWS Direct Connect or AWS Site-to-Site VPN. Source: https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_14.csv:41",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 41,
+      "notes": "Needs edit. The keyed answer is the AWS TCO Calculator. AWS cost estimates now use the Pricing Calculator. Source: https://calculator.aws/"
+    },
+    {
       "id": "clf:chunked_ccp_questions_14.csv:42",
       "status": "valid",
       "file": "chunked_ccp_questions_14.csv",
       "question_number": 42,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: per-second On-Demand billing, Spot for interruptible work, Dedicated Hosts, Auto Scaling, and AWS securing the hypervisor. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_14.csv:43",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 43,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for Regions, high availability, Direct Connect, or cost visibility. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_14.csv:44",
@@ -5744,6 +5800,20 @@
       "notes": "Full shutdown. AWS Snowmobile Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_14.csv:50",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 50,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for Regions, high availability, Direct Connect, or cost visibility. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_14.csv:51",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 51,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for Regions, high availability, Direct Connect, or cost visibility. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_14.csv:52",
       "status": "valid",
       "file": "chunked_ccp_questions_14.csv",
@@ -5756,6 +5826,13 @@
       "file": "chunked_ccp_questions_14.csv",
       "question_number": 53,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_14.csv:54",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 54,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for Regions, high availability, Direct Connect, or cost visibility. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_14.csv:55",
@@ -5786,6 +5863,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon VPC: isolated networks, subnets, security groups, network ACLs, flow logs, and internet gateways. Source: https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_14.csv:59",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 59,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for Regions, high availability, Direct Connect, or cost visibility. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_14.csv:6",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_14.csv",
@@ -5798,6 +5882,20 @@
       "file": "chunked_ccp_questions_14.csv",
       "question_number": 60,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_14.csv:7",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 7,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for Regions, high availability, Direct Connect, or cost visibility. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_14.csv:8",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 8,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for Regions, high availability, Direct Connect, or cost visibility. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_14.csv:9",
