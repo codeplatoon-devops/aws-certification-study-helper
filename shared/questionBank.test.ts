@@ -135,6 +135,9 @@ test('retired products are retired and renamed calculators need edit', () => {
   assert.equal(strongestLifecycleStatus(renamed), 'needs_edit')
   assert.match(lifecycleNote(renamed), /OpenSearch/)
   assert.equal(productLifecycleFlags('Amazon EMR runs Spark.').length, 0)
+  const scheduled = productLifecycleFlags('Scheduled RIs cannot be exchanged.')
+  assert.equal(strongestLifecycleStatus(scheduled), 'needs_edit')
+  assert.match(lifecycleNote(scheduled), /no longer sells/)
 })
 
 test('only valid manifest items are drawable', () => {

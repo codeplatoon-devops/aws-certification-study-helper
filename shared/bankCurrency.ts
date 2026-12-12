@@ -111,6 +111,14 @@ const LIFECYCLE: Array<LifecycleFlag & { phrase: string }> = [
     source:
       'https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-in-scope-services.html',
   },
+  {
+    phrase: 'Scheduled RI',
+    service: 'Scheduled Reserved Instances',
+    status: 'needs_edit',
+    reason: 'AWS no longer sells Scheduled Instances.',
+    source:
+      'https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_PurchaseScheduledInstances.html',
+  },
 ]
 
 export function productLifecycleFlags(text: string): LifecycleFlag[] {
