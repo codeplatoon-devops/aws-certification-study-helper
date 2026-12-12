@@ -95,6 +95,22 @@ const LIFECYCLE: Array<LifecycleFlag & { phrase: string }> = [
     source:
       'https://docs.aws.amazon.com/datapipeline/latest/DeveloperGuide/what-is-datapipeline.html',
   },
+  {
+    phrase: 'Elasticsearch',
+    service: 'Amazon Elasticsearch Service',
+    status: 'needs_edit',
+    reason: 'Renamed to Amazon OpenSearch Service.',
+    source:
+      'https://docs.aws.amazon.com/opensearch-service/latest/developerguide/rename.html',
+  },
+  {
+    phrase: 'Elastic MapReduce',
+    service: 'Amazon Elastic MapReduce',
+    status: 'needs_edit',
+    reason: 'Current exam-guide name is Amazon EMR.',
+    source:
+      'https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-in-scope-services.html',
+  },
 ]
 
 export function productLifecycleFlags(text: string): LifecycleFlag[] {

@@ -11,9 +11,9 @@
   "notes": "items lists CLF rows flagged from the official CLF-C02 out-of-scope list or the AWS full-shutdown list, plus the Simple Monthly Calculator and AWS Data Pipeline. counts are the live app table. Nothing is valid.",
   "counts": {
     "valid": 0,
-    "needs_edit": 38,
+    "needs_edit": 43,
     "retire": 42,
-    "pending_review": 1062
+    "pending_review": 1057
   },
   "items": [
     {
@@ -29,6 +29,13 @@
       "file": "chunked_ccp_questions_01.csv",
       "question_number": 27,
       "notes": "Full shutdown. AWS OpsWorks Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_01.csv:32",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_01.csv",
+      "question_number": 32,
+      "notes": "Current exam-guide name is Amazon EMR. Amazon Elastic MapReduce Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-in-scope-services.html"
     },
     {
       "id": "clf:chunked_ccp_questions_01.csv:49",
@@ -220,11 +227,25 @@
       "notes": "Full shutdown. Amazon Elastic Transcoder Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_07.csv:3",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 3,
+      "notes": "Current exam-guide name is Amazon EMR. Amazon Elastic MapReduce Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-in-scope-services.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_08.csv:30",
       "status": "retire",
       "file": "chunked_ccp_questions_08.csv",
       "question_number": 30,
       "notes": "Full shutdown. AWS Server Migration Service Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_08.csv:33",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 33,
+      "notes": "Renamed to Amazon OpenSearch Service. Amazon Elasticsearch Service Source: https://docs.aws.amazon.com/opensearch-service/latest/developerguide/rename.html"
     },
     {
       "id": "clf:chunked_ccp_questions_08.csv:52",
@@ -295,6 +316,13 @@
       "file": "chunked_ccp_questions_10.csv",
       "question_number": 9,
       "notes": "Full shutdown. AWS CodeStar Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_11.csv:40",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 40,
+      "notes": "Renamed to Amazon OpenSearch Service. Amazon Elasticsearch Service Source: https://docs.aws.amazon.com/opensearch-service/latest/developerguide/rename.html"
     },
     {
       "id": "clf:chunked_ccp_questions_11.csv:57",
@@ -540,6 +568,13 @@
       "file": "chunked_ccp_questions_17.csv",
       "question_number": 55,
       "notes": "Full shutdown. AWS OpsWorks Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_18.csv:42",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 42,
+      "notes": "Renamed to Amazon OpenSearch Service. Amazon Elasticsearch Service Source: https://docs.aws.amazon.com/opensearch-service/latest/developerguide/rename.html"
     },
     {
       "id": "clf:chunked_ccp_questions_18.csv:54",

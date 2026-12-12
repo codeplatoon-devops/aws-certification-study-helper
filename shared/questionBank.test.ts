@@ -131,6 +131,10 @@ test('retired products are retired and renamed calculators need edit', () => {
   assert.equal(strongestLifecycleStatus(calculator), 'needs_edit')
   assert.equal(productLifecycleFlags('Build a data pipeline in AWS Glue.').length, 0)
   assert.match(lifecycleNote(calculator), /Pricing Calculator/)
+  const renamed = productLifecycleFlags('Amazon Elasticsearch Service stores logs.')
+  assert.equal(strongestLifecycleStatus(renamed), 'needs_edit')
+  assert.match(lifecycleNote(renamed), /OpenSearch/)
+  assert.equal(productLifecycleFlags('Amazon EMR runs Spark.').length, 0)
 })
 
 test('only valid manifest items are drawable', () => {
