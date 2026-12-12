@@ -10,10 +10,10 @@
   "validator": null,
   "notes": "items lists reviewed CLF rows. valid rows passed a shared-responsibility spot-check against the AWS Shared Responsibility Model. counts are the live app table.",
   "counts": {
-    "valid": 644,
+    "valid": 662,
     "needs_edit": 108,
     "retire": 42,
-    "pending_review": 348
+    "pending_review": 330
   },
   "items": [
     {
@@ -3545,6 +3545,20 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_12.csv:44",
+      "status": "valid",
+      "file": "chunked_ccp_questions_12.csv",
+      "question_number": 44,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: per-second On-Demand billing, Spot for interruptible work, Dedicated Hosts, Auto Scaling, and AWS securing the hypervisor. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_12.csv:45",
+      "status": "valid",
+      "file": "chunked_ccp_questions_12.csv",
+      "question_number": 45,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: per-second On-Demand billing, Spot for interruptible work, Dedicated Hosts, Auto Scaling, and AWS securing the hypervisor. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_12.csv:47",
       "status": "retire",
       "file": "chunked_ccp_questions_12.csv",
@@ -3592,6 +3606,13 @@
       "file": "chunked_ccp_questions_12.csv",
       "question_number": 54,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_12.csv:55",
+      "status": "valid",
+      "file": "chunked_ccp_questions_12.csv",
+      "question_number": 55,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: per-second On-Demand billing, Spot for interruptible work, Dedicated Hosts, Auto Scaling, and AWS securing the hypervisor. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
     },
     {
       "id": "clf:chunked_ccp_questions_12.csv:56",
@@ -3854,6 +3875,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_13.csv:49",
+      "status": "valid",
+      "file": "chunked_ccp_questions_13.csv",
+      "question_number": 49,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: per-second On-Demand billing, Spot for interruptible work, Dedicated Hosts, Auto Scaling, and AWS securing the hypervisor. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_13.csv:5",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_13.csv",
@@ -4099,6 +4127,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_14.csv:34",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 34,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: per-second On-Demand billing, Spot for interruptible work, Dedicated Hosts, Auto Scaling, and AWS securing the hypervisor. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_14.csv:35",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_14.csv",
@@ -4125,6 +4160,13 @@
       "file": "chunked_ccp_questions_14.csv",
       "question_number": 40,
       "notes": "Needs edit. The keyed answer is Amazon VPC. Hybrid connectivity to an on-premises network is AWS Direct Connect or AWS Site-to-Site VPN. Source: https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_14.csv:42",
+      "status": "valid",
+      "file": "chunked_ccp_questions_14.csv",
+      "question_number": 42,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: per-second On-Demand billing, Spot for interruptible work, Dedicated Hosts, Auto Scaling, and AWS securing the hypervisor. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
     },
     {
       "id": "clf:chunked_ccp_questions_14.csv:44",
@@ -4251,6 +4293,13 @@
       "file": "chunked_ccp_questions_15.csv",
       "question_number": 16,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:18",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 18,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: per-second On-Demand billing, Spot for interruptible work, Dedicated Hosts, Auto Scaling, and AWS securing the hypervisor. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
     },
     {
       "id": "clf:chunked_ccp_questions_15.csv:2",
@@ -4393,6 +4442,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_15.csv:51",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 51,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: per-second On-Demand billing, Spot for interruptible work, Dedicated Hosts, Auto Scaling, and AWS securing the hypervisor. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_15.csv:53",
       "status": "retire",
       "file": "chunked_ccp_questions_15.csv",
@@ -4433,6 +4489,13 @@
       "file": "chunked_ccp_questions_15.csv",
       "question_number": 59,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current CloudTrail API auditing or CloudWatch metrics and alarms. Sources: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html and https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_15.csv:6",
+      "status": "valid",
+      "file": "chunked_ccp_questions_15.csv",
+      "question_number": 6,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: per-second On-Demand billing, Spot for interruptible work, Dedicated Hosts, Auto Scaling, and AWS securing the hypervisor. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
     },
     {
       "id": "clf:chunked_ccp_questions_15.csv:7",
@@ -4561,6 +4624,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_16.csv:30",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 30,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: per-second On-Demand billing, Spot for interruptible work, Dedicated Hosts, Auto Scaling, and AWS securing the hypervisor. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_16.csv:31",
       "status": "valid",
       "file": "chunked_ccp_questions_16.csv",
@@ -4680,6 +4750,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current CloudTrail API auditing or CloudWatch metrics and alarms. Sources: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html and https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_16.csv:56",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 56,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: per-second On-Demand billing, Spot for interruptible work, Dedicated Hosts, Auto Scaling, and AWS securing the hypervisor. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_16.csv:57",
       "status": "valid",
       "file": "chunked_ccp_questions_16.csv",
@@ -4692,6 +4769,13 @@
       "file": "chunked_ccp_questions_16.csv",
       "question_number": 58,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_16.csv:59",
+      "status": "valid",
+      "file": "chunked_ccp_questions_16.csv",
+      "question_number": 59,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: per-second On-Demand billing, Spot for interruptible work, Dedicated Hosts, Auto Scaling, and AWS securing the hypervisor. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
     },
     {
       "id": "clf:chunked_ccp_questions_16.csv:6",
@@ -4932,6 +5016,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_17.csv:45",
+      "status": "valid",
+      "file": "chunked_ccp_questions_17.csv",
+      "question_number": 45,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: per-second On-Demand billing, Spot for interruptible work, Dedicated Hosts, Auto Scaling, and AWS securing the hypervisor. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
       "cert": "clf",
       "id": "clf:chunked_ccp_questions_17.csv:46",
       "status": "needs_edit",
@@ -5059,6 +5150,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
     },
     {
+      "id": "clf:chunked_ccp_questions_18.csv:13",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 13,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: per-second On-Demand billing, Spot for interruptible work, Dedicated Hosts, Auto Scaling, and AWS securing the hypervisor. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_18.csv:15",
       "status": "valid",
       "file": "chunked_ccp_questions_18.csv",
@@ -5149,6 +5247,13 @@
       "file": "chunked_ccp_questions_18.csv",
       "question_number": 34,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon S3: object storage, storage classes, versioning, and static website hosting. Source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_18.csv:36",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 36,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: per-second On-Demand billing, Spot for interruptible work, Dedicated Hosts, Auto Scaling, and AWS securing the hypervisor. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
     },
     {
       "cert": "clf",
@@ -5456,6 +5561,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EBS, Amazon EFS, or Amazon DynamoDB. Sources: https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_19.csv:39",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 39,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: per-second On-Demand billing, Spot for interruptible work, Dedicated Hosts, Auto Scaling, and AWS securing the hypervisor. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_19.csv:41",
       "status": "valid",
       "file": "chunked_ccp_questions_19.csv",
@@ -5533,6 +5645,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_19.csv:55",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 55,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: per-second On-Demand billing, Spot for interruptible work, Dedicated Hosts, Auto Scaling, and AWS securing the hypervisor. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_19.csv:57",
       "status": "valid",
       "file": "chunked_ccp_questions_19.csv",
@@ -5573,6 +5692,13 @@
       "file": "chunked_ccp_questions_19.csv",
       "question_number": 7,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_19.csv:8",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 8,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: per-second On-Demand billing, Spot for interruptible work, Dedicated Hosts, Auto Scaling, and AWS securing the hypervisor. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
     },
     {
       "id": "clf:chunked_ccp_questions_19.csv:9",
