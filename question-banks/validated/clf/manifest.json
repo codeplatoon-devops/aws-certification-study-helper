@@ -10,10 +10,10 @@
   "validator": null,
   "notes": "items lists reviewed CLF rows. valid rows passed a shared-responsibility spot-check against the AWS Shared Responsibility Model. counts are the live app table.",
   "counts": {
-    "valid": 811,
-    "needs_edit": 125,
+    "valid": 815,
+    "needs_edit": 127,
     "retire": 45,
-    "pending_review": 161
+    "pending_review": 155
   },
   "items": [
     {
@@ -2980,6 +2980,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Load Balancing, AWS Shield, or AWS WAF. Source: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_08.csv:12",
+      "status": "valid",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 12,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for loose coupling, total cost of ownership, or programmatic provisioning. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_08.csv:13",
       "status": "valid",
       "file": "chunked_ccp_questions_08.csv",
@@ -2992,6 +2999,13 @@
       "file": "chunked_ccp_questions_08.csv",
       "question_number": 14,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_08.csv:15",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 15,
+      "notes": "Needs edit. One keyed answer says AWS reduces operational expense. AWS lets you trade capital expense for variable operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_08.csv:16",
@@ -3034,6 +3048,13 @@
       "file": "chunked_ccp_questions_08.csv",
       "question_number": 20,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_08.csv:21",
+      "status": "valid",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 21,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for loose coupling, total cost of ownership, or programmatic provisioning. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_08.csv:22",
@@ -3211,6 +3232,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_08.csv:45",
+      "status": "valid",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 45,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for loose coupling, total cost of ownership, or programmatic provisioning. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_08.csv:46",
       "status": "valid",
       "file": "chunked_ccp_questions_08.csv",
@@ -3296,6 +3324,13 @@
       "notes": "Closed to new customers and in maintenance mode. AWS Data Pipeline Source: https://docs.aws.amazon.com/datapipeline/latest/DeveloperGuide/what-is-datapipeline.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_08.csv:57",
+      "status": "valid",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 57,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for loose coupling, total cost of ownership, or programmatic provisioning. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_08.csv:58",
       "status": "valid",
       "file": "chunked_ccp_questions_08.csv",
@@ -3315,6 +3350,13 @@
       "file": "chunked_ccp_questions_08.csv",
       "question_number": 6,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_08.csv:60",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 60,
+      "notes": "Needs edit. The keyed answer is the AWS TCO Calculator. AWS cost estimates now use the Pricing Calculator. Source: https://calculator.aws/"
     },
     {
       "id": "clf:chunked_ccp_questions_08.csv:7",
