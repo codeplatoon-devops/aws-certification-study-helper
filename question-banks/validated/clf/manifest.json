@@ -10,10 +10,10 @@
   "validator": null,
   "notes": "items lists reviewed CLF rows. valid rows passed a shared-responsibility spot-check against the AWS Shared Responsibility Model. counts are the live app table.",
   "counts": {
-    "valid": 623,
-    "needs_edit": 107,
+    "valid": 644,
+    "needs_edit": 108,
     "retire": 42,
-    "pending_review": 370
+    "pending_review": 348
   },
   "items": [
     {
@@ -1419,6 +1419,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_05.csv:37",
+      "status": "valid",
+      "file": "chunked_ccp_questions_05.csv",
+      "question_number": 37,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: On-Demand and Spot use, Dedicated Hosts, instance store, AMIs, and customer patching of the guest operating system. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_05.csv:38",
       "status": "valid",
       "file": "chunked_ccp_questions_05.csv",
@@ -1573,6 +1580,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Lambda: event-driven serverless compute, request and duration pricing, and AWS-managed capacity and operating system. Source: https://docs.aws.amazon.com/lambda/latest/dg/welcome.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_06.csv:13",
+      "status": "valid",
+      "file": "chunked_ccp_questions_06.csv",
+      "question_number": 13,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: On-Demand and Spot use, Dedicated Hosts, instance store, AMIs, and customer patching of the guest operating system. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_06.csv:15",
       "status": "valid",
       "file": "chunked_ccp_questions_06.csv",
@@ -1585,6 +1599,13 @@
       "file": "chunked_ccp_questions_06.csv",
       "question_number": 16,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current IAM: users, groups, roles, policies, least privilege, and temporary credentials for applications. Source: https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_06.csv:17",
+      "status": "valid",
+      "file": "chunked_ccp_questions_06.csv",
+      "question_number": 17,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: On-Demand and Spot use, Dedicated Hosts, instance store, AMIs, and customer patching of the guest operating system. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
     },
     {
       "id": "clf:chunked_ccp_questions_06.csv:18",
@@ -1741,6 +1762,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon RDS or Amazon Aurora: managed relational databases, Multi-AZ failover, read replicas, and AWS-managed operating system patching. Source: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_06.csv:52",
+      "status": "valid",
+      "file": "chunked_ccp_questions_06.csv",
+      "question_number": 52,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: On-Demand and Spot use, Dedicated Hosts, instance store, AMIs, and customer patching of the guest operating system. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_06.csv:53",
       "status": "valid",
       "file": "chunked_ccp_questions_06.csv",
@@ -1767,6 +1795,13 @@
       "file": "chunked_ccp_questions_06.csv",
       "question_number": 57,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_06.csv:58",
+      "status": "valid",
+      "file": "chunked_ccp_questions_06.csv",
+      "question_number": 58,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: On-Demand and Spot use, Dedicated Hosts, instance store, AMIs, and customer patching of the guest operating system. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
     },
     {
       "id": "clf:chunked_ccp_questions_06.csv:59",
@@ -1846,6 +1881,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EBS, Amazon EFS, or Amazon DynamoDB. Sources: https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_07.csv:20",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 20,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: On-Demand and Spot use, Dedicated Hosts, instance store, AMIs, and customer patching of the guest operating system. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_07.csv:21",
       "status": "valid",
       "file": "chunked_ccp_questions_07.csv",
@@ -1872,6 +1914,13 @@
       "file": "chunked_ccp_questions_07.csv",
       "question_number": 25,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_07.csv:26",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 26,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: On-Demand and Spot use, Dedicated Hosts, instance store, AMIs, and customer patching of the guest operating system. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
     },
     {
       "id": "clf:chunked_ccp_questions_07.csv:27",
@@ -1921,6 +1970,13 @@
       "file": "chunked_ccp_questions_07.csv",
       "question_number": 36,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_07.csv:38",
+      "status": "valid",
+      "file": "chunked_ccp_questions_07.csv",
+      "question_number": 38,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: On-Demand and Spot use, Dedicated Hosts, instance store, AMIs, and customer patching of the guest operating system. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
     },
     {
       "id": "clf:chunked_ccp_questions_07.csv:4",
@@ -2302,6 +2358,13 @@
       "notes": "Renamed to Amazon SageMaker AI. Amazon SageMaker Source: https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_08.csv:48",
+      "status": "valid",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 48,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: On-Demand and Spot use, Dedicated Hosts, instance store, AMIs, and customer patching of the guest operating system. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_08.csv:49",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_08.csv",
@@ -2316,11 +2379,25 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_08.csv:51",
+      "status": "valid",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 51,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: On-Demand and Spot use, Dedicated Hosts, instance store, AMIs, and customer patching of the guest operating system. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_08.csv:52",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_08.csv",
       "question_number": 52,
       "notes": "Retired. Use the AWS Pricing Calculator. AWS Simple Monthly Calculator Source: https://aws.amazon.com/blogs/aws-cloud-financial-management/la-time-to-say-goodbye-to-the-simple-monthly-calculator/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_08.csv:53",
+      "status": "valid",
+      "file": "chunked_ccp_questions_08.csv",
+      "question_number": 53,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: On-Demand and Spot use, Dedicated Hosts, instance store, AMIs, and customer patching of the guest operating system. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
     },
     {
       "id": "clf:chunked_ccp_questions_08.csv:54",
@@ -2533,6 +2610,20 @@
       "notes": "Renamed to the Amazon S3 Glacier storage classes. Amazon Glacier Source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_09.csv:4",
+      "status": "valid",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 4,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: On-Demand and Spot use, Dedicated Hosts, instance store, AMIs, and customer patching of the guest operating system. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_09.csv:42",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_09.csv",
+      "question_number": 42,
+      "notes": "Needs edit. The stem says stopped Of terminated. Instance store data is deleted when the instance is stopped or terminated. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/InstanceStorage.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_09.csv:43",
       "status": "valid",
       "file": "chunked_ccp_questions_09.csv",
@@ -2667,6 +2758,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_10.csv:12",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 12,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: On-Demand and Spot use, Dedicated Hosts, instance store, AMIs, and customer patching of the guest operating system. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_10.csv:14",
       "status": "valid",
       "file": "chunked_ccp_questions_10.csv",
@@ -2693,6 +2791,13 @@
       "file": "chunked_ccp_questions_10.csv",
       "question_number": 20,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_10.csv:22",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 22,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: On-Demand and Spot use, Dedicated Hosts, instance store, AMIs, and customer patching of the guest operating system. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
     },
     {
       "id": "clf:chunked_ccp_questions_10.csv:23",
@@ -2751,6 +2856,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon CloudFront: a global CDN that caches at edge locations and lowers latency. Source: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_10.csv:32",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 32,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: On-Demand and Spot use, Dedicated Hosts, instance store, AMIs, and customer patching of the guest operating system. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_10.csv:33",
       "status": "valid",
       "file": "chunked_ccp_questions_10.csv",
@@ -2800,6 +2912,13 @@
       "notes": "Retired. Use the AWS Pricing Calculator. AWS Simple Monthly Calculator Source: https://aws.amazon.com/blogs/aws-cloud-financial-management/la-time-to-say-goodbye-to-the-simple-monthly-calculator/"
     },
     {
+      "id": "clf:chunked_ccp_questions_10.csv:42",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 42,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: On-Demand and Spot use, Dedicated Hosts, instance store, AMIs, and customer patching of the guest operating system. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_10.csv:43",
       "status": "valid",
       "file": "chunked_ccp_questions_10.csv",
@@ -2819,6 +2938,13 @@
       "file": "chunked_ccp_questions_10.csv",
       "question_number": 49,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_10.csv:5",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 5,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: On-Demand and Spot use, Dedicated Hosts, instance store, AMIs, and customer patching of the guest operating system. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
     },
     {
       "id": "clf:chunked_ccp_questions_10.csv:50",
@@ -3124,6 +3250,13 @@
       "notes": "Renamed to the Amazon S3 Glacier storage classes. Amazon Glacier Source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_11.csv:52",
+      "status": "valid",
+      "file": "chunked_ccp_questions_11.csv",
+      "question_number": 52,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: On-Demand and Spot use, Dedicated Hosts, instance store, AMIs, and customer patching of the guest operating system. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_11.csv:53",
       "status": "valid",
       "file": "chunked_ccp_questions_11.csv",
@@ -3258,6 +3391,13 @@
       "notes": "Needs edit. Customers can penetration test permitted services without prior approval. Source: https://aws.amazon.com/security/penetration-testing/"
     },
     {
+      "id": "clf:chunked_ccp_questions_12.csv:17",
+      "status": "valid",
+      "file": "chunked_ccp_questions_12.csv",
+      "question_number": 17,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: On-Demand and Spot use, Dedicated Hosts, instance store, AMIs, and customer patching of the guest operating system. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_12.csv:18",
       "status": "valid",
       "file": "chunked_ccp_questions_12.csv",
@@ -3291,6 +3431,13 @@
       "file": "chunked_ccp_questions_12.csv",
       "question_number": 23,
       "notes": "Renamed to the Amazon S3 Glacier storage classes. Amazon Glacier Source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_12.csv:24",
+      "status": "valid",
+      "file": "chunked_ccp_questions_12.csv",
+      "question_number": 24,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: On-Demand and Spot use, Dedicated Hosts, instance store, AMIs, and customer patching of the guest operating system. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
     },
     {
       "id": "clf:chunked_ccp_questions_12.csv:25",
@@ -3347,6 +3494,13 @@
       "file": "chunked_ccp_questions_12.csv",
       "question_number": 34,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current CloudTrail API auditing or CloudWatch metrics and alarms. Sources: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html and https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_12.csv:36",
+      "status": "valid",
+      "file": "chunked_ccp_questions_12.csv",
+      "question_number": 36,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: On-Demand and Spot use, Dedicated Hosts, instance store, AMIs, and customer patching of the guest operating system. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
     },
     {
       "id": "clf:chunked_ccp_questions_12.csv:37",
