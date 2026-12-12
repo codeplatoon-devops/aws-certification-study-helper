@@ -148,6 +148,13 @@ const LIFECYCLE: Array<LifecycleFlag & { phrase: string; unless?: string }> = [
     reason: 'Renamed to Amazon EventBridge.',
     source: 'https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html',
   },
+  {
+    phrase: 'Amazon Glacier',
+    service: 'Amazon Glacier',
+    status: 'needs_edit',
+    reason: 'Renamed to the Amazon S3 Glacier storage classes.',
+    source: 'https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html',
+  },
 ]
 
 export function productLifecycleFlags(text: string): LifecycleFlag[] {

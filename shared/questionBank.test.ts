@@ -152,6 +152,10 @@ test('retired products are retired and renamed calculators need edit', () => {
   const events = productLifecycleFlags('AWS CloudWatch Events routes findings.')
   assert.equal(strongestLifecycleStatus(events), 'needs_edit')
   assert.match(lifecycleNote(events), /EventBridge/)
+  const glacier = productLifecycleFlags('Amazon Glacier stores archives.')
+  assert.equal(strongestLifecycleStatus(glacier), 'needs_edit')
+  assert.match(lifecycleNote(glacier), /S3 Glacier/)
+  assert.equal(productLifecycleFlags('Amazon S3 Glacier Deep Archive stores archives.').length, 0)
 })
 
 test('only valid manifest items are drawable', () => {
