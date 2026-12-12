@@ -10,10 +10,10 @@
   "validator": null,
   "notes": "items lists reviewed CLF rows. valid rows passed a shared-responsibility spot-check against the AWS Shared Responsibility Model. counts are the live app table.",
   "counts": {
-    "valid": 828,
-    "needs_edit": 131,
+    "valid": 843,
+    "needs_edit": 132,
     "retire": 45,
-    "pending_review": 138
+    "pending_review": 122
   },
   "items": [
     {
@@ -3801,6 +3801,20 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon RDS or Amazon Aurora: managed relational databases, Multi-AZ failover, read replicas, and AWS-managed operating system patching. Source: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_10.csv:1",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 1,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for global infrastructure, disaster recovery, cost allocation, or loose capacity planning. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_10.csv:10",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 10,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for global infrastructure, disaster recovery, cost allocation, or loose capacity planning. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_10.csv:11",
       "status": "valid",
       "file": "chunked_ccp_questions_10.csv",
@@ -3815,11 +3829,32 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: On-Demand and Spot use, Dedicated Hosts, instance store, AMIs, and customer patching of the guest operating system. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_10.csv:13",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 13,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for global infrastructure, disaster recovery, cost allocation, or loose capacity planning. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_10.csv:14",
       "status": "valid",
       "file": "chunked_ccp_questions_10.csv",
       "question_number": 14,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_10.csv:15",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 15,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for global infrastructure, disaster recovery, cost allocation, or loose capacity planning. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_10.csv:16",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 16,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for global infrastructure, disaster recovery, cost allocation, or loose capacity planning. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_10.csv:17",
@@ -3836,6 +3871,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_10.csv:19",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 19,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for global infrastructure, disaster recovery, cost allocation, or loose capacity planning. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_10.csv:2",
       "status": "valid",
       "file": "chunked_ccp_questions_10.csv",
@@ -3848,6 +3890,13 @@
       "file": "chunked_ccp_questions_10.csv",
       "question_number": 20,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_10.csv:21",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 21,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for global infrastructure, disaster recovery, cost allocation, or loose capacity planning. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_10.csv:22",
@@ -3878,6 +3927,13 @@
       "notes": "Full shutdown. Amazon Lumberyard Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_10.csv:26",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 26,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for global infrastructure, disaster recovery, cost allocation, or loose capacity planning. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_10.csv:27",
       "status": "valid",
       "file": "chunked_ccp_questions_10.csv",
@@ -3897,6 +3953,13 @@
       "file": "chunked_ccp_questions_10.csv",
       "question_number": 29,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_10.csv:3",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 3,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for global infrastructure, disaster recovery, cost allocation, or loose capacity planning. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_10.csv:30",
@@ -3939,6 +4002,13 @@
       "file": "chunked_ccp_questions_10.csv",
       "question_number": 35,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_10.csv:36",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 36,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for global infrastructure, disaster recovery, cost allocation, or loose capacity planning. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_10.csv:37",
@@ -4011,6 +4081,20 @@
       "notes": "Needs edit. The stem says Much AWS services. Storage Gateway and Direct Connect are still the services that extend an on-premises architecture. Source: https://docs.aws.amazon.com/storagegateway/latest/tgw/WhatIsStorageGateway.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_10.csv:46",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 46,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for global infrastructure, disaster recovery, cost allocation, or loose capacity planning. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_10.csv:47",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 47,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for global infrastructure, disaster recovery, cost allocation, or loose capacity planning. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_10.csv:48",
       "status": "retire",
       "file": "chunked_ccp_questions_10.csv",
@@ -4053,11 +4137,32 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EBS, Amazon EFS, or Amazon DynamoDB. Sources: https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_10.csv:53",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 53,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for global infrastructure, disaster recovery, cost allocation, or loose capacity planning. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_10.csv:54",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_10.csv",
       "question_number": 54,
       "notes": "Renamed to the Amazon S3 Glacier storage classes. Amazon Glacier Source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_10.csv:55",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 55,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for global infrastructure, disaster recovery, cost allocation, or loose capacity planning. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_10.csv:56",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 56,
+      "notes": "Needs edit. APN Consulting Partners and APN Technology Partners were replaced by the Services and Software partner paths. Source: https://aws.amazon.com/partners/"
     },
     {
       "id": "clf:chunked_ccp_questions_10.csv:57",
@@ -4101,6 +4206,13 @@
       "file": "chunked_ccp_questions_10.csv",
       "question_number": 7,
       "notes": "Renamed to AWS Health. AWS Personal Health Dashboard Source: https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_10.csv:8",
+      "status": "valid",
+      "file": "chunked_ccp_questions_10.csv",
+      "question_number": 8,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for global infrastructure, disaster recovery, cost allocation, or loose capacity planning. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_10.csv:9",
