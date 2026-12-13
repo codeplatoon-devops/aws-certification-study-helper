@@ -9,24 +9,26 @@ import {
   validateGeneratedQuestions,
 } from './validation.ts'
 
-const CONTEXT = `[src-1] Source: chapter-12.md (Chapter 12)
-Cor pulmonale is defined as right-sided heart failure caused by chronic pulmonary hypertension.
-The main stem bronchus ends at the level of the carina. If the patient's respirations become
-slow and shallow with a falling SpO2, begin assisting ventilations with a bag-valve mask.`
+const CONTEXT = `[src-1] Source: domain-1.md (Domain 1)
+The AWS shared responsibility model means AWS secures the cloud infrastructure and the customer secures what they put in the cloud.
+Amazon S3 Standard is designed for frequently accessed data. S3 Standard-Infrequent Access has a lower storage price and a retrieval fee.`
+
+const CORRECT =
+  'AWS secures the cloud infrastructure and the customer secures what they put in the cloud'
 
 const mc = (over: Record<string, unknown> = {}) => ({
   type: 'multiple_choice',
-  stem: 'Cor pulmonale is defined as:',
+  stem: 'The AWS shared responsibility model means:',
   options: [
-    'left-sided heart failure from hypertension',
-    'right-sided heart failure caused by chronic pulmonary hypertension',
-    'acute pulmonary edema',
-    'a congenital septal defect',
+    'the customer secures the physical data centers',
+    CORRECT,
+    'AWS secures the guest operating system',
+    'security is entirely the customer responsibility',
   ],
-  correctAnswer: 'right-sided heart failure caused by chronic pulmonary hypertension',
+  correctAnswer: CORRECT,
   correctIndex: 1,
-  evidenceQuote: 'right-sided heart failure caused by chronic pulmonary hypertension',
-  explanation: 'Chronic pulmonary hypertension strains the right ventricle.',
+  evidenceQuote: CORRECT,
+  explanation: 'AWS secures the infrastructure. The customer secures their data and configuration.',
   ...over,
 })
 
@@ -42,7 +44,7 @@ test('valid MC is kept with index key and sequential id', () => {
 })
 
 test('MC with paraphrased key is dropped, not mapped to option A', () => {
-  const r = run([mc({ correctAnswer: 'Right heart failure from lung disease', correctIndex: undefined })])
+  const r = run([mc({ correctAnswer: 'AWS runs the hardware and you secure your data', correctIndex: undefined })])
   assert.equal(r.questions.length, 0)
   assert.match(r.dropped[0].reason, /answer key rejected/)
 })
@@ -55,7 +57,7 @@ test('MC with index/text disagreement is dropped', () => {
 test('MC must have 4 unique options', () => {
   assert.equal(run([mc({ options: ['a', 'b', 'c'] })]).questions.length, 0)
   const dup = mc({
-    options: ['acute pulmonary edema', 'Acute pulmonary edema.', 'right-sided heart failure caused by chronic pulmonary hypertension', 'x y z'],
+    options: ['AWS secures the guest operating system', 'AWS secures the guest operating system.', CORRECT, 'x y z'],
   })
   assert.equal(run([dup]).questions.length, 0)
 })
@@ -64,52 +66,52 @@ test('lettered options are stripped before matching', () => {
   const r = run([
     mc({
       options: [
-        'A) left-sided heart failure from hypertension',
-        'B) right-sided heart failure caused by chronic pulmonary hypertension',
-        'C) acute pulmonary edema',
-        'D) a congenital septal defect',
+        'A) the customer secures the physical data centers',
+        `B) ${CORRECT}`,
+        'C) AWS secures the guest operating system',
+        'D) security is entirely the customer responsibility',
       ],
       correctAnswer: 'B',
     }),
   ])
   assert.equal(r.questions.length, 1)
   assert.equal(r.questions[0].correctIndex, 1)
-  assert.equal(r.questions[0].options![0], 'left-sided heart failure from hypertension')
+  assert.equal(r.questions[0].options![0], 'the customer secures the physical data centers')
   assert.deepEqual(stripOptionLetters(['A) x', 'C) y']), ['A) x', 'C) y'])
 })
 
 test('ungrounded evidence is dropped', () => {
-  const r = run([mc({ evidenceQuote: 'Cor pulmonale is always treated with furosemide in the field' })])
+  const r = run([mc({ evidenceQuote: 'The shared responsibility model always makes the customer patch the hypervisor' })])
   assert.equal(r.questions.length, 0)
   assert.match(r.dropped[0].reason, /evidence/)
   // Array form is accepted.
-  assert.equal(run([mc({ evidenceQuote: undefined, evidenceQuotes: ['nope nope nope nope', 'the main stem bronchus ends at the level of the carina'] })]).questions.length, 1)
+  assert.equal(run([mc({ evidenceQuote: undefined, evidenceQuotes: ['nope nope nope nope', 'Amazon S3 Standard is designed for frequently accessed data'] })]).questions.length, 1)
 })
 
 test('true/false is strict', () => {
-  const tf = { type: 'true_false', stem: 'The main stem bronchus ends at the carina.', evidenceQuote: 'The main stem bronchus ends at the level of the carina' }
+  const tf = { type: 'true_false', stem: 'Amazon S3 Standard is for frequently accessed data.', evidenceQuote: 'Amazon S3 Standard is designed for frequently accessed data' }
   assert.equal(run([{ ...tf, correctAnswer: 'True' }]).questions[0].correctIndex, 0)
   assert.equal(run([{ ...tf, correctAnswer: '' }]).questions.length, 0)
   assert.equal(run([{ ...tf, correctAnswer: 'Yes' }]).questions.length, 0)
 })
 
 test('course format rejects non-MC; duplicates dropped; maxCount respected', () => {
-  const tf = { type: 'true_false', stem: 'The main stem bronchus ends at the carina.', correctAnswer: 'True', evidenceQuote: 'The main stem bronchus ends at the level of the carina' }
+  const tf = { type: 'true_false', stem: 'Amazon S3 Standard is for frequently accessed data.', correctAnswer: 'True', evidenceQuote: 'Amazon S3 Standard is designed for frequently accessed data' }
   assert.equal(run([tf], true).questions.length, 0)
   assert.equal(run([mc(), mc()]).questions.length, 1)
-  assert.equal(run([mc(), mc({ stem: 'Which best defines cor pulmonale?' }), mc({ stem: 'Cor pulmonale means:' })], false, 2).questions.length, 2)
+  assert.equal(run([mc(), mc({ stem: 'Which statement best describes the shared responsibility model?' }), mc({ stem: 'The shared responsibility model means:' })], false, 2).questions.length, 2)
 })
 
 test('written questions need rubric points', () => {
   const w = {
     type: 'written',
-    stem: 'Respirations slow and SpO2 falls. What do you do?',
-    evidenceQuote: 'begin assisting ventilations with a bag-valve mask',
+    stem: 'When is S3 Standard-Infrequent Access the better storage class?',
+    evidenceQuote: 'S3 Standard-Infrequent Access has a lower storage price and a retrieval fee',
   }
-  const ok = run([{ ...w, rubricPoints: ['Recognizes inadequate ventilation', 'Assists ventilations with BVM'] }])
+  const ok = run([{ ...w, rubricPoints: ['Names the lower storage price', 'Names the retrieval fee'] }])
   assert.equal(ok.questions.length, 1)
-  assert.deepEqual(ok.questions[0].rubricPoints, ['Recognizes inadequate ventilation', 'Assists ventilations with BVM'])
-  assert.equal(run([{ ...w, rubric: 'Assist ventilations with a BVM; reassess SpO2' }]).questions[0].rubricPoints!.length, 2)
+  assert.deepEqual(ok.questions[0].rubricPoints, ['Names the lower storage price', 'Names the retrieval fee'])
+  assert.equal(run([{ ...w, rubric: 'Lower storage price than Standard; charges a retrieval fee' }]).questions[0].rubricPoints!.length, 2)
   assert.equal(run([{ ...w }]).questions.length, 0)
 })
 

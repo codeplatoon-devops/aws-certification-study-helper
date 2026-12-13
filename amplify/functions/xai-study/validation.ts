@@ -267,7 +267,7 @@ export function blankGrade(item: WrittenItem): WrittenGrade {
 
 /**
  * Score = (met + 0.5 × partial) / points × 100, capped at 50 on a critical
- * clinical error. Returns null when the model's verdicts are incomplete.
+ * unsafe or incorrect exam answer. Returns null when the model's verdicts are incomplete.
  */
 export function gradeFromVerdicts(item: WrittenItem, raw: Record<string, unknown>): WrittenGrade | null {
   const n = item.points.length

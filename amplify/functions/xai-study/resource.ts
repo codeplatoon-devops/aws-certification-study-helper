@@ -8,7 +8,7 @@ import { FOXTROT_GROK_PROFILE_ARN } from './chatProfile.ts'
 export const xaiStudy = defineFunction({
   name: 'xai-study',
   entry: './handler.ts',
-  // Verified vignette packs: generate + verify (+ retries) per scenario.
+  // Verified exam scenarios: generate + verify (+ retries) per scenario.
   timeoutSeconds: 180,
   // Holds the RAG index in memory when AI mode is used.
   memoryMB: 1536,

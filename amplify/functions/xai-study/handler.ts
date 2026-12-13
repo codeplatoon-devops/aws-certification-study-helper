@@ -168,10 +168,10 @@ ${context.slice(0, 24000)}
 ---
 ${avoid}
 Course exam style:
-- Distractors must be plausible, clinically reasonable wrong choices (not joke answers).
-- Blend roughly ${recallCount} recall + ${scenarioCount} clinical vignette questions:
-  1) RECALL / SENTENCE-COMPLETION: stem is a fragment ending with a colon; options are short finishing clauses (e.g. "Cor pulmonale is defined as:").
-  2) CLINICAL SCENARIO VIGNETTE: brief patient, complaint, vital signs, then a CHANGE ON REASSESSMENT. End the stem with "You should:" and offer four plausible next interventions where exactly one is best per the material.
+- Distractors must be plausible AWS exam wrong answers (not joke answers).
+- Blend roughly ${recallCount} recall + ${scenarioCount} scenario questions:
+  1) RECALL: stem asks for a fact from the material; options are short clauses (e.g. "The AWS shared responsibility model means:").
+  2) SCENARIO: a short architecture or operations situation grounded in the material. End the stem with the decision the exam would ask, and offer four plausible choices where exactly one is best per the material.
 
 ${GROUNDING_RULES}
 
@@ -354,7 +354,7 @@ async function verifyPracticeTest(args: Record<string, unknown>) {
   if (items.length === 0) return { results: [], verifiedCount: 0, rejectedCount: 0 }
 
   const system = `You are an independent AWS certification exam auditor. You did not write these questions and you are not told the intended answers. Using ONLY the course material provided, pick the single best answer to each question.
-Clinical scenario questions describe patients who are not in the text: answer them by applying the assessment findings, criteria, priorities and interventions the material states.
+Scenario questions describe a situation that may not be copied verbatim: answer them by applying the services, limits, and responsibilities the material states.
 Answer null only if the material gives no basis to prefer one option over the others, or if more than one option is equally supported. Do not use outside knowledge. Return JSON only.`
   const auditBatch = async (batch: typeof items) => {
     const blind = batch
@@ -542,100 +542,6 @@ async function retrieveCourseContext(args: Record<string, unknown>) {
   return retrieveFromIndex(index, embedded.embedding, query, maxChars)
 }
 
-const TABLE_POINTER_RE = /refer to table\s*[\d.-]+/i
-const LIST_PRESENT_RE =
-  /manpower[\s\S]{0,200}training[\s\S]{0,200}communications/i
-
-/** Curated EMS Systems Act (1973) 15 components — course-aligned when Table 1-1 is missing from extracts. */
-const EMS_15_COMPONENTS_SUPPLEMENT = `EMS Systems Act of 1973 — 15 required components (standard AAOS/Nancy Caroline Chapter 1 Table 1-1 enumeration):
-1. Manpower
-2. Training
-3. Communications
-4. Transportation
-5. Facilities
-6. Critical care units
-7. Public safety agencies
-8. Consumer participation
-9. Access to care
-10. Patient transfer
-11. Standardized record-keeping
-12. Public information and education
-13. System review and evaluation
-14. Disaster planning
-15. Mutual aid`
-
-const WEB_ALLOWLIST: Array<{ match: RegExp; urls: string[] }> = [
-  {
-    match: /ems system|15 required|table\s*1-1|nhtsa|white paper/i,
-    urls: [
-      'https://en.wikipedia.org/wiki/Emergency_Medical_Services_Systems_Act_of_1973',
-    ],
-  },
-]
-
-function contextLooksThin(context: string): boolean {
-  if (LIST_PRESENT_RE.test(context)) return false
-  if (TABLE_POINTER_RE.test(context)) return true
-  if (/15 required components/i.test(context) && !/manpower/i.test(context)) {
-    return true
-  }
-  return context.replace(/\s+/g, ' ').trim().length < 400
-}
-
-async function fetchAllowlistedSupplement(
-  message: string,
-  context: string,
-): Promise<{ text: string; source: string } | null> {
-  const hay = `${message}\n${context}`
-  const entry = WEB_ALLOWLIST.find((e) => e.match.test(hay))
-  if (!entry) {
-    if (/ems system|15 required|table\s*1-1/i.test(hay)) {
-      return {
-        text: EMS_15_COMPONENTS_SUPPLEMENT,
-        source: 'curated-course-aligned:EMS-Systems-Act-1973',
-      }
-    }
-    return null
-  }
-
-  for (const url of entry.urls) {
-    try {
-      const controller = new AbortController()
-      const timer = setTimeout(() => controller.abort(), 4000)
-      const res = await fetch(url, {
-        signal: controller.signal,
-        headers: { 'User-Agent': 'ParamedicStudyBuddy/1.0 (study aid)' },
-      })
-      clearTimeout(timer)
-      if (!res.ok) continue
-      const html = await res.text()
-      const text = html
-        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-        .replace(/<[^>]+>/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim()
-        .slice(0, 6000)
-      if (text.length < 200) continue
-      // Prefer curated list if the page does not clearly enumerate components.
-      if (!/manpower/i.test(text)) {
-        return {
-          text: EMS_15_COMPONENTS_SUPPLEMENT,
-          source: `curated-after-fetch:${url}`,
-        }
-      }
-      return { text, source: url }
-    } catch {
-      // try next url / fall through
-    }
-  }
-
-  return {
-    text: EMS_15_COMPONENTS_SUPPLEMENT,
-    source: 'curated-course-aligned:EMS-Systems-Act-1973',
-  }
-}
-
 async function tutorChat(args: Record<string, unknown>) {
   const message = requireString(args.message, 'message')
   const context = requireString(args.context, 'context')
@@ -654,27 +560,10 @@ async function tutorChat(args: Record<string, unknown>) {
             }
           })
           .filter((m) => m.content.trim())
-          .slice(-12)
+          .slice(-24)
       }
     } catch {
       throw new Error('historyJson must be valid JSON')
-    }
-  }
-
-  let enrichedContext = context
-  let usedWebSupplement = false
-  let webSource: string | null = null
-  if (contextLooksThin(context)) {
-    const supplement = await fetchAllowlistedSupplement(message, context)
-    if (supplement) {
-      usedWebSupplement = true
-      webSource = supplement.source
-      enrichedContext = `${context}
-
----
-SUPPLEMENT (use only to fill gaps the course extract points at, e.g. Table 1-1; stay consistent with course wording; label this as a supplement in your reply):
-Source: ${supplement.source}
-${supplement.text}`
     }
   }
 
@@ -683,7 +572,7 @@ ${supplement.text}`
   const studentBlock = studentContext
     ? `Student personalization (owner-private; use for tone and focus only — do not invent course facts from this block; never ask for or repeat email/passwords):
 ---
-${studentContext.slice(0, 2000)}
+${studentContext.slice(0, 6000)}
 ---
 `
     : ''
@@ -718,21 +607,20 @@ ${studentContext.slice(0, 2000)}
 
   const system = `You are an AWS certification study tutor for a multi-tenant study app.
 Rules:
-- Prefer facts from the course material context. When listing items (e.g. EMS system components), quote or enumerate them from context when present.
+- Prefer facts from the course material context. When listing items, quote or enumerate them from that context.
 - Context blocks are tagged like [src-1]. When you use a fact, cite that source id in the citations array.
-- If a SUPPLEMENT / fetch_official_supplement tool result is present, you MAY use it for table/list gaps and MUST cite it; say it is a course-aligned supplement.
 - Do NOT use commercial textbooks, unofficial exam dumps, or facts that are not in the provided materials.
-- If neither course context nor supplement has the answer, say you cannot find it in the uploaded materials and suggest which chapter/table to review.
-- When student personalization is provided: address them by preferred name if greet-by-name is on; bias practice suggestions toward their self-reported weak topics; if ask-about-tests is on and a recent check-in mentions an external exam, you may briefly ask how it went — once, not every message.
+- If the course context does not have the answer, say you cannot find it in the uploaded materials and point the student to the Materials page.
+- When student personalization is provided: address them by the first name in that block when greeting is allowed. Never address them by an account id, username, or email. Use their practice record, weak topics, check-ins, and earlier tutor chats to continue coaching. Do not invent scores, attempts, or prior conversations that are not in that block. If greet-by-name is off, do not open with their name unless they ask. If ask-about-tests is on and a recent check-in mentions an external exam, you may briefly ask how it went — once, not every message.
 - Be concise and technically accurate. Return JSON only.`
 
   const user = `${studentBlock}${catalogHint}Tool results + course material context:
 ---
-${enrichedContext.slice(0, 24000)}
+${context.slice(0, 24000)}
 ---
 
 Recent chat (oldest first):
-${JSON.stringify(history).slice(0, 8000)}
+${JSON.stringify(history).slice(0, 12000)}
 
 Student message: ${message}
 
@@ -742,7 +630,7 @@ Return JSON:
   "followUps": ["optional follow-up question 1", "optional follow-up question 2"],
   "citedTopics": ["topic labels from context if any"],
   "citations": [{"sourceId": "src-1", "note": "optional short note"}],
-  "usedSupplement": ${usedWebSupplement ? 'true' : 'false'}
+  "usedSupplement": false
 }`
 
   const content = await callXai(system, user)
@@ -775,8 +663,8 @@ Return JSON:
     followUps,
     citedTopics,
     citations,
-    usedSupplement: usedWebSupplement,
-    supplementSource: webSource,
+    usedSupplement: false,
+    supplementSource: null,
   }
 }
 
@@ -1045,11 +933,11 @@ ${context.slice(0, 24000)}
 
 Return JSON:
 {
-  "vignette": "2-5 sentence patient/scene presentation",
+  "vignette": "2-5 sentence architecture or exam situation grounded in the material",
   "steps": [
     {
       "id": "s1",
-      "prompt": "What is your next assessment or action?",
+      "prompt": "What is the best next decision, and why?",
       "expectedPoints": "Key points for grading this short answer",
       "evidenceQuotes": ["exact or near-exact span copied from the context"]
     }
@@ -1062,7 +950,7 @@ Each step MUST include 1-3 evidenceQuotes that appear in the context above.`
     const content = await callXai(system, user, attempt === 0 ? 0.35 : 0.25)
     const candidate = parseScenarioCandidate(parseJsonObject(content))
     if (!candidate.vignette || candidate.steps.length === 0) {
-      lastIssues = ['Model returned an incomplete clinical scenario']
+      lastIssues = ['Model returned an incomplete exam scenario']
       continue
     }
 
@@ -1092,7 +980,7 @@ Each step MUST include 1-3 evidenceQuotes that appear in the context above.`
   throw new Error(
     `Could not generate a verified scenario after ${maxAttempts} attempts${
       lastIssues.length ? `: ${lastIssues.slice(0, 3).join('; ')}` : ''
-    }. Try a clearer chapter scope or try again.`,
+    }. Try a clearer domain scope or try again.`,
   )
 }
 

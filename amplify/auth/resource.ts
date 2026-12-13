@@ -13,4 +13,5 @@ export const auth = defineAuth({
   loginWith: {
     email: true,
   },
+  groups: ['bank-reviewers', 'cohort-reports'],
 })
