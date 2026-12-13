@@ -22,6 +22,16 @@ Terraform is the only step that assigns `foxtrot-students`. Do not assign that g
 8. Leave assignment required. Do not assign a group on this screen.
 9. In `terraform.tfvars`, set `saml_application_arn`, `saml_metadata_url`, and `saml_issuer_url`. The ARN must look like `arn:aws:sso::388691194728:application/ssoins-722331951ebea01a/apl-...`. Then run `terraform plan`. Terraform assigns `foxtrot-students`. Custom SAML apps reject the assignment-configuration API, so leave assignment required on in the console.
 
+## Portal tile
+
+Checked 2026-12-12. The application is enabled. `sso-admin update-application` returns `ValidationException` for this custom SAML application, so the start URL is a console edit.
+
+The live start URL still returns students to `http://localhost:5173/`. In the application, keep the sign-in origin as an application URL and replace that URL with:
+
+`https://foxtrot-cert-study.auth.us-east-1.amazoncognito.com/oauth2/authorize?client_id=3v99agmlddbcnvqgaqu3vr3iav&response_type=code&scope=openid+email+profile&redirect_uri=https%3A%2F%2Fdlevq3gifcrp9.cloudfront.net%2F&identity_provider=CodePlatoonIDC`
+
+Do not change the group assignment from this screen.
+
 ## Bedrock
 
 Checked read-only on 2026-12-12 in `us-east-1`:
