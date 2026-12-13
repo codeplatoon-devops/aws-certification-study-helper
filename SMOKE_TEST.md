@@ -13,6 +13,10 @@ Signed-in session on `http://localhost:5173` against the current Vite app. This 
 | Feature requests                                                 | PASS    | `/requests` shows title, description, and an empty owner list.                                                                                                                                        |
 | Attempt detail, tutor, flashcards, materials, history, bank draw | Not run | No saved attempt in this session. Bank draw still depends on the next sandbox deploy before answer keys leave the live API.                                                                           |
 
+## Hosted signed-in pass, 2026-12-12
+
+An existing session on `https://dlevq3gifcrp9.cloudfront.net` reached these pages with no error banner: dashboard, materials, practice, tutor, flashcards, review, requests, history, progress, settings, and about. Practice was set to the validated CLF-C02 bank. Starting a 3-question bank set rendered choices and a submit control. The question text is not copied here. AIF was not started. A second student was not used, so isolation is not proven by this pass. Syncfusion license text was visible on the tutor, flashcards, review, history, progress, and settings pages.
+
 ## Hosted sign-in gate, 2026-12-12
 
 Checked on `https://dlevq3gifcrp9.cloudfront.net` with no session. This is not a signed-in pass.
