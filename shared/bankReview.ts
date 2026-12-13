@@ -8,6 +8,7 @@ import {
   normalizeAnswerText,
   parseMultiSelectAnswer,
 } from './grading.ts'
+import { createHmac, timingSafeEqual } from 'node:crypto'
 
 export const BANK_REVIEWER_GROUP = 'bank-reviewers'
 
@@ -63,6 +64,7 @@ export type StoredBankItem = {
   multiSelect: boolean
   explanations: string[]
   tags: string[]
+  domainNumber: number | null
   status: BankStatus
   sourceFile?: string
   questionNumber?: number
@@ -110,6 +112,7 @@ export function toStudentBankQuestion(
     stem: shown.stem,
     options: shown.options,
     tags: shown.tags,
+    domainNumber: shown.domainNumber,
   }
 }
 
@@ -167,6 +170,39 @@ export function indexesForAnswerTexts(
   return indexes
 }
 
+export type ExamPoolItem = { id: string; domainNumber: number | null }
+
+/** Fill each domain from tagged items, then from untagged items. Untagged rows stay untagged. */
+export function allocateFullExam<T extends ExamPoolItem>(
+  items: T[],
+  quotas: Array<{ number: number; count: number }>,
+  random: () => number = Math.random,
+): { picked: T[]; untagged: number; counts: Array<{ number: number; count: number }> } {
+  const unused = [...items]
+  const take = (pool: T[], need: number): T[] => {
+    const chosen = sampleItems(pool, need, random)
+    for (const item of chosen) {
+      const index = unused.indexOf(item)
+      if (index >= 0) unused.splice(index, 1)
+    }
+    return chosen
+  }
+  const picked: T[] = []
+  const counts: Array<{ number: number; count: number }> = []
+  let untagged = 0
+  for (const quota of quotas) {
+    const tagged = unused.filter((item) => item.domainNumber === quota.number)
+    const fromTagged = take(tagged, quota.count)
+    const short = quota.count - fromTagged.length
+    const fromUntagged =
+      short > 0 ? take(unused.filter((item) => item.domainNumber == null), short) : []
+    untagged += fromUntagged.length
+    picked.push(...fromTagged, ...fromUntagged)
+    counts.push({ number: quota.number, count: fromTagged.length })
+  }
+  return { picked, untagged, counts }
+}
+
 export function sampleItems<T>(items: T[], count: number, random: () => number = Math.random): T[] {
   const copy = [...items]
   for (let i = copy.length - 1; i > 0; i -= 1) {
@@ -176,4 +212,74 @@ export function sampleItems<T>(items: T[], count: number, random: () => number =
     copy[j] = swap
   }
   return copy.slice(0, Math.max(0, count))
+}
+
+/** A draw can be graded for four hours. After that the student starts a new set. */
+export const DRAW_TTL_MS = 4 * 60 * 60 * 1000
+
+type DrawClaims = { owner: string; exp: number; ids: string[] }
+
+function signPayload(payload: string, secret: string): string {
+  return createHmac('sha256', secret).update(payload).digest('base64url')
+}
+
+/** Binds a practice draw to one signed-in student. The secret stays on the Lambda. */
+export function signDrawToken(input: {
+  owner: string
+  ids: string[]
+  now: number
+  secret: string
+}): string {
+  const claims: DrawClaims = {
+    owner: input.owner,
+    exp: input.now + DRAW_TTL_MS,
+    ids: [...new Set(input.ids.map((id) => id.trim()).filter(Boolean))].sort(),
+  }
+  const payload = Buffer.from(JSON.stringify(claims)).toString('base64url')
+  return `${payload}.${signPayload(payload, input.secret)}`
+}
+
+export function verifyDrawToken(
+  token: string,
+  owner: string,
+  now: number,
+  secret: string,
+): { ok: true; ids: string[] } | { ok: false; reason: string } {
+  const [payload, sig] = token.split('.')
+  if (!payload || !sig || !secret) return { ok: false, reason: 'draw token is missing' }
+  const expected = signPayload(payload, secret)
+  const left = Buffer.from(sig)
+  const right = Buffer.from(expected)
+  if (left.length !== right.length || !timingSafeEqual(left, right)) {
+    return { ok: false, reason: 'draw token is not valid' }
+  }
+  let claims: DrawClaims
+  try {
+    claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as DrawClaims
+  } catch {
+    return { ok: false, reason: 'draw token is not valid' }
+  }
+  if (claims.owner !== owner) return { ok: false, reason: 'draw token is for a different student' }
+  if (!Number.isFinite(claims.exp) || claims.exp < now) {
+    return { ok: false, reason: 'draw token expired' }
+  }
+  if (!Array.isArray(claims.ids) || claims.ids.length === 0) {
+    return { ok: false, reason: 'draw token has no questions' }
+  }
+  if (claims.ids.length > 65) {
+    return { ok: false, reason: 'draw token has too many questions' }
+  }
+  return { ok: true, ids: claims.ids.map(String) }
+}
+
+/** Owner value Amplify writes on student rows in this app. */
+export function attemptOwner(identity: {
+  sub?: string | null
+  username?: string | null
+}): string {
+  const sub = identity.sub?.trim() ?? ''
+  const username = identity.username?.trim() ?? ''
+  if (sub && username) return `${sub}::${username}`
+  if (sub) return sub
+  return ''
 }
