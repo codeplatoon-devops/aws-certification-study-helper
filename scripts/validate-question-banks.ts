@@ -79,6 +79,16 @@ for (const cert of ['clf', 'aif']) {
   const manifestPath = path.join(root, 'question-banks/validated', cert, 'manifest.json')
   if (!fs.existsSync(manifestPath)) continue
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
+  const pending = Number(manifest.counts?.pending_review ?? 0)
+  const pendingItems = (manifest.items ?? []).filter(
+    (item: { status?: string }) => item.status === 'pending_review',
+  ).length
+  if (pending > 0 || pendingItems > 0) {
+    failures += 1
+    console.error(
+      `FAIL ${cert} manifest still has pending_review items (${pending} counted, ${pendingItems} listed)`,
+    )
+  }
   for (const item of manifest.items ?? []) {
     if (item.status === 'valid' && !item.file) {
       failures += 1

@@ -29,7 +29,7 @@ Canonical columns (match [aico-instructor-resources](https://github.com/codeplat
 4. `incorrect_choices` parses to a string array (may be empty only if ≥1 correct and total options ≥2).
 5. Combined unique options ≥ 2.
 6. No duplicate option text (normalized).
-7. Multi-select when `correct_choices.length > 1` (or stem contains “Choose TWO/THREE”).
+7. Multi-select when `correct_choices.length > 1`. A stem that says “Choose TWO” or “Choose THREE” must have that many correct choices, or the row is rejected.
 8. Rows in `validated/` student packs must have `status=valid` in the companion manifest—not the CSV alone.
 
 ## Status lifecycle

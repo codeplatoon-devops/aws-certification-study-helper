@@ -1,4 +1,6 @@
 import { type ClientSchema, a, defineData } from '@aws-amplify/backend'
+import { bankReview } from '../functions/bank-review/resource'
+import { cohortProgress } from '../functions/cohort-progress/resource'
 import { xaiStudy } from '../functions/xai-study/resource'
 
 const schema = a.schema({
@@ -146,6 +148,8 @@ const schema = a.schema({
   StudentProfile: a
     .model({
       preferredName: a.string().required(),
+      /** Student-entered first name. Used only when school sign-in sends no given_name. */
+      givenName: a.string(),
       textScale: a.enum(['normal', 'large', 'xl']),
       defaultQuestionCount: a.integer(),
       tutorGreetByName: a.boolean(),
@@ -157,6 +161,88 @@ const schema = a.schema({
       updatedAt: a.datetime().required(),
     })
     .authorization((allow) => [allow.owner()]),
+
+  /**
+   * Shared CLF/AIF bank. Reviewers in the Cognito group bank-reviewers
+   * read and update status. Students do not get model access; the
+   * drawValidBankQuestions query returns status=valid items without the key.
+   */
+  BankItem: a
+    .model({
+      cert: a.string().required(),
+      sourceFile: a.string().required(),
+      questionNumber: a.integer().required(),
+      stem: a.string().required(),
+      optionsJson: a.string().required(),
+      correctIndexesJson: a.string().required(),
+      multiSelect: a.boolean().required(),
+      explanationsJson: a.string(),
+      tagsJson: a.string(),
+      status: a.enum(['pending_review', 'valid', 'needs_edit', 'retire']),
+      sourceRepo: a.string(),
+      sourceCommit: a.string(),
+      notes: a.string(),
+      reviewedBy: a.string(),
+    })
+    .secondaryIndexes((index) => [
+      index('cert').sortKeys(['status']).queryField('listBankItemsByCert'),
+    ])
+    .authorization((allow) => [allow.group('bank-reviewers')]),
+
+  /**
+   * Staff score summary. The group check is repeated in the Lambda.
+   * Attempt stays owner-private so question text is not readable here.
+   */
+  cohortProgressReport: a
+    .query()
+    .returns(a.json())
+    .authorization((allow) => [allow.group('cohort-reports')])
+    .handler(a.handler.function(cohortProgress)),
+
+  drawValidBankQuestions: a
+    .query()
+    .arguments({
+      cert: a.string().required(),
+      count: a.integer().required(),
+    })
+    .returns(a.json())
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(bankReview)),
+
+  /**
+   * Scores a bank attempt after submit. The draw query does not include
+   * the key; this mutation returns correct option text and the explanation.
+   */
+  gradeBankAttempt: a
+    .mutation()
+    .arguments({
+      answersJson: a.string().required(),
+    })
+    .returns(a.json())
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(bankReview)),
+
+  listBankReviewQueue: a
+    .query()
+    .arguments({
+      cert: a.string().required(),
+      status: a.string(),
+      limit: a.integer(),
+    })
+    .returns(a.json())
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(bankReview)),
+
+  setBankItemStatus: a
+    .mutation()
+    .arguments({
+      id: a.string().required(),
+      status: a.string().required(),
+      notes: a.string(),
+    })
+    .returns(a.json())
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(bankReview)),
 
   /** Owner-private study check-ins (external exams, weekly feel, focus requests). */
   StudyCheckIn: a
@@ -219,7 +305,8 @@ const schema = a.schema({
     .handler(a.handler.function(xaiStudy)),
 
   /**
-   * Clinical scenario pack (vignette + ordered short-answer steps).
+   * Exam scenario pack (situation plus ordered short-answer steps).
+   * Mutation name stays generateClinicalScenario so existing clients keep working.
    * Server generate→verify→retry; only verified scenarios are returned (fail closed).
    */
   generateClinicalScenario: a

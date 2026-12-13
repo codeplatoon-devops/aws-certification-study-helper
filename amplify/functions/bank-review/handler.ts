@@ -1,0 +1,269 @@
+import { DynamoDBClient } from '@aws-sdk/client-dynamodb'
+import {
+  DynamoDBDocumentClient,
+  GetCommand,
+  QueryCommand,
+  UpdateCommand,
+} from '@aws-sdk/lib-dynamodb'
+import {
+  gradeStoredBankAnswer,
+  isBankReviewer,
+  isBankStatus,
+  reviewerId,
+  sampleItems,
+  toStudentBankQuestion,
+  type BankIdentity,
+  type BankStatus,
+  type StoredBankItem,
+} from '../../../shared/bankReview.ts'
+
+type AppSyncEvent = {
+  fieldName?: string
+  info?: { fieldName?: string }
+  arguments?: Record<string, unknown>
+  identity?: BankIdentity | null
+}
+
+const client = DynamoDBDocumentClient.from(new DynamoDBClient({}))
+
+function fieldName(event: AppSyncEvent): string {
+  return event.info?.fieldName ?? event.fieldName ?? ''
+}
+
+function requireString(value: unknown, name: string): string {
+  if (typeof value !== 'string' || !value.trim()) {
+    throw new Error(`${name} is required`)
+  }
+  return value.trim()
+}
+
+function tableName(): string {
+  const name = process.env.BANK_ITEM_TABLE_NAME?.trim()
+  if (!name) throw new Error('BANK_ITEM_TABLE_NAME is not configured')
+  return name
+}
+
+function indexName(): string {
+  return process.env.BANK_ITEM_INDEX_NAME?.trim() || 'bankItemsByCertAndStatus'
+}
+
+function asStringArray(raw: unknown): string[] {
+  if (Array.isArray(raw)) return raw.map((item) => String(item))
+  if (typeof raw !== 'string' || !raw.trim()) return []
+  try {
+    const parsed = JSON.parse(raw) as unknown
+    return Array.isArray(parsed) ? parsed.map((item) => String(item)) : []
+  } catch {
+    return []
+  }
+}
+
+function asIndexArray(raw: unknown): number[] {
+  const values = asStringArray(
+    typeof raw === 'string' || Array.isArray(raw) ? raw : [],
+  )
+  if (Array.isArray(raw)) {
+    return raw
+      .map((value) => Number(value))
+      .filter((value) => Number.isInteger(value) && value >= 0)
+  }
+  return values
+    .map((value) => Number(value))
+    .filter((value) => Number.isInteger(value) && value >= 0)
+}
+
+function toStored(row: Record<string, unknown>): StoredBankItem | null {
+  const cert = row.cert === 'aif' ? 'aif' : row.cert === 'clf' ? 'clf' : null
+  const stem = typeof row.stem === 'string' ? row.stem.trim() : ''
+  const status = typeof row.status === 'string' ? row.status : ''
+  if (!cert || !stem || !isBankStatus(status)) return null
+  const options = asStringArray(row.optionsJson)
+  const correctIndexes = asIndexArray(row.correctIndexesJson)
+  if (options.length < 2 || correctIndexes.length < 1) return null
+  return {
+    id: String(row.id),
+    cert,
+    stem,
+    options,
+    correctIndexes,
+    multiSelect: correctIndexes.length > 1,
+    explanations: asStringArray(row.explanationsJson),
+    tags: asStringArray(row.tagsJson),
+    status,
+    sourceFile: typeof row.sourceFile === 'string' ? row.sourceFile : undefined,
+    questionNumber:
+      typeof row.questionNumber === 'number' ? row.questionNumber : undefined,
+  }
+}
+
+async function queryByStatus(
+  cert: 'clf' | 'aif',
+  status: BankStatus,
+  limit: number,
+): Promise<StoredBankItem[]> {
+  const items: StoredBankItem[] = []
+  let startKey: Record<string, unknown> | undefined
+  do {
+    const page = await client.send(
+      new QueryCommand({
+        TableName: tableName(),
+        IndexName: indexName(),
+        KeyConditionExpression: 'cert = :cert AND #status = :status',
+        ExpressionAttributeNames: { '#status': 'status' },
+        ExpressionAttributeValues: { ':cert': cert, ':status': status },
+        ExclusiveStartKey: startKey,
+        Limit: Math.min(100, Math.max(1, limit - items.length)),
+      }),
+    )
+    for (const row of page.Items ?? []) {
+      const stored = toStored(row)
+      if (stored) items.push(stored)
+      if (items.length >= limit) return items
+    }
+    startKey = page.LastEvaluatedKey
+  } while (startKey)
+  return items
+}
+
+function studentQuestion(item: StoredBankItem) {
+  return toStudentBankQuestion(item)
+}
+
+async function getValidItem(id: string): Promise<StoredBankItem | null> {
+  const page = await client.send(
+    new GetCommand({
+      TableName: tableName(),
+      Key: { id },
+    }),
+  )
+  if (!page.Item) return null
+  const stored = toStored(page.Item)
+  if (!stored || stored.status !== 'valid') return null
+  return stored
+}
+
+async function gradeBankAttempt(args: Record<string, unknown>) {
+  const raw = requireString(args.answersJson, 'answersJson')
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(raw)
+  } catch {
+    throw new Error('answersJson must be a JSON array')
+  }
+  if (!Array.isArray(parsed)) throw new Error('answersJson must be a JSON array')
+  const answers = parsed.slice(0, 15).flatMap((row) => {
+    if (!row || typeof row !== 'object') return []
+    const record = row as { id?: unknown; answer?: unknown }
+    const id = typeof record.id === 'string' ? record.id.trim() : ''
+    if (!id) return []
+    const answer = typeof record.answer === 'string' ? record.answer.slice(0, 2000) : ''
+    return [{ id, answer }]
+  })
+  const results = []
+  for (const row of answers) {
+    const item = await getValidItem(row.id)
+    if (!item) continue
+    results.push(gradeStoredBankAnswer(item, row.answer))
+  }
+  return { results }
+}
+
+async function drawValidBankQuestions(
+  args: Record<string, unknown>,
+) {
+  const cert = requireString(args.cert, 'cert')
+  if (cert !== 'clf' && cert !== 'aif') {
+    throw new Error('cert must be clf or aif')
+  }
+  const count = Math.min(15, Math.max(1, Number(args.count) || 5))
+  const valid = await queryByStatus(cert, 'valid', 2000)
+  const picked = sampleItems(valid, count).map(studentQuestion)
+  return { cert, available: valid.length, questions: picked }
+}
+
+function requireReviewer(identity: BankIdentity | null | undefined) {
+  if (!isBankReviewer(identity)) {
+    throw new Error('Only bank reviewers can validate questions.')
+  }
+}
+
+async function listBankReviewQueue(
+  args: Record<string, unknown>,
+  identity: BankIdentity | null | undefined,
+) {
+  requireReviewer(identity)
+  const cert = requireString(args.cert, 'cert')
+  if (cert !== 'clf' && cert !== 'aif') {
+    throw new Error('cert must be clf or aif')
+  }
+  const status = typeof args.status === 'string' && isBankStatus(args.status)
+    ? args.status
+    : 'pending_review'
+  const limit = Math.min(20, Math.max(1, Number(args.limit) || 8))
+  const items = await queryByStatus(cert, status, limit)
+  return { cert, status, items }
+}
+
+async function setBankItemStatus(
+  args: Record<string, unknown>,
+  identity: BankIdentity | null | undefined,
+) {
+  requireReviewer(identity)
+  const id = requireString(args.id, 'id')
+  const status = requireString(args.status, 'status')
+  if (!isBankStatus(status) || status === 'pending_review') {
+    throw new Error('status must be valid, needs_edit, or retire')
+  }
+  const notes = typeof args.notes === 'string' ? args.notes.trim().slice(0, 500) : ''
+  await client.send(
+    new UpdateCommand({
+      TableName: tableName(),
+      Key: { id },
+      ConditionExpression: 'attribute_exists(id)',
+      UpdateExpression:
+        'SET #status = :status, notes = :notes, reviewedBy = :reviewedBy, updatedAt = :updatedAt',
+      ExpressionAttributeNames: { '#status': 'status' },
+      ExpressionAttributeValues: {
+        ':status': status,
+        ':notes': notes,
+        ':reviewedBy': reviewerId(identity),
+        ':updatedAt': new Date().toISOString(),
+      },
+    }),
+  )
+  return { id, status }
+}
+
+function asPublicError(error: unknown): Error {
+  const message = error instanceof Error ? error.message : 'Bank request failed'
+  if (
+    message.includes('not authorized') ||
+    message.includes('AccessDenied') ||
+    message.includes('arn:aws')
+  ) {
+    return new Error('The question bank is temporarily unavailable.')
+  }
+  return error instanceof Error ? error : new Error(message)
+}
+
+export const handler = async (event: AppSyncEvent) => {
+  try {
+    const name = fieldName(event)
+    const args = event.arguments ?? {}
+    if (name === 'drawValidBankQuestions') {
+      return await drawValidBankQuestions(args)
+    }
+    if (name === 'gradeBankAttempt') {
+      return await gradeBankAttempt(args)
+    }
+    if (name === 'listBankReviewQueue') {
+      return await listBankReviewQueue(args, event.identity)
+    }
+    if (name === 'setBankItemStatus') {
+      return await setBankItemStatus(args, event.identity)
+    }
+    throw new Error(`Unsupported field: ${name || 'unknown'}`)
+  } catch (error) {
+    throw asPublicError(error)
+  }
+}

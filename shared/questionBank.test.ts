@@ -52,11 +52,22 @@ test('parseBankRow accepts single-select CCP-shaped rows', () => {
 
 test('parseBankRow detects multi-select from Choose TWO and correct count', () => {
   assert.equal(detectMultiSelect(MULTI.question, 2), true)
+  assert.equal(detectMultiSelect('Choose TWO', 1), false)
   const result = parseBankRow(MULTI)
   assert.equal(result.ok, true)
   if (!result.ok) return
   assert.equal(result.question.multiSelect, true)
   assert.deepEqual(result.question.correctIndexes, [0, 1])
+})
+
+test('parseBankRow rejects a Choose TWO stem with one correct choice', () => {
+  const result = parseBankRow({
+    ...SINGLE,
+    question: 'Which service stores objects? (Choose TWO)',
+  })
+  assert.equal(result.ok, false)
+  if (result.ok) return
+  assert.match(result.issues.map((issue) => issue.reason).join(' '), /choose 2/)
 })
 
 test('parseBankRow rejects empty stem and bad JSON', () => {

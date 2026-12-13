@@ -90,8 +90,16 @@ function parseJsonObject(raw: string, field: string): { ok: true; value: Record<
   }
 }
 
-export function detectMultiSelect(stem: string, correctCount: number): boolean {
-  return correctCount > 1 || CHOOSE_N_RE.test(stem)
+/** A Choose TWO/THREE stem must match the number of correct choices. */
+export function claimedChooseCount(stem: string): number | null {
+  const match = stem.match(CHOOSE_N_RE)
+  if (!match) return null
+  const word = match[1].toLowerCase()
+  return word === 'two' || word === '2' ? 2 : 3
+}
+
+export function detectMultiSelect(_stem: string, correctCount: number): boolean {
+  return correctCount > 1
 }
 
 export function normalizeCert(raw: string | undefined): CertTrack | undefined {
@@ -151,6 +159,18 @@ export function parseBankRow(row: BankCsvRow): ParseResult {
       return { ok: false, issues: [{ reason: `duplicate option text: ${opt}` }] }
     }
     seen.add(key)
+  }
+
+  const claimed = claimedChooseCount(stem)
+  if (claimed !== null && claimed !== correct.value.length) {
+    return {
+      ok: false,
+      issues: [
+        {
+          reason: `stem says choose ${claimed} but has ${correct.value.length} correct choice(s)`,
+        },
+      ],
+    }
   }
 
   const correctIndexes = correct.value.map((_, i) => i)
