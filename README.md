@@ -29,7 +29,7 @@ Instructor attack surface & review checklist: [`INSTRUCTOR_REVIEW.md`](./INSTRUC
 2. Validated CLF and AIF bank practice works (including multi-select) with deterministic scores.
 3. Contributor CSV path documented; imports land as `pending_review` until validated.
 4. Optional AI generate/tutor/grade via Bedrock grounded in approved materials (fail closed).
-5. Deployed to Code Platoon Amplify hosting; Terraform owns IdC app glue.
+5. Hosted in the Code Platoon account at the static site URL; Terraform owns IdC app glue.
 6. `INSTRUCTOR_REVIEW.md` attack tests pass; no `api.x.ai` in production path.
 
 ---
@@ -82,6 +82,22 @@ See [`COPYRIGHT.md`](./COPYRIGHT.md). Do not ingest commercial exam dumps withou
 
 ---
 
-## Routes (inherited shell)
+## Logging, usage, and feature requests
 
-`/dashboard`, `/materials`, `/practice`, `/history`, `/tutor`, `/flashcards`, `/progress`, `/review`, `/requests`, `/contact`, `/settings`, `/about`
+No extra environment variables. These rows use the signed-in Cognito owner. They are not shared across students.
+
+| Surface          | What is stored                                                                                                                                                                                | How to query it                                                                                                                     |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `ErrorLog`       | Route, message, stack or component, user agent, timestamp. The Cognito `code`, `state`, and tokens are removed before save.                                                                   | Owner `ErrorLog.list` in the data API. Crashes before sign-in stay in the browser tab and upload after the next successful sign-in. |
+| `UsageEvent`     | `practice_test_generated` (bank and generated tests), `tutor_message_sent`, `flashcard_reviewed`, `scenario_completed`, `review_queue_opened`, `export_clicked`, `feature_request_submitted`. | Owner `UsageEvent.list` in the data API.                                                                                            |
+| Feature requests | Title and description at `/requests`, linked from the app shell.                                                                                                                              | The same page lists only that owner's submissions.                                                                                  |
+
+`VITE_SYNCFUSION_LICENSE` is required for Grid and Chart. `registerLicense` runs at startup from that variable. An empty value leaves the Syncfusion license banner on screen. Set it in `.env.local` locally and in Amplify Hosting for a deployed build. Do not commit the key.
+
+---
+
+## Routes
+
+`/dashboard`, `/materials`, `/practice`, `/history`, `/history/:attemptId`, `/tutor`, `/flashcards`, `/progress`, `/review`, `/bank-review`, `/reports`, `/requests`, `/contact`, `/settings`, `/about`
+
+`/reports` is limited to the Cognito group `cohort-reports`. `/bank-review` is limited to `bank-reviewers`. The validated-bank draw does not include answer keys; scoring returns them after submit.

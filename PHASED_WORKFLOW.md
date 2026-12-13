@@ -18,7 +18,7 @@ Ship when the checklist in [`README.md`](./README.md) is green. Stop there.
 2. Validated CLF and AIF bank practice works, including multi-select, with deterministic scores.
 3. Contributor CSVs are documented and land as `pending_review` until validated.
 4. Optional AI generate, tutor, and grade run on Bedrock and stay inside approved materials.
-5. Amplify Hosting is in the Code Platoon account. Terraform owns the Identity Center app glue.
+5. The static site is hosted in the Code Platoon account. Terraform owns the Identity Center app glue.
 6. [`INSTRUCTOR_REVIEW.md`](./INSTRUCTOR_REVIEW.md) attack checks pass. Production chat does not call `api.x.ai`.
 
 ---
@@ -87,9 +87,9 @@ Upstream mirrors stay in gitignored `question-banks/upstream/`. Contributor CSVs
 
 ## Phase 6 — Hosting and cohort gate
 
-**Status:** Static site is deployed in account `388691194728`. The URL is `https://dlevq3gifcrp9.cloudfront.net` and the homepage returns HTTP 200. Distribution `E122ZDHYHNKFE3` is `Deployed`. The bucket and the distribution are tagged `Project=aws-cert-study` and `Cohort=foxtrot`. The live Cognito app client accepts `https://dlevq3gifcrp9.cloudfront.net/` and `http://localhost:5173/` for sign-in and sign-out. The hosted bundle includes both. A signed-in pass on that URL is not proven yet. A mistaken sandbox named `stephenmckitrick` rolled back to `ROLLBACK_COMPLETE`. The foxtrot stack was not updated by that command. The empty stack record is still there.
+**Status:** Static site is deployed in account `388691194728`. The URL is `https://dlevq3gifcrp9.cloudfront.net` and the homepage returns HTTP 200. Distribution `E122ZDHYHNKFE3` is `Deployed`. The bucket and the distribution are tagged `Project=aws-cert-study` and `Cohort=foxtrot`. The foxtrot sandbox deploy on 2026-12-12 finished `UPDATE_COMPLETE`. After that deploy, the live Cognito app client still accepts `https://dlevq3gifcrp9.cloudfront.net/` and `http://localhost:5173/` for sign-in and sign-out, and its only provider is `CodePlatoonIDC`. Bank review calls require the `bank-reviewers` group. A signed-in pass on the hosted URL is not proven yet. A mistaken sandbox named `stephenmckitrick` is `ROLLBACK_COMPLETE`. Its empty stack record is still there.
 
-Still required: the Identity Center portal tile still returns to `http://localhost:5173/`. `sso-admin update-application` rejects this custom SAML app, so that start URL is a console edit. The replacement URL is in [`infra/SAML_APPLICATION.md`](./infra/SAML_APPLICATION.md). A signed-in smoke pass is still open (SSO, CLF bank, AIF bank, isolated attempts, optional Bedrock generate). Run `/code-review` on auth federation, IAM, CSV import, and the chat adapter before inviting the cohort. Foxtrot-only access is the existing `foxtrot-students` assignment. It has not been re-checked against this URL. The hosted build was made without `VITE_SYNCFUSION_LICENSE`, so the Syncfusion banner is still expected.
+Still required: the Identity Center portal tile still returns to `http://localhost:5173/`. `sso-admin update-application` rejects this custom SAML app, so that start URL is a console edit. The replacement URL is in [`infra/SAML_APPLICATION.md`](./infra/SAML_APPLICATION.md). A signed-in smoke pass is still open (SSO, CLF bank, AIF bank, isolated attempts, optional Bedrock generate). The review of auth federation, IAM, CSV import, and the chat adapter found no cross-student leak. Foxtrot-only access is the existing `foxtrot-students` assignment. It has not been re-checked against this URL. The hosted build was made without `VITE_SYNCFUSION_LICENSE`, so the Syncfusion banner is still expected.
 
 Checked 2026-12-12: `npm run lint` exited 0 with warnings only. `npm test` passed 126 tests. `npm run build` succeeded for the hosted deploy. The live study Lambda has `CHAT_PROVIDER=bedrock` and its model is the application inference profile in this account. It is not set to call `api.x.ai`.
 
