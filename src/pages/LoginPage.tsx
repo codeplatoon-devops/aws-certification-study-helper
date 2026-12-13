@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
-import { useAuth } from '@/auth/AuthProvider'
+import { useAuth } from '@/auth/auth-context'
+import { safeReturnPath } from '@/lib/returnPath'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -18,8 +19,9 @@ import {
 export function LoginPage() {
   const { signInWithCodePlatoon, isAuthenticated, isLoading } = useAuth()
   const location = useLocation()
-  const from =
-    (location.state as { from?: string } | null)?.from ?? '/dashboard'
+  const from = safeReturnPath(
+    (location.state as { from?: string } | null)?.from,
+  )
 
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
