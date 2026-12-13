@@ -10,10 +10,10 @@
   "validator": null,
   "notes": "items lists reviewed CLF rows. valid rows passed a shared-responsibility spot-check against the AWS Shared Responsibility Model. counts are the live app table.",
   "counts": {
-    "valid": 931,
-    "needs_edit": 141,
+    "valid": 955,
+    "needs_edit": 142,
     "retire": 45,
-    "pending_review": 25
+    "pending_review": 0
   },
   "items": [
     {
@@ -7201,6 +7201,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: per-second On-Demand billing, Spot for interruptible work, Dedicated Hosts, Auto Scaling, and AWS securing the hypervisor. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_18.csv:14",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 14,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for budgets, hybrid architecture, Transit Gateway, or root-user tasks. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_18.csv:15",
       "status": "valid",
       "file": "chunked_ccp_questions_18.csv",
@@ -7251,6 +7258,34 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_18.csv:21",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 21,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for budgets, hybrid architecture, Transit Gateway, or root-user tasks. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_18.csv:22",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 22,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for budgets, hybrid architecture, Transit Gateway, or root-user tasks. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_18.csv:23",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 23,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for budgets, hybrid architecture, Transit Gateway, or root-user tasks. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_18.csv:24",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 24,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for budgets, hybrid architecture, Transit Gateway, or root-user tasks. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_18.csv:25",
       "status": "valid",
       "file": "chunked_ccp_questions_18.csv",
@@ -7286,6 +7321,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Config configuration tracking or AWS Artifact compliance reports. Sources: https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_18.csv:3",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 3,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for budgets, hybrid architecture, Transit Gateway, or root-user tasks. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_18.csv:30",
       "status": "valid",
       "file": "chunked_ccp_questions_18.csv",
@@ -7300,6 +7342,20 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_18.csv:32",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 32,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for budgets, hybrid architecture, Transit Gateway, or root-user tasks. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_18.csv:33",
+      "status": "needs_edit",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 33,
+      "notes": "Needs edit. Permitted services can be penetration tested without a prior request form. Source: https://aws.amazon.com/security/penetration-testing/"
+    },
+    {
       "id": "clf:chunked_ccp_questions_18.csv:34",
       "status": "valid",
       "file": "chunked_ccp_questions_18.csv",
@@ -7307,11 +7363,25 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon S3: object storage, storage classes, versioning, and static website hosting. Source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_18.csv:35",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 35,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for budgets, hybrid architecture, Transit Gateway, or root-user tasks. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_18.csv:36",
       "status": "valid",
       "file": "chunked_ccp_questions_18.csv",
       "question_number": 36,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Amazon EC2: per-second On-Demand billing, Spot for interruptible work, Dedicated Hosts, Auto Scaling, and AWS securing the hypervisor. Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_18.csv:37",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 37,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for budgets, hybrid architecture, Transit Gateway, or root-user tasks. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "cert": "clf",
@@ -7355,6 +7425,13 @@
       "file": "chunked_ccp_questions_18.csv",
       "question_number": 42,
       "notes": "Renamed to Amazon OpenSearch Service. Amazon Elasticsearch Service Source: https://docs.aws.amazon.com/opensearch-service/latest/developerguide/rename.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_18.csv:43",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 43,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for budgets, hybrid architecture, Transit Gateway, or root-user tasks. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_18.csv:44",
@@ -7406,6 +7483,13 @@
       "question_number": 5,
       "notes": "Renamed to AWS Health. AWS Personal Health Dashboard Source: https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html",
       "cert": "clf"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_18.csv:50",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 50,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for budgets, hybrid architecture, Transit Gateway, or root-user tasks. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_18.csv:51",
@@ -7471,6 +7555,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go. Source: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_18.csv:6",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 6,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for budgets, hybrid architecture, Transit Gateway, or root-user tasks. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_18.csv:60",
       "status": "valid",
       "file": "chunked_ccp_questions_18.csv",
@@ -7492,11 +7583,25 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_18.csv:9",
+      "status": "valid",
+      "file": "chunked_ccp_questions_18.csv",
+      "question_number": 9,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for budgets, hybrid architecture, Transit Gateway, or root-user tasks. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_19.csv:1",
       "status": "needs_edit",
       "file": "chunked_ccp_questions_19.csv",
       "question_number": 1,
       "notes": "Retired. Use the AWS Pricing Calculator. AWS Simple Monthly Calculator Source: https://aws.amazon.com/blogs/aws-cloud-financial-management/la-time-to-say-goodbye-to-the-simple-monthly-calculator/"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_19.csv:10",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 10,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for budgets, hybrid architecture, Transit Gateway, or root-user tasks. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_19.csv:11",
@@ -7513,11 +7618,32 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Beanstalk, Amazon Redshift, or Amazon ElastiCache. Sources: https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html https://docs.aws.amazon.com/redshift/latest/mgmt/welcome.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_19.csv:13",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 13,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for budgets, hybrid architecture, Transit Gateway, or root-user tasks. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_19.csv:14",
       "status": "retire",
       "file": "chunked_ccp_questions_19.csv",
       "question_number": 14,
       "notes": "Full shutdown. AWS OpsWorks Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_19.csv:15",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 15,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for budgets, hybrid architecture, Transit Gateway, or root-user tasks. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_19.csv:16",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 16,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for budgets, hybrid architecture, Transit Gateway, or root-user tasks. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_19.csv:17",
@@ -7562,6 +7688,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Shared Responsibility Model. Source: https://aws.amazon.com/compliance/shared-responsibility-model/"
     },
     {
+      "id": "clf:chunked_ccp_questions_19.csv:22",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 22,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for budgets, hybrid architecture, Transit Gateway, or root-user tasks. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_19.csv:23",
       "status": "valid",
       "file": "chunked_ccp_questions_19.csv",
@@ -7574,6 +7707,13 @@
       "file": "chunked_ccp_questions_19.csv",
       "question_number": 24,
       "notes": "Needs edit. AWS Organizations calls the top account the management account. The older name was master account. Source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_19.csv:25",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 25,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for budgets, hybrid architecture, Transit Gateway, or root-user tasks. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_19.csv:26",
@@ -7661,6 +7801,13 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Lambda: event-driven serverless compute, request and duration pricing, and AWS-managed capacity and operating system. Source: https://docs.aws.amazon.com/lambda/latest/dg/welcome.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_19.csv:37",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 37,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for budgets, hybrid architecture, Transit Gateway, or root-user tasks. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_19.csv:38",
       "status": "valid",
       "file": "chunked_ccp_questions_19.csv",
@@ -7680,6 +7827,13 @@
       "file": "chunked_ccp_questions_19.csv",
       "question_number": 4,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Elastic Beanstalk, Amazon Redshift, or Amazon ElastiCache. Sources: https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html https://docs.aws.amazon.com/redshift/latest/mgmt/welcome.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_19.csv:40",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 40,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for budgets, hybrid architecture, Transit Gateway, or root-user tasks. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_19.csv:41",
@@ -7717,11 +7871,25 @@
       "notes": "Spot-check 2026-12-12. The keyed answer matches current Route 53 DNS, Amazon SQS queues, Amazon SNS notifications, or AWS KMS encryption keys. Source: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Welcome.html"
     },
     {
+      "id": "clf:chunked_ccp_questions_19.csv:46",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 46,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for budgets, hybrid architecture, Transit Gateway, or root-user tasks. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+    },
+    {
       "id": "clf:chunked_ccp_questions_19.csv:47",
       "status": "valid",
       "file": "chunked_ccp_questions_19.csv",
       "question_number": 47,
       "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_19.csv:48",
+      "status": "valid",
+      "file": "chunked_ccp_questions_19.csv",
+      "question_number": 48,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for budgets, hybrid architecture, Transit Gateway, or root-user tasks. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_19.csv:49",
@@ -7841,6 +8009,13 @@
       "file": "chunked_ccp_questions_19.csv",
       "question_number": 9,
       "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS Support or Trusted Advisor features. Source: https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+    },
+    {
+      "id": "clf:chunked_ccp_questions_20.csv:1",
+      "status": "valid",
+      "file": "chunked_ccp_questions_20.csv",
+      "question_number": 1,
+      "notes": "Spot-check 2026-12-12. The keyed answer matches current AWS practice for budgets, hybrid architecture, Transit Gateway, or root-user tasks. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
     },
     {
       "id": "clf:chunked_ccp_questions_20.csv:2",

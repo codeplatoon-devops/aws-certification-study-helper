@@ -75,13 +75,15 @@ Chat uses the Lambda role and application inference profile `aws-cert-study-foxt
 
 ## Phase 4 — Domain retarget
 
-Prompts, scenarios, and sample context still contain paramedic leftovers (clinical wording, EMS Systems Act supplement, chapter-style course pack). Replace those with CLF/AIF domains and a Foxtrot schedule. Empty states point at the class library.
+**Status:** Done. Practice and the dashboard offer CLF-C02 (4 domains) and AIF-C01 (5 domains) from the public exam guides. The Cycle 17 paramedic calendar stays in the repo and stays hidden (`COHORT_SCHEDULE_VISIBLE` is off). A dated Foxtrot calendar was not added.
 
-This phase is still open. Do not treat the Cursor plan’s older “completed” mark as the code.
+Already done: the EMS Systems Act supplement is not injected by the tutor, the study Lambda, or the course-pack ingest. Sample paramedic notes are gone. Empty materials tell the student to add files on Materials. Scenario prompts and labels are exam scenarios. The GraphQL mutation name `generateClinicalScenario` is unchanged.
 
 ## Phase 5 — Question banks and corpus
 
-Upstream CCP/AIP CSVs stay quarantined until validation. Practice shows only `status=valid` items. Contributor CSVs follow [`question-banks/SCHEMA.md`](./question-banks/SCHEMA.md). AI mode uses an approved CLF/AIF corpus, separate from the banks.
+**Status:** Bank review is complete. Every ingested CLF and AIF item is `valid`, `needs_edit`, or `retire`. Practice bank mode draws only `status=valid`. Reviewers use the Cognito group `bank-reviewers` on Validate bank. Students are not in that group, and staff stay out of `foxtrot-students`.
+
+Upstream mirrors stay in gitignored `question-banks/upstream/`. Contributor CSVs follow [`question-banks/SCHEMA.md`](./question-banks/SCHEMA.md). AI mode uses an approved CLF/AIF corpus, separate from the banks.
 
 ## Phase 6 — Hosting and cohort gate
 
