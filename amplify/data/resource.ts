@@ -178,6 +178,7 @@ const schema = a.schema({
       multiSelect: a.boolean().required(),
       explanationsJson: a.string(),
       tagsJson: a.string(),
+      domainNumber: a.integer(),
       status: a.enum(['pending_review', 'valid', 'needs_edit', 'retire']),
       sourceRepo: a.string(),
       sourceCommit: a.string(),
@@ -204,6 +205,7 @@ const schema = a.schema({
     .arguments({
       cert: a.string().required(),
       count: a.integer().required(),
+      form: a.string(),
     })
     .returns(a.json())
     .authorization((allow) => [allow.authenticated()])
@@ -217,6 +219,10 @@ const schema = a.schema({
     .mutation()
     .arguments({
       answersJson: a.string().required(),
+      drawToken: a.string().required(),
+      scope: a.string(),
+      questionsJson: a.string(),
+      topicsJson: a.string(),
     })
     .returns(a.json())
     .authorization((allow) => [allow.authenticated()])

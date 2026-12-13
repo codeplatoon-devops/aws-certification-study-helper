@@ -2,16 +2,24 @@ import { DynamoDBClient } from '@aws-sdk/client-dynamodb'
 import {
   DynamoDBDocumentClient,
   GetCommand,
+  PutCommand,
   QueryCommand,
   UpdateCommand,
 } from '@aws-sdk/lib-dynamodb'
+import { randomUUID } from 'node:crypto'
+import { FULL_EXAM_QUESTIONS, fullExamQuotas } from '../../../shared/domains.ts'
 import {
+  allocateFullExam,
+  attemptOwner,
   gradeStoredBankAnswer,
+  indexesForAnswerTexts,
   isBankReviewer,
   isBankStatus,
   reviewerId,
   sampleItems,
+  signDrawToken,
   toStudentBankQuestion,
+  verifyDrawToken,
   type BankIdentity,
   type BankStatus,
   type StoredBankItem,
@@ -47,6 +55,21 @@ function indexName(): string {
   return process.env.BANK_ITEM_INDEX_NAME?.trim() || 'bankItemsByCertAndStatus'
 }
 
+function drawSecret(): string {
+  const secret = process.env.DRAW_TOKEN_SECRET?.trim()
+  if (!secret) throw new Error('Practice draws are not configured')
+  return secret
+}
+
+function requireOwner(identity: BankIdentity | null | undefined): string {
+  const owner = attemptOwner({
+    sub: identity?.sub,
+    username: identity?.username,
+  })
+  if (!owner) throw new Error('Sign in required')
+  return owner
+}
+
 function asStringArray(raw: unknown): string[] {
   if (Array.isArray(raw)) return raw.map((item) => String(item))
   if (typeof raw !== 'string' || !raw.trim()) return []
@@ -56,6 +79,11 @@ function asStringArray(raw: unknown): string[] {
   } catch {
     return []
   }
+}
+
+function domainNumberOf(raw: unknown): number | null {
+  const value = typeof raw === 'number' ? raw : Number(raw)
+  return Number.isInteger(value) && value >= 1 && value <= 5 ? value : null
 }
 
 function asIndexArray(raw: unknown): number[] {
@@ -89,6 +117,7 @@ function toStored(row: Record<string, unknown>): StoredBankItem | null {
     multiSelect: correctIndexes.length > 1,
     explanations: asStringArray(row.explanationsJson),
     tags: asStringArray(row.tagsJson),
+    domainNumber: domainNumberOf(row.domainNumber),
     status,
     sourceFile: typeof row.sourceFile === 'string' ? row.sourceFile : undefined,
     questionNumber:
@@ -142,7 +171,19 @@ async function getValidItem(id: string): Promise<StoredBankItem | null> {
   return stored
 }
 
-async function gradeBankAttempt(args: Record<string, unknown>) {
+async function gradeBankAttempt(
+  args: Record<string, unknown>,
+  identity: BankIdentity | null | undefined,
+) {
+  const owner = requireOwner(identity)
+  const ticket = verifyDrawToken(
+    requireString(args.drawToken, 'drawToken'),
+    owner,
+    Date.now(),
+    drawSecret(),
+  )
+  if (!ticket.ok) throw new Error(ticket.reason)
+  const allowed = new Set(ticket.ids)
   const raw = requireString(args.answersJson, 'answersJson')
   let parsed: unknown
   try {
@@ -151,34 +192,171 @@ async function gradeBankAttempt(args: Record<string, unknown>) {
     throw new Error('answersJson must be a JSON array')
   }
   if (!Array.isArray(parsed)) throw new Error('answersJson must be a JSON array')
-  const answers = parsed.slice(0, 15).flatMap((row) => {
-    if (!row || typeof row !== 'object') return []
+  const byId = new Map<string, string>()
+  for (const row of parsed.slice(0, ticket.ids.length)) {
+    if (!row || typeof row !== 'object') continue
     const record = row as { id?: unknown; answer?: unknown }
     const id = typeof record.id === 'string' ? record.id.trim() : ''
-    if (!id) return []
+    if (!id || !allowed.has(id) || byId.has(id)) continue
     const answer = typeof record.answer === 'string' ? record.answer.slice(0, 2000) : ''
-    return [{ id, answer }]
-  })
-  const results = []
-  for (const row of answers) {
-    const item = await getValidItem(row.id)
-    if (!item) continue
-    results.push(gradeStoredBankAnswer(item, row.answer))
+    byId.set(id, answer)
   }
-  return { results }
+  const results = []
+  for (const id of ticket.ids) {
+    const item = await getValidItem(id)
+    if (!item) continue
+    results.push(gradeStoredBankAnswer(item, byId.get(id) ?? ''))
+  }
+  const mcCorrect = results.filter((row) => row.correct).length
+  const mcTotal = results.length
+  const scorePercent = mcTotal === 0 ? 0 : Math.round((mcCorrect / mcTotal) * 1000) / 10
+  const attemptId = await saveBankAttempt({
+    owner,
+    scorePercent,
+    mcCorrect,
+    mcTotal,
+    scope: typeof args.scope === 'string' ? args.scope.trim().slice(0, 500) : '',
+    topicsJson: typeof args.topicsJson === 'string' ? args.topicsJson : '[]',
+    questionsJson: typeof args.questionsJson === 'string' ? args.questionsJson : '[]',
+    answers: byId,
+    results,
+    form: ticket.ids.length === 65 ? 'full' : 'drill',
+  })
+  return { results, scorePercent, mcCorrect, mcTotal, attemptId }
+}
+
+async function saveBankAttempt(input: {
+  owner: string
+  scorePercent: number
+  mcCorrect: number
+  mcTotal: number
+  scope: string
+  topicsJson: string
+  questionsJson: string
+  answers: Map<string, string>
+  results: Array<{ id: string; correctAnswers: string[]; explanation: string }>
+  form: 'full' | 'drill'
+}): Promise<string | null> {
+  const table = process.env.ATTEMPT_TABLE_NAME?.trim()
+  let scope = input.scope
+  if (!scope && input.form === 'full') {
+    const firstId = input.results[0]?.id ?? ''
+    scope = firstId.startsWith('aif:')
+      ? 'AIF-C01 full practice exam'
+      : 'CLF-C02 full practice exam'
+  }
+  if (!table || !scope) return null
+  let questions: Array<Record<string, unknown>> = []
+  try {
+    const parsed = JSON.parse(input.questionsJson) as unknown
+    if (Array.isArray(parsed)) {
+      questions = parsed.filter((row) => row && typeof row === 'object') as Array<
+        Record<string, unknown>
+      >
+    }
+  } catch {
+    questions = []
+  }
+  const byId = new Map(input.results.map((row) => [row.id, row]))
+  const scored = questions
+    .map((question) => {
+      const id = String(question.id ?? '').trim()
+      const graded = byId.get(id)
+      if (!graded) return null
+      const options = Array.isArray(question.options)
+        ? question.options.map((option) => String(option))
+        : []
+      return {
+        id,
+        type: question.type ?? (graded.correctAnswers.length > 1 ? 'multi_select' : 'multiple_choice'),
+        stem: String(question.stem ?? ''),
+        options,
+        correctIndexes: indexesForAnswerTexts(options, graded.correctAnswers),
+        domainNumber: domainNumberOf(question.domainNumber),
+        explanation: graded.explanation || undefined,
+      }
+    })
+    .filter((row) => row != null)
+  const now = new Date().toISOString()
+  const id = randomUUID()
+  const answers: Record<string, string> = {}
+  for (const [key, value] of input.answers) answers[key] = value
+  await client.send(
+    new PutCommand({
+      TableName: table,
+      Item: {
+        id,
+        __typename: 'Attempt',
+        owner: input.owner,
+        scope,
+        questionCount: scored.length || input.mcTotal,
+        scorePercent: input.scorePercent,
+        mcCorrect: input.mcCorrect,
+        mcTotal: input.mcTotal,
+        writtenTotal: 0,
+        usedSampleContext: false,
+        payloadJson: JSON.stringify({
+          questions: scored,
+          answers,
+          grades: [],
+          gradingVersion: 2,
+          mode: 'practice',
+          retrieval: 'bank',
+          form: input.form,
+        }),
+        topicsJson: input.topicsJson.slice(0, 4000),
+        completedAt: now,
+        createdAt: now,
+        updatedAt: now,
+      },
+    }),
+  )
+  return id
 }
 
 async function drawValidBankQuestions(
   args: Record<string, unknown>,
+  identity: BankIdentity | null | undefined,
 ) {
   const cert = requireString(args.cert, 'cert')
   if (cert !== 'clf' && cert !== 'aif') {
     throw new Error('cert must be clf or aif')
   }
-  const count = Math.min(15, Math.max(1, Number(args.count) || 5))
+  const owner = requireOwner(identity)
+  const form = args.form === 'full' ? 'full' : 'drill'
   const valid = await queryByStatus(cert, 'valid', 2000)
-  const picked = sampleItems(valid, count).map(studentQuestion)
-  return { cert, available: valid.length, questions: picked }
+  let picked: StoredBankItem[]
+  let untagged = 0
+  let counts: Array<{ number: number; count: number }> = []
+  if (form === 'full') {
+    const allocated = allocateFullExam(valid, fullExamQuotas(cert))
+    picked = allocated.picked.slice(0, FULL_EXAM_QUESTIONS)
+    untagged = allocated.untagged
+    counts = allocated.counts
+  } else {
+    const count = Math.min(15, Math.max(1, Number(args.count) || 5))
+    picked = sampleItems(valid, count)
+  }
+  const questions = picked.map(studentQuestion)
+  const drawToken =
+    questions.length === 0
+      ? ''
+      : signDrawToken({
+          owner,
+          ids: questions.map((question) => question.id),
+          now: Date.now(),
+          secret: drawSecret(),
+        })
+  return {
+    cert,
+    form,
+    available: valid.length,
+    complete: form === 'drill' ? questions.length > 0 : questions.length === FULL_EXAM_QUESTIONS,
+    untagged,
+    counts,
+    questions,
+    drawToken,
+  }
 }
 
 function requireReviewer(identity: BankIdentity | null | undefined) {
@@ -251,10 +429,10 @@ export const handler = async (event: AppSyncEvent) => {
     const name = fieldName(event)
     const args = event.arguments ?? {}
     if (name === 'drawValidBankQuestions') {
-      return await drawValidBankQuestions(args)
+      return await drawValidBankQuestions(args, event.identity)
     }
     if (name === 'gradeBankAttempt') {
-      return await gradeBankAttempt(args)
+      return await gradeBankAttempt(args, event.identity)
     }
     if (name === 'listBankReviewQueue') {
       return await listBankReviewQueue(args, event.identity)
