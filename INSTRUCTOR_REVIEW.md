@@ -35,7 +35,7 @@ This app is built for AICO / Foxtrot scrutiny. Use this checklist when ripping i
 | Upstream AIP CSV | AIF | [aico-instructor-resources `aip-questions`](https://github.com/codeplatoon-devops/aico-instructor-resources/tree/main/resources/aip-questions) |
 | Contributor drops | either | `question-banks/incoming/` → `pending_review` |
 
-Upstream packs are **quarantined** until currency + curriculum-use audit completes. See `question-banks/VALIDATION.md`.
+The currency audit is recorded in `question-banks/VALIDATION.md`. Practice draws only `status=valid` through `drawValidBankQuestions`. Upstream CSVs stay out of that draw. `needs_edit` and `retire` rows stay in the table for reviewers and are not returned to students. Grading also ignores any id whose status is not `valid`.
 
 ## Suggested attack tests
 
@@ -48,4 +48,11 @@ Upstream packs are **quarantined** until currency + curriculum-use audit complet
 
 ## Contact
 
-Feature / defect reports: in-app `/requests` and `/contact` once hosted.
+Feature / defect reports: in-app `/requests` and `/contact` on `https://dlevq3gifcrp9.cloudfront.net`.
+
+## Checks already run
+
+- `npm test` passed 126 tests on 2026-12-12, including multi-select set equality and the rule that only `valid` manifest items are drawable.
+- A row with an empty stem and invalid JSON is rejected by `parseBankRow`.
+- The hosted bundle does not contain `api.x.ai`. The live study Lambda `CHAT_PROVIDER` is `bedrock`.
+- The hosted login page loads. A second-student isolation pass has not been run. A signed-in walk through every study page on the hosted URL has not been run.
