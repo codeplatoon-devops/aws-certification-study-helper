@@ -1,12 +1,9 @@
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react'
+  AuthContext,
+  type AuthContextValue,
+  type AuthUser,
+} from '@/auth/auth-context'
 import {
   confirmSignUp as amplifyConfirmSignUp,
   fetchAuthSession,
@@ -18,43 +15,37 @@ import {
   signUp as amplifySignUp,
 } from 'aws-amplify/auth'
 import { Hub } from 'aws-amplify/utils'
-
-export type AuthUser = {
-  /** Cognito sub — primary multi-tenant isolation key */
-  userId: string
-  username: string
-  email?: string
-}
-
-type AuthContextValue = {
-  user: AuthUser | null
-  isAuthenticated: boolean
-  isLoading: boolean
-  signUp: (email: string, password: string) => Promise<void>
-  confirmSignUp: (email: string, code: string) => Promise<void>
-  signIn: (email: string, password: string) => Promise<void>
-  signInWithCodePlatoon: () => Promise<void>
-  signOut: () => Promise<void>
-  refreshUser: () => Promise<void>
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null)
+import { flushPendingErrors } from '@/lib/errorLog'
 
 async function loadUser(): Promise<AuthUser | null> {
   try {
     const current = await getCurrentUser()
     let email: string | undefined
+    let givenName: string | undefined
     try {
-      email = (await fetchUserAttributes()).email
+      const attributes = await fetchUserAttributes()
+      email = attributes.email
+      givenName = attributes.given_name
     } catch {
-      const session = await fetchAuthSession()
-      const claim = session.tokens?.idToken?.payload.email
-      email = typeof claim === 'string' ? claim : undefined
+      // Attributes can be missing for a federated session. The token is the fallback.
+    }
+    if (!email || !givenName) {
+      try {
+        const session = await fetchAuthSession()
+        const payload = session.tokens?.idToken?.payload
+        if (!email && typeof payload?.email === 'string') email = payload.email
+        if (!givenName && typeof payload?.given_name === 'string') {
+          givenName = payload.given_name
+        }
+      } catch {
+        // Name display falls back to the profile or email local-part.
+      }
     }
     return {
       userId: current.userId,
       username: current.username,
       email,
+      givenName,
     }
   } catch {
     return null
@@ -99,6 +90,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       unsubscribe()
     }
   }, [refreshUser])
+
+  useEffect(() => {
+    if (!user?.userId) return
+    flushPendingErrors()
+  }, [user?.userId])
 
   const signUp = useCallback(async (email: string, password: string) => {
     await amplifySignUp({
@@ -177,12 +173,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
-}
-
-export function useAuth() {
-  const ctx = useContext(AuthContext)
-  if (!ctx) {
-    throw new Error('useAuth must be used within AuthProvider')
-  }
-  return ctx
 }

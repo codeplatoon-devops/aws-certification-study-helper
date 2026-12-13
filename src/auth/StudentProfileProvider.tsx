@@ -1,13 +1,9 @@
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useAuth } from '@/auth/auth-context'
 import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react'
-import { useAuth } from '@/auth/AuthProvider'
+  StudentProfileContext,
+  type StudentProfileContextValue,
+} from '@/auth/student-profile-context'
 import {
   displayName,
   loadStudentProfile,
@@ -16,19 +12,7 @@ import {
   type StudyCheckIn,
   type TextScale,
 } from '@/lib/studentProfile'
-
-type StudentProfileContextValue = {
-  profile: StudentProfile | null
-  checkIns: StudyCheckIn[]
-  preferredName: string
-  textScale: TextScale
-  isLoading: boolean
-  refreshProfile: () => Promise<void>
-}
-
-const StudentProfileContext = createContext<StudentProfileContextValue | null>(
-  null,
-)
+import { chatFirstName, givenNameForChat } from '@/lib/chatName'
 
 export function StudentProfileProvider({ children }: { children: ReactNode }) {
   const { user, isAuthenticated } = useAuth()
@@ -71,6 +55,11 @@ export function StudentProfileProvider({ children }: { children: ReactNode }) {
       profile,
       checkIns,
       preferredName: displayName(user, profile),
+      chatName: chatFirstName({
+        preferredName: profile?.preferredName,
+        givenName: givenNameForChat(user?.givenName, profile?.givenName),
+        email: user?.email,
+      }),
       textScale,
       isLoading,
       refreshProfile,
@@ -83,14 +72,4 @@ export function StudentProfileProvider({ children }: { children: ReactNode }) {
       {children}
     </StudentProfileContext.Provider>
   )
-}
-
-export function useStudentProfile() {
-  const ctx = useContext(StudentProfileContext)
-  if (!ctx) {
-    throw new Error(
-      'useStudentProfile must be used within StudentProfileProvider',
-    )
-  }
-  return ctx
 }

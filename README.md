@@ -8,7 +8,7 @@ Multi-tenant practice app for **AWS Certified Cloud Practitioner (CLF-C02)** and
 
 > Study aid only — not a substitute for official AWS training, Skill Builder, or certification exams.
 
-Instructor attack surface & review checklist: [`INSTRUCTOR_REVIEW.md`](./INSTRUCTOR_REVIEW.md). Implementation plan: [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md).
+Instructor attack surface & review checklist: [`INSTRUCTOR_REVIEW.md`](./INSTRUCTOR_REVIEW.md). How a cohort refreshes official documentation and retargets a moved URL: [`docs/DOC_SNAPSHOTS.md`](./docs/DOC_SNAPSHOTS.md). Implementation plan: [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md).
 
 ---
 
@@ -39,7 +39,9 @@ Instructor attack surface & review checklist: [`INSTRUCTOR_REVIEW.md`](./INSTRUC
 ```bash
 npm install
 cp .env.example .env.local   # Syncfusion + optional ingest
-# amplify_outputs.json from sandbox (gitignored)
+# amplify_outputs.json from the foxtrot sandbox (gitignored).
+# That sandbox stack is the live Cognito, AppSync, and Lambda backend.
+# The accidental stephenmckitrick sandbox was deleted on 2026-12-13.
 ```
 
 AWS (Code Platoon only):

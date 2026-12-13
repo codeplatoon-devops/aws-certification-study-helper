@@ -1,0 +1,224 @@
+[
+  {
+    "id": "bank-clf-01",
+    "cert": "clf",
+    "fact": "current AWS fundamentals: the management console, least privilege, shared controls, reliability, or Direct Connect.",
+    "sourceUrl": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+  },
+  {
+    "id": "bank-clf-02",
+    "cert": "clf",
+    "fact": "the AWS global infrastructure. Regions contain Availability Zones, and edge locations cache content close to users.",
+    "sourceUrl": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+  },
+  {
+    "id": "bank-clf-03",
+    "cert": "clf",
+    "fact": "current IAM: users, groups, roles, policies, least privilege, and temporary credentials for applications.",
+    "sourceUrl": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
+  },
+  {
+    "id": "bank-clf-04",
+    "cert": "clf",
+    "fact": "the AWS Cloud value proposition: elasticity, agility, economies of scale, or trading capital expense for operating expense.",
+    "sourceUrl": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+  },
+  {
+    "id": "bank-clf-05",
+    "cert": "clf",
+    "fact": "current AWS pricing for consolidated billing, Reserved Instances, Spot Instances, or pay-as-you-go.",
+    "sourceUrl": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html"
+  },
+  {
+    "id": "bank-clf-06",
+    "cert": "clf",
+    "fact": "current Amazon EC2: horizontal scaling, On-Demand and Spot purchasing, Dedicated Hosts for bring-your-own-license, and customer patching of the guest operating system.",
+    "sourceUrl": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+  },
+  {
+    "id": "bank-clf-07",
+    "cert": "clf",
+    "fact": "current Amazon S3: object storage, storage classes, versioning, and static website hosting.",
+    "sourceUrl": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+  },
+  {
+    "id": "bank-clf-08",
+    "cert": "clf",
+    "fact": "current Route 53 DNS, Amazon SQS queues, Amazon SNS notifications, or AWS KMS encryption keys.",
+    "sourceUrl": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Welcome.html"
+  },
+  {
+    "id": "bank-clf-09",
+    "cert": "clf",
+    "fact": "current Elastic Load Balancing, AWS Shield, or AWS WAF.",
+    "sourceUrl": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+  },
+  {
+    "id": "bank-clf-10",
+    "cert": "clf",
+    "fact": "current Amazon CloudFront: a global CDN that caches at edge locations and lowers latency.",
+    "sourceUrl": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
+  },
+  {
+    "id": "bank-clf-11",
+    "cert": "clf",
+    "fact": "current AWS Support or Trusted Advisor features.",
+    "sourceUrl": "https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+  },
+  {
+    "id": "bank-clf-12",
+    "cert": "clf",
+    "fact": "current Amazon RDS or Amazon Aurora: managed relational databases, Multi-AZ failover, read replicas, and AWS-managed operating system patching.",
+    "sourceUrl": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
+  },
+  {
+    "id": "bank-clf-13",
+    "cert": "clf",
+    "fact": "current security groups, AWS CloudFormation, AWS Organizations, or the AWS Cloud Adoption Framework.",
+    "sourceUrl": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
+  },
+  {
+    "id": "bank-clf-14",
+    "cert": "clf",
+    "fact": "the AWS Shared Responsibility Model.",
+    "sourceUrl": "https://aws.amazon.com/compliance/shared-responsibility-model/"
+  },
+  {
+    "id": "bank-clf-15",
+    "cert": "clf",
+    "fact": "current Amazon VPC: isolated networks, subnets, security groups, network ACLs, flow logs, and internet gateways.",
+    "sourceUrl": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
+  },
+  {
+    "id": "bank-clf-16",
+    "cert": "clf",
+    "fact": "the AWS Well-Architected Framework pillars.",
+    "sourceUrl": "https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
+  },
+  {
+    "id": "bank-clf-17",
+    "cert": "clf",
+    "fact": "current AWS Lambda: event-driven serverless compute, request and duration pricing, and AWS-managed capacity and operating system.",
+    "sourceUrl": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html"
+  },
+  {
+    "id": "bank-clf-18",
+    "cert": "clf",
+    "fact": "current AWS fundamentals: hybrid connectivity, cost reports, tagging, shared controls, or managed-service operations.",
+    "sourceUrl": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+  },
+  {
+    "id": "bank-clf-19",
+    "cert": "clf",
+    "fact": "current GuardDuty, Macie, Database Migration Service, Storage Gateway, Lightsail, or Application Discovery Service.",
+    "sourceUrl": "https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
+  },
+  {
+    "id": "bank-clf-20",
+    "cert": "clf",
+    "fact": "current AWS practice for cost visibility, data protection, certificates, or security in the cloud.",
+    "sourceUrl": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+  },
+  {
+    "id": "bank-clf-21",
+    "cert": "clf",
+    "fact": "current AWS practice for loose coupling, tracing, storage class selection, or cost analysis.",
+    "sourceUrl": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+  },
+  {
+    "id": "bank-clf-22",
+    "cert": "clf",
+    "fact": "current Amazon EC2: On-Demand and Spot use, Dedicated Hosts, instance store, AMIs, and customer patching of the guest operating system.",
+    "sourceUrl": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+  },
+  {
+    "id": "bank-clf-23",
+    "cert": "clf",
+    "fact": "current AWS practice for S3 pricing, cost allocation, loose coupling, or federation.",
+    "sourceUrl": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+  },
+  {
+    "id": "bank-clf-24",
+    "cert": "clf",
+    "fact": "current AWS practice for tagging, loose coupling, global infrastructure, or the Cost and Usage Report.",
+    "sourceUrl": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+  },
+  {
+    "id": "bank-clf-25",
+    "cert": "clf",
+    "fact": "current AWS practice for loose coupling, total cost of ownership, or programmatic provisioning.",
+    "sourceUrl": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+  },
+  {
+    "id": "bank-clf-26",
+    "cert": "clf",
+    "fact": "current AWS practice for cost allocation, Auto Scaling, physical security, or loose coupling.",
+    "sourceUrl": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+  },
+  {
+    "id": "bank-clf-27",
+    "cert": "clf",
+    "fact": "current AWS practice for global infrastructure, disaster recovery, cost allocation, or loose capacity planning.",
+    "sourceUrl": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+  },
+  {
+    "id": "bank-clf-28",
+    "cert": "clf",
+    "fact": "current AWS practice for total cost of ownership, loose coupling, shared controls, or global infrastructure.",
+    "sourceUrl": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+  },
+  {
+    "id": "bank-clf-29",
+    "cert": "clf",
+    "fact": "current AWS practice for cost, loose coupling, Auto Scaling, or managed database operations.",
+    "sourceUrl": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+  },
+  {
+    "id": "bank-clf-30",
+    "cert": "clf",
+    "fact": "current Amazon EC2: per-second On-Demand billing, Spot for interruptible work, Dedicated Hosts, Auto Scaling, and AWS securing the hypervisor.",
+    "sourceUrl": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+  },
+  {
+    "id": "bank-clf-31",
+    "cert": "clf",
+    "fact": "current AWS practice for cost, disaster recovery, loose coupling, or capacity planning.",
+    "sourceUrl": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+  },
+  {
+    "id": "bank-clf-32",
+    "cert": "clf",
+    "fact": "current AWS practice for Regions, high availability, Direct Connect, or cost visibility.",
+    "sourceUrl": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+  },
+  {
+    "id": "bank-clf-33",
+    "cert": "clf",
+    "fact": "current AWS practice for infrastructure as code, Direct Connect, high availability, or the Acceptable Use Policy.",
+    "sourceUrl": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+  },
+  {
+    "id": "bank-clf-34",
+    "cert": "clf",
+    "fact": "current AWS practice for variable cost, loose coupling, abuse reporting, or hybrid connectivity.",
+    "sourceUrl": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+  },
+  {
+    "id": "bank-clf-35",
+    "cert": "clf",
+    "fact": "current AWS practice for cost forecasts, loose coupling, global infrastructure, or programmatic access.",
+    "sourceUrl": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+  },
+  {
+    "id": "bank-clf-36",
+    "cert": "clf",
+    "fact": "current AWS practice for budgets, hybrid architecture, Transit Gateway, or root-user tasks.",
+    "sourceUrl": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+  },
+  {
+    "id": "bank-aif-37",
+    "cert": "aif",
+    "fact": "responsible AI practice: bias review, human oversight, data minimization, and auditability.",
+    "sourceUrl": "https://aws.amazon.com/ai/responsible-ai/"
+  }
+]

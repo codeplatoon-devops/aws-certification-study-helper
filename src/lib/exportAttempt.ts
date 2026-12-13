@@ -1,6 +1,7 @@
 import type { Attempt, AttemptPayload } from '@/lib/attempts'
 import {
   correctOptionText,
+  formatSelectedOptions,
   isObjectiveCorrect,
   isObjectiveType,
 } from '../../shared/grading.ts'
@@ -44,7 +45,7 @@ export function attemptToMarkdown(
         : []
   for (const [i, text] of vignettes.entries()) {
     lines.push(
-      vignettes.length > 1 ? `## Vignette ${i + 1}` : '## Vignette',
+      vignettes.length > 1 ? `## Scenario ${i + 1}` : '## Scenario',
       '',
       text,
       '',
@@ -59,6 +60,10 @@ export function attemptToMarkdown(
 
   for (const [index, q] of (payload.questions ?? []).entries()) {
     const answer = payload.answers?.[q.id] ?? ''
+    const shownAnswer =
+      q.type === 'multi_select'
+        ? formatSelectedOptions(q.options ?? [], answer)
+        : answer
     const grade = gradeById.get(q.id)
     const isObjective = isObjectiveType(q.type)
     const correct = isObjective ? isObjectiveCorrect(answer, q) : null
@@ -72,7 +77,7 @@ export function attemptToMarkdown(
       for (const opt of q.options) lines.push(`- ${opt}`)
     }
     lines.push('')
-    lines.push(`**Your answer:** ${answer || '—'}`)
+    lines.push(`**Your answer:** ${shownAnswer || '—'}`)
     if (isObjective) {
       if (keyText) lines.push(`**Correct:** ${keyText}`)
       lines.push(

@@ -560,7 +560,7 @@
       "status": "valid",
       "file": "chunked_ccp_questions_02.csv",
       "question_number": 25,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
     },
     {
       "id": "clf:chunked_ccp_questions_02.csv:26",
@@ -1682,7 +1682,7 @@
       "status": "valid",
       "file": "chunked_ccp_questions_04.csv",
       "question_number": 7,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
     },
     {
       "id": "clf:chunked_ccp_questions_04.csv:8",
@@ -2515,7 +2515,7 @@
       "status": "valid",
       "file": "chunked_ccp_questions_06.csv",
       "question_number": 60,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
     },
     {
       "id": "clf:chunked_ccp_questions_06.csv:7",
@@ -2711,7 +2711,7 @@
       "status": "valid",
       "file": "chunked_ccp_questions_07.csv",
       "question_number": 31,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
     },
     {
       "id": "clf:chunked_ccp_questions_07.csv:32",
@@ -2872,7 +2872,7 @@
       "status": "valid",
       "file": "chunked_ccp_questions_07.csv",
       "question_number": 52,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
     },
     {
       "id": "clf:chunked_ccp_questions_07.csv:53",
@@ -5363,7 +5363,7 @@
       "status": "valid",
       "file": "chunked_ccp_questions_13.csv",
       "question_number": 48,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
     },
     {
       "id": "clf:chunked_ccp_questions_13.csv:49",
@@ -6217,7 +6217,7 @@
       "status": "valid",
       "file": "chunked_ccp_questions_15.csv",
       "question_number": 5,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
     },
     {
       "id": "clf:chunked_ccp_questions_15.csv:50",
@@ -6420,7 +6420,7 @@
       "status": "valid",
       "file": "chunked_ccp_questions_16.csv",
       "question_number": 21,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
     },
     {
       "id": "clf:chunked_ccp_questions_16.csv:22",
@@ -6658,7 +6658,7 @@
       "status": "valid",
       "file": "chunked_ccp_questions_16.csv",
       "question_number": 52,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
     },
     {
       "id": "clf:chunked_ccp_questions_16.csv:53",
@@ -6924,7 +6924,7 @@
       "status": "valid",
       "file": "chunked_ccp_questions_17.csv",
       "question_number": 32,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
     },
     {
       "id": "clf:chunked_ccp_questions_17.csv:33",
@@ -7538,14 +7538,14 @@
       "status": "valid",
       "file": "chunked_ccp_questions_18.csv",
       "question_number": 57,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
     },
     {
       "id": "clf:chunked_ccp_questions_18.csv:58",
       "status": "valid",
       "file": "chunked_ccp_questions_18.csv",
       "question_number": 58,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
     },
     {
       "id": "clf:chunked_ccp_questions_18.csv:59",
@@ -7580,7 +7580,7 @@
       "status": "valid",
       "file": "chunked_ccp_questions_18.csv",
       "question_number": 8,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
     },
     {
       "id": "clf:chunked_ccp_questions_18.csv:9",

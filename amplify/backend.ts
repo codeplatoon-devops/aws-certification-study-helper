@@ -1,12 +1,13 @@
 import { defineBackend } from '@aws-amplify/backend'
-import { Stack, Tags } from 'aws-cdk-lib'
+import { Duration, Stack, Tags } from 'aws-cdk-lib'
 import {
   CfnUserPoolDomain,
   ProviderAttribute,
   UserPoolIdentityProviderSaml,
   UserPoolIdentityProviderSamlMetadata,
 } from 'aws-cdk-lib/aws-cognito'
-import { PolicyStatement } from 'aws-cdk-lib/aws-iam'
+import { Policy, PolicyStatement } from 'aws-cdk-lib/aws-iam'
+import { Bucket } from 'aws-cdk-lib/aws-s3'
 import { auth } from './auth/resource'
 import { data } from './data/resource'
 import { FOXTROT_GROK_PROFILE_ARN } from './functions/xai-study/chatProfile'
@@ -121,6 +122,14 @@ backend.cohortProgress.addEnvironment(
 )
 attemptTable.grantReadData(backend.cohortProgress.resources.lambda)
 profileTable.grantReadData(backend.cohortProgress.resources.lambda)
+attemptTable.grantWriteData(backend.bankReview.resources.lambda)
+backend.bankReview.addEnvironment('ATTEMPT_TABLE_NAME', attemptTable.tableName)
+if (process.env.DRAW_TOKEN_SECRET?.trim()) {
+  backend.bankReview.addEnvironment(
+    'DRAW_TOKEN_SECRET',
+    process.env.DRAW_TOKEN_SECRET.trim(),
+  )
+}
 backend.bankReview.resources.lambda.addToRolePolicy(
   new PolicyStatement({
     actions: ['dynamodb:Query'],
@@ -128,10 +137,19 @@ backend.bankReview.resources.lambda.addToRolePolicy(
   }),
 )
 
-const studyBucket = backend.storage.resources.bucket
+const studyBucket = backend.storage.resources.bucket as Bucket
 studyBucket.grantRead(backend.xaiStudy.resources.lambda, 'rag-index/*')
+studyBucket.grantRead(backend.xaiStudy.resources.lambda, 'doc-snapshots/*')
+// Official-doc page text for a cohort. Re-uploading resets the 21-day clock.
+// Student uploads and the class library are not under this prefix.
+studyBucket.addLifecycleRule({
+  id: 'expire-doc-snapshots-21-days',
+  prefix: 'doc-snapshots/',
+  expiration: Duration.days(21),
+})
 backend.xaiStudy.addEnvironment('RAG_BUCKET', studyBucket.bucketName)
 backend.xaiStudy.addEnvironment('RAG_INDEX_PREFIX', 'rag-index/')
+backend.xaiStudy.addEnvironment('DOC_SNAPSHOT_PREFIX', 'doc-snapshots/')
 
 // Bedrock invoke for the study Lambda. IAM rejects a policy ("legacy parsing")
 // when one statement mixes a wildcard with a colon in a model id, or puts two
@@ -193,7 +211,8 @@ function ownStorageStatements() {
 
 for (const name of ['bank-reviewers', 'cohort-reports'] as const) {
   const role = backend.auth.resources.groups[name].role
-  for (const statement of ownStorageStatements()) {
-    role.addToPrincipalPolicy(statement)
-  }
+  const policy = new Policy(studyBucket, `${name}OwnMaterials`, {
+    statements: ownStorageStatements(),
+  })
+  policy.attachToRole(role)
 }

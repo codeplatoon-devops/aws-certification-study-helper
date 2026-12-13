@@ -9,6 +9,7 @@ import {
 } from '@/lib/attempts'
 import {
   correctOptionText,
+  formatSelectedOptions,
   isObjectiveCorrect,
   isObjectiveType,
 } from '../../shared/grading.ts'
@@ -196,8 +197,8 @@ export function AttemptDetailPage() {
           <CardHeader>
             <CardTitle className="text-base">
               {(payload.vignettes?.length ?? 0) > 1
-                ? `Vignette ${i + 1}`
-                : 'Vignette'}
+                ? `Scenario ${i + 1}`
+                : 'Scenario'}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -209,6 +210,10 @@ export function AttemptDetailPage() {
       <div className="flex flex-col gap-4">
         {(payload.questions ?? []).map((q, index) => {
           const answer = payload.answers?.[q.id] ?? ''
+          const shownAnswer =
+            q.type === 'multi_select'
+              ? formatSelectedOptions(q.options ?? [], answer)
+              : answer
           const grade = gradeById.get(q.id)
           const isObjective = isObjectiveType(q.type)
           const correct = isObjective ? isObjectiveCorrect(answer, q) : null
@@ -246,7 +251,7 @@ export function AttemptDetailPage() {
                 ) : null}
                 <p>
                   <span className="text-muted-foreground">Your answer: </span>
-                  {answer || '—'}
+                  {shownAnswer || '—'}
                 </p>
                 {isObjective && keyText ? (
                   <p>
@@ -287,7 +292,7 @@ export function AttemptDetailPage() {
                     onClick={() =>
                       explainMissed({
                         stem: q.stem,
-                        userAnswer: answer,
+                        userAnswer: shownAnswer,
                         correctAnswer: keyText || q.correctAnswer,
                         rubric: q.rubric,
                         explanation: q.explanation,

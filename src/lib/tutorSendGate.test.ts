@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  copyTutorMessage,
   decideTutorSend,
   formatMessageStamp,
   lockChatComposer,
@@ -85,6 +86,24 @@ test('lockChatComposer disables editing and unlocks it again', () => {
   lockChatComposer(root as unknown as ParentNode, false)
   assert.equal(attrs.get('contenteditable'), 'true')
   assert.equal(attrs.has('aria-disabled'), false)
+})
+
+test('copyTutorMessage reports a clipboard failure and skips a blank message', async () => {
+  assert.equal(await copyTutorMessage('   ', async () => {}), 'empty')
+  assert.equal(
+    await copyTutorMessage('What is a VPC?', async () => {
+      throw new Error('denied')
+    }),
+    'failed',
+  )
+  let copied = ''
+  assert.equal(
+    await copyTutorMessage('What is a VPC?', async (value) => {
+      copied = value
+    }),
+    'copied',
+  )
+  assert.equal(copied, 'What is a VPC?')
 })
 
 test('formatMessageStamp skips an invalid timestamp', () => {

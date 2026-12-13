@@ -58,6 +58,58 @@ export function parseMultiSelectAnswer(
     .filter(Boolean)
 }
 
+function indexesForKnownOptions(texts: string[], options: string[]): number[] | null {
+  if (texts.length === 0) return []
+  const indexes: number[] = []
+  for (const text of texts) {
+    const index = indexOfOption(options, text)
+    if (index < 0) return null
+    indexes.push(index)
+  }
+  return indexes
+}
+
+/**
+ * Option indexes for a stored multi-select answer.
+ * The stored form is a JSON array. A results line joined with "; " is the
+ * same set, so it grades the same way. A single option that itself contains
+ * a semicolon stays intact, because the split is used only when every piece
+ * matches an option.
+ */
+export function selectedOptionIndexes(
+  given: string | null | undefined,
+  options: string[],
+): number[] {
+  const raw = (given ?? '').trim()
+  if (!raw) return []
+  const primary = indexesForKnownOptions(parseMultiSelectAnswer(raw), options)
+  if (primary) return primary
+  if (!raw.startsWith('[') && raw.includes(';')) {
+    const parts = raw
+      .split(/\s*;\s*/)
+      .map((part) => part.trim())
+      .filter(Boolean)
+    const recovered = indexesForKnownOptions(parts, options)
+    if (recovered && recovered.length > 1) return recovered
+  }
+  return []
+}
+
+/** Student's multi-select choices, in option order, for results and history. */
+export function formatSelectedOptions(
+  options: string[],
+  given: string | null | undefined,
+): string {
+  const indexes = [...new Set(selectedOptionIndexes(given, options))].sort((a, b) => a - b)
+  if (indexes.length > 0) {
+    return indexes
+      .map((index) => options[index])
+      .filter(Boolean)
+      .join('; ')
+  }
+  return parseMultiSelectAnswer(given).join('; ')
+}
+
 /**
  * Multi-select correct iff the set of selected option indexes equals
  * the key set (order-independent). Empty selection is incorrect.
@@ -71,15 +123,8 @@ export function isMultiSelectCorrect(
     .filter((i) => Number.isInteger(i) && i >= 0 && i < options.length)
     .sort((a, b) => a - b)
   if (key.length === 0) return null
-  const selected = parseMultiSelectAnswer(given)
-  if (selected.length === 0) return false
-  const picked: number[] = []
-  for (const text of selected) {
-    const idx = indexOfOption(options, text)
-    if (idx < 0) return false
-    picked.push(idx)
-  }
-  const uniq = [...new Set(picked)].sort((a, b) => a - b)
+  const uniq = [...new Set(selectedOptionIndexes(given, options))].sort((a, b) => a - b)
+  if (uniq.length === 0) return false
   if (uniq.length !== key.length) return false
   return uniq.every((v, i) => v === key[i])
 }
@@ -216,6 +261,15 @@ export function isObjectiveCorrect(
 /** Display text for the key. */
 export function correctOptionText(q: GradableQuestion): string {
   const options = q.options ?? []
+  const many = q.type === 'multi_select' || (q.correctIndexes?.length ?? 0) > 1
+  if (many) {
+    return [...new Set(q.correctIndexes ?? [])]
+      .filter((index) => Number.isInteger(index) && index >= 0 && index < options.length)
+      .sort((a, b) => a - b)
+      .map((index) => options[index])
+      .filter(Boolean)
+      .join('; ')
+  }
   const key = expectedIndex(q)
   if (key >= 0) return options[key]
   return String(q.correctAnswer ?? '').trim()
@@ -285,6 +339,40 @@ export function scoreAttempt(
       writtenScores.length > 0 ? Math.round((writtenSum / writtenScores.length) * 10) / 10 : null,
     overall,
   }
+}
+
+/**
+ * Score a saved attempt from the raw question records. Keeps multi-select
+ * `correctIndexes`, which a display-only normalizer must not drop.
+ */
+export function scoreSavedQuestions(
+  rawQuestions: unknown,
+  answers: Record<string, string | undefined>,
+  grades: WrittenGradeLike[],
+): AttemptScore {
+  const questions: GradableQuestion[] = []
+  if (Array.isArray(rawQuestions)) {
+    for (const item of rawQuestions) {
+      if (!item || typeof item !== 'object') continue
+      const row = item as Record<string, unknown>
+      const id = String(row.id ?? '').trim()
+      if (!id) continue
+      const correctIndexes = Array.isArray(row.correctIndexes)
+        ? row.correctIndexes
+            .map((index) => Number(index))
+            .filter((index) => Number.isInteger(index) && index >= 0)
+        : undefined
+      questions.push({
+        id,
+        type: String(row.type ?? 'multiple_choice'),
+        options: Array.isArray(row.options) ? row.options.map((option) => String(option)) : undefined,
+        correctIndex: Number.isInteger(row.correctIndex) ? Number(row.correctIndex) : undefined,
+        correctIndexes,
+        correctAnswer: row.correctAnswer == null ? undefined : String(row.correctAnswer),
+      })
+    }
+  }
+  return scoreAttempt(questions, answers, grades)
 }
 
 /** Normalize text for evidence matching (quotes must be verbatim words). */

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   correctOptionText,
+  formatSelectedOptions,
   isMultiSelectCorrect,
   isObjectiveCorrect,
   quoteGroundedInContext,
@@ -10,14 +11,15 @@ import {
   resolveCorrectIndex,
   resolveTrueFalseIndex,
   scoreAttempt,
+  scoreSavedQuestions,
   splitRubric,
 } from './grading.ts'
 
 const VIGNETTE_OPTIONS = [
-  'increase the oxygen flow rate',
-  'insert a nasopharyngeal airway',
-  'begin assisting ventilations with a bag-valve mask',
-  'prepare for immediate intubation',
+  'raise the S3 storage class',
+  'use an S3 bucket policy',
+  'enable S3 Block Public Access',
+  'create a new IAM user',
 ]
 
 test('regression: no wrong option is ever graded correct (article "a" bug)', () => {
@@ -47,17 +49,17 @@ test('blank answer is incorrect; missing key is ungradable (null)', () => {
   const q = { id: 'q', type: 'multiple_choice', options: VIGNETTE_OPTIONS, correctIndex: 1 }
   assert.equal(isObjectiveCorrect('', q), false)
   assert.equal(isObjectiveCorrect(undefined, q), false)
-  const legacyBad = { id: 'q', type: 'multiple_choice', options: VIGNETTE_OPTIONS, correctAnswer: 'Use a BVM' }
+  const legacyBad = { id: 'q', type: 'multiple_choice', options: VIGNETTE_OPTIONS, correctAnswer: 'Turn on a CDN' }
   assert.equal(isObjectiveCorrect(VIGNETTE_OPTIONS[2], legacyBad), null)
 })
 
 test('resolveCorrectIndex: paraphrase is rejected, never mapped to option A', () => {
-  const r = resolveCorrectIndex({ correctAnswer: 'Begin assisting ventilations with a BVM' }, VIGNETTE_OPTIONS)
+  const r = resolveCorrectIndex({ correctAnswer: 'Turn on Block Public Access for the bucket' }, VIGNETTE_OPTIONS)
   assert.equal(r.ok, false)
 })
 
 test('resolveCorrectIndex: exact text, case/punctuation-insensitive', () => {
-  const r = resolveCorrectIndex({ correctAnswer: 'Begin assisting ventilations with a bag valve mask.' }, VIGNETTE_OPTIONS)
+  const r = resolveCorrectIndex({ correctAnswer: 'Enable S3 Block Public Access.' }, VIGNETTE_OPTIONS)
   assert.deepEqual(r, { ok: true, index: 2 })
 })
 
@@ -65,12 +67,12 @@ test('resolveCorrectIndex: bare letters and lettered echoes', () => {
   assert.deepEqual(resolveCorrectIndex({ correctAnswer: 'C' }, VIGNETTE_OPTIONS), { ok: true, index: 2 })
   assert.deepEqual(resolveCorrectIndex({ correctAnswer: 'Option d' }, VIGNETTE_OPTIONS), { ok: true, index: 3 })
   assert.deepEqual(
-    resolveCorrectIndex({ correctAnswer: 'B) insert a nasopharyngeal airway' }, VIGNETTE_OPTIONS),
+    resolveCorrectIndex({ correctAnswer: 'B) use an S3 bucket policy' }, VIGNETTE_OPTIONS),
     { ok: true, index: 1 },
   )
   // Lettered echo whose text belongs to a different option is rejected.
   assert.equal(
-    resolveCorrectIndex({ correctAnswer: 'A) insert a nasopharyngeal airway' }, VIGNETTE_OPTIONS).ok,
+    resolveCorrectIndex({ correctAnswer: 'A) use an S3 bucket policy' }, VIGNETTE_OPTIONS).ok,
     false,
   )
   assert.equal(resolveCorrectIndex({ correctAnswer: 'E' }, VIGNETTE_OPTIONS).ok, false)
@@ -129,21 +131,21 @@ test('scoreAttempt: equal weighting, ungraded written excluded, ungradable objec
 
 test('quoteGroundedInContext requires verbatim words', () => {
   const ctx = normalizeEvidenceText(
-    '[src-1] Source: chapter-12.md\nThe main stem bronchus ends at the level of the carina; it divides into the right and left bronchi.',
+    '[src-1] Source: domain-1.md\nAmazon S3 Block Public Access overrides a bucket policy that would otherwise make objects public.',
   )
-  assert.equal(quoteGroundedInContext('The main stem bronchus ends at the level of the carina', ctx), true)
-  assert.equal(quoteGroundedInContext('“the MAIN stem bronchus — ends at the level”', ctx), true)
-  assert.equal(quoteGroundedInContext('The main bronchus ends at the carina', ctx), false)
-  assert.equal(quoteGroundedInContext('the carina', ctx), false)
+  assert.equal(quoteGroundedInContext('Amazon S3 Block Public Access overrides a bucket policy', ctx), true)
+  assert.equal(quoteGroundedInContext('“amazon S3 Block Public Access — overrides a bucket policy”', ctx), true)
+  assert.equal(quoteGroundedInContext('S3 Block Public Access overrides bucket policies', ctx), false)
+  assert.equal(quoteGroundedInContext('bucket policy', ctx), false)
   // Must match on word boundaries.
-  assert.equal(quoteGroundedInContext('ain stem bronchus ends at the level of', ctx), false)
+  assert.equal(quoteGroundedInContext('zon S3 Block Public Access overrides a bucket', ctx), false)
 })
 
 test('splitRubric splits bullets, numbers, semicolons and sentences', () => {
-  assert.deepEqual(splitRubric('- Open airway\n- Apply oxygen\n- Reassess SpO2'), ['Open airway', 'Apply oxygen', 'Reassess SpO2'])
-  assert.deepEqual(splitRubric('1) Open airway 2) Apply oxygen'), ['Open airway', 'Apply oxygen'])
-  assert.deepEqual(splitRubric('Open airway; apply oxygen'), ['Open airway', 'apply oxygen'])
-  assert.deepEqual(splitRubric('Opens the airway. Applies high-flow oxygen.'), ['Opens the airway.', 'Applies high-flow oxygen.'])
+  assert.deepEqual(splitRubric('- Enable Block Public Access\n- Name the retrieval fee\n- Recheck the bucket policy'), ['Enable Block Public Access', 'Name the retrieval fee', 'Recheck the bucket policy'])
+  assert.deepEqual(splitRubric('1) Enable Block Public Access 2) Name the retrieval fee'), ['Enable Block Public Access', 'Name the retrieval fee'])
+  assert.deepEqual(splitRubric('Enable Block Public Access; name the retrieval fee'), ['Enable Block Public Access', 'name the retrieval fee'])
+  assert.deepEqual(splitRubric('Enables Block Public Access. Names the retrieval fee.'), ['Enables Block Public Access.', 'Names the retrieval fee.'])
 })
 
 test('multi-select: set equality only (no partial credit)', () => {
@@ -186,4 +188,140 @@ test('scoreAttempt grades multi_select with other objective items', () => {
   assert.equal(score.objectiveCorrect, 2)
   assert.equal(score.objectiveTotal, 2)
   assert.equal(score.overall, 100)
+})
+
+test('a mixed bank attempt keeps multi-select in the score', () => {
+  const questions = [
+    { id: 's1', type: 'multiple_choice', stem: 'one', options: ['yes', 'no'], correctIndex: 0 },
+    { id: 's2', type: 'multiple_choice', stem: 'two', options: ['yes', 'no'], correctIndex: 0 },
+    { id: 's3', type: 'multiple_choice', stem: 'three', options: ['yes', 'no'], correctIndex: 0 },
+    {
+      id: 'm1',
+      type: 'multi_select',
+      stem: 'four',
+      options: ['A', 'B', 'C'],
+      correctIndexes: [0, 1],
+    },
+    {
+      id: 'm2',
+      type: 'multi_select',
+      stem: 'five',
+      options: ['A', 'B', 'C'],
+      correctIndexes: [0, 2],
+    },
+  ]
+  const score = scoreSavedQuestions(
+    questions,
+    {
+      s1: 'yes',
+      s2: 'yes',
+      s3: 'yes',
+      m1: JSON.stringify(['A', 'B']),
+      m2: JSON.stringify(['A']),
+    },
+    [],
+  )
+  assert.equal(score.objectiveCorrect, 4)
+  assert.equal(score.objectiveTotal, 5)
+  assert.equal(score.overall, 80)
+})
+
+test('multi-select key text lists every keyed option', () => {
+  assert.equal(
+    correctOptionText({
+      id: 'h',
+      type: 'multi_select',
+      options: ['park', 'records', 'weather', 'parking', 'reminders'],
+      correctIndexes: [1, 4],
+    }),
+    'records; reminders',
+  )
+})
+
+const DESIGN_OPTIONS = [
+  'Always use Global Services in your architecture rather than Regional Services.',
+  'Treat servers as fixed resources.',
+  'Remove single points of failure.',
+  'Always choose to pay as you go.',
+  'Automate wherever possible.',
+]
+
+test('multi-select is correct when the same options are stored in another order', () => {
+  const q = {
+    id: 'clf:chunked_ccp_questions_02.csv:14',
+    type: 'multi_select',
+    options: DESIGN_OPTIONS,
+    correctIndexes: [4, 2],
+  }
+  const stored = JSON.stringify([
+    'Remove single points of failure.',
+    'Automate wherever possible.',
+  ])
+  assert.equal(isObjectiveCorrect(stored, q), true)
+  assert.equal(
+    correctOptionText(q),
+    'Remove single points of failure.; Automate wherever possible.',
+  )
+  assert.equal(
+    formatSelectedOptions(DESIGN_OPTIONS, stored),
+    'Remove single points of failure.; Automate wherever possible.',
+  )
+})
+
+test('a semicolon-joined results line is still graded as a set', () => {
+  const q = {
+    id: 'clf:chunked_ccp_questions_02.csv:14',
+    type: 'multi_select',
+    options: DESIGN_OPTIONS,
+    correctIndexes: [2, 4],
+  }
+  assert.equal(
+    isObjectiveCorrect(
+      'Remove single points of failure.; Automate wherever possible.',
+      q,
+    ),
+    true,
+  )
+  assert.equal(
+    isObjectiveCorrect(
+      'Automate wherever possible.; Remove single points of failure.',
+      q,
+    ),
+    true,
+  )
+  assert.equal(isObjectiveCorrect('Remove single points of failure.', q), false)
+  assert.equal(
+    isObjectiveCorrect(
+      'Remove single points of failure.; Always choose to pay as you go.',
+      q,
+    ),
+    false,
+  )
+})
+
+test('a semicolon inside one option is not split into extra choices', () => {
+  const q = {
+    id: 'semi',
+    type: 'multi_select',
+    options: [
+      'Block public access; then check the policy',
+      'Enable versioning',
+      'Delete the bucket',
+    ],
+    correctIndexes: [0, 1],
+  }
+  assert.equal(
+    isObjectiveCorrect(
+      JSON.stringify([
+        'Block public access; then check the policy',
+        'Enable versioning',
+      ]),
+      q,
+    ),
+    true,
+  )
+  assert.equal(
+    isObjectiveCorrect('Block public access; then check the policy', q),
+    false,
+  )
 })

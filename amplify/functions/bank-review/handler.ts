@@ -7,7 +7,11 @@ import {
   UpdateCommand,
 } from '@aws-sdk/lib-dynamodb'
 import { randomUUID } from 'node:crypto'
-import { FULL_EXAM_QUESTIONS, fullExamQuotas } from '../../../shared/domains.ts'
+import {
+  domainNumberForItem,
+  FULL_EXAM_QUESTIONS,
+  fullExamQuotas,
+} from '../../../shared/domains.ts'
 import {
   allocateFullExam,
   attemptOwner,
@@ -117,7 +121,13 @@ function toStored(row: Record<string, unknown>): StoredBankItem | null {
     multiSelect: correctIndexes.length > 1,
     explanations: asStringArray(row.explanationsJson),
     tags: asStringArray(row.tagsJson),
-    domainNumber: domainNumberOf(row.domainNumber),
+    domainNumber: domainNumberForItem({
+      cert,
+      domainNumber: row.domainNumber,
+      domain: typeof row.domain === 'string' ? row.domain : null,
+      tags: asStringArray(row.tagsJson),
+      notes: typeof row.notes === 'string' ? row.notes : null,
+    }),
     status,
     sourceFile: typeof row.sourceFile === 'string' ? row.sourceFile : undefined,
     questionNumber:
@@ -334,6 +344,11 @@ async function drawValidBankQuestions(
     untagged = allocated.untagged
     counts = allocated.counts
   } else {
+    // Domain drills stay a random valid sample. This query accepts cert,
+    // count, and form only, so the selected domain cannot filter the draw
+    // until a later deploy adds that input. domainNumberForItem (used in
+    // toStored) reads an explicit domain already on the item. It does not
+    // guess from the stem, and it does not change which drill rows are picked.
     const count = Math.min(15, Math.max(1, Number(args.count) || 5))
     picked = sampleItems(valid, count)
   }

@@ -1,6 +1,6 @@
 import type { Schema } from '../../amplify/data/resource'
 import { listAllAttempts } from '@/lib/listAll'
-import { scoreAttempt } from '../../shared/grading.ts'
+import { scoreSavedQuestions } from '../../shared/grading.ts'
 
 export type Attempt = Schema['Attempt']['type']
 
@@ -12,6 +12,8 @@ export type AttemptQuestion = {
   options?: string[]
   /** 0-based answer-key index (attempts saved after the grading fix). */
   correctIndex?: number
+  /** Every keyed option. Required for multi-select rescoring. */
+  correctIndexes?: number[]
   correctAnswer?: string
   explanation?: string
   rubric?: string
@@ -70,6 +72,11 @@ export function normalizeAttemptQuestions(raw: unknown): AttemptQuestion[] {
       question.options = optionsRaw.map((o) => String(o))
     }
     if (Number.isInteger(q.correctIndex)) question.correctIndex = Number(q.correctIndex)
+    if (Array.isArray(q.correctIndexes)) {
+      question.correctIndexes = q.correctIndexes
+        .map((index) => Number(index))
+        .filter((index) => Number.isInteger(index) && index >= 0)
+    }
     if (q.correctAnswer != null) question.correctAnswer = String(q.correctAnswer)
     if (q.explanation != null) question.explanation = String(q.explanation)
     if (q.rubric != null) question.rubric = String(q.rubric)
@@ -107,7 +114,14 @@ export function withCorrectedScore(attempt: Attempt): Attempt & {
   const payload = parseAttemptPayload(attempt)
   const questions = payload.questions ?? []
   if (questions.length === 0) return attempt
-  const score = scoreAttempt(questions, payload.answers ?? {}, payload.grades ?? [])
+  let rawQuestions: unknown = questions
+  try {
+    const raw = JSON.parse(attempt.payloadJson || '{}') as { questions?: unknown }
+    if (Array.isArray(raw.questions)) rawQuestions = raw.questions
+  } catch {
+    rawQuestions = questions
+  }
+  const score = scoreSavedQuestions(rawQuestions, payload.answers ?? {}, payload.grades ?? [])
   if (score.objectiveTotal + score.writtenGraded === 0) return attempt
   if (
     score.overall === attempt.scorePercent &&

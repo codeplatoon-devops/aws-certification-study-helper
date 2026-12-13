@@ -1,12 +1,6 @@
 import { Moon, Sun } from 'lucide-react'
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { ThemeContext, type ThemeContextValue, useTheme } from '@/components/theme-context'
 import { Button } from '@/components/ui/button'
 import {
   applyColorScheme,
@@ -14,13 +8,6 @@ import {
   storeColorScheme,
   type ColorScheme,
 } from '@/lib/theme'
-
-type ThemeContextValue = {
-  scheme: ColorScheme
-  toggle: () => void
-}
-
-const ThemeContext = createContext<ThemeContextValue | null>(null)
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [scheme, setScheme] = useState<ColorScheme>(() => readColorScheme())
@@ -46,13 +33,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
 }
 
-export function useTheme() {
-  const value = useContext(ThemeContext)
-  if (!value) throw new Error('useTheme must be used within ThemeProvider')
-  return value
-}
-
-export function ThemeToggle({ labeled = false }: { labeled?: boolean }) {
+export function ThemeToggle({
+  labeled = false,
+  className,
+}: {
+  labeled?: boolean
+  className?: string
+}) {
   const { scheme, toggle } = useTheme()
   const dark = scheme === 'dark'
   const label = dark ? 'Switch to light theme' : 'Switch to dark theme'
@@ -84,6 +71,7 @@ export function ThemeToggle({ labeled = false }: { labeled?: boolean }) {
       type="button"
       variant="outline"
       size="icon"
+      className={className}
       aria-pressed={dark}
       aria-label={label}
       title={label}

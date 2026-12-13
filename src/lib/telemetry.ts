@@ -1,5 +1,6 @@
 import { dataClient } from '@/lib/amplifyData'
 import { pushBreadcrumb } from './feedbackTrail'
+import { scrubRoute } from './scrub'
 
 const SENSITIVE_KEY =
   /^(api[_-]?key|password|passwd|secret|token|authorization|auth|xai|license|credential)/i
@@ -35,7 +36,10 @@ export function track(
   pushBreadcrumb(name, sanitizeMetadata(metadata))
   const route =
     typeof window !== 'undefined'
-      ? `${window.location.pathname}${window.location.search}`.slice(0, 300)
+      ? scrubRoute(
+          `${window.location.pathname}${window.location.search}${window.location.hash}`,
+          300,
+        ) || undefined
       : undefined
   void (async () => {
     try {

@@ -23,6 +23,19 @@ test('trail keeps the newest 25 crumbs and drops duplicate bursts', () => {
   assert.equal(crumbs.at(-1)?.action, 'Step 29')
 })
 
+test('stashed crash routes drop the authorization code', () => {
+  const store = createMemoryTrailStore()
+  stashPendingError(
+    {
+      message: 'boom',
+      route: '/?code=secret-auth-code&state=abc',
+      createdAt: '2026-12-12T00:00:00.000Z',
+    },
+    store,
+  )
+  assert.equal(readPendingError(store)?.route, '/')
+})
+
 test('corrupt trail data reads as empty', () => {
   const store = createMemoryTrailStore()
   store.setItem('psb.feedback.trail', '{oops')

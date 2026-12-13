@@ -29,17 +29,10 @@ export type RagSelection = {
 }
 
 const TABLE_POINTER_RE = /refer to table\s*[\d.-]+/i
-const LIST_PRESENT_RE =
-  /manpower[\s\S]{0,200}training[\s\S]{0,200}communications/i
 
 export function isThinCourseContext(context: string): boolean {
   if (!context.trim()) return true
-  if (LIST_PRESENT_RE.test(context)) return false
   if (TABLE_POINTER_RE.test(context)) return true
-  if (/15 required components/i.test(context) && !/manpower/i.test(context)) {
-    return true
-  }
-  // Very short retrieved context is unlikely to ground a good answer.
   return context.replace(/\s+/g, ' ').trim().length < 400
 }
 

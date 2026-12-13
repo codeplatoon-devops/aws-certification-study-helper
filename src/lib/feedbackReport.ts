@@ -1,6 +1,6 @@
 import JSZip from 'jszip'
 import type { FeedbackBreadcrumb, FeedbackError, FeedbackImage } from './feedbackTypes.ts'
-import { scrubSecrets } from './scrub.ts'
+import { scrubRoute, scrubSecrets } from './scrub.ts'
 
 /** Keep mailto links under common client limits. The zip holds the rest. */
 export const MAX_MAILTO_URL = 1800
@@ -209,7 +209,7 @@ export function buildFeedbackReport(input: FeedbackReportInput): BuiltFeedbackRe
     ? {
         message: scrubSecrets(input.error.message, 500),
         stack: input.error.stack ? scrubSecrets(input.error.stack, 4000) : undefined,
-        route: input.error.route ? scrubSecrets(input.error.route, 300) : undefined,
+        route: input.error.route ? scrubRoute(input.error.route, 300) : undefined,
         componentHint: input.error.componentHint
           ? scrubSecrets(input.error.componentHint, 120)
           : undefined,
@@ -222,7 +222,7 @@ export function buildFeedbackReport(input: FeedbackReportInput): BuiltFeedbackRe
   ]
   if (input.email?.trim()) header.push(`From: ${scrubSecrets(input.email, 200)}`)
   if (input.userId?.trim()) header.push(`User id: ${scrubSecrets(input.userId, 80)}`)
-  header.push(`Submitted from: ${scrubSecrets(input.page || '/', 300)}`)
+  header.push(`Submitted from: ${scrubRoute(input.page || '/', 300) || '/'}`)
   header.push(`Area: ${scrubSecrets(input.area || 'Something else', 80)}`)
   if (input.viewport?.trim()) {
     header.push(`Window: ${scrubSecrets(input.viewport, 40)}`)

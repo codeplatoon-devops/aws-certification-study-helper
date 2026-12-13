@@ -11,7 +11,8 @@ import {
   SeriesDirective,
   Tooltip,
 } from '@syncfusion/ej2-react-charts'
-import { useStudentProfile } from '@/auth/StudentProfileProvider'
+import { useTheme } from '@/components/theme-context'
+import { useStudentProfile } from '@/auth/student-profile-context'
 import {
   Card,
   CardContent,
@@ -23,16 +24,23 @@ import {
 import { attemptStats, listAttempts, type Attempt } from '@/lib/attempts'
 import { buttonVariants } from '@/components/ui/button'
 import {
+  COHORT_SCHEDULE_VISIBLE,
   loadCycleSchedule,
   pickStudyNow,
   scopeFromSession,
   type CycleSchedule,
 } from '@/lib/schedule'
 import { buildTopicBreakdown, weakTopicsScope } from '@/lib/topics'
+import { DomainFeedback } from '@/components/DomainFeedback'
+import { CERT_TRACKS, domainsForTrack, scopeFromDomain } from '../../shared/domains.ts'
+import { readinessSummary } from '../../shared/readiness.ts'
 import { cn } from '@/lib/utils'
 
 export function DashboardPage() {
   const { preferredName, profile } = useStudentProfile()
+  // Charts draw SVG, so `.e-dark-mode` does not reach them: they take a theme name.
+  const { scheme } = useTheme()
+  const chartTheme = scheme === 'dark' ? 'Fluent2Dark' : 'Fluent2'
   const [attempts, setAttempts] = useState<Attempt[]>([])
   const [schedule, setSchedule] = useState<CycleSchedule | null>(null)
   const [scheduleReady, setScheduleReady] = useState(false)
@@ -44,7 +52,7 @@ export function DashboardPage() {
     let cancelled = false
     ;(async () => {
       try {
-        const rows = await listAttempts(50)
+        const rows = await listAttempts(0)
         if (!cancelled) setAttempts(rows)
       } catch (err) {
         if (!cancelled) {
@@ -60,6 +68,7 @@ export function DashboardPage() {
   }, [])
 
   useEffect(() => {
+    if (!COHORT_SCHEDULE_VISIBLE) return
     let cancelled = false
     ;(async () => {
       try {
@@ -235,6 +244,38 @@ export function DashboardPage() {
         </CardFooter>
       </Card>
 
+      <Card>
+        <CardHeader>
+          <CardTitle>Practice by domain</CardTitle>
+          <CardDescription>
+            CLF-C02 and AIF-C01 domains from the public exam guides. Weights
+            are the share of scored content.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-2">
+          {CERT_TRACKS.map((item) => (
+            <div key={item.id} className="space-y-2">
+              <p className="text-sm font-medium">
+                {item.code} {item.name}
+              </p>
+              <ul className="space-y-1">
+                {domainsForTrack(item.id).map((domain) => (
+                  <li key={`${item.id}-${domain.number}`}>
+                    <Link
+                      to={`/practice?scope=${encodeURIComponent(scopeFromDomain(domain))}`}
+                      className="text-sm underline-offset-4 hover:underline"
+                    >
+                      {domain.number}. {domain.title} ({domain.weight}%)
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
+      {COHORT_SCHEDULE_VISIBLE ? (
       <Card className="border-primary/30">
         <CardHeader>
           <CardTitle>Study now</CardTitle>
@@ -312,7 +353,7 @@ export function DashboardPage() {
                 to={scenarioTo}
                 className={cn(buttonVariants({ variant: 'secondary' }))}
               >
-                Clinical scenario
+                Multiple-choice practice
               </Link>
             ) : null}
             <Link
@@ -330,6 +371,7 @@ export function DashboardPage() {
           </CardFooter>
         ) : null}
       </Card>
+      ) : null}
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Card>
@@ -373,6 +415,48 @@ export function DashboardPage() {
 
       <Card>
         <CardHeader>
+          <CardTitle>Readiness estimate</CardTitle>
+          <CardDescription>
+            Full practice exams only. A sitting counts when it is marked full
+            or has 65 questions.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-2">
+          {loading ? (
+            <p className="text-muted-foreground text-sm">Loading…</p>
+          ) : (
+            CERT_TRACKS.map((item) => {
+              const summary = readinessSummary(attempts, item.id)
+              return (
+                <div key={item.id} className="space-y-2">
+                  <p className="text-sm font-medium">
+                    {item.code} {item.name}
+                  </p>
+                  {summary.estimate == null ? (
+                    <p className="text-sm">
+                      {summary.examCount} of 10 full practice exams on this
+                      track.
+                    </p>
+                  ) : (
+                    <p className="text-sm">
+                      {summary.estimate}% average raw percent of your latest 10
+                      full practice exams. This is not an official AWS score
+                      and does not mean you will pass the certification exam.
+                    </p>
+                  )}
+                  <DomainFeedback
+                    weakDomains={summary.weakDomains}
+                    taggedQuestionCount={summary.taggedQuestionCount}
+                  />
+                </div>
+              )
+            })
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
           <CardTitle>Score trend</CardTitle>
           <CardDescription>
             Recent practice scores (newest on the right).
@@ -387,7 +471,16 @@ export function DashboardPage() {
             </p>
           ) : (
             <ChartComponent
+              // A theme change does not repaint a drawn chart, so remount on scheme change.
+              key={`score-trend-${scheme}`}
               id="score-trend"
+              theme={chartTheme}
+              background="transparent"
+              accessibility={{
+                accessibilityRole: 'img',
+                accessibilityDescription:
+                  'Line chart of recent practice test scores from 0 to 100 percent, oldest to newest.',
+              }}
               primaryXAxis={{
                 valueType: 'Category',
                 labelStyle: { size: '11px' },
@@ -438,7 +531,15 @@ export function DashboardPage() {
           ) : (
             <div className="grid gap-4 lg:grid-cols-2">
               <ChartComponent
+                key={`topic-weakness-${scheme}`}
                 id="topic-weakness"
+                theme={chartTheme}
+                background="transparent"
+                accessibility={{
+                  accessibilityRole: 'img',
+                  accessibilityDescription:
+                    'Column chart of average score by topic, 0 to 100 percent, weakest topics first.',
+                }}
                 primaryXAxis={{
                   valueType: 'Category',
                   labelStyle: { size: '10px' },

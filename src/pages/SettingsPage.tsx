@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { useAuth } from '@/auth/AuthProvider'
-import { useStudentProfile } from '@/auth/StudentProfileProvider'
+import { useAuth } from '@/auth/auth-context'
+import { useStudentProfile } from '@/auth/student-profile-context'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -16,6 +16,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
+import { usablePersonName } from '@/lib/chatName'
 import { track } from '@/lib/telemetry'
 import {
   clearLearningProfile,
@@ -34,6 +35,45 @@ const CONFIDENCE_OPTIONS = [
   { value: 4, label: '4 — Solid' },
   { value: 5, label: '5 — Confident' },
 ] as const
+
+function GivenNameField({
+  schoolName,
+  value,
+  onChange,
+}: {
+  schoolName: string
+  value: string
+  onChange: (value: string) => void
+}) {
+  if (schoolName) {
+    return (
+      <div className="space-y-2">
+        <Label htmlFor="givenName">First name</Label>
+        <Input id="givenName" value={schoolName} readOnly />
+        <p className="text-muted-foreground text-xs">
+          From your school sign-in. It replaces a first name saved here.
+        </p>
+      </div>
+    )
+  }
+  return (
+    <div className="space-y-2">
+      <Label htmlFor="givenName">First name</Label>
+      <Input
+        id="givenName"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="First name"
+        maxLength={80}
+        autoComplete="given-name"
+      />
+      <p className="text-muted-foreground text-xs">
+        Your school sign-in did not include a first name. Add one here. The
+        tutor uses your preferred name when that is set.
+      </p>
+    </div>
+  )
+}
 
 const CHECK_IN_KINDS: { value: CheckInKind; label: string }[] = [
   { value: 'external_exam', label: 'External / class test' },
@@ -112,7 +152,7 @@ export function SettingsPage() {
   async function onClear() {
     if (
       !window.confirm(
-        'Clear your preferred name, preferences, and check-ins? Practice attempt history will be kept.',
+        'Clear your name, preferences, and check-ins? Practice attempt history will be kept.',
       )
     ) {
       return
@@ -178,17 +218,25 @@ export function SettingsPage() {
               What should we call you in the dashboard and Tutor?
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="space-y-4">
+            <GivenNameField
+              schoolName={usablePersonName(user?.givenName)}
+              value={draft.givenName}
+              onChange={(value) => patch('givenName', value)}
+            />
             <div className="space-y-2">
               <Label htmlFor="preferredName">Preferred name</Label>
               <Input
                 id="preferredName"
                 value={draft.preferredName}
                 onChange={(e) => patch('preferredName', e.target.value)}
-                placeholder="Your name"
+                placeholder="Name you want the tutor to use"
                 maxLength={80}
                 required
               />
+              <p className="text-muted-foreground text-xs">
+                This wins over the first name when both are set.
+              </p>
             </div>
           </CardContent>
         </Card>
@@ -275,7 +323,7 @@ export function SettingsPage() {
                 className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex min-h-[72px] w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
                 value={draft.selfWeakTopics}
                 onChange={(e) => patch('selfWeakTopics', e.target.value)}
-                placeholder="e.g. cardiac rhythms, pharmacology doses, airway"
+                placeholder="e.g. shared responsibility, S3 storage classes, IAM"
                 maxLength={500}
               />
             </div>
@@ -358,19 +406,19 @@ export function SettingsPage() {
                 className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex min-h-[72px] w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
                 value={feeling}
                 onChange={(e) => setFeeling(e.target.value)}
-                placeholder="e.g. Got an 82 on airway but still shaky on meds"
+                placeholder="e.g. Got an 82 on CLF billing but still shaky on IAM"
                 required
                 maxLength={400}
               />
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="relatedScope">Topic / chapter (optional)</Label>
+                <Label htmlFor="relatedScope">Topic / domain (optional)</Label>
                 <Input
                   id="relatedScope"
                   value={relatedScope}
                   onChange={(e) => setRelatedScope(e.target.value)}
-                  placeholder="Chapter 12"
+                  placeholder="CLF-C02 Domain 2"
                   maxLength={200}
                 />
               </div>

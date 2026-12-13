@@ -1,5 +1,5 @@
 import type { FeedbackBreadcrumb, FeedbackError } from './feedbackTypes.ts'
-import { scrubSecrets } from './scrub.ts'
+import { scrubRoute, scrubSecrets } from './scrub.ts'
 
 const TRAIL_KEY = 'psb.feedback.trail'
 const PENDING_KEY = 'psb.feedback.pending'
@@ -111,7 +111,7 @@ export function stashPendingError(
   const pending: FeedbackError = {
     message,
     stack: error.stack ? scrubSecrets(error.stack, 4000) : undefined,
-    route: error.route ? scrubSecrets(error.route, 300) : undefined,
+    route: error.route ? scrubRoute(error.route, 300) : undefined,
     componentHint: error.componentHint
       ? scrubSecrets(error.componentHint, 120)
       : undefined,

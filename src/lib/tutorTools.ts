@@ -1,12 +1,18 @@
 import type { Schema } from '../../amplify/data/resource'
 import type { Attempt } from '@/lib/attempts'
-import { buildPersonalizationSummary } from '@/lib/personalization'
+import { buildPersonalizationSummary, type EarlierChat } from '@/lib/personalization'
+import { joinTutorContext, studentFocusBlock } from '@/lib/tutorContext'
 import {
-  isThinCourseContext,
-  selectRagContext,
-  type RagSelection,
-} from '@/lib/ragContext'
+  emptyMaterialsNote,
+  validatedBankNotice,
+} from '../../shared/tutorBankNotice.ts'
+import { selectRagContext, type RagSelection } from '@/lib/ragContext'
 import {
+  excerptLooksCutOff,
+  searchOfficialKnowledge,
+} from '../../shared/officialKnowledge.ts'
+import {
+  COHORT_SCHEDULE_VISIBLE,
   loadCycleSchedule,
   pickStudyNow,
   scopeFromSession,
@@ -20,24 +26,6 @@ import {
 
 type Material = Schema['Material']['type']
 type CourseChunk = Schema['CourseChunk']['type']
-
-/** Curated gap-fill (same spirit as Lambda EMS supplement). Olson stays gated. */
-const EMS_15_COMPONENTS = `EMS Systems Act of 1973 — 15 required components (course-aligned Table 1-1 style):
-1. Manpower
-2. Training
-3. Communications
-4. Transportation
-5. Facilities
-6. Critical care units
-7. Public safety agencies
-8. Consumer participation
-9. Access to care
-10. Patient transfer
-11. Standardized record-keeping
-12. Public information and education
-13. System review and evaluation
-14. Disaster planning
-15. Mutual aid`
 
 export type TutorToolBundle = {
   context: string
@@ -84,6 +72,8 @@ export async function runTutorTools(opts: {
   profile: StudentProfile | null
   checkIns: StudyCheckIn[]
   recentAttempts: Attempt[]
+  addressAs?: string
+  earlierChats?: EarlierChat[]
 }): Promise<TutorToolBundle> {
   const toolsUsed: string[] = []
   const sources: TutorSource[] = []
@@ -92,61 +82,94 @@ export async function runTutorTools(opts: {
   // Tool: search_course_materials
   toolsUsed.push('search_course_materials')
   const rag = await selectRagContext(opts.materials, opts.message)
-  const tagged = withTaggedSources(rag)
+  const tagged = rag.context.trim()
+    ? withTaggedSources(rag)
+    : { context: '', sources: [] as TutorSource[] }
   for (const s of tagged.sources) sources.push(s)
   const maxSrc = sources.reduce((max, s) => {
     const n = Number(String(s.id).replace(/^src-/, ''))
     return Number.isFinite(n) && n > max ? n : max
   }, 0)
   const nextId = createSourceIdFactory(maxSrc + 1)
+  const bankFacts = searchOfficialKnowledge(opts.message, 3)
+  const uploadCutOff = excerptLooksCutOff(tagged.context)
+  if (bankFacts.length > 0) {
+    toolsUsed.push('search_validated_bank')
+    const lines = bankFacts.map((fact) => {
+      const id = nextId()
+      sources.push({
+        id,
+        kind: 'external',
+        label: `Validated ${fact.cert.toUpperCase()} bank`,
+        detail: 'Official AWS documentation cited by a reviewed bank note',
+        excerpt: fact.fact,
+        href: fact.sourceUrl,
+      })
+      return `[${id}] ${fact.fact}\nSource: ${fact.sourceUrl}`
+    })
+    blocks.push(
+      `### Tool: search_validated_bank\nValidated question-bank notes grounded in official AWS documentation. Use these when an upload is missing or cut off. Do not invent a definition from a word fragment.\n${lines.join('\n')}`,
+    )
+  }
+  blocks.push(validatedBankNotice())
   blocks.push(
-    `### Tool: search_course_materials (${rag.retrieval})\n${tagged.context}`,
+    tagged.context
+      ? `### Tool: search_course_materials (${rag.retrieval})\n${
+          uploadCutOff
+            ? bankFacts.length > 0
+              ? 'TRUNCATED UPLOAD: this excerpt stops before the sentence ends. Do not present the cut-off text as the full answer. Complete it from the validated bank notes above.\n'
+              : 'TRUNCATED UPLOAD: this excerpt stops before the sentence ends. Do not invent the missing words.\n'
+            : ''
+        }${tagged.context}`
+      : emptyMaterialsNote(),
   )
 
-  // Tool: get_study_now
-  toolsUsed.push('get_study_now')
+  // Tool: get_study_now (paramedic Cycle calendar; hidden for AWS cert practice)
   let studyNowScope: string | null = null
-  try {
-    const schedule = await loadCycleSchedule()
-    if (schedule) {
-      const study = pickStudyNow(schedule)
-      const focus = study.focus
-      if (focus) {
-        studyNowScope = scopeFromSession(focus)
-        const id = nextId()
-        const summary = [
-          `Cycle ${schedule.cycle}`,
-          `Today (${study.today}): ${focus.date} — ${focus.label}`,
-          focus.chapters.length
-            ? `Chapters: ${focus.chapters.slice(0, 8).join(', ')}`
-            : null,
-          focus.topics.length ? `Topics: ${focus.topics.join(', ')}` : null,
-          study.upcoming.length > 1
-            ? `Upcoming: ${study.upcoming
-                .slice(0, 4)
-                .map((s) => `${s.date} ${s.label}`)
-                .join('; ')}`
-            : null,
-        ]
-          .filter(Boolean)
-          .join('\n')
-        sources.push({
-          id,
-          kind: 'schedule',
-          label: `Cycle ${schedule.cycle} schedule — ${focus.label}`,
-          detail: focus.date,
-          excerpt: summary.slice(0, 500),
-          href: '/dashboard',
-        })
-        blocks.push(`### Tool: get_study_now\n[${id}]\n${summary}`)
+  if (COHORT_SCHEDULE_VISIBLE) {
+    toolsUsed.push('get_study_now')
+    try {
+      const schedule = await loadCycleSchedule()
+      if (schedule) {
+        const study = pickStudyNow(schedule)
+        const focus = study.focus
+        if (focus) {
+          studyNowScope = scopeFromSession(focus)
+          const id = nextId()
+          const summary = [
+            `Cycle ${schedule.cycle}`,
+            `Today (${study.today}): ${focus.date} — ${focus.label}`,
+            focus.chapters.length
+              ? `Chapters: ${focus.chapters.slice(0, 8).join(', ')}`
+              : null,
+            focus.topics.length ? `Topics: ${focus.topics.join(', ')}` : null,
+            study.upcoming.length > 1
+              ? `Upcoming: ${study.upcoming
+                  .slice(0, 4)
+                  .map((s) => `${s.date} ${s.label}`)
+                  .join('; ')}`
+              : null,
+          ]
+            .filter(Boolean)
+            .join('\n')
+          sources.push({
+            id,
+            kind: 'schedule',
+            label: `Cycle ${schedule.cycle} schedule — ${focus.label}`,
+            detail: focus.date,
+            excerpt: summary.slice(0, 500),
+            href: '/dashboard',
+          })
+          blocks.push(`### Tool: get_study_now\n[${id}]\n${summary}`)
+        } else {
+          blocks.push('### Tool: get_study_now\nNo upcoming session found.')
+        }
       } else {
-        blocks.push('### Tool: get_study_now\nNo upcoming session found.')
+        blocks.push('### Tool: get_study_now\nSchedule not loaded.')
       }
-    } else {
-      blocks.push('### Tool: get_study_now\nSchedule not loaded.')
+    } catch {
+      blocks.push('### Tool: get_study_now\nSchedule unavailable.')
     }
-  } catch {
-    blocks.push('### Tool: get_study_now\nSchedule unavailable.')
   }
 
   // Tool: get_student_focus
@@ -155,7 +178,10 @@ export async function runTutorTools(opts: {
     profile: opts.profile,
     checkIns: opts.checkIns,
     recentAttempts: opts.recentAttempts,
+    addressAs: opts.addressAs,
+    earlierChats: opts.earlierChats,
   })
+  let focusBlock = studentFocusBlock(null)
   if (studentContext) {
     const id = nextId()
     sources.push({
@@ -166,36 +192,15 @@ export async function runTutorTools(opts: {
       excerpt: studentContext.slice(0, 400),
       href: '/settings',
     })
-    blocks.push(
-      `### Tool: get_student_focus\n[${id}]\n(Personalization is also passed separately; do not invent course facts from this.)\n${studentContext}`,
-    )
-  } else {
-    blocks.push('### Tool: get_student_focus\nNo profile check-ins yet.')
+    focusBlock = studentFocusBlock(id)
   }
 
-  // Tool: fetch_official_supplement (curated / allowlisted gaps only — not Olson)
-  const hay = `${opts.message}\n${tagged.context}`
-  if (
-    isThinCourseContext(tagged.context) ||
-    /ems system|15 required|table\s*1-1|nhtsa/i.test(hay)
-  ) {
-    toolsUsed.push('fetch_official_supplement')
-    const id = nextId()
-    sources.push({
-      id,
-      kind: 'supplement',
-      label: 'EMS Systems Act 1973 — 15 components (course-aligned supplement)',
-      detail: 'curated-course-aligned',
-      excerpt: EMS_15_COMPONENTS.slice(0, 400),
-      href: 'https://en.wikipedia.org/wiki/Emergency_Medical_Services_Systems_Act_of_1973',
-    })
-    blocks.push(
-      `### Tool: fetch_official_supplement\n[${id}]\nUse only to fill table/list gaps; label as supplement.\n${EMS_15_COMPONENTS}`,
-    )
-  }
+  // studentContext is a separate tutorChat argument, placed before this slice.
+  // Repeating it here would push course text out of the 24000-character window.
+  const context = joinTutorContext(focusBlock, blocks)
 
   return {
-    context: blocks.join('\n\n---\n\n').slice(0, 28000),
+    context,
     studentContext,
     sources,
     usedSample: rag.usedSample,

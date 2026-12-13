@@ -1,0 +1,134 @@
+{
+  "ttlDays": 21,
+  "prefix": "doc-snapshots/",
+  "sources": [
+    {
+      "id": "aws-ai-responsible-ai",
+      "url": "https://aws.amazon.com/ai/responsible-ai",
+      "previousUrls": [],
+      "status": "active",
+      "title": "Responsible AI – Building AI Responsibly – AWS"
+    },
+    {
+      "id": "aws-compliance-shared-responsibility-model",
+      "url": "https://aws.amazon.com/compliance/shared-responsibility-model",
+      "previousUrls": [],
+      "status": "active",
+      "title": "Shared Responsibility Model - Amazon Web Services (AWS)"
+    },
+    {
+      "id": "docs-aws-amazoncloudfront-developerguide-introduction-html",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html",
+      "previousUrls": [],
+      "status": "active",
+      "title": "What is Amazon CloudFront? - Amazon CloudFront"
+    },
+    {
+      "id": "docs-aws-amazonrds-userguide-welcome-html",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html",
+      "previousUrls": [],
+      "status": "active",
+      "title": "What is Amazon Relational Database Service (Amazon RDS)? - Amazon Relational Database Service"
+    },
+    {
+      "id": "docs-aws-amazons3-userguide-welcome-html",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html",
+      "previousUrls": [],
+      "status": "active",
+      "title": "What is Amazon S3? - Amazon Simple Storage Service"
+    },
+    {
+      "id": "docs-aws-awsaccountbilling-aboutv2-billing-what-is-html",
+      "url": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html",
+      "previousUrls": [],
+      "status": "active",
+      "title": "What is AWS Billing and Cost Management? - AWS Billing"
+    },
+    {
+      "id": "docs-aws-awsec2-userguide-concepts-html",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html",
+      "previousUrls": [],
+      "status": "active",
+      "title": "What is Amazon EC2? - Amazon Elastic Compute Cloud"
+    },
+    {
+      "id": "docs-aws-awssupport-user-aws-support-plans-html",
+      "url": "https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html",
+      "previousUrls": [],
+      "status": "active",
+      "title": "AWS Support Plans - AWS Support"
+    },
+    {
+      "id": "docs-aws-elasticloadbalancing-userguide-what-is-load-balancing-html",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html",
+      "previousUrls": [],
+      "status": "active",
+      "title": "What is Elastic Load Balancing? - Elastic Load Balancing"
+    },
+    {
+      "id": "docs-aws-guardduty-ug-what-is-guardduty-html",
+      "url": "https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html",
+      "previousUrls": [],
+      "status": "active",
+      "title": "What is Amazon GuardDuty? - Amazon GuardDuty"
+    },
+    {
+      "id": "docs-aws-iam-userguide-introduction-html",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html",
+      "previousUrls": [],
+      "status": "active",
+      "title": "What is IAM? - AWS Identity and Access Management"
+    },
+    {
+      "id": "docs-aws-lambda-dg-welcome-html",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html",
+      "previousUrls": [],
+      "status": "active",
+      "title": "What is AWS Lambda? - AWS Lambda"
+    },
+    {
+      "id": "docs-aws-organizations-userguide-orgs-introduction-html",
+      "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html",
+      "previousUrls": [],
+      "status": "active",
+      "title": "What is AWS Organizations? - AWS Organizations"
+    },
+    {
+      "id": "docs-aws-route53-developerguide-welcome-html",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Welcome.html",
+      "previousUrls": [],
+      "status": "active",
+      "title": "What is Amazon Route 53? - Amazon Route 53"
+    },
+    {
+      "id": "docs-aws-vpc-userguide-what-is-amazon-vpc-html",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html",
+      "previousUrls": [],
+      "status": "active",
+      "title": "What is Amazon VPC? - Amazon Virtual Private Cloud"
+    },
+    {
+      "id": "docs-aws-wellarchitected-framework-the-pillars-of-the-framework-html",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html",
+      "previousUrls": [
+        "https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
+      ],
+      "status": "active",
+      "title": "Definitions - AWS Well-Architected Framework"
+    },
+    {
+      "id": "docs-aws-whitepapers-aws-overview-global-infrastructure-html",
+      "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html",
+      "previousUrls": [],
+      "status": "active",
+      "title": "Global infrastructure - Overview of Amazon Web Services"
+    },
+    {
+      "id": "docs-aws-whitepapers-aws-overview-six-advantages-of-cloud-computing-html",
+      "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html",
+      "previousUrls": [],
+      "status": "active",
+      "title": "Six advantages of cloud computing - Overview of Amazon Web Services"
+    }
+  ]
+}

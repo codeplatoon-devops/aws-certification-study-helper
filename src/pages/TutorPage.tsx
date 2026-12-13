@@ -6,9 +6,10 @@ import {
   MessagesDirective,
   type MessageModel,
   type MessageSendEventArgs,
+  type MessageToolbarSettingsModel,
   type UserModel,
 } from '@syncfusion/ej2-react-interactive-chat'
-import { useStudentProfile } from '@/auth/StudentProfileProvider'
+import { useStudentProfile } from '@/auth/student-profile-context'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -21,6 +22,7 @@ import {
 } from '@/components/ui/card'
 import { dataClient } from '@/lib/amplifyData'
 import { listAttempts } from '@/lib/attempts'
+import { SUMMARY_ATTEMPT_LIMIT } from '@/lib/personalization'
 import { listStudyMaterials } from '@/lib/listAll'
 import { track } from '@/lib/telemetry'
 import {
@@ -34,6 +36,7 @@ import {
 } from '@/lib/tutorSources'
 import { runTutorTools } from '@/lib/tutorTools'
 import {
+  copyTutorMessage,
   decideTutorSend,
   formatMessageStamp,
   lockChatComposer,
@@ -154,7 +157,7 @@ function messageKey(message: ChatMessage, index: number) {
 
 export function TutorPage() {
   const [searchParams] = useSearchParams()
-  const { profile, checkIns, preferredName } = useStudentProfile()
+  const { profile, checkIns, chatName } = useStudentProfile()
   const [materials, setMaterials] = useState<Material[]>([])
   const [threads, setThreads] = useState<TutorThread[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
@@ -249,7 +252,7 @@ export function TutorPage() {
     try {
       let recentAttempts: Awaited<ReturnType<typeof listAttempts>> = []
       try {
-        recentAttempts = await listAttempts(5)
+        recentAttempts = await listAttempts(SUMMARY_ATTEMPT_LIMIT)
       } catch {
         recentAttempts = []
       }
@@ -260,6 +263,15 @@ export function TutorPage() {
         profile: profileRef.current,
         checkIns: checkInsRef.current,
         recentAttempts,
+        addressAs: chatName,
+        earlierChats: threads
+          .filter((thread) => thread.id && thread.id !== threadId)
+          .slice(0, 6)
+          .map((thread) => ({
+            title: thread.title ?? 'Tutor chat',
+            updatedAt: thread.updatedAt,
+            messagesJson: thread.messagesJson ?? '[]',
+          })),
       })
 
       const { data, errors } = await dataClient.mutations.tutorChat({
@@ -428,10 +440,9 @@ export function TutorPage() {
   const studentUser = useMemo<UserModel>(
     () => ({
       id: 'student',
-      user:
-        preferredName && preferredName !== 'there' ? preferredName : 'You',
+      user: chatName,
     }),
-    [preferredName],
+    [chatName],
   )
 
   const citationsById = useMemo(() => {
@@ -470,20 +481,20 @@ export function TutorPage() {
     )
   }, [])
 
-  const messageToolbarSettings = useMemo(
+  // Cancel the built-in copy. It shows a tick even when clipboard.write rejects.
+  const messageToolbarSettings = useMemo<MessageToolbarSettingsModel>(
     () => ({
       items: [
         {
-          type: 'Button' as const,
+          type: 'Button',
           iconCss: 'e-icons e-chat-copy',
           tooltip: 'Copy',
         },
       ],
-      itemClicked: (args: { message?: MessageModel }) => {
-        const text = args.message?.text
-        if (!text) return
-        void navigator.clipboard.writeText(text).catch(() => {
-          setError("Couldn't copy that message.")
+      itemClicked: (args) => {
+        args.cancel = true
+        void copyTutorMessage(args.message?.text).then((result) => {
+          if (result === 'failed') setError("Couldn't copy that message.")
         })
       },
     }),
@@ -522,13 +533,11 @@ export function TutorPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">
           AI Tutor
-          {preferredName && preferredName !== 'there'
-            ? ` for ${preferredName}`
-            : ''}
+          {chatName !== 'You' ? ` for ${chatName}` : ''}
         </h1>
         <p className="text-muted-foreground text-sm">
-          Grounded in your study materials and private study profile, with
-          clickable source citations.
+          Grounded in your study materials, validated bank notes, and your
+          private study profile, with clickable source citations.
         </p>
       </div>
 

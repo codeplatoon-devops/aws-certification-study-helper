@@ -98,6 +98,7 @@ export type StudentBankQuestion = {
   stem: string
   options: string[]
   tags: string[]
+  domainNumber: number | null
 }
 
 /** Shuffled question for a student. Answer key and explanation stay on the server. */

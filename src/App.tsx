@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { AuthProvider, useAuth } from '@/auth/AuthProvider'
+import { useAuth } from '@/auth/auth-context'
+import { AuthProvider } from '@/auth/AuthProvider'
 import { RequireAuth } from '@/auth/RequireAuth'
 import { StudentProfileProvider } from '@/auth/StudentProfileProvider'
 import { AppShell } from '@/components/layout/AppShell'
+import { ReportsShell } from '@/components/layout/ReportsShell'
+import { RequireCohortReporter } from '@/auth/RequireCohortReporter'
 import { AboutPage } from '@/pages/AboutPage'
+import { BankReviewPage } from '@/pages/BankReviewPage'
 import { AttemptDetailPage } from '@/pages/AttemptDetailPage'
+import { CohortReportsPage } from '@/pages/CohortReportsPage'
 import { ConfirmSignUpPage } from '@/pages/ConfirmSignUpPage'
 import { ContactDeveloperPage } from '@/pages/ContactDeveloperPage'
 import { DashboardPage } from '@/pages/DashboardPage'
@@ -57,11 +62,21 @@ export default function App() {
       <StudentProfileProvider>
         <BrowserRouter>
           <Routes>
+            {import.meta.env.DEV ? (
+              <Route element={<ReportsShell />}>
+                <Route path="/reports/preview/:mode" element={<CohortReportsPage />} />
+              </Route>
+            ) : null}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignUpPage />} />
             <Route path="/confirm" element={<ConfirmSignUpPage />} />
 
             <Route element={<RequireAuth />}>
+              <Route element={<RequireCohortReporter />}>
+                <Route element={<ReportsShell />}>
+                  <Route path="/reports" element={<CohortReportsPage />} />
+                </Route>
+              </Route>
               <Route element={<AppShell />}>
                 <Route path="/dashboard" element={<DashboardPage />} />
                 <Route path="/materials" element={<MaterialsPage />} />
@@ -70,6 +85,7 @@ export default function App() {
                 <Route path="/flashcards" element={<FlashcardsPage />} />
                 <Route path="/progress" element={<ProgressPage />} />
                 <Route path="/review" element={<ReviewPage />} />
+                <Route path="/bank-review" element={<BankReviewPage />} />
                 <Route path="/requests" element={<FeatureRequestsPage />} />
                 <Route path="/contact" element={<ContactDeveloperPage />} />
                 <Route path="/settings" element={<SettingsPage />} />

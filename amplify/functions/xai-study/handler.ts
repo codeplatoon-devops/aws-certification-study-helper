@@ -1,3 +1,4 @@
+import { TUTOR_BANK_RULE } from '../../../shared/tutorBankNotice.ts'
 import { loadRagIndex, retrieveFromIndex } from './retrieval.ts'
 import {
   blankGrade,
@@ -28,10 +29,6 @@ function requireString(value: unknown, name: string): string {
     throw new Error(`${name} is required`)
   }
   return value.trim()
-}
-
-function optionalCourseFormat(value: unknown): boolean {
-  return value === true || value === 1 || value === 'true' || value === '1'
 }
 
 function redactKey(message: string): string {
@@ -217,17 +214,14 @@ async function generatePracticeTest(args: Record<string, unknown>) {
   const started = Date.now()
   const scope = requireString(args.scope, 'scope')
   const context = requireString(args.context, 'context')
-  const courseFormat = optionalCourseFormat(args.courseFormat)
   const rawCount = Number(args.questionCount ?? 5)
-  const rawMc = Number(args.mcPercent ?? 60)
   const questionCount = Math.min(
     Math.max(Number.isFinite(rawCount) ? Math.round(rawCount) : 5, 3),
     15,
   )
-  const mcPercent = Math.min(
-    Math.max(Number.isFinite(rawMc) ? Math.round(rawMc) : 60, 0),
-    100,
-  )
+  // CLF-C02 and AIF-C01 scored items are multiple choice. Written and
+  // true/false items are not part of the official exam.
+  const courseFormat = true
   // Over-generate: invalid / ungrounded items are discarded, and one whole
   // batch may be abandoned on timeout without leaving the quiz short.
   const extra = GEN_BATCH + Math.ceil(questionCount * 0.15)
@@ -243,7 +237,7 @@ async function generatePracticeTest(args: Record<string, unknown>) {
       context,
       courseFormat,
       requestCount: count,
-      mcPercent,
+      mcPercent: 100,
       avoidStems,
       focusIds,
     })
@@ -607,10 +601,13 @@ ${studentContext.slice(0, 6000)}
 
   const system = `You are an AWS certification study tutor for a multi-tenant study app.
 Rules:
-- Prefer facts from the course material context. When listing items, quote or enumerate them from that context.
+- Prefer facts from the course material context and from validated bank notes in that context. When listing items, quote or enumerate them from that context.
 - Context blocks are tagged like [src-1]. When you use a fact, cite that source id in the citations array.
+- A block marked TRUNCATED UPLOAD stops mid-sentence. Do not present the cut-off words as the full answer. Complete the answer from the validated bank notes and their official AWS documentation links.
 - Do NOT use commercial textbooks, unofficial exam dumps, or facts that are not in the provided materials.
-- If the course context does not have the answer, say you cannot find it in the uploaded materials and point the student to the Materials page.
+- ${TUTOR_BANK_RULE}
+- If a personal upload and the validated bank notes in this chat both lack the fact, say you cannot find it in the provided notes. Do not tell the student the practice bank is missing.
+- Official CLF-C02 and AIF-C01 items are multiple choice. Do not ask the student to write a free-response answer.
 - When student personalization is provided: address them by the first name in that block when greeting is allowed. Never address them by an account id, username, or email. Use their practice record, weak topics, check-ins, and earlier tutor chats to continue coaching. Do not invent scores, attempts, or prior conversations that are not in that block. If greet-by-name is off, do not open with their name unless they ask. If ask-about-tests is on and a recent check-in mentions an external exam, you may briefly ask how it went — once, not every message.
 - Be concise and technically accurate. Return JSON only.`
 
@@ -758,266 +755,10 @@ Return JSON:
   return { cards }
 }
 
-type ScenarioStepOut = {
-  id: string
-  prompt: string
-  expectedPoints: string
-  evidenceQuotes: string[]
-}
-
-type ScenarioCandidate = {
-  vignette: string
-  steps: ScenarioStepOut[]
-}
-
-type VerifiedScenario = ScenarioCandidate & {
-  verified: true
-  verificationNotes: string
-}
-
-function clampCount(value: unknown, min: number, max: number, fallback: number) {
-  const n = Number(value)
-  if (!Number.isFinite(n)) return fallback
-  return Math.min(max, Math.max(min, Math.round(n)))
-}
-
-function normalizeMatchText(text: string): string {
-  return text.toLowerCase().replace(/\s+/g, ' ').trim()
-}
-
-/** Evidence quote must appear in full in context (whitespace-normalized). */
-function quoteGroundedInContext(quote: string, context: string): boolean {
-  const q = normalizeMatchText(quote)
-  if (q.length < 12) return false
-  return normalizeMatchText(context).includes(q)
-}
-
-function parseScenarioCandidate(parsed: Record<string, unknown>): ScenarioCandidate {
-  const vignette = String(parsed.vignette ?? '').trim()
-  const rawSteps = Array.isArray(parsed.steps) ? parsed.steps : []
-  const steps: ScenarioStepOut[] = []
-  for (const [index, item] of rawSteps.entries()) {
-    if (!item || typeof item !== 'object') continue
-    const row = item as Record<string, unknown>
-    const prompt = String(row.prompt ?? row.question ?? '').trim()
-    if (!prompt) continue
-    const expectedPoints = String(
-      row.expectedPoints ?? row.rubric ?? row.points ?? '',
-    ).trim()
-    const quotesRaw = row.evidenceQuotes ?? row.evidence ?? row.quotes
-    const evidenceQuotes = Array.isArray(quotesRaw)
-      ? quotesRaw.map((q) => String(q ?? '').trim()).filter(Boolean).slice(0, 4)
-      : []
-    steps.push({
-      id: String(row.id ?? `s${index + 1}`).trim() || `s${index + 1}`,
-      prompt,
-      expectedPoints,
-      evidenceQuotes,
-    })
-    if (steps.length >= 5) break
-  }
-  return { vignette, steps }
-}
-
-function deterministicScenarioIssues(
-  candidate: ScenarioCandidate,
-  context: string,
-): string[] {
-  const issues: string[] = []
-  if (!candidate.vignette || candidate.vignette.length < 40) {
-    issues.push('Vignette missing or too short')
-  }
-  if (candidate.steps.length < 3 || candidate.steps.length > 5) {
-    issues.push('Need 3 to 5 steps')
-  }
-  for (const [i, step] of candidate.steps.entries()) {
-    if (!step.prompt) issues.push(`Step ${i + 1}: missing prompt`)
-    if (!step.expectedPoints) {
-      issues.push(`Step ${i + 1}: missing expectedPoints`)
-    }
-    if (step.evidenceQuotes.length === 0) {
-      issues.push(`Step ${i + 1}: missing evidenceQuotes`)
-    } else {
-      const grounded = step.evidenceQuotes.some((q) =>
-        quoteGroundedInContext(q, context),
-      )
-      if (!grounded) {
-        issues.push(
-          `Step ${i + 1}: evidenceQuotes not found in course context`,
-        )
-      }
-    }
-  }
-  return issues
-}
-
-async function verifyScenarioWithModel(
-  candidate: ScenarioCandidate,
-  context: string,
-): Promise<{ ok: boolean; issues: string[]; notes: string }> {
-  const system = `You are an AWS course-material auditor. Decide if an architecture scenario is fully grounded in the provided context. Reject invented services, quotas, or facts not supported by the context. Return JSON only.`
-  const user = `Course material context:
----
-${context.slice(0, 22000)}
----
-
-Candidate scenario JSON:
-${JSON.stringify(candidate).slice(0, 8000)}
-
-Return JSON:
-{
-  "ok": true,
-  "issues": [],
-  "stepGrounded": [true, true, true],
-  "notes": "one short sentence"
-}
-
-Set ok=false if any step is ungrounded, expectedPoints invent unsupported facts, or the vignette contradicts the context.`
-
-  const content = await callXai(system, user, 0.1)
-  const parsed = parseJsonObject(content)
-  const issues = Array.isArray(parsed.issues)
-    ? parsed.issues.map((x) => String(x)).filter(Boolean).slice(0, 12)
-    : []
-  const stepGrounded = Array.isArray(parsed.stepGrounded)
-    ? parsed.stepGrounded.map((x) => x === true)
-    : []
-  if (stepGrounded.length !== candidate.steps.length) {
-    issues.push(
-      `Verifier must return stepGrounded for all ${candidate.steps.length} steps`,
-    )
-  } else if (stepGrounded.some((g) => !g)) {
-    issues.push('Verifier marked one or more steps as ungrounded')
-  }
-  if (parsed.ok !== true) {
-    issues.push('Verifier did not set ok=true')
-  }
-  const ok = parsed.ok === true && issues.length === 0
-  return {
-    ok,
-    issues,
-    notes: String(parsed.notes ?? '').trim().slice(0, 240),
-  }
-}
-
-async function generateOneVerifiedScenario(opts: {
-  scope: string
-  context: string
-  chapter?: string
-  priorVignettes: string[]
-}): Promise<VerifiedScenario> {
-  const context = opts.context
-  const maxAttempts = 3 // initial + 2 retries
-  let lastIssues: string[] = []
-
-  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
-    const system = `You are an AWS solutions educator. Create ONE lightweight architecture scenario grounded ONLY in the provided course material. Every technical claim in expectedPoints must be supportable by short evidenceQuotes copied from the context. Return JSON only.`
-    const chapterLine = opts.chapter
-      ? `Chapter focus: ${opts.chapter}\n`
-      : ''
-    const avoidLine =
-      opts.priorVignettes.length > 0
-        ? `Do NOT repeat these prior vignettes:\n- ${opts.priorVignettes.map((v) => v.slice(0, 120)).join('\n- ')}\n`
-        : ''
-    const fixLine =
-      lastIssues.length > 0
-        ? `Previous attempt failed verification. Fix these issues:\n- ${lastIssues.join('\n- ')}\n`
-        : ''
-
-    const user = `Scope: ${opts.scope}
-${chapterLine}${avoidLine}${fixLine}
-Course material context:
----
-${context.slice(0, 24000)}
----
-
-Return JSON:
-{
-  "vignette": "2-5 sentence architecture or exam situation grounded in the material",
-  "steps": [
-    {
-      "id": "s1",
-      "prompt": "What is the best next decision, and why?",
-      "expectedPoints": "Key points for grading this short answer",
-      "evidenceQuotes": ["exact or near-exact span copied from the context"]
-    }
-  ]
-}
-
-Provide 3 to 5 ordered steps. Keep prompts answerable in 1-3 sentences.
-Each step MUST include 1-3 evidenceQuotes that appear in the context above.`
-
-    const content = await callXai(system, user, attempt === 0 ? 0.35 : 0.25)
-    const candidate = parseScenarioCandidate(parseJsonObject(content))
-    if (!candidate.vignette || candidate.steps.length === 0) {
-      lastIssues = ['Model returned an incomplete exam scenario']
-      continue
-    }
-
-    const deterministic = deterministicScenarioIssues(candidate, context)
-    if (deterministic.length > 0) {
-      lastIssues = deterministic
-      continue
-    }
-
-    const verified = await verifyScenarioWithModel(candidate, context)
-    if (!verified.ok) {
-      lastIssues =
-        verified.issues.length > 0
-          ? verified.issues
-          : ['Verifier rejected the scenario']
-      continue
-    }
-
-    return {
-      ...candidate,
-      verified: true,
-      verificationNotes:
-        verified.notes || 'Passed automated course-material grounding checks',
-    }
-  }
-
+async function generateClinicalScenario(_args: Record<string, unknown>) {
   throw new Error(
-    `Could not generate a verified scenario after ${maxAttempts} attempts${
-      lastIssues.length ? `: ${lastIssues.slice(0, 3).join('; ')}` : ''
-    }. Try a clearer domain scope or try again.`,
+    'Official CLF-C02 and AIF-C01 items are multiple choice. Generate a practice test instead of written scenario steps.',
   )
-}
-
-async function generateClinicalScenario(args: Record<string, unknown>) {
-  const scope = requireString(args.scope, 'scope')
-  const context = requireString(args.context, 'context')
-  const count = clampCount(args.count, 1, 5, 1)
-  const chapter =
-    typeof args.chapter === 'string' && args.chapter.trim()
-      ? args.chapter.trim()
-      : undefined
-
-  const scenarios: VerifiedScenario[] = []
-  const priorVignettes: string[] = []
-
-  for (let i = 0; i < count; i += 1) {
-    const scenario = await generateOneVerifiedScenario({
-      scope,
-      context,
-      chapter,
-      priorVignettes,
-    })
-    scenarios.push(scenario)
-    priorVignettes.push(scenario.vignette)
-  }
-
-  // Backward-compatible top-level fields from the first scenario.
-  const first = scenarios[0]
-  return {
-    verified: true as const,
-    count: scenarios.length,
-    chapter: chapter ?? null,
-    scenarios,
-    vignette: first.vignette,
-    steps: first.steps,
-    verificationNotes: first.verificationNotes,
-  }
 }
 
 export const handler = async (event: AppSyncEvent) => {

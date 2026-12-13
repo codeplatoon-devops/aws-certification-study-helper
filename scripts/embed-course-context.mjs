@@ -204,10 +204,6 @@ async function main() {
   for (const name of files) {
     const body = await fs.readFile(path.join(BY_CHAPTER, name), 'utf8')
     const normalized = normalizeText(body)
-    const hasSupplement =
-      /Course supplement|1\.\s*Manpower[\s\S]{0,400}15\.\s*Mutual aid/i.test(
-        body,
-      )
     const extras = isExtrasBundle(name)
     const full = normalized.slice(0, MAX_CHAPTER_CHARS)
     if (normalized.length > full.length) {
@@ -225,7 +221,7 @@ async function main() {
         chunkKey,
         chapter,
         source: name,
-        tier: extras ? 'F' : hasSupplement ? 'S' : 'A',
+        tier: extras ? 'F' : 'A',
         text: part.text,
         charStart: part.charStart,
         charEnd: part.charEnd,

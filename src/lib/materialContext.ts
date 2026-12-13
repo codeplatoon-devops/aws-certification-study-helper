@@ -7,27 +7,6 @@ import {
 
 type Material = Schema['Material']['type']
 
-/** Lightweight fallback so Phase 3 can be exercised before textbooks are uploaded. */
-export const SAMPLE_CONTEXT = `SAMPLE PARAMEDIC STUDY NOTES (not an official textbook)
-
-Airway and Ventilation
-- Open the airway with head-tilt/chin-lift in non-trauma patients; use jaw-thrust when cervical spine injury is suspected.
-- Oropharyngeal airways are for unconscious patients without a gag reflex; nasopharyngeal airways may be used with an intact gag reflex if no basilar skull fracture is suspected.
-- Adequate ventilation is assessed by chest rise, oxygen saturation trends, and clinical response.
-- Bag-valve-mask ventilation should be performed with a good seal and appropriate rate to avoid hyperventilation.
-- Signs of severe respiratory distress include tripoding, accessory muscle use, inability to speak full sentences, and declining mental status.
-
-Shock overview
-- Shock is inadequate tissue perfusion. Compensated shock may present with tachycardia and normal blood pressure; decompensated shock includes hypotension and altered mentation.
-- Hypovolemic shock is treated with hemorrhage control and fluid resuscitation per protocol.
-- Distributive shock (including anaphylaxis and sepsis) requires recognition of mechanism and protocol-directed medications/fluids.
-
-Cardiac basics
-- High-quality CPR emphasizes adequate rate and depth with minimal interruptions.
-- For witnessed monitored VF/pVT, defibrillation is indicated as soon as a defibrillator is available.
-- Aspirin is commonly indicated in suspected ACS when not contraindicated; follow local protocol for nitrates and analgesia.
-`
-
 const STOP = new Set([
   'that',
   'this',
@@ -127,22 +106,13 @@ export function selectMaterialContext(
   )
 
   if (ready.length === 0) {
-    const id = nextId()
     return {
-      context: `[${id}] ${SAMPLE_CONTEXT}`,
-      usedSample: true,
+      context: '',
+      usedSample: false,
       matchedCount: 0,
-      topics: ['sample'],
-      retrieval: 'sample',
-      sources: [
-        {
-          id,
-          kind: 'supplement',
-          label: 'Sample study context',
-          excerpt: SAMPLE_CONTEXT.slice(0, 400),
-          href: '/materials',
-        },
-      ],
+      topics: [],
+      retrieval: 'enhanced-lexical',
+      sources: [],
     }
   }
 

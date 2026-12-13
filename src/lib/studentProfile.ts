@@ -1,5 +1,6 @@
 import type { Schema } from '../../amplify/data/resource'
-import type { AuthUser } from '@/auth/AuthProvider'
+import type { AuthUser } from '@/auth/auth-context'
+import { givenNameForChat, looksLikeAccountId, usablePersonName } from '@/lib/chatName'
 import { dataClient } from '@/lib/amplifyData'
 
 export type StudentProfile = Schema['StudentProfile']['type']
@@ -9,6 +10,7 @@ export type CheckInKind = 'external_exam' | 'weekly_feel' | 'focus_request'
 
 export type ProfileDraft = {
   preferredName: string
+  givenName: string
   textScale: TextScale
   defaultQuestionCount: number
   tutorGreetByName: boolean
@@ -20,6 +22,7 @@ export type ProfileDraft = {
 
 export const DEFAULT_PROFILE_DRAFT: ProfileDraft = {
   preferredName: '',
+  givenName: '',
   textScale: 'normal',
   defaultQuestionCount: 5,
   tutorGreetByName: true,
@@ -33,12 +36,14 @@ export function displayName(
   user: AuthUser | null | undefined,
   profile: StudentProfile | null | undefined,
 ): string {
-  const preferred = profile?.preferredName?.trim()
+  const preferred = usablePersonName(profile?.preferredName)
   if (preferred) return preferred
+  const given = givenNameForChat(user?.givenName, profile?.givenName)
+  if (given) return given
   const email = user?.email?.trim()
   if (email) {
     const local = email.split('@')[0]?.trim()
-    if (local) return local
+    if (local && !looksLikeAccountId(local)) return local
   }
   return 'there'
 }
@@ -48,6 +53,7 @@ export function profileToDraft(profile: StudentProfile | null): ProfileDraft {
   const scale = profile.textScale
   return {
     preferredName: profile.preferredName?.trim() ?? '',
+    givenName: profile.givenName?.trim() ?? '',
     textScale:
       scale === 'large' || scale === 'xl' || scale === 'normal' ? scale : 'normal',
     defaultQuestionCount: clampQuestionCount(profile.defaultQuestionCount ?? 5),
@@ -57,6 +63,16 @@ export function profileToDraft(profile: StudentProfile | null): ProfileDraft {
     selfWeakTopics: profile.selfWeakTopics?.trim() ?? '',
     notesForTutor: profile.notesForTutor?.trim() ?? '',
   }
+}
+
+/** Empty clears the fallback. Emails and account ids are rejected. */
+export function savedGivenName(value: string): string | null {
+  const trimmed = value.trim().slice(0, 80)
+  if (!trimmed) return null
+  if (!usablePersonName(trimmed)) {
+    throw new Error('First name cannot be an email address or an account id')
+  }
+  return trimmed
 }
 
 export function clampQuestionCount(n: number): number {
@@ -90,8 +106,10 @@ export async function upsertStudentProfile(
   if (!preferredName) {
     throw new Error('Preferred name is required')
   }
+  const givenName = savedGivenName(draft.givenName)
   const payload = {
     preferredName,
+    givenName,
     textScale: draft.textScale,
     defaultQuestionCount: clampQuestionCount(draft.defaultQuestionCount),
     tutorGreetByName: draft.tutorGreetByName,

@@ -253,6 +253,80 @@ export function escapeForPrompt(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 
+const SCENARIO_STOP = new Set([
+  'about', 'above', 'after', 'again', 'also', 'and', 'are', 'because', 'been',
+  'before', 'best', 'but', 'call', 'can', 'could', 'does', 'each', 'else',
+  'from', 'give', 'have', 'into', 'just', 'more', 'most', 'must', 'next',
+  'not', 'note', 'only', 'over', 'said', 'say', 'says', 'should', 'some',
+  'state', 'stop', 'than', 'that', 'the', 'their', 'them', 'then', 'there',
+  'they', 'this', 'treat', 'using', 'what', 'when', 'where', 'which', 'while',
+  'with', 'would', 'your',
+])
+
+/** Content words, with light plural / -ed folding so "clusters" matches "clustered". */
+function scenarioTokens(text: string): string[] {
+  const out: string[] = []
+  const seen = new Set<string>()
+  for (const token of normalizeAnswerText(text).split(' ').filter(Boolean)) {
+    let word = token
+    if (word.length > 6 && word.endsWith('ed')) word = word.slice(0, -2)
+    else if (word.length > 5 && word.endsWith('s') && !word.endsWith('ss')) {
+      word = word.slice(0, -1)
+    }
+    if (word.length < 4 || SCENARIO_STOP.has(word) || SCENARIO_STOP.has(token)) continue
+    if (seen.has(word)) continue
+    seen.add(word)
+    out.push(word)
+  }
+  return out
+}
+
+function coveredFraction(clause: string[], prior: Set<string>): number {
+  if (clause.length === 0) return 0
+  let hit = 0
+  for (const token of clause) if (prior.has(token)) hit += 1
+  return hit / clause.length
+}
+
+/**
+ * Later scenario steps whose prompt or grading points restate an earlier fact.
+ * A thin source (one sentence) otherwise gets padded into several questions.
+ */
+export function duplicateScenarioStepIssues(
+  steps: Array<{ prompt: string; expectedPoints: string }>,
+): string[] {
+  const issues: string[] = []
+  const priorPoints: string[][] = []
+  const priorPrompts: string[][] = []
+  steps.forEach((step, index) => {
+    const promptTokens = scenarioTokens(step.prompt)
+    const pointTokens = scenarioTokens(step.expectedPoints)
+    const priorPointSet = new Set(priorPoints.flat())
+    const promptDup = priorPrompts.some((prev) => {
+      if (promptTokens.length < 4 || prev.length < 4) return false
+      return coveredFraction(promptTokens, new Set(prev)) >= 0.8
+    })
+    const factDup =
+      pointTokens.length >= 4 && coveredFraction(pointTokens, priorPointSet) >= 0.65
+    const clauseDup = step.expectedPoints
+      .split(/\n+|(?<=\.)\s+/)
+      .map((part) => part.trim())
+      .filter((part) => part.length >= 12)
+      .some((clause) => {
+        const tokens = scenarioTokens(clause)
+        return tokens.length >= 4 && coveredFraction(tokens, priorPointSet) >= 0.7
+      })
+    if (index > 0 && (promptDup || factDup || clauseDup)) {
+      issues.push(
+        `Step ${index + 1} repeats a fact already covered by an earlier step`,
+      )
+    }
+    priorPoints.push(pointTokens)
+    priorPrompts.push(promptTokens)
+  })
+  return issues
+}
+
 export function blankGrade(item: WrittenItem): WrittenGrade {
   return {
     id: item.id,

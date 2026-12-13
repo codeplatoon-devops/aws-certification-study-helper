@@ -7,7 +7,7 @@
  * data (no Attempt is saved). Fails if any call errors or takes > 28s.
  *
  *   npm run smoke:grading
- *   npm run smoke:grading -- "Chapter 44 burns" 8
+ *   npm run smoke:grading -- "CLF Domain 1 cloud concepts" 8
  */
 import fs from 'node:fs/promises'
 import path from 'node:path'
@@ -46,7 +46,7 @@ async function timed(label, fn) {
 
 async function main() {
   await loadEnv()
-  const scope = process.argv[2] || 'Chapter 12 airway and ventilation'
+  const scope = process.argv[2] || 'CLF Domain 1 cloud concepts'
   const count = Number(process.argv[3] || 6)
   const { INGEST_EMAIL: email, INGEST_PASSWORD: password } = process.env
   if (!email || !password) throw new Error('Set INGEST_EMAIL / INGEST_PASSWORD')

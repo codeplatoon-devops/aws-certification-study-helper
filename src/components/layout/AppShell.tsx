@@ -4,11 +4,13 @@ import {
   BookOpen,
   CalendarCheck,
   ChartColumn,
+  ClipboardCheck,
   ClipboardList,
   History,
   Info,
   LayoutDashboard,
   Layers,
+  Presentation,
   Lightbulb,
   LogOut,
   Mail,
@@ -16,8 +18,8 @@ import {
   MessagesSquare,
   Settings,
 } from 'lucide-react'
-import { useAuth } from '@/auth/AuthProvider'
-import { useStudentProfile } from '@/auth/StudentProfileProvider'
+import { useAuth } from '@/auth/auth-context'
+import { useStudentProfile } from '@/auth/student-profile-context'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
   DropdownMenu,
@@ -39,6 +41,7 @@ import {
 } from '@/components/ui/sheet'
 import { pushBreadcrumb } from '@/lib/feedbackTrail'
 import { textScaleClass } from '@/lib/studentProfile'
+import { currentUserIsBankReviewer, currentUserIsCohortReporter } from '@/lib/bankAccess'
 import { cn } from '@/lib/utils'
 
 const navItems = [
@@ -56,10 +59,29 @@ const navItems = [
   { to: '/about', label: 'About', icon: Info },
 ] as const
 
-function NavItems({ onNavigate }: { onNavigate?: () => void }) {
+function NavItems({
+  onNavigate,
+  showBankReview,
+  showCohortReports,
+}: {
+  onNavigate?: () => void
+  showBankReview?: boolean
+  showCohortReports?: boolean
+}) {
+  const items = [
+    navItems[0],
+    ...(showCohortReports
+      ? [{ to: '/reports', label: 'Cohort reports', icon: Presentation }]
+      : []),
+    ...navItems.slice(1, 3),
+    ...(showBankReview
+      ? [{ to: '/bank-review', label: 'Validate bank', icon: ClipboardCheck }]
+      : []),
+    ...navItems.slice(3),
+  ]
   return (
     <nav className="flex flex-col gap-1">
-      {navItems.map(({ to, label, icon: Icon }) => (
+        {items.map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}
           to={to}
@@ -87,6 +109,13 @@ export function AppShell() {
   const location = useLocation()
   const navigate = useNavigate()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [showBankReview, setShowBankReview] = useState(false)
+  const [showCohortReports, setShowCohortReports] = useState(false)
+
+  useEffect(() => {
+    void currentUserIsBankReviewer().then(setShowBankReview)
+    void currentUserIsCohortReporter().then(setShowCohortReports)
+  }, [user?.userId])
   const initials = (preferredName?.[0] ?? user?.email?.[0] ?? 'U').toUpperCase()
 
   useEffect(() => {
@@ -112,7 +141,10 @@ export function AppShell() {
         </div>
         <Separator />
         <div className="flex-1 p-3">
-          <NavItems />
+          <NavItems
+            showBankReview={showBankReview}
+            showCohortReports={showCohortReports}
+          />
         </div>
       </aside>
 
@@ -132,7 +164,11 @@ export function AppShell() {
                 </SheetHeader>
                 <Separator />
                 <div className="p-3">
-                  <NavItems onNavigate={() => setMobileOpen(false)} />
+                  <NavItems
+                    showBankReview={showBankReview}
+                    showCohortReports={showCohortReports}
+                    onNavigate={() => setMobileOpen(false)}
+                  />
                 </div>
               </SheetContent>
             </Sheet>

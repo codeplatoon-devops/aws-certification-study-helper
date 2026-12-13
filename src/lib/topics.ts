@@ -1,18 +1,27 @@
 import type { Schema } from '../../amplify/data/resource'
 import { tokenizeQuery } from '@/lib/materialContext'
+import { CERT_TRACKS, domainFromScope } from '../../shared/domains.ts'
 
 type Attempt = Schema['Attempt']['type']
 
 export function inferTopicsFromScope(scope: string): string[] {
   const topics: string[] = []
+  const domain = domainFromScope(scope)
+  if (domain) {
+    const track = CERT_TRACKS.find((item) => item.id === domain.track)
+    if (track) topics.push(track.code)
+    topics.push(`Domain ${domain.number}: ${domain.title}`)
+  }
   const chapterMatches = [...scope.matchAll(/chapter\s*(\d+)/gi)]
   for (const m of chapterMatches) {
     topics.push(`Chapter ${Number(m[1])}`)
   }
-  const tokens = tokenizeQuery(scope).slice(0, 6)
-  for (const t of tokens) {
-    const label = t.charAt(0).toUpperCase() + t.slice(1)
-    if (!topics.includes(label)) topics.push(label)
+  if (!domain) {
+    const tokens = tokenizeQuery(scope).slice(0, 6)
+    for (const t of tokens) {
+      const label = t.charAt(0).toUpperCase() + t.slice(1)
+      if (!topics.includes(label)) topics.push(label)
+    }
   }
   if (topics.length === 0) topics.push('General')
   return topics.slice(0, 8)
@@ -67,5 +76,5 @@ export function weakTopicsScope(
   const weak = breakdown.filter((t) => t.attempts > 0).slice(0, limit)
   if (weak.length === 0) return null
   const labels = weak.map((t) => t.topic).join(', ')
-  return `Chapters/topics: ${labels} (weakness practice)`
+  return `Weak areas: ${labels}`
 }

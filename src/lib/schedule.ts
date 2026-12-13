@@ -18,6 +18,13 @@ export type CycleSchedule = {
 
 const SCHEDULE_FILENAME = 'schedule/cycle-17.json'
 
+/**
+ * The Cycle 17 loader stays in this file. It is the paramedic class calendar.
+ * Keep it off while this product is the AWS cert study helper. Turn it on
+ * only after a Foxtrot cert calendar replaces that file.
+ */
+export const COHORT_SCHEDULE_VISIBLE = false
+
 function todayInTimezone(timeZone: string): string {
   try {
     return new Intl.DateTimeFormat('en-CA', {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   ColumnDirective,
@@ -8,6 +8,8 @@ import {
   Inject,
   Page,
   Sort,
+  type KeyboardEventArgs,
+  type RecordClickEventArgs,
 } from '@syncfusion/ej2-react-grids'
 import { Button } from '@/components/ui/button'
 import {
@@ -45,6 +47,7 @@ function toRows(attempts: Attempt[]): Row[] {
 
 export function HistoryPage() {
   const navigate = useNavigate()
+  const gridRef = useRef<GridComponent | null>(null)
   const [rows, setRows] = useState<Row[]>([])
   const [attempts, setAttempts] = useState<Attempt[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -94,7 +97,7 @@ export function HistoryPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">History</h1>
           <p className="text-muted-foreground text-sm">
-            Past practice tests for your account only. Click a row for detail.
+            Past practice tests for your account only. Click a row, or select it and press Enter, for detail.
           </p>
         </div>
         <Button
@@ -130,9 +133,19 @@ export function HistoryPage() {
           allowFiltering
           filterSettings={{ type: 'Menu' }}
           pageSettings={{ pageSize: 10 }}
-          rowSelected={(args) => {
-            const id = (args.data as Row | undefined)?.id
+          ref={gridRef}
+          recordClick={(args: RecordClickEventArgs) => {
+            const id = (args.rowData as Row | undefined)?.id
             if (id) navigate(`/history/${id}`)
+          }}
+          keyPressed={(args: KeyboardEventArgs) => {
+            // Arrow keys move the selection, so opening a row waits for Enter.
+            // Cancelling stops the Grid's own Enter action (move to the next row).
+            if (args.key !== 'Enter') return
+            const row = gridRef.current?.getSelectedRecords()[0] as Row | undefined
+            if (!row?.id) return
+            args.cancel = true
+            navigate(`/history/${row.id}`)
           }}
           height="420"
         >

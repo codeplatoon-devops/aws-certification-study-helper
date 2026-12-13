@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import {
   CERT_DOMAINS,
   domainFromScope,
+  domainNumberForItem,
   domainsForTrack,
   FULL_EXAM_QUESTIONS,
   fullExamQuotas,
@@ -54,4 +55,46 @@ test('chapter text and out-of-range domains do not match', () => {
   assert.equal(domainFromScope('15 questions on billing'), null)
   assert.equal(domainFromScope('CLF Domain 9'), null)
   assert.equal(domainFromScope('AIF Domain 0'), null)
+})
+
+test('domainNumberForItem reads an explicit domain and leaves topic text untagged', () => {
+  assert.equal(
+    domainNumberForItem({ cert: 'clf', domain: 'Cloud Concepts' }),
+    1,
+  )
+  assert.equal(domainNumberForItem({ cert: 'aif', domain: 'Domain 1' }), 1)
+  assert.equal(
+    domainNumberForItem({ cert: 'clf', domain: 'CLF-C02 Domain 4' }),
+    4,
+  )
+  assert.equal(
+    domainNumberForItem({ cert: 'clf', domain: '4. Billing, Pricing, and Support' }),
+    4,
+  )
+  assert.equal(domainNumberForItem({ cert: 'clf', domainNumber: 2, domain: 'Domain 4' }), 2)
+  assert.equal(
+    domainNumberForItem({ cert: 'clf', tags: ['Domain 3', 's3'] }),
+    3,
+  )
+  assert.equal(domainNumberForItem({ cert: 'clf', notes: 'domain: 2' }), 2)
+  assert.equal(domainNumberForItem({ cert: 'clf', tags: ['s3', 'reliability'] }), null)
+  assert.equal(
+    domainNumberForItem({
+      cert: 'aif',
+      tags: ['fairness', 'metrics', 'bias'],
+      notes: 'The specific context and potential harms relevant to the application domain.',
+    }),
+    null,
+  )
+  assert.equal(
+    domainNumberForItem({
+      cert: 'clf',
+      notes:
+        'Spot-check 2026-12-12. The keyed answer matches current IAM: users, groups, roles, policies, least privilege, and temporary credentials for applications.',
+    }),
+    null,
+  )
+  assert.equal(domainNumberForItem({ cert: 'clf', domain: 'Domain 5' }), null)
+  assert.equal(domainNumberForItem({ cert: 'aif', domain: 'Cloud Concepts' }), null)
+  assert.equal(domainNumberForItem({ cert: 'clf', domainNumber: null, domain: '' }), null)
 })

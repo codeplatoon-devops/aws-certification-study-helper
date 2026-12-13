@@ -8,16 +8,16 @@ const set = (s: string) => {
 }
 
 test('single chapter', () => {
-  assert.deepEqual(set('Chapter 12 airway and ventilation'), ['12'])
-  assert.deepEqual(set('ch. 5 shock'), ['5'])
+  assert.deepEqual(set('Chapter 12 cloud concepts'), ['12'])
+  assert.deepEqual(set('ch. 5 billing'), ['5'])
   assert.deepEqual(set('Ch 07'), ['7'])
 })
 
 test('question counts and other numbers are ignored', () => {
   assert.deepEqual(set('Chapter 12, 15 questions'), ['12'])
-  assert.deepEqual(set('Chapter 12 airway, 2 scenarios over 30 minutes'), ['12'])
-  assert.equal(set('15 questions on shock'), null)
-  assert.equal(set('EMS Systems Act of 1973'), null)
+  assert.deepEqual(set('Chapter 12 shared responsibility, 2 scenarios over 30 minutes'), ['12'])
+  assert.equal(set('15 questions on billing'), null)
+  assert.equal(set('AWS shared responsibility model'), null)
 })
 
 test('ranges and lists', () => {
@@ -30,5 +30,5 @@ test('ranges and lists', () => {
 
 test('primaryChapterFromScope picks the lowest', () => {
   assert.equal(primaryChapterFromScope('chapters 9, 4'), '4')
-  assert.equal(primaryChapterFromScope('airway'), undefined)
+  assert.equal(primaryChapterFromScope('billing'), undefined)
 })

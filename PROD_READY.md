@@ -20,4 +20,4 @@ Do not start implementation until this Definition of Done is committed. When it 
 
 ## Smoke test
 
-Results: [`SMOKE_TEST.md`](./SMOKE_TEST.md) — **PASS** (2026-11-22 local + sandbox).
+Results: [`SMOKE_TEST.md`](./SMOKE_TEST.md). The 2026-11-22 PASS is the Paramedic app on account `570912405222` and is not evidence for this product.

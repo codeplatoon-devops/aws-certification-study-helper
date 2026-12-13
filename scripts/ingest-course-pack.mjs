@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Local high-quality course pack extract.
- * Reads Paramedic Book/, writes course-context/. Does NOT call AWS.
+ * Reads a local course-pack directory, writes course-context/. Does NOT call AWS.
+ * Does not inject outside supplements.
  *
  * Usage:
  *   node scripts/ingest-course-pack.mjs              # all tiers A→G
@@ -30,11 +31,7 @@ const BY_CHAPTER = path.join(OUT_DIR, 'by-chapter')
 const BY_TIER = path.join(OUT_DIR, 'by-tier')
 const MANIFEST = path.join(OUT_DIR, 'manifest.jsonl')
 const REPORT = path.join(OUT_DIR, 'qc-report.json')
-const SUPPLEMENTS_DIR = path.join(ROOT, 'scripts', 'course-supplements')
 const TABLE_POINTER_RE = /refer to table\s*[\d.-]+/i
-const LIST_GAP_RE =
-  /15 required components|table\s*1-1|nhtsa[^\n]{0,40}10 system elements/i
-const LIST_PRESENT_RE = /manpower[\s\S]{0,200}training[\s\S]{0,200}communications/i
 
 GlobalWorkerOptions.workerSrc = path.join(
   ROOT,
@@ -346,26 +343,6 @@ async function writeManifest(rows) {
   await fs.writeFile(MANIFEST, lines)
 }
 
-async function loadChapterSupplements(chapterText, chapter) {
-  // When pack extracts only point at Table 1-1 / 15 components without listing
-  // them, inject a curated course-aligned supplement (not open web browse).
-  if (chapter !== 1) return []
-  if (!LIST_GAP_RE.test(chapterText)) return []
-  if (LIST_PRESENT_RE.test(chapterText)) return []
-  try {
-    const file = path.join(
-      SUPPLEMENTS_DIR,
-      'ems-systems-act-1973-15-components.md',
-    )
-    const body = await fs.readFile(file, 'utf8')
-    return [
-      `# Course supplement (Table 1-1 gap fill)\n\n_Tier S · curated_\n\n${body.trim()}`,
-    ]
-  } catch {
-    return []
-  }
-}
-
 async function rebuildChapterBundles(manifestRows) {
   const byChapter = new Map()
   const unassigned = []
@@ -407,13 +384,7 @@ async function rebuildChapterBundles(manifestRows) {
         `# ${row.source}\n\n_Tier ${row.tier} · ${row.method}_\n\n${withoutHeader.trim()}`,
       )
     }
-    const joined = parts.join('\n\n---\n\n')
-    const extras = await loadChapterSupplements(joined, chapter)
-    // Prepend supplements so Dynamo Material truncation (80k) still keeps them.
-    const ordered = extras.length ? [...extras, ...parts] : parts
-    if (extras.length) {
-      console.log(`  + supplement for chapter ${chapter} (table/list gap)`)
-    }
+    const ordered = parts
     const out = path.join(
       BY_CHAPTER,
       `chapter-${String(chapter).padStart(2, '0')}.md`,

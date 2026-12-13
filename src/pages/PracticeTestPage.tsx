@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Loader2 } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
-import { useStudentProfile } from '@/auth/StudentProfileProvider'
+import { useStudentProfile } from '@/auth/student-profile-context'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -15,17 +15,33 @@ import {
 } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { DomainFeedback } from '@/components/DomainFeedback'
 import { dataClient } from '@/lib/amplifyData'
 import { listStudyMaterials } from '@/lib/listAll'
-import { primaryChapterFromScope, selectRagContext } from '@/lib/ragContext'
+import { selectRagContext } from '@/lib/ragContext'
+import { launchFromSearch } from '@/lib/practiceLaunch'
 import { clampQuestionCount } from '@/lib/studentProfile'
-import { track } from '@/lib/telemetry'
+import { track as trackEvent } from '@/lib/telemetry'
 import { inferTopicsFromScope } from '@/lib/topics'
+import {
+  CERT_TRACKS,
+  domainFromScope,
+  domainNumberForItem,
+  domainsForTrack,
+  findDomain,
+  FULL_EXAM_QUESTIONS,
+  scopeFromDomain,
+  type CertTrackId,
+} from '../../shared/domains.ts'
+import { weakDomains } from '../../shared/readiness.ts'
 import type { Schema } from '../../amplify/data/resource'
+import { indexesForAnswerTexts } from '../../shared/bankReview.ts'
 import {
   correctOptionText,
+  formatSelectedOptions,
   isObjectiveCorrect,
   isObjectiveType,
+  parseMultiSelectAnswer,
   scoreAttempt,
 } from '../../shared/grading.ts'
 
@@ -38,17 +54,23 @@ type Material = Schema['Material']['type']
 
 type Question = {
   id: string
-  type: 'multiple_choice' | 'written' | 'true_false'
+  type: 'multiple_choice' | 'written' | 'true_false' | 'multi_select'
   stem: string
   options?: string[]
   /** 0-based answer key (validated server-side). */
   correctIndex?: number
+  correctIndexes?: number[]
+  /** Bank grade returned with the score. Results use this label. */
+  serverCorrect?: boolean
   correctAnswer?: string
   rubric?: string
   rubricPoints?: string[]
   explanation?: string
   /** Verbatim course-text span that supports the key / rubric. */
   evidenceQuote?: string
+  /** Present when the bank item already has an explicit domain. */
+  domainNumber?: number | null
+  tags?: string[]
 }
 
 type KeyAudit = { verified: number; removed: number; requested?: number }
@@ -81,16 +103,116 @@ type WrittenGrade = {
 
 type Phase = 'setup' | 'taking' | 'results'
 
-function questionsForScenario(
-  scenario: VerifiedScenario,
-  packIndex: number,
-): Question[] {
-  return scenario.steps.map((s, i) => ({
-    id: `v${packIndex + 1}_${String(s.id || `s${i + 1}`)}`,
-    type: 'written' as const,
-    stem: String(s.prompt ?? '').trim(),
-    rubric: String(s.expectedPoints ?? '').trim() || undefined,
-  }))
+/** Drop any key the draw response might still contain. Scoring loads it after submit. */
+function withoutAnswerKey(question: Question): Question {
+  return {
+    id: question.id,
+    type: question.type,
+    stem: question.stem,
+    options: question.options,
+    domainNumber: question.domainNumber,
+    tags: question.tags,
+  }
+}
+
+function explicitDomain(question: Question, track: CertTrackId): number | null {
+  return domainNumberForItem({
+    cert: track,
+    domainNumber: question.domainNumber,
+    tags: question.tags,
+  })
+}
+
+async function attachBankKeys(
+  questions: Question[],
+  answers: Record<string, string>,
+  token: string,
+  scope: string,
+  track: CertTrackId,
+): Promise<{
+  questions: Question[]
+  scorePercent: number
+  mcCorrect: number
+  mcTotal: number
+  saved: boolean
+}> {
+  const { data, errors } = await dataClient.mutations.gradeBankAttempt({
+    answersJson: JSON.stringify(
+      questions.map((question) => ({
+        id: question.id,
+        answer: answers[question.id] ?? '',
+      })),
+    ),
+    drawToken: token,
+    scope: scope.trim(),
+    topicsJson: JSON.stringify([track === 'aif' ? 'AIF-C01' : 'CLF-C02']),
+    questionsJson: JSON.stringify(
+      questions.map((question) => ({
+        id: question.id,
+        type: question.type,
+        stem: question.stem,
+        options: question.options ?? [],
+        domainNumber: explicitDomain(question, track),
+      })),
+    ),
+  })
+  if (errors?.length) {
+    throw new Error(errors.map((item) => item.message).join('; '))
+  }
+  const payload =
+    typeof data === 'string'
+      ? (JSON.parse(data) as {
+          results?: Array<{
+            id?: string
+            correct?: boolean
+            correctAnswers?: string[]
+            explanation?: string
+          }>
+          scorePercent?: number
+          mcCorrect?: number
+          mcTotal?: number
+          attemptId?: string | null
+        })
+      : ((data ?? {}) as {
+          results?: Array<{
+            id?: string
+            correct?: boolean
+            correctAnswers?: string[]
+            explanation?: string
+          }>
+          scorePercent?: number
+          mcCorrect?: number
+          mcTotal?: number
+          attemptId?: string | null
+        })
+  const byId = new Map(
+    (payload.results ?? [])
+      .filter((row) => typeof row.id === 'string')
+      .map((row) => [row.id as string, row]),
+  )
+  const scored = questions.map((question) => {
+    const row = byId.get(question.id)
+    if (!row) return question
+    const correctIndexes = indexesForAnswerTexts(
+      question.options ?? [],
+      row.correctAnswers ?? [],
+    )
+    return {
+      ...question,
+      correctIndexes,
+      correctIndex:
+        question.type === 'multi_select' ? undefined : correctIndexes[0],
+      serverCorrect: typeof row.correct === 'boolean' ? row.correct : undefined,
+      explanation: row.explanation || undefined,
+    }
+  })
+  return {
+    questions: scored,
+    scorePercent: Number(payload.scorePercent ?? 0),
+    mcCorrect: Number(payload.mcCorrect ?? 0),
+    mcTotal: Number(payload.mcTotal ?? scored.length),
+    saved: Boolean(payload.attemptId),
+  }
 }
 
 type PracticeMode = 'practice' | 'scenario'
@@ -99,14 +221,20 @@ export function PracticeTestPage() {
   const [searchParams] = useSearchParams()
   const { profile } = useStudentProfile()
   const [materials, setMaterials] = useState<Material[]>([])
-  const [scope, setScope] = useState('Chapter 12 airway and ventilation')
+  const [track, setTrack] = useState<CertTrackId>('clf')
+  const [domainNumber, setDomainNumber] = useState(1)
+  const [scope, setScope] = useState(() =>
+    scopeFromDomain(findDomain('clf', 1)!),
+  )
   const [questionCount, setQuestionCount] = useState(5)
   const appliedProfileDefaults = useRef(false)
-  const [mcPercent, setMcPercent] = useState(60)
-  const [courseFormat, setCourseFormat] = useState(false)
   const [examMode, setExamMode] = useState(false)
   const [timeLimitMinutes, setTimeLimitMinutes] = useState(0)
-  const [practiceMode, setPracticeMode] = useState<PracticeMode>('practice')
+  const [practiceMode] = useState<PracticeMode>('practice')
+  const [questionSource, setQuestionSource] = useState<'bank' | 'generate'>(
+    'bank',
+  )
+  const [practiceLength, setPracticeLength] = useState<'drill' | 'full'>('drill')
   const [phase, setPhase] = useState<Phase>('setup')
   const [busy, setBusy] = useState(false)
   const [contextLoading, setContextLoading] = useState(true)
@@ -130,13 +258,12 @@ export function PracticeTestPage() {
   const [vignette, setVignette] = useState('')
   const [scenarioPack, setScenarioPack] = useState<VerifiedScenario[]>([])
   const [scenarioIndex, setScenarioIndex] = useState(0)
-  /** Default 1 keeps each AppSync call under the ~30s resolver limit. */
-  const [packSize, setPackSize] = useState(1)
   const [scenarioVerified, setScenarioVerified] = useState(false)
   const [scenarioChapter, setScenarioChapter] = useState<string | undefined>()
   const [verificationNotes, setVerificationNotes] = useState<string | undefined>()
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null)
   const [startedAt, setStartedAt] = useState<number | null>(null)
+  const [drawToken, setDrawToken] = useState<string | null>(null)
   const autoSubmitRef = useRef(false)
   const submitRef = useRef<
     ((opts?: { forcePartial?: boolean }) => Promise<void>) | null
@@ -152,16 +279,19 @@ export function PracticeTestPage() {
 
   useEffect(() => {
     const scopeParam = searchParams.get('scope')
-    if (scopeParam?.trim()) setScope(scopeParam.trim())
-    const modeParam = searchParams.get('mode')
-    if (modeParam === 'scenario') setPracticeMode('scenario')
+    if (scopeParam?.trim()) {
+      setScope(scopeParam.trim())
+      const match = domainFromScope(scopeParam)
+      if (match) {
+        setTrack(match.track)
+        setDomainNumber(match.number)
+      }
+    }
+    const launch = launchFromSearch(searchParams)
+    if (launch.questionSource === 'generate') setQuestionSource('generate')
     const countParam = searchParams.get('count')
     if (countParam) {
       setQuestionCount(clampInt(Number(countParam), 3, 15, 5))
-    }
-    const courseFormatParam = searchParams.get('courseFormat')
-    if (courseFormatParam === '1' || courseFormatParam === 'true') {
-      setCourseFormat(true)
     }
   }, [searchParams])
 
@@ -283,6 +413,7 @@ export function PracticeTestPage() {
     chapter?: string
     vignettes?: string[]
     verificationNotes?: string
+    alreadySaved?: boolean
   }) {
     const topics = [
       ...new Set([...inferTopicsFromScope(scope), ...contextTopics]),
@@ -311,21 +442,23 @@ export function PracticeTestPage() {
       retrievalNote: retrievalNote ?? undefined,
     })
 
-    const { errors: saveErrors } = await dataClient.models.Attempt.create({
-      scope: scope.trim(),
-      questionCount: opts.questions.length,
-      scorePercent: Math.round(opts.overall * 10) / 10,
-      mcCorrect: opts.correct,
-      mcTotal: opts.objectiveCount,
-      writtenAvgScore: opts.writtenAvg ?? undefined,
-      writtenTotal: opts.writtenCount,
-      usedSampleContext: usedSample,
-      payloadJson,
-      topicsJson: JSON.stringify(topics),
-      completedAt: new Date().toISOString(),
-    })
-    if (saveErrors?.length) {
-      throw new Error(saveErrors.map((e) => e.message).join('; '))
+    if (!opts.alreadySaved) {
+      const { errors: saveErrors } = await dataClient.models.Attempt.create({
+        scope: scope.trim(),
+        questionCount: opts.questions.length,
+        scorePercent: Math.round(opts.overall * 10) / 10,
+        mcCorrect: opts.correct,
+        mcTotal: opts.objectiveCount,
+        writtenAvgScore: opts.writtenAvg ?? undefined,
+        writtenTotal: opts.writtenCount,
+        usedSampleContext: usedSample,
+        payloadJson,
+        topicsJson: JSON.stringify(topics),
+        completedAt: new Date().toISOString(),
+      })
+      if (saveErrors?.length) {
+        throw new Error(saveErrors.map((e) => e.message).join('; '))
+      }
     }
 
     setMcCorrect(opts.correct)
@@ -342,7 +475,76 @@ export function PracticeTestPage() {
     autoSubmitRef.current = false
     try {
       setKeyAudit(null)
-      setStatus('Searching the course textbook…')
+      if (questionSource === 'bank') {
+        setStatus('Loading validated questions…')
+        const fullExam = practiceLength === 'full'
+        // The deployed draw accepts cert, count, and form. Do not send the
+        // selected domain: there is no argument for it, and filtering this
+        // random sample on the client would drop untagged questions.
+        const { data, errors } = await dataClient.queries.drawValidBankQuestions({
+          cert: track,
+          count: fullExam ? FULL_EXAM_QUESTIONS : questionCount,
+          ...(fullExam ? { form: 'full' } : {}),
+        })
+        if (errors?.length) {
+          throw new Error(errors.map((item) => item.message).join('; '))
+        }
+        const payload =
+          typeof data === 'string'
+            ? (JSON.parse(data) as {
+                questions?: Question[]
+                available?: number
+                drawToken?: string
+                complete?: boolean
+              })
+            : ((data ?? {}) as {
+                questions?: Question[]
+                available?: number
+                drawToken?: string
+                complete?: boolean
+              })
+        const next = (payload.questions ?? []).map(withoutAnswerKey)
+        if (fullExam && next.length !== FULL_EXAM_QUESTIONS) {
+          throw new Error(
+            'The validated bank could not fill a 65-question exam. Start a domain drill instead.',
+          )
+        }
+        if (next.length === 0) {
+          throw new Error(
+            'No validated questions for this track yet. Instructors mark items valid on Validate bank before students can draw them. Generate from materials is on this form under Question source.',
+          )
+        }
+        if (!payload.drawToken) {
+          throw new Error('Practice draw did not include a grading token. Start again.')
+        }
+        setDrawToken(payload.drawToken)
+        setQuestions(next)
+        setAnswers({})
+        setWrittenGrades([])
+        setUsedSample(false)
+        setContextUsed('')
+        setRetrievalMode('enhanced-lexical')
+        setContextTopics([track === 'aif' ? 'AIF-C01' : 'CLF-C02'])
+        setRetrievalNote(null)
+        setVignette('')
+        setScenarioPack([])
+        setPhase('taking')
+        setStartedAt(Date.now())
+        if (examMode && timeLimitMinutes > 0) {
+          setSecondsLeft(timeLimitMinutes * 60)
+        } else {
+          setSecondsLeft(null)
+        }
+        setStatus(null)
+        trackEvent('practice_test_generated', {
+          mode: examMode ? 'exam' : 'practice',
+          source: 'bank',
+          questionCount: next.length,
+          examMode,
+        })
+        return
+      }
+      setStatus('Searching your study materials…')
       const selected = await selectRagContext(materials, scope)
       setRetrievalNote(
         selected.retrieval === 'semantic'
@@ -353,141 +555,22 @@ export function PracticeTestPage() {
       setContextUsed(selected.context)
       setRetrievalMode(selected.retrieval)
       setContextTopics(selected.topics)
-
-      if (practiceMode === 'scenario') {
-        const chapter = primaryChapterFromScope(scope)
-        if (!chapter) {
-          throw new Error(
-            'Clinical scenarios need a chapter in the scope (e.g. “Chapter 12”).',
-          )
-        }
-        const safePack = clampInt(packSize, 1, 5, 1)
-        setPackSize(safePack)
-
-        // One vignette per AppSync call to stay under the ~30s resolver limit.
-        const pack: VerifiedScenario[] = []
-        for (let i = 0; i < safePack; i += 1) {
-          setStatus(
-            safePack > 1
-              ? `Generating verified vignette ${i + 1} of ${safePack}…`
-              : 'Generating a verified architecture scenario…',
-          )
-          const { data, errors } =
-            await dataClient.mutations.generateClinicalScenario({
-              scope: scope.trim(),
-              context: selected.context,
-              count: 1,
-              chapter,
-            })
-          if (errors?.length) {
-            throw new Error(errors.map((e) => e.message).join('; '))
-          }
-          const payload =
-            typeof data === 'string'
-              ? (JSON.parse(data) as {
-                  verified?: boolean
-                  vignette?: string
-                  steps?: ScenarioStep[]
-                  scenarios?: VerifiedScenario[]
-                  verificationNotes?: string
-                })
-              : ((data ?? {}) as {
-                  verified?: boolean
-                  vignette?: string
-                  steps?: ScenarioStep[]
-                  scenarios?: VerifiedScenario[]
-                  verificationNotes?: string
-                })
-
-          let batch: VerifiedScenario[] = Array.isArray(payload.scenarios)
-            ? payload.scenarios
-            : []
-          if (
-            batch.length === 0 &&
-            payload.vignette &&
-            Array.isArray(payload.steps)
-          ) {
-            batch = [
-              {
-                vignette: String(payload.vignette).trim(),
-                steps: payload.steps,
-                verified: payload.verified === true,
-                verificationNotes: payload.verificationNotes,
-              },
-            ]
-          }
-
-          const normalized = batch
-            .map((s) => ({
-              vignette: String(s.vignette ?? '').trim(),
-              steps: Array.isArray(s.steps) ? s.steps : [],
-              verified: s.verified === true,
-              verificationNotes:
-                s.verificationNotes ?? payload.verificationNotes,
-            }))
-            .filter((s) => s.vignette && s.steps.length > 0)
-
-          if (
-            payload.verified !== true ||
-            normalized.length === 0 ||
-            normalized.some((s) => !s.verified)
-          ) {
-            throw new Error(
-              'Scenario verification failed. Nothing was shown — try again.',
-            )
-          }
-          pack.push(...normalized)
-        }
-
-        if (pack.length === 0) {
-          throw new Error(
-            'No verified scenarios were returned. Try again or use a clearer chapter scope.',
-          )
-        }
-
-        const nextQuestions = pack.flatMap((s, idx) =>
-          questionsForScenario(s, idx),
+      if (!selected.context.trim()) {
+        throw new Error(
+          'Add study materials on the Materials page before generating. This app does not fill in sample notes.',
         )
-        setScenarioPack(pack)
-        setScenarioIndex(0)
-        setScenarioVerified(true)
-        setScenarioChapter(chapter)
-        setVerificationNotes(pack[0]?.verificationNotes)
-        setVignette(pack[0].vignette)
-        setQuestions(nextQuestions)
-        setAnswers({})
-        setWrittenGrades([])
-        setStartedAt(Date.now())
-        setSecondsLeft(
-          examMode && timeLimitMinutes > 0 ? timeLimitMinutes * 60 : null,
-        )
-        track('practice_test_generated', {
-          mode: 'scenario',
-          questionCount: nextQuestions.length,
-          packSize: pack.length,
-          examMode,
-          verified: true,
-        })
-        setPhase('taking')
-        return
       }
 
       const safeCount = clampInt(questionCount, 3, 15, 5)
-      const safeMc = courseFormat
-        ? 100
-        : clampInt(mcPercent, 0, 100, 60)
       setQuestionCount(safeCount)
-      if (!courseFormat) {
-        setMcPercent(safeMc)
-      }
 
-      setStatus('Writing questions from the course text…')
+      setStatus('Writing multiple-choice questions from the course text…')
       const { data, errors } = await dataClient.mutations.generatePracticeTest({
         scope: scope.trim(),
         questionCount: safeCount,
-        mcPercent: safeMc,
+        mcPercent: 100,
         context: selected.context,
-        ...(courseFormat ? { courseFormat: true } : {}),
+        courseFormat: true,
       })
       if (errors?.length) {
         throw new Error(errors.map((e) => e.message).join('; '))
@@ -542,7 +625,7 @@ export function PracticeTestPage() {
         setKeyAudit({ verified: verifiedIds.size, removed, requested: safeCount })
         if (nextQuestions.length < Math.min(3, safeCount)) {
           throw new Error(
-            `Only ${nextQuestions.length} question(s) passed independent answer-key verification. Try again or narrow the scope to a chapter.`,
+            `Only ${nextQuestions.length} question(s) passed independent answer-key verification. Try again or narrow the scope to one domain.`,
           )
         }
       }
@@ -560,11 +643,11 @@ export function PracticeTestPage() {
       setSecondsLeft(
         examMode && timeLimitMinutes > 0 ? timeLimitMinutes * 60 : null,
       )
-      track('practice_test_generated', {
+      trackEvent('practice_test_generated', {
         mode: examMode ? 'exam' : 'practice',
         questionCount: nextQuestions.length,
         examMode,
-        courseFormat,
+        courseFormat: true,
       })
       setPhase('taking')
     } catch (err) {
@@ -584,7 +667,7 @@ export function PracticeTestPage() {
       !isScenarioPack || scenarioIndex >= scenarioPack.length - 1
 
     if (isScenarioPack && !onLastVignette && !opts?.forcePartial) {
-      setError('Finish all vignettes in the pack before submitting.')
+      setError('Finish all scenarios in the pack before submitting.')
       return
     }
 
@@ -601,9 +684,13 @@ export function PracticeTestPage() {
         : questions
 
     if (isScenarioPack && !opts?.forcePartial) {
-      const unanswered = questionsToScore.some(
-        (q) => !(answers[q.id] ?? '').trim(),
-      )
+      const unanswered = questionsToScore.some((q) => {
+        const raw = (answers[q.id] ?? '').trim()
+        if (q.type === 'multi_select') {
+          return parseMultiSelectAnswer(raw).length === 0
+        }
+        return !raw
+      })
       if (unanswered) {
         setError('Answer each step before submitting.')
         return
@@ -619,11 +706,36 @@ export function PracticeTestPage() {
           : 'Scoring your answers…',
       )
       const grades = await gradeWritten(written, contextUsed)
-      const score = scoreAttempt(questionsToScore, answers, grades)
-      const correct = score.objectiveCorrect
-      const objectiveCount = score.objectiveTotal
-      const writtenAvg = score.writtenAvg
-      const overall = score.overall
+      let scoredQuestions = questionsToScore
+      let correct = 0
+      let objectiveCount = 0
+      let overall = 0
+      let writtenAvg: number | null = null
+      let alreadySaved = false
+      if (questionSource === 'bank') {
+        if (!drawToken) {
+          throw new Error('This practice set expired. Start again.')
+        }
+        const graded = await attachBankKeys(
+          questionsToScore,
+          answers,
+          drawToken,
+          scope,
+          track,
+        )
+        scoredQuestions = graded.questions
+        setQuestions(scoredQuestions)
+        correct = graded.mcCorrect
+        objectiveCount = graded.mcTotal
+        overall = graded.scorePercent
+        alreadySaved = graded.saved
+      } else {
+        const score = scoreAttempt(scoredQuestions, answers, grades)
+        correct = score.objectiveCorrect
+        objectiveCount = score.objectiveTotal
+        overall = score.overall
+        writtenAvg = score.writtenAvg
+      }
 
       const mode: 'practice' | 'exam' | 'scenario' =
         practiceMode === 'scenario'
@@ -645,7 +757,7 @@ export function PracticeTestPage() {
           : undefined
 
       await finishAttempt({
-        questions: questionsToScore,
+        questions: scoredQuestions,
         grades,
         correct,
         objectiveCount,
@@ -660,9 +772,10 @@ export function PracticeTestPage() {
         vignettes: vignettesScored,
         verificationNotes:
           mode === 'scenario' ? verificationNotes : undefined,
+        alreadySaved,
       })
       if (mode === 'scenario') {
-        track('scenario_completed', {
+        trackEvent('scenario_completed', {
           questionCount: questionsToScore.length,
           packSize: vignettesScored?.length || scenarioPack.length || 1,
           verified: scenarioVerified,
@@ -697,8 +810,8 @@ export function PracticeTestPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Practice Test</h1>
         <p className="text-muted-foreground text-sm">
-          Generate MC, true/false, and written questions from your materials
-          (or sample notes until textbooks are uploaded).
+          Generate MC, true/false, and written questions from your study
+          materials.
         </p>
       </div>
 
@@ -712,19 +825,19 @@ export function PracticeTestPage() {
         </Alert>
       ) : readyCount === 0 ? (
         <Alert>
-          <AlertTitle>No textbook materials yet</AlertTitle>
+          <AlertTitle>No study materials yet</AlertTitle>
           <AlertDescription>
-            Generation will use labeled sample AWS cert notes so you can test
-            the flow. Upload PDFs/DOCX on Materials when you have access.
+            Add approved files on Materials. Generation stays inside those
+            files and does not use sample notes.
           </AlertDescription>
         </Alert>
       ) : (
         <Alert>
           <AlertTitle>{readyCount} material(s) ready</AlertTitle>
           <AlertDescription>
-            Questions are drawn from a semantic search of the full course
-            textbook and lectures; every answer key is checked against the
-            course text before you see it.
+            Questions are drawn from a semantic search of your study
+            materials. Every answer key is checked against that text before
+            you see it.
           </AlertDescription>
         </Alert>
       )}
@@ -759,6 +872,126 @@ export function PracticeTestPage() {
           <form onSubmit={onGenerate}>
             <CardContent className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
+                <Label htmlFor="question-source">Question source</Label>
+                <select
+                  id="question-source"
+                  className="border-input bg-background focus-visible:ring-ring h-9 rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
+                  value={questionSource}
+                  onChange={(e) =>
+                    setQuestionSource(e.target.value as 'bank' | 'generate')
+                  }
+                >
+                  <option value="bank">Validated bank</option>
+                  <option value="generate">Generate from materials</option>
+                </select>
+                <p className="text-muted-foreground text-xs">
+                  The bank includes only items an instructor marked valid.
+                  Everything else stays in review.
+                </p>
+              </div>
+              {questionSource === 'bank' ? (
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="practice-length">Practice length</Label>
+                  <select
+                    id="practice-length"
+                    className="border-input bg-background focus-visible:ring-ring h-9 rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
+                    value={practiceLength}
+                    onChange={(e) => {
+                      const next = e.target.value as 'drill' | 'full'
+                      setPracticeLength(next)
+                      if (next === 'full') {
+                        const code =
+                          CERT_TRACKS.find((item) => item.id === track)?.code ??
+                          'CLF-C02'
+                        setScope(`${code} full practice exam`)
+                        setQuestionCount(FULL_EXAM_QUESTIONS)
+                        setExamMode(true)
+                        setTimeLimitMinutes(90)
+                      } else {
+                        const domain = findDomain(track, domainNumber)
+                        if (domain) setScope(scopeFromDomain(domain))
+                        setQuestionCount((count) => clampInt(count, 3, 15, 5))
+                        setTimeLimitMinutes(0)
+                      }
+                    }}
+                  >
+                    <option value="drill">Domain drill, up to 15 questions</option>
+                    <option value="full">
+                      Full exam, 65 questions, 90 minutes
+                    </option>
+                  </select>
+                  {practiceLength === 'full' ? (
+                    <p className="text-muted-foreground text-xs">
+                      Feedback stays hidden until you submit. The score is a
+                      raw percent on this practice form. It is not an official
+                      AWS score, and a passing result here does not mean you
+                      will pass the certification exam.
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="track">Cert track</Label>
+                  <select
+                    id="track"
+                    className="border-input bg-background focus-visible:ring-ring h-9 rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
+                    value={track}
+                    onChange={(e) => {
+                      const next = e.target.value as CertTrackId
+                      const domain = domainsForTrack(next)[0]
+                      setTrack(next)
+                      setDomainNumber(domain.number)
+                      if (practiceLength === 'full') {
+                        const code =
+                          CERT_TRACKS.find((item) => item.id === next)?.code ??
+                          'CLF-C02'
+                        setScope(`${code} full practice exam`)
+                      } else {
+                        setScope(scopeFromDomain(domain))
+                      }
+                    }}
+                  >
+                    {CERT_TRACKS.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.code} {item.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {questionSource === 'bank' && practiceLength === 'full' ? null : (
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="domain">Domain</Label>
+                  <select
+                    id="domain"
+                    className="border-input bg-background focus-visible:ring-ring h-9 rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
+                    value={domainNumber}
+                    onChange={(e) => {
+                      const number = Number(e.target.value)
+                      const domain = findDomain(track, number)
+                      if (!domain) return
+                      setDomainNumber(domain.number)
+                      setScope(scopeFromDomain(domain))
+                    }}
+                  >
+                    {domainsForTrack(track).map((domain) => (
+                      <option key={domain.number} value={domain.number}>
+                        {domain.number}. {domain.title} ({domain.weight}%)
+                      </option>
+                    ))}
+                  </select>
+                  {questionSource === 'bank' ? (
+                    <p className="text-muted-foreground text-xs">
+                      This domain labels the attempt. The draw is still a
+                      random sample of valid questions. The bank API accepts
+                      cert, count, and form, and it does not receive the
+                      domain. Filtering waits until a later backend deploy.
+                    </p>
+                  ) : null}
+                </div>
+                )}
+              </div>
+              <div className="flex flex-col gap-2">
                 <Label htmlFor="scope">Scope / topics</Label>
                 <textarea
                   id="scope"
@@ -766,37 +999,24 @@ export function PracticeTestPage() {
                   rows={4}
                   className="border-input bg-background focus-visible:ring-ring min-h-24 w-full rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-2"
                   value={scope}
-                  onChange={(e) => setScope(e.target.value)}
+                  onChange={(e) => {
+                    const next = e.target.value
+                    setScope(next)
+                    const match = domainFromScope(next)
+                    if (match) {
+                      setTrack(match.track)
+                      setDomainNumber(match.number)
+                    }
+                  }}
                 />
+                <p className="text-muted-foreground text-xs">
+                  Domain names and weights follow the public CLF-C02 and
+                  AIF-C01 exam guides. This is a study aid, not official AWS
+                  exam content.
+                </p>
               </div>
 
-              <div className="flex flex-wrap gap-4">
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="radio"
-                    name="practiceMode"
-                    checked={practiceMode === 'practice'}
-                    onChange={() => setPracticeMode('practice')}
-                  />
-                  Standard practice
-                </label>
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="radio"
-                    name="practiceMode"
-                    checked={practiceMode === 'scenario'}
-                    onChange={() => {
-                      setPracticeMode('scenario')
-                      if (!primaryChapterFromScope(scope)) {
-                        setScope('Chapter 12 airway and ventilation')
-                      }
-                    }}
-                  />
-                  Clinical scenario
-                </label>
-              </div>
-
-              {practiceMode === 'practice' ? (
+              {questionSource === 'generate' ? (
                 <>
                   {profile?.selfWeakTopics?.trim() &&
                   !searchParams.get('scope')?.trim() ? (
@@ -816,94 +1036,44 @@ export function PracticeTestPage() {
                       </Button>
                     </div>
                   ) : null}
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="flex flex-col gap-2">
-                      <Label htmlFor="count">Number of questions</Label>
-                      <Input
-                        id="count"
-                        type="number"
-                        min={3}
-                        max={15}
-                        value={questionCount}
-                        onChange={(e) =>
-                          setQuestionCount(
-                            clampInt(Number(e.target.value), 3, 15, 5),
-                          )
-                        }
-                        onBlur={() =>
-                          setQuestionCount((n) => clampInt(n, 3, 15, 5))
-                        }
-                      />
-                    </div>
-                    <div className="flex flex-col gap-2">
-                      <Label htmlFor="mc">Multiple choice %</Label>
-                      <Input
-                        id="mc"
-                        type="number"
-                        min={0}
-                        max={100}
-                        disabled={courseFormat}
-                        value={courseFormat ? 100 : mcPercent}
-                        onChange={(e) =>
-                          setMcPercent(
-                            clampInt(Number(e.target.value), 0, 100, 60),
-                          )
-                        }
-                        onBlur={() =>
-                          setMcPercent((n) => clampInt(n, 0, 100, 60))
-                        }
-                      />
-                    </div>
-                  </div>
-                  <label className="flex items-start gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      className="mt-0.5"
-                      checked={courseFormat}
-                      onChange={(e) => setCourseFormat(e.target.checked)}
-                    />
-                    <span>
-                      <span className="font-medium">Match course format</span>
-                      <span className="text-muted-foreground mt-1 block text-xs">
-                        {courseFormat
-                          ? 'Questions will mirror a single-best-answer exam: 100% select-one multiple choice with four plausible options.'
-                          : 'Optional: align with the course platform’s all–multiple-choice exam style.'}
-                      </span>
-                    </span>
-                  </label>
-                </>
-              ) : (
-                <div className="space-y-3">
-                  <p className="text-muted-foreground text-sm">
-                    Generates a chapter vignette pack with ordered written
-                    decision steps. Each scenario is checked against your course
-                    material before you see it (study aid — not instructor
-                    sign-off).
-                  </p>
-                  <p className="text-muted-foreground text-xs">
-                    Scope must name a chapter (example:{' '}
-                    <span className="text-foreground">Chapter 12 airway</span>
-                    ). Packs larger than 1 generate one verified vignette per
-                    request (avoids AppSync timeouts).
-                  </p>
                   <div className="flex flex-col gap-2 sm:max-w-xs">
-                    <Label htmlFor="packSize">Vignettes in pack</Label>
+                    <Label htmlFor="count">Number of questions</Label>
                     <Input
-                      id="packSize"
+                      id="count"
                       type="number"
-                      min={1}
-                      max={5}
-                      value={packSize}
+                      min={3}
+                      max={15}
+                      value={questionCount}
                       onChange={(e) =>
-                        setPackSize(
-                          clampInt(Number(e.target.value), 1, 5, 1),
+                        setQuestionCount(
+                          clampInt(Number(e.target.value), 3, 15, 5),
                         )
                       }
                       onBlur={() =>
-                        setPackSize((n) => clampInt(n, 1, 5, 1))
+                        setQuestionCount((n) => clampInt(n, 3, 15, 5))
                       }
                     />
                   </div>
+                  <p className="text-muted-foreground text-xs">
+                    CLF-C02 and AIF-C01 items are multiple choice. Generated
+                    quizzes are select-one questions with four options. Written
+                    questions are not part of the official exam.
+                  </p>
+                </>
+              ) : practiceLength === 'full' ? null : (
+                <div className="flex flex-col gap-2 sm:max-w-xs">
+                  <Label htmlFor="count">Number of questions</Label>
+                  <Input
+                    id="count"
+                    type="number"
+                    min={3}
+                    max={15}
+                    value={questionCount}
+                    onChange={(e) =>
+                      setQuestionCount(clampInt(Number(e.target.value), 3, 15, 5))
+                    }
+                    onBlur={() => setQuestionCount((n) => clampInt(n, 3, 15, 5))}
+                  />
                 </div>
               )}
 
@@ -911,7 +1081,8 @@ export function PracticeTestPage() {
                 <label className="flex items-center gap-2 text-sm font-medium">
                   <input
                     type="checkbox"
-                    checked={examMode}
+                    checked={practiceLength === 'full' || examMode}
+                    disabled={practiceLength === 'full'}
                     onChange={(e) => setExamMode(e.target.checked)}
                   />
                   Exam mode (hide feedback until submit)
@@ -923,8 +1094,8 @@ export function PracticeTestPage() {
                     type="number"
                     min={0}
                     max={180}
-                    disabled={!examMode}
-                    value={timeLimitMinutes}
+                    disabled={practiceLength === 'full' || !examMode}
+                    value={practiceLength === 'full' ? 90 : timeLimitMinutes}
                     onChange={(e) =>
                       setTimeLimitMinutes(
                         clampInt(Number(e.target.value), 0, 180, 0),
@@ -935,14 +1106,19 @@ export function PracticeTestPage() {
               </div>
             </CardContent>
             <CardFooter>
-              <Button type="submit" disabled={busy || contextLoading}>
-                {contextLoading
+              <Button
+                type="submit"
+                disabled={busy || (questionSource === 'generate' && contextLoading)}
+              >
+                {questionSource === 'generate' && contextLoading
                   ? 'Loading context…'
                   : busy
-                    ? 'Generating…'
-                    : practiceMode === 'scenario'
-                      ? 'Generate verified pack'
-                      : 'Generate practice test'}
+                    ? 'Loading…'
+                    : questionSource === 'bank' && practiceLength === 'full'
+                      ? 'Start 65-question exam'
+                      : questionSource === 'bank'
+                        ? 'Start bank practice'
+                        : 'Generate practice test'}
               </Button>
             </CardFooter>
           </form>
@@ -992,7 +1168,7 @@ export function PracticeTestPage() {
             ) : null}
             {practiceMode === 'scenario' && scenarioPack.length > 1 ? (
               <Badge variant="outline">
-                Vignette {scenarioIndex + 1} of {scenarioPack.length}
+                Scenario {scenarioIndex + 1} of {scenarioPack.length}
               </Badge>
             ) : null}
             {secondsLeft != null ? (
@@ -1005,7 +1181,7 @@ export function PracticeTestPage() {
           {vignette ? (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Clinical vignette</CardTitle>
+                <CardTitle className="text-base">Exam scenario</CardTitle>
                 {scenarioVerified ? (
                   <CardDescription>
                     Automated grounding check passed
@@ -1050,6 +1226,29 @@ export function PracticeTestPage() {
                     value={answers[q.id] ?? ''}
                     onChange={(e) => setAnswer(q.id, e.target.value)}
                   />
+                ) : q.type === 'multi_select' ? (
+                  (q.options ?? []).map((option) => {
+                    const selected = parseMultiSelectAnswer(answers[q.id] ?? '')
+                    return (
+                      <label
+                        key={option}
+                        className="border-border hover:bg-muted/40 flex items-center gap-2 rounded-md border px-3 py-2 text-sm"
+                      >
+                        <input
+                          type="checkbox"
+                          value={option}
+                          checked={selected.includes(option)}
+                          onChange={(event) => {
+                            const next = event.target.checked
+                              ? [...selected, option]
+                              : selected.filter((item) => item !== option)
+                            setAnswer(q.id, JSON.stringify(next))
+                          }}
+                        />
+                        {option}
+                      </label>
+                    )
+                  })
                 ) : (
                   (q.options ?? []).map((option) => (
                     <label
@@ -1082,7 +1281,7 @@ export function PracticeTestPage() {
                     (q) => !(answers[q.id] ?? '').trim(),
                   )
                   if (unanswered) {
-                    setError('Answer each step before the next vignette.')
+                    setError('Answer each step before the next scenario.')
                     return
                   }
                   setError(null)
@@ -1094,7 +1293,7 @@ export function PracticeTestPage() {
                   )
                 }}
               >
-                Next vignette
+                Next scenario
               </Button>
             ) : (
               <Button type="submit" disabled={busy}>
@@ -1144,6 +1343,37 @@ export function PracticeTestPage() {
             </CardHeader>
             <CardContent className="text-muted-foreground text-sm">
               Attempt saved to your history.
+              {practiceLength === 'full' ? (
+                <div className="mt-2 space-y-2">
+                  <p>
+                    This percent is a practice estimate. It is not an official
+                    AWS score, and it does not mean you will pass the
+                    certification exam.
+                  </p>
+                  <DomainFeedback
+                    weakDomains={weakDomains(
+                      questions.flatMap((question) =>
+                        typeof question.serverCorrect === 'boolean'
+                          ? [
+                              {
+                                domainNumber: explicitDomain(question, track),
+                                correct: question.serverCorrect,
+                              },
+                            ]
+                          : [],
+                      ),
+                      track,
+                    )}
+                    taggedQuestionCount={
+                      questions.filter(
+                        (question) =>
+                          typeof question.serverCorrect === 'boolean' &&
+                          explicitDomain(question, track) != null,
+                      ).length
+                    }
+                  />
+                </div>
+              ) : null}
             </CardContent>
             <CardFooter>
               <Button
@@ -1176,8 +1406,8 @@ export function PracticeTestPage() {
               <CardHeader>
                 <CardTitle className="text-base">
                   {scenarioPack.length > 1
-                    ? `Vignette ${i + 1}`
-                    : 'Vignette'}
+                    ? `Scenario ${i + 1}`
+                    : 'Scenario'}
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -1188,11 +1418,18 @@ export function PracticeTestPage() {
 
           {questions.map((q) => {
             const grade = writtenGrades.find((g) => g.id === q.id)
-            const given = (answers[q.id] ?? '').trim()
+            const givenRaw = (answers[q.id] ?? '').trim()
+            const given =
+              q.type === 'multi_select'
+                ? formatSelectedOptions(q.options ?? [], givenRaw)
+                : givenRaw
             const expected = correctOptionText(q)
             const isObjective = isObjectiveType(q.type)
-            const objectiveOk =
-              isObjective && isObjectiveCorrect(given, q) === true
+            const objectiveOk = isObjective
+              ? typeof q.serverCorrect === 'boolean'
+                ? q.serverCorrect
+                : isObjectiveCorrect(givenRaw, q) === true
+              : false
             return (
               <Card key={q.id}>
                 <CardHeader>

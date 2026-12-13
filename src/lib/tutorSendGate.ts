@@ -47,6 +47,24 @@ export function lockChatComposer(
   else area.removeAttribute('aria-disabled')
 }
 
+export type TutorCopyResult = 'copied' | 'empty' | 'failed'
+
+/** Copy the message text. Callers set `cancel` so Chat UI does not also copy and show a tick. */
+export async function copyTutorMessage(
+  text: string | null | undefined,
+  write: (value: string) => Promise<void> = (value) =>
+    navigator.clipboard.writeText(value),
+): Promise<TutorCopyResult> {
+  const value = text?.trim() ?? ''
+  if (!value) return 'empty'
+  try {
+    await write(value)
+    return 'copied'
+  } catch {
+    return 'failed'
+  }
+}
+
 export function formatMessageStamp(
   value: Date | string | null | undefined,
 ): string | null {
