@@ -15,7 +15,7 @@ Signed-in session on `http://localhost:5173` against the current Vite app. This 
 
 ## Hosted signed-in pass, 2026-12-12
 
-An existing session on `https://dlevq3gifcrp9.cloudfront.net` reached these pages with no error banner: dashboard, materials, practice, tutor, flashcards, review, requests, history, progress, settings, and about. Practice was set to the validated CLF-C02 bank. Starting a 3-question bank set rendered choices and a submit control. The same flow on AIF-C01 Domain 1 also rendered choices and a submit control, and the answer key was not on the page. Neither set was submitted. A second student was not used, so isolation is not proven by this pass. Syncfusion license text was visible on the tutor, flashcards, review, history, progress, and settings pages.
+An existing session on `https://dlevq3gifcrp9.cloudfront.net` reached these pages with no error banner: dashboard, materials, practice, tutor, flashcards, review, requests, history, progress, settings, and about. Practice was set to the validated CLF-C02 bank. Starting a 3-question bank set rendered choices and a submit control. The same flow on AIF-C01 Domain 1 also rendered choices and a submit control, and the answer key was not on the page. Neither set was submitted. A second student was not used, so isolation is not proven by this pass. The hosted build was republished with `VITE_SYNCFUSION_LICENSE` set at build time. The key is not in git. After that publish, the tutor page and the progress page did not show Syncfusion license text.
 
 ## Hosted sign-in gate, 2026-12-12
 
