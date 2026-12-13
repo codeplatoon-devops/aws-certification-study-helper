@@ -164,3 +164,36 @@ studyLambda.addToRolePolicy(
     ],
   }),
 )
+
+// A user in bank-reviewers or cohort-reports assumes that group role
+// instead of the authenticated role. Give those roles the same private
+// prefix the student role already has. Do not grant another identity's files.
+const materialsBucketArn = backend.storage.resources.bucket.bucketArn
+const identitySub = '${cognito-identity.amazonaws.com:sub}'
+
+function ownStorageStatements() {
+  return [
+    new PolicyStatement({
+      actions: ['s3:GetObject', 's3:PutObject', 's3:DeleteObject'],
+      resources: [
+        `${materialsBucketArn}/private/materials/${identitySub}/*`,
+        `${materialsBucketArn}/class-library/${identitySub}/*`,
+      ],
+    }),
+    new PolicyStatement({
+      actions: ['s3:GetObject'],
+      resources: [`${materialsBucketArn}/class-library/*`],
+    }),
+    new PolicyStatement({
+      actions: ['s3:ListBucket'],
+      resources: [materialsBucketArn],
+    }),
+  ]
+}
+
+for (const name of ['bank-reviewers', 'cohort-reports'] as const) {
+  const role = backend.auth.resources.groups[name].role
+  for (const statement of ownStorageStatements()) {
+    role.addToPrincipalPolicy(statement)
+  }
+}
