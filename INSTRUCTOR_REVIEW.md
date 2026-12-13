@@ -52,7 +52,9 @@ Feature / defect reports: in-app `/requests` and `/contact` on `https://dlevq3gi
 
 ## Checks already run
 
-- `npm test` passed 126 tests on 2026-12-12, including multi-select set equality and the rule that only `valid` manifest items are drawable.
+The instructor evaluation is [`FIT_FOR_BUSINESS.md`](FIT_FOR_BUSINESS.md). Students are not invited until instructors accept it.
+
+- `npm run ci` passed on 2026-12-12 (129 tests, lint warnings only, `validate:banks` ok, production build succeeded).
 - A row with an empty stem and invalid JSON is rejected by `parseBankRow`.
 - The hosted bundle does not contain `api.x.ai`. The live study Lambda `CHAT_PROVIDER` is `bedrock`.
-- The hosted login page loads. A second-student isolation pass has not been run. A signed-in walk through every study page on the hosted URL has not been run.
+- A signed-in walk of the hosted site is in [`SMOKE_TEST.md`](SMOKE_TEST.md). A second student has not signed in.
