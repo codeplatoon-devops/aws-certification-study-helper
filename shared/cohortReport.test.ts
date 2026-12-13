@@ -1,0 +1,208 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import {
+  buildCohortReport,
+  displayNameFor,
+  isCohortReporter,
+  projectAttemptRow,
+  projectProfileRow,
+  studentReportKeys,
+  type AttemptFact,
+} from './cohortReport.ts'
+
+const NOW = new Date('2026-12-12T15:00:00.000Z')
+
+function attempt(
+  owner: string,
+  score: number,
+  completedAt: string,
+  scope = 'CLF-C02 Domain 1: Cloud Concepts (24% of scored content).',
+  topicsJson: string | null = '["Domain 1: Cloud Concepts"]',
+): AttemptFact {
+  return { owner, scorePercent: score, scope, topicsJson, completedAt }
+}
+
+test('students are not cohort reporters', () => {
+  assert.equal(isCohortReporter({ groups: ['foxtrot-students'] }), false)
+  assert.equal(isCohortReporter({ groups: ['bank-reviewers'] }), false)
+  assert.equal(isCohortReporter({ claims: { 'cognito:groups': 'cohort-reports' } }), true)
+  assert.equal(isCohortReporter(null), false)
+})
+
+test('projectAttemptRow drops question text', () => {
+  const fact = projectAttemptRow({
+    owner: 'owner-1',
+    scorePercent: 88,
+    scope: 'CLF-C02 Domain 1: Cloud Concepts',
+    topicsJson: '["Domain 1: Cloud Concepts"]',
+    completedAt: '2026-12-10T00:00:00.000Z',
+    payloadJson: 'SECRET_STEM do not leak',
+    questionCount: 10,
+  })
+  assert.ok(fact)
+  assert.equal(JSON.stringify(fact).includes('SECRET_STEM'), false)
+  assert.equal('payloadJson' in fact, false)
+  assert.equal(projectAttemptRow({ owner: '', scorePercent: 1, completedAt: '2026-12-01T00:00:00.000Z' }), null)
+})
+
+test('projectProfileRow drops tutor notes', () => {
+  const profile = projectProfileRow({
+    owner: 'owner-1',
+    preferredName: 'Ada',
+    updatedAt: '2026-12-01T00:00:00.000Z',
+    notesForTutor: 'SECRET_NOTE',
+    courseConfidence: 2,
+  })
+  assert.deepEqual(profile, {
+    owner: 'owner-1',
+    preferredName: 'Ada',
+    updatedAt: '2026-12-01T00:00:00.000Z',
+  })
+  assert.equal(JSON.stringify(profile).includes('SECRET_NOTE'), false)
+  assert.equal(projectProfileRow({ preferredName: 'Ada' }), null)
+})
+
+test('empty cohort has no students and no trend', () => {
+  const report = buildCohortReport([], [], NOW)
+  assert.equal(report.studentCount, 0)
+  assert.equal(report.cohortAvgScore, null)
+  assert.equal(report.scoreTrend, null)
+  assert.equal(report.attemptTrend, null)
+  assert.equal(report.needsSupportCount, 0)
+  assert.equal(report.weeklySeries.length, 8)
+  assert.equal(report.scoreBands.reduce((sum, band) => sum + band.count, 0), 0)
+})
+
+test('a profile with no attempts needs support for inactivity', () => {
+  const report = buildCohortReport(
+    [],
+    [{ owner: 'abc12345', preferredName: '  Ada   Lovelace ', updatedAt: '2026-12-01T00:00:00.000Z' }],
+    NOW,
+  )
+  assert.equal(report.studentCount, 1)
+  assert.equal(report.students[0]?.displayName, 'Ada Lovelace')
+  assert.equal(report.students[0]?.attemptCount, 0)
+  assert.equal(report.students[0]?.needsSupport, true)
+  assert.equal(report.students[0]?.supportReason, 'inactive')
+  assert.equal(report.scoreBands.find((band) => band.id === 'none')?.count, 1)
+})
+
+test('display name falls back to an owner suffix', () => {
+  assert.equal(displayNameFor('pool::abcd1234', ' '), 'Student 1234')
+  assert.equal(displayNameFor('zzzz', null), 'Student zzzz')
+  assert.equal(displayNameFor('pool::abcd1234', 'ada@school.edu'), 'Student 1234')
+})
+
+test('a recent high score is on track and a low score needs support', () => {
+  const report = buildCohortReport(
+    [
+      attempt('high', 92, '2026-12-11T00:00:00.000Z'),
+      attempt('low', 69.9, '2026-12-11T00:00:00.000Z'),
+      attempt('edge', 70, '2026-12-11T00:00:00.000Z'),
+    ],
+    [],
+    NOW,
+  )
+  const byOwner = new Map(report.students.map((student) => [student.ownerKey, student]))
+  assert.equal(byOwner.get('high')?.needsSupport, false)
+  assert.equal(byOwner.get('low')?.supportReason, 'low_score')
+  assert.equal(byOwner.get('edge')?.needsSupport, false)
+  assert.equal(report.students[0]?.needsSupport, true)
+})
+
+test('fourteen days of quiet is inactive and the boundary stays active', () => {
+  const cutoff = '2026-11-28T15:00:00.000Z'
+  const justBefore = '2026-11-28T14:59:59.999Z'
+  const report = buildCohortReport(
+    [
+      attempt('boundary', 95, cutoff),
+      attempt('quiet', 95, justBefore),
+    ],
+    [],
+    NOW,
+  )
+  const byOwner = new Map(report.students.map((student) => [student.ownerKey, student]))
+  assert.equal(byOwner.get('boundary')?.needsSupport, false)
+  assert.equal(byOwner.get('quiet')?.supportReason, 'inactive')
+})
+
+test('an old low score is both inactive and below 70', () => {
+  const report = buildCohortReport(
+    [attempt('both', 40, '2026-11-01T00:00:00.000Z')],
+    [],
+    NOW,
+  )
+  assert.equal(report.students[0]?.supportReason, 'both')
+  assert.equal(report.needsSupportCount, 1)
+})
+
+test('missing topics fall back to the attempt scope', () => {
+  const report = buildCohortReport(
+    [
+      attempt('ada', 40, '2026-12-10T00:00:00.000Z', 'CLF-C02 Domain 2: Security and Compliance.', null),
+      attempt('ada', 90, '2026-12-11T00:00:00.000Z', 'CLF-C02 Domain 1: Cloud Concepts.', 'not-json'),
+    ],
+    [{ owner: 'ada', preferredName: 'Ada', updatedAt: '2026-12-02T00:00:00.000Z' }],
+    NOW,
+  )
+  const student = report.students[0]
+  assert.equal(student?.avgScore, 65)
+  assert.equal(student?.latestScore, 90)
+  assert.equal(student?.weakestDomain, 'CLF-C02 · 2. Security and Compliance')
+  assert.equal(student?.domainAverages.length, 2)
+})
+
+test('the newer profile name wins', () => {
+  const report = buildCohortReport(
+    [],
+    [
+      { owner: 'ada', preferredName: 'Old', updatedAt: '2026-01-01T00:00:00.000Z' },
+      { owner: 'ada', preferredName: 'New', updatedAt: '2026-06-01T00:00:00.000Z' },
+    ],
+    NOW,
+  )
+  assert.equal(report.students.length, 1)
+  assert.equal(report.students[0]?.displayName, 'New')
+})
+
+test('recent scores keep the latest twelve', () => {
+  const attempts = Array.from({ length: 14 }, (_, index) =>
+    attempt('ada', 80 + index, `2026-12-${String(index + 1).padStart(2, '0')}T00:00:00.000Z`),
+  )
+  const report = buildCohortReport(attempts, [], new Date('2026-12-20T00:00:00.000Z'))
+  assert.equal(report.students[0]?.attemptCount, 14)
+  assert.equal(report.students[0]?.recentScores.length, 12)
+  assert.equal(report.students[0]?.recentScores[0]?.score, 82)
+  assert.equal(report.students[0]?.recentScores.at(-1)?.score, 93)
+})
+
+test('score and attempt trends compare the last seven days with the seven before', () => {
+  const report = buildCohortReport(
+    [
+      attempt('ada', 60, '2026-12-01T00:00:00.000Z'),
+      attempt('ada', 80, '2026-12-10T00:00:00.000Z'),
+      attempt('ada', 90, '2026-12-11T00:00:00.000Z'),
+    ],
+    [],
+    NOW,
+  )
+  assert.equal(report.attemptsLast7Days, 2)
+  assert.equal(report.attemptTrend, 1)
+  assert.equal(report.scoreTrend, 25)
+  assert.equal(report.cohortAvgScore, 76.7)
+})
+
+test('report objects only expose aggregate fields', () => {
+  const report = buildCohortReport(
+    [attempt('ada', 80, '2026-12-11T00:00:00.000Z')],
+    [{ owner: 'ada', preferredName: 'Ada', updatedAt: '2026-12-01T00:00:00.000Z' }],
+    NOW,
+  )
+  const student = report.students[0]
+  assert.ok(student)
+  assert.deepEqual(Object.keys(student).sort(), [...studentReportKeys()].sort())
+  const encoded = JSON.stringify(report)
+  assert.equal(encoded.includes('payloadJson'), false)
+  assert.equal(encoded.includes('notesForTutor'), false)
+  assert.equal(encoded.includes('SECRET'), false)
+})

@@ -18,7 +18,7 @@ Terraform is the only step that assigns `foxtrot-students`. Do not assign that g
 6. Application SAML audience:
 
    `urn:amazon:cognito:sp:<user-pool-id>`
-7. Attribute mappings: `Subject` to `${user:subject}` (persistent), and `email` to `${user:email}` (basic).
+7. Attribute mappings: `Subject` to `${user:subject}` (persistent), `email` to `${user:email}` (basic), and `given_name` to `${user:givenName}` (basic). Cognito maps that `given_name` assertion onto the user pool attribute in `amplify/backend.ts`. When school sign-in sends a given name, the tutor uses that name. A name saved in Settings is used only when school sign-in sends none. The email local-part is the last fallback, and only when it looks like a name.
 8. Leave assignment required. Do not assign a group on this screen.
 9. In `terraform.tfvars`, set `saml_application_arn`, `saml_metadata_url`, and `saml_issuer_url`. The ARN must look like `arn:aws:sso::388691194728:application/ssoins-722331951ebea01a/apl-...`. Then run `terraform plan`. Terraform assigns `foxtrot-students`. Custom SAML apps reject the assignment-configuration API, so leave assignment required on in the console.
 
