@@ -91,7 +91,7 @@ Upstream mirrors stay in gitignored `question-banks/upstream/`. Contributor CSVs
 
 Still required: the Identity Center portal tile still returns to `http://localhost:5173/`. `sso-admin update-application` rejects this custom SAML app, so that start URL is a console edit. The replacement URL is in [`infra/SAML_APPLICATION.md`](./infra/SAML_APPLICATION.md). A signed-in smoke pass is still open (SSO, CLF bank, AIF bank, isolated attempts, optional Bedrock generate). The review of auth federation, IAM, CSV import, and the chat adapter found no cross-student leak. Foxtrot-only access is the existing `foxtrot-students` assignment. It has not been re-checked against this URL. The hosted build was made without `VITE_SYNCFUSION_LICENSE`, so the Syncfusion banner is still expected.
 
-Checked 2026-12-12: `npm run lint` exited 0 with warnings only. `npm test` passed 126 tests. `npm run build` succeeded for the hosted deploy. The live study Lambda has `CHAT_PROVIDER=bedrock` and its model is the application inference profile in this account. It is not set to call `api.x.ai`.
+Checked 2026-12-12: `npm run ci` exited 0. Lint was warnings only, 129 tests passed, `validate:banks` passed, and the production build succeeded. The live study Lambda has `CHAT_PROVIDER=bedrock` and its model is the application inference profile in this account. It is not set to call `api.x.ai`.
 
 ---
 

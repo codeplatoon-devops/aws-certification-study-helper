@@ -22,7 +22,7 @@ Upstream bank candidates:
 - https://github.com/codeplatoon-devops/aico-instructor-resources/tree/main/resources/ccp-questions
 - https://github.com/codeplatoon-devops/aico-instructor-resources/tree/main/resources/aip-questions
 
-These remain **quarantined** until validation — see [`question-banks/VALIDATION.md`](./question-banks/VALIDATION.md).
+The currency audit is recorded in [`question-banks/VALIDATION.md`](./question-banks/VALIDATION.md). Practice draws only items marked `valid`. The upstream CSV files stay out of that draw.
 
 ## Disclaimer
 
