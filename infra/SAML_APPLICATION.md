@@ -24,13 +24,11 @@ Terraform is the only step that assigns `foxtrot-students`. Do not assign that g
 
 ## Portal tile
 
-Checked 2026-12-12. The application is enabled. `sso-admin update-application` returns `ValidationException` for this custom SAML application, so the start URL is a console edit.
+Checked 2026-12-12. `sso-admin update-application` returns `ValidationException` for this custom SAML application, so the start URL is a console edit. That edit is done. The live start URL returns to `https://dlevq3gifcrp9.cloudfront.net/` with identity provider `CodePlatoonIDC`. The only assignment is the group `foxtrot-students`.
 
-The live start URL still returns students to `http://localhost:5173/`. In the application, keep the sign-in origin as an application URL and replace that URL with:
+The application start URL is:
 
 `https://foxtrot-cert-study.auth.us-east-1.amazoncognito.com/oauth2/authorize?client_id=3v99agmlddbcnvqgaqu3vr3iav&response_type=code&scope=openid+email+profile&redirect_uri=https%3A%2F%2Fdlevq3gifcrp9.cloudfront.net%2F&identity_provider=CodePlatoonIDC`
-
-Do not change the group assignment from this screen.
 
 ## Bedrock
 
