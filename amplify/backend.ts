@@ -10,6 +10,8 @@ import { PolicyStatement } from 'aws-cdk-lib/aws-iam'
 import { auth } from './auth/resource'
 import { data } from './data/resource'
 import { FOXTROT_GROK_PROFILE_ARN } from './functions/xai-study/chatProfile'
+import { bankReview } from './functions/bank-review/resource'
+import { cohortProgress } from './functions/cohort-progress/resource'
 import { xaiStudy } from './functions/xai-study/resource'
 import { storage } from './storage/resource'
 
@@ -18,6 +20,8 @@ const backend = defineBackend({
   data,
   storage,
   xaiStudy,
+  bankReview,
+  cohortProgress,
 })
 
 // Cost allocation tags for the Phase 1 budget filter (user:Project$aws-cert-study).
@@ -48,6 +52,8 @@ cfnIdentityPool.allowUnauthenticatedIdentities = false
 const cognitoDomainPrefix = 'foxtrot-cert-study'
 const cognitoIdpName = 'CodePlatoonIDC'
 const localRedirect = 'http://localhost:5173/'
+const hostedRedirect = 'https://dlevq3gifcrp9.cloudfront.net/'
+const redirectUrls = [localRedirect, hostedRedirect]
 // Same URL as infra/terraform.tfvars saml_metadata_url.
 const samlMetadataUrl =
   'https://portal.sso.us-east-1.amazonaws.com/saml/metadata/Mzg4NjkxMTk0NzI4X2lucy03MjIzYTkxOGRjOTMzYzlh'
@@ -70,6 +76,7 @@ const samlProvider = new UserPoolIdentityProviderSaml(
     metadata: UserPoolIdentityProviderSamlMetadata.url(samlMetadataUrl),
     attributeMapping: {
       email: ProviderAttribute.other('email'),
+      givenName: ProviderAttribute.other('given_name'),
     },
     idpSignout: true,
     // Cognito's documented path is SP-initiated: the app calls /oauth2/authorize,
@@ -81,8 +88,8 @@ const samlProvider = new UserPoolIdentityProviderSaml(
 )
 
 cfnUserPoolClient.supportedIdentityProviders = [cognitoIdpName]
-cfnUserPoolClient.callbackUrLs = [localRedirect]
-cfnUserPoolClient.logoutUrLs = [localRedirect]
+cfnUserPoolClient.callbackUrLs = redirectUrls
+cfnUserPoolClient.logoutUrLs = redirectUrls
 cfnUserPoolClient.allowedOAuthFlows = ['code']
 cfnUserPoolClient.allowedOAuthScopes = ['openid', 'email', 'profile']
 cfnUserPoolClient.allowedOAuthFlowsUserPoolClient = true
@@ -97,6 +104,30 @@ cfnUserPool.addPropertyOverride(
 // Full-course RAG index (scripts/build-rag-index.mjs → rag-index/). Written
 // only with the developer's AWS profile; no Cognito identity can read or
 // write this prefix. The Lambda reads it for server-side retrieval.
+const bankTable = backend.data.resources.tables['BankItem']
+backend.bankReview.addEnvironment('BANK_ITEM_TABLE_NAME', bankTable.tableName)
+backend.bankReview.addEnvironment(
+  'BANK_ITEM_INDEX_NAME',
+  'bankItemsByCertAndStatus',
+)
+bankTable.grantReadWriteData(backend.bankReview.resources.lambda)
+
+const attemptTable = backend.data.resources.tables['Attempt']
+const profileTable = backend.data.resources.tables['StudentProfile']
+backend.cohortProgress.addEnvironment('ATTEMPT_TABLE_NAME', attemptTable.tableName)
+backend.cohortProgress.addEnvironment(
+  'STUDENT_PROFILE_TABLE_NAME',
+  profileTable.tableName,
+)
+attemptTable.grantReadData(backend.cohortProgress.resources.lambda)
+profileTable.grantReadData(backend.cohortProgress.resources.lambda)
+backend.bankReview.resources.lambda.addToRolePolicy(
+  new PolicyStatement({
+    actions: ['dynamodb:Query'],
+    resources: [`${bankTable.tableArn}/index/*`],
+  }),
+)
+
 const studyBucket = backend.storage.resources.bucket
 studyBucket.grantRead(backend.xaiStudy.resources.lambda, 'rag-index/*')
 backend.xaiStudy.addEnvironment('RAG_BUCKET', studyBucket.bucketName)
