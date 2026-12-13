@@ -87,7 +87,7 @@ Upstream mirrors stay in gitignored `question-banks/upstream/`. Contributor CSVs
 
 ## Phase 6 — Hosting and cohort gate
 
-**Status:** Static site is deployed in account `388691194728`. The URL is `https://dlevq3gifcrp9.cloudfront.net`. Bucket `aws-cert-study-foxtrot-web-388691194728` is tagged `Project=aws-cert-study` and `Cohort=foxtrot`. Distribution `E122ZDHYHNKFE3` was still `InProgress` at create time. Cognito callbacks in `amplify/backend.ts` include that URL and `http://localhost:5173/`. Those callbacks are not live until the next sandbox deploy, and the hosted bundle still has the localhost redirect until it is rebuilt after that deploy. Sign-in on the hosted URL is not proven.
+**Status:** Static site is deployed in account `388691194728`. The URL is `https://dlevq3gifcrp9.cloudfront.net` and the homepage returns HTTP 200. Distribution `E122ZDHYHNKFE3` is `Deployed`. The bucket and the distribution are tagged `Project=aws-cert-study` and `Cohort=foxtrot`. The live Cognito app client accepts `https://dlevq3gifcrp9.cloudfront.net/` and `http://localhost:5173/` for sign-in and sign-out. The hosted bundle includes both. A signed-in pass on that URL is not proven yet. A mistaken sandbox named `stephenmckitrick` started and went to `ROLLBACK_IN_PROGRESS`. The foxtrot stack was not updated by that command.
 
 Still required: a hosting URL, Cognito and Identity Center callbacks for that URL, Foxtrot-only access, and a smoke pass: SSO, CLF bank, AIF bank, isolated attempts, optional Bedrock generate. Run `/code-review` on auth federation, IAM, CSV import, and the chat adapter before inviting the cohort.
 
