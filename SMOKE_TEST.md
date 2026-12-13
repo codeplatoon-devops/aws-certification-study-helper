@@ -1,8 +1,31 @@
-# Smoke test — inherited Paramedic log
+# Smoke test
 
-This file records a **Paramedic Study Buddy** sandbox run. It is not the Foxtrot procedure.
+Foxtrot smoke uses `AWS_PROFILE=codeplatoon` and account `388691194728` in `us-east-1`. Do not use `AWS_PROFILE=steve` or account `570912405222`.
 
-Do not use `AWS_PROFILE=steve` or account `570912405222` for this product. Foxtrot smoke (Phase 6) uses `AWS_PROFILE=codeplatoon` and account `388691194728` in `us-east-1`.
+## Foxtrot local check, 2026-12-12
+
+Signed-in session on `http://localhost:5173` against the current Vite app. This is not a full primary-surface pass and not a sandbox deploy of the bank-grading mutation.
+
+| Surface                                                          | Result  | Notes                                                                                                                                                                                                 |
+| ---------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dashboard                                                        | PASS    | Signed-in dashboard rendered. Stats empty (0 attempts). No Syncfusion “Legend module” console warning. License banner warning remains because `VITE_SYNCFUSION_LICENSE` is unset in this environment. |
+| Practice `?mode=scenario`                                        | PASS    | Question source is Generate from materials, Exam scenario is selected, button reads Generate verified pack.                                                                                           |
+| Feature requests                                                 | PASS    | `/requests` shows title, description, and an empty owner list.                                                                                                                                        |
+| Attempt detail, tutor, flashcards, materials, history, bank draw | Not run | No saved attempt in this session. Bank draw still depends on the next sandbox deploy before answer keys leave the live API.                                                                           |
+
+## Hosted sign-in gate, 2026-12-12
+
+Checked on `https://dlevq3gifcrp9.cloudfront.net` with no session. This is not a signed-in pass.
+
+| Path | Result |
+| --- | --- |
+| `/dashboard`, `/materials`, `/practice`, `/tutor`, `/flashcards`, `/review`, `/requests`, `/history`, `/settings`, `/about`, `/reports` | Redirect to `/login`. No study data on screen. |
+| `/reports/preview/sample` | Redirect to `/login`. The preview route is not in the production build. |
+| `/signup` | Shows “Sign-up is closed” and does not create an account. |
+
+## Historical Paramedic log — not this product
+
+The table below is a **Paramedic Study Buddy** sandbox run. It is not evidence for Foxtrot.
 
 **Date:** 2026-11-22
 **Environment:** Local Vite `http://127.0.0.1:5173` + Amplify sandbox (personal Paramedic account; not Code Platoon)
