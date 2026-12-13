@@ -1,14 +1,19 @@
 #!/usr/bin/env bash
-# Build locally, push static site to S3 + CloudFront (cheap, on-demand).
+# Build locally, push the static site to S3 + CloudFront in the Code Platoon account.
+# This is not the Paramedic hosting path. It refuses every other account.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-PROFILE="${AWS_PROFILE:-steve-copilot}"
-REGION="${AWS_REGION:-us-east-2}"
+PROFILE="${AWS_PROFILE:-codeplatoon}"
+REGION="${AWS_REGION:-us-east-1}"
 ACCOUNT="$(aws sts get-caller-identity --profile "$PROFILE" --query Account --output text)"
-BUCKET="${WEB_BUCKET:-paramedic-study-buddy-web-${ACCOUNT}}"
+if [[ "$ACCOUNT" != "388691194728" ]]; then
+  echo "Refusing to deploy. Caller account is $ACCOUNT, expected 388691194728." >&2
+  exit 1
+fi
+BUCKET="${WEB_BUCKET:-aws-cert-study-foxtrot-web-${ACCOUNT}}"
 DIST_ID_FILE=".amplify-hosting/cloudfront-distribution-id"
 STATE_DIR=".amplify-hosting"
 
@@ -37,6 +42,10 @@ if ! aws s3api head-bucket --bucket "$BUCKET" --profile "$PROFILE" 2>/dev/null; 
     --bucket "$BUCKET" \
     --profile "$PROFILE" \
     --ownership-controls 'Rules=[{ObjectOwnership=BucketOwnerEnforced}]'
+  aws s3api put-bucket-tagging \
+    --bucket "$BUCKET" \
+    --profile "$PROFILE" \
+    --tagging 'TagSet=[{Key=Project,Value=aws-cert-study},{Key=Cohort,Value=foxtrot}]'
 fi
 
 echo "$BUCKET" > "$STATE_DIR/bucket-name"
@@ -47,14 +56,14 @@ if [[ ! -f "$DIST_ID_FILE" ]]; then
   OAC_ID="$(aws cloudfront create-origin-access-control \
     --profile "$PROFILE" \
     --origin-access-control-config \
-    "Name=paramedic-study-buddy-oac,OriginAccessControlOriginType=s3,SigningBehavior=always,SigningProtocol=sigv4,Description=Paramedic Study Buddy SPA" \
+    "Name=aws-cert-study-foxtrot-oac,OriginAccessControlOriginType=s3,SigningBehavior=always,SigningProtocol=sigv4,Description=AWS Certification Study Helper" \
     --query 'OriginAccessControl.Id' --output text)"
 
   CALLER="$(date +%s)"
   cat > "$STATE_DIR/distribution-config.json" <<EOF
 {
-  "CallerReference": "paramedic-study-buddy-$CALLER",
-  "Comment": "Paramedic Study Buddy SPA",
+  "CallerReference": "aws-cert-study-foxtrot-$CALLER",
+  "Comment": "AWS Certification Study Helper",
   "Enabled": true,
   "DefaultRootObject": "index.html",
   "Origins": {
