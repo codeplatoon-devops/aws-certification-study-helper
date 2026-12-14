@@ -35,7 +35,9 @@ This app is built for AICO / Foxtrot scrutiny. Use this checklist when ripping i
 | Upstream AIP CSV  | AIF    | [aico-instructor-resources `aip-questions`](https://github.com/codeplatoon-devops/aico-instructor-resources/tree/main/resources/aip-questions) |
 | Contributor drops | either | `question-banks/incoming/` → `pending_review`                                                                                                  |
 
-The currency audit is recorded in `question-banks/VALIDATION.md`. Practice draws only `status=valid` through `drawValidBankQuestions`. Upstream CSVs stay out of that draw. `needs_edit` and `retire` rows stay in the table for reviewers and are not returned to students. Grading also ignores any id whose status is not `valid`. A practice draw returns a token. Grading returns keys and writes the score only for the ids in that token. `DRAW_TOKEN_SECRET` is Lambda configuration, not a client variable.
+The currency audit is recorded in `question-banks/VALIDATION.md`. Practice draws only `status=valid` through `drawValidBankQuestions`. Upstream CSVs stay out of that draw. `needs_edit` and `retire` rows stay in the table for reviewers and are not returned to students. Grading also ignores any id whose status is not `valid`. A practice draw returns a token. Grading returns keys and writes the score only for the ids in that token. `DRAW_TOKEN_SECRET` is set on the live bank Lambda and is not a client variable.
+
+Validate bank is for Identity Center user types `Instructor` and `TA`. Both roles share the same certify actions. At sign-in the pre-token trigger adds Cognito group `bank-reviewers`. Students do not see that page.
 
 ## Fresh documentation for the next cohort
 
@@ -94,7 +96,8 @@ Feature / defect reports: in-app `/requests` and `/contact` on `https://dlevq3gi
 
 The instructor evaluation is [`FIT_FOR_BUSINESS.md`](FIT_FOR_BUSINESS.md). Students are not invited until instructors accept it.
 
-- On 2026-12-13, 144 tests and `validate:banks` passed. Lint was warnings only. The production build succeeded after `attachBankKeys` was given `scope` and `track`, and that frontend was synced to CloudFront.
+- `npm run ci` covers lint, unit tests, `validate:banks`, and production build.
 - A row with an empty stem and invalid JSON is rejected by `parseBankRow`.
 - The hosted bundle does not contain `api.x.ai`. The live study Lambda `CHAT_PROVIDER` is `bedrock`.
-- A signed-in walk of the hosted site is in [`SMOKE_TEST.md`](SMOKE_TEST.md). `steve` and `testy` are separate Identity Center accounts. The cross-read check is in [`FIT_FOR_BUSINESS.md`](FIT_FOR_BUSINESS.md).
+- Hosted Syncfusion registration uses a version 35 Community license at build time. The key is not in git.
+- A signed-in walk of the hosted site is in [`SMOKE_TEST.md`](SMOKE_TEST.md). The cross-read check is in [`FIT_FOR_BUSINESS.md`](FIT_FOR_BUSINESS.md).

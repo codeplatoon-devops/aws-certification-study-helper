@@ -2,12 +2,16 @@ import { defineBackend } from '@aws-amplify/backend'
 import { Duration, Stack, Tags } from 'aws-cdk-lib'
 import {
   CfnUserPoolDomain,
+  LambdaVersion,
   ProviderAttribute,
+  UserPool,
   UserPoolIdentityProviderSaml,
   UserPoolIdentityProviderSamlMetadata,
+  UserPoolOperation,
 } from 'aws-cdk-lib/aws-cognito'
 import { Policy, PolicyStatement } from 'aws-cdk-lib/aws-iam'
 import { Bucket } from 'aws-cdk-lib/aws-s3'
+import { preTokenGeneration } from './auth/pre-token-generation/resource'
 import { auth } from './auth/resource'
 import { data } from './data/resource'
 import { FOXTROT_GROK_PROFILE_ARN } from './functions/xai-study/chatProfile'
@@ -23,6 +27,7 @@ const backend = defineBackend({
   xaiStudy,
   bankReview,
   cohortProgress,
+  preTokenGeneration,
 })
 
 // Cost allocation tags for the Phase 1 budget filter (user:Project$aws-cert-study).
@@ -100,6 +105,27 @@ cfnUserPoolClient.node.addDependency(samlProvider)
 cfnUserPool.addPropertyOverride(
   'AdminCreateUserConfig.AllowAdminCreateUserOnly',
   true,
+)
+
+// Version 2 so the access token, not only the ID token, carries
+// bank-reviewers. The Identity Center user type Instructor or TA is
+// what opens that group. Students stay on the authenticated role.
+const userPool = backend.auth.resources.userPool as UserPool
+userPool.addTrigger(
+  UserPoolOperation.PRE_TOKEN_GENERATION_CONFIG,
+  backend.preTokenGeneration.resources.lambda,
+  LambdaVersion.V2_0,
+)
+const preTokenLambda = backend.preTokenGeneration.resources.lambda
+backend.preTokenGeneration.addEnvironment('IDENTITY_STORE_ID', 'd-9066346963')
+preTokenLambda.addToRolePolicy(
+  new PolicyStatement({
+    actions: ['identitystore:GetUserId', 'identitystore:DescribeUser'],
+    resources: [
+      'arn:aws:identitystore::388691194728:identitystore/d-9066346963',
+      'arn:aws:identitystore::388691194728:identitystore/d-9066346963/*',
+    ],
+  }),
 )
 
 // Full-course RAG index (scripts/build-rag-index.mjs → rag-index/). Written
@@ -185,7 +211,9 @@ studyLambda.addToRolePolicy(
 
 // A user in bank-reviewers or cohort-reports assumes that group role
 // instead of the authenticated role. Give those roles the same private
-// prefix the student role already has. Do not grant another identity's files.
+// prefix the student role already has, plus write on their own
+// class-library prefix so staff can publish. Do not grant another
+// identity's files, and do not grant students write on class-library.
 const materialsBucketArn = backend.storage.resources.bucket.bucketArn
 const identitySub = '${cognito-identity.amazonaws.com:sub}'
 

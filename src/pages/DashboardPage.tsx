@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { currentUserIsBankReviewer } from '@/lib/bankAccess'
 import {
   Category,
   ChartComponent,
@@ -47,6 +48,11 @@ export function DashboardPage() {
   const [scheduleError, setScheduleError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const [canCertify, setCanCertify] = useState(false)
+
+  useEffect(() => {
+    void currentUserIsBankReviewer().then(setCanCertify)
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -199,6 +205,24 @@ export function DashboardPage() {
 
       {error ? (
         <p className="text-destructive text-sm">{error}</p>
+      ) : null}
+
+      {canCertify ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Certify questions</CardTitle>
+            <CardDescription>
+              Instructors and teaching assistants mark items valid, needs edit,
+              or retire. Students do not see this, and Practice draws only
+              items marked valid.
+            </CardDescription>
+          </CardHeader>
+          <CardFooter>
+            <Link to="/bank-review" className={cn(buttonVariants())}>
+              Validate bank
+            </Link>
+          </CardFooter>
+        </Card>
       ) : null}
 
       <Card>

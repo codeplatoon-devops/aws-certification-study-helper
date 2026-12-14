@@ -408,7 +408,7 @@ EOF
 
 Tasks 1–4 are not implemented. This deploy does not add the 65-question form.
 
-The live API is `amplify-awscertificationstudyhelper-foxtrot-sandbox-1b01be6813` (`UPDATE_COMPLETE` at 2026-12-13 00:46 UTC). The accidental stack `amplify-awscertificationstudyhelper-stephenmckitrick-sandbox-92ac7c246c` was deleted the same day. CloudFront is the static site only.
+The live API is `amplify-awscertificationstudyhelper-foxtrot-sandbox-1b01be6813` (`UPDATE_COMPLETE` as of 2026-12-14). CloudFront is the static site only.
 
 When the user asks to deploy the function, use account `388691194728`:
 

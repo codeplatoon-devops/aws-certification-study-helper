@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { BANK_REVIEWER_GROUP } from '../../../shared/bankReview.ts'
+import { handler } from './handler.ts'
+
+function eventFor(email: string | undefined, username: string, groups: string[] = []) {
+  return {
+    userName: username,
+    request: {
+      userAttributes: email === undefined ? {} : { email },
+      groupConfiguration: { groupsToOverride: groups },
+    },
+    response: {},
+  }
+}
+
+test('a Student user type does not change the token', async () => {
+  const event = eventFor('student@example.com', 'CodePlatoonIDC_student', ['cohort-reports'])
+  const result = await handler(event, async () => 'Student')
+  assert.equal(result.response.claimsAndScopeOverrideDetails, undefined)
+  assert.deepEqual(result.request.groupConfiguration?.groupsToOverride, ['cohort-reports'])
+})
+
+test('a TA user type adds bank-reviewers on the access token and the ID token', async () => {
+  const event = eventFor('bigessfour@gmail.com', 'CodePlatoonIDC_steve', ['cohort-reports'])
+  const result = await handler(event, async () => 'TA')
+  const details = result.response.claimsAndScopeOverrideDetails
+  const access = details?.accessTokenGeneration.groupOverrideDetails.groupsToOverride
+  const id = details?.idTokenGeneration.groupOverrideDetails.groupsToOverride
+  assert.deepEqual(access, ['cohort-reports', BANK_REVIEWER_GROUP])
+  assert.deepEqual(id, ['cohort-reports', BANK_REVIEWER_GROUP])
+  assert.notEqual(access, id)
+  access?.push('mutated')
+  assert.deepEqual(id, ['cohort-reports', BANK_REVIEWER_GROUP])
+})
+
+test('an Instructor user type gets the same group as a TA', async () => {
+  const event = eventFor('jdcbautista@gmail.com', 'CodePlatoonIDC_julius')
+  const result = await handler(event, async () => 'Instructor')
+  const access =
+    result.response.claimsAndScopeOverrideDetails?.accessTokenGeneration.groupOverrideDetails
+      .groupsToOverride
+  assert.deepEqual(access, [BANK_REVIEWER_GROUP])
+})
+
+test('a directory failure leaves the token unchanged', async () => {
+  const event = eventFor('kimberlynbranch@gmail.com', 'CodePlatoonIDC_kim')
+  const result = await handler(event, async () => {
+    throw new Error('identity store unavailable')
+  })
+  assert.equal(result.response.claimsAndScopeOverrideDetails, undefined)
+})

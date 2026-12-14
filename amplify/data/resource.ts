@@ -73,8 +73,9 @@ const schema = a.schema({
     .authorization((allow) => [allow.owner()]),
 
   /**
-   * Shared class textbook library. Any signed-in classmate can read;
-   * only the uploading owner can create/update/delete.
+   * Shared class library. Any signed-in student can read.
+   * Publish is limited to the existing staff groups. Attempts, tutor
+   * threads, and flashcards stay owner-private.
    */
   ClassMaterial: a
     .model({
@@ -88,11 +89,12 @@ const schema = a.schema({
       uploadedAt: a.datetime().required(),
     })
     .authorization((allow) => [
-      allow.owner(),
+      allow.group('bank-reviewers'),
+      allow.group('cohort-reports'),
       allow.authenticated().to(['read']),
     ]),
 
-  /** Shared class RAG chunks (authenticated read; owner write). */
+  /** Shared class RAG chunks (authenticated read; staff groups write). */
   ClassChunk: a
     .model({
       chapter: a.string().required(),
@@ -105,7 +107,8 @@ const schema = a.schema({
       chunkKey: a.string().required(),
     })
     .authorization((allow) => [
-      allow.owner(),
+      allow.group('bank-reviewers'),
+      allow.group('cohort-reports'),
       allow.authenticated().to(['read']),
     ]),
 

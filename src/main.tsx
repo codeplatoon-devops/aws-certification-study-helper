@@ -1,3 +1,4 @@
+import { registerSyncfusionLicense } from '@/lib/syncfusion'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Amplify } from 'aws-amplify'
@@ -5,13 +6,13 @@ import outputs from '../amplify_outputs.json'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { installGlobalErrorHandlers } from '@/lib/errorLog'
 import { ThemeProvider } from '@/components/ThemeToggle'
-import { registerSyncfusionLicense } from '@/lib/syncfusion'
 import { applyColorScheme, readColorScheme } from '@/lib/theme'
 import App from './App.tsx'
 import './index.css'
 
-Amplify.configure(outputs)
+// The syncfusion import above calls registerLicense before App loads a component.
 registerSyncfusionLicense()
+Amplify.configure(outputs)
 installGlobalErrorHandlers()
 applyColorScheme(readColorScheme())
 

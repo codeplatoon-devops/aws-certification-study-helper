@@ -6,7 +6,8 @@
  *
  * Requires:
  *   - amplify_outputs.json (from sandbox)
- *   - INGEST_EMAIL / INGEST_PASSWORD (uploader = ClassMaterial owner)
+ *   - INGEST_EMAIL / INGEST_PASSWORD for a bank-reviewers or cohort-reports user
+ *     (students cannot write class-library or ClassMaterial)
  *
  * Usage:
  *   INGEST_EMAIL=... INGEST_PASSWORD=... node scripts/upload-course-context.mjs

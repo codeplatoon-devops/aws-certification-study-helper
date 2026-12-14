@@ -7,11 +7,10 @@ import {
   isBankReviewer,
   presentBankItem,
   sampleItems,
-  signDrawToken,
   toStudentBankQuestion,
-  verifyDrawToken,
   type StoredBankItem,
 } from './bankReview.ts'
+import { signDrawToken, verifyDrawToken } from './drawToken.ts'
 
 const item: StoredBankItem = {
   id: 'clf:file:1',

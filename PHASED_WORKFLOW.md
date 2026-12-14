@@ -43,7 +43,7 @@ The GitHub remote is the source of truth for this tree. Do not commit `.env.loca
 
 **Status:** Applied in account `388691194728`. Identity Center group `foxtrot-students` exists and is assigned to the custom SAML app. Monthly budget `aws-cert-study-foxtrot` is $100, filtered to `Project=aws-cert-study`, with alerts to the temporary inbox. See [`infra/SAML_APPLICATION.md`](./infra/SAML_APPLICATION.md).
 
-The budget matches `user:Project$aws-cert-study` only. Amplify stacks receive `Project` and `Cohort` in [`amplify/backend.ts`](./amplify/backend.ts) on the next deploy. Both cost allocation tags are already Active in account `388691194728` (checked 2026-12-12). The budget still cannot see spend until a deploy creates resources with those tags.
+The budget matches `user:Project$aws-cert-study` only. Amplify stacks receive `Project` and `Cohort` in [`amplify/backend.ts`](./amplify/backend.ts). Both cost allocation tags are Active in account `388691194728`.
 
 The `foxtrot-students` assignment is already applied. Confirm the caller is still `388691194728` before any later `terraform apply`.
 
@@ -53,7 +53,7 @@ The `foxtrot-students` assignment is already applied. Confirm the caller is stil
 
 **Status:** Sign-in works for Identity Center users in `foxtrot-students`. `steve` and `testy` are separate accounts. On 2026-12-13, `testy` did not see `steve`'s attempts, materials, tutor threads, flashcards, or requests. The portal tile returns to `https://dlevq3gifcrp9.cloudfront.net/`.
 
-Already true: Cognito domain `foxtrot-cert-study`, SAML provider `CodePlatoonIDC`, hosted UI callback `http://localhost:5173/`, and public self-signup off. `foxtrot-students` has the allow-listed students plus `steve`. Assignment required stays on from the console. Staff are not in that group. The login page offers **Sign in with Code Platoon AWS**. Attempts stay owner-scoped. Unauthenticated identities are off.
+Already true: Cognito domain `foxtrot-cert-study`, SAML provider `CodePlatoonIDC`, hosted UI callback `http://localhost:5173/`, and public self-signup off. `foxtrot-students` has the cohort students plus staff accounts. Assignment required stays on from the console. Identity Center user type `Instructor` or `TA` receives Cognito group `bank-reviewers` at sign-in; `Student` does not. The login page offers **Sign in with Code Platoon AWS**. Attempts stay owner-scoped. Unauthenticated identities are off.
 
 Order:
 
@@ -81,7 +81,7 @@ Already done: the EMS Systems Act supplement is not injected by the tutor, the s
 
 ## Phase 5 — Question banks and corpus
 
-**Status:** Bank review is complete. Every ingested CLF and AIF item is `valid`, `needs_edit`, or `retire`. Practice bank mode draws only `status=valid`. Reviewers use the Cognito group `bank-reviewers` on Validate bank. Students are not in that group, and staff stay out of `foxtrot-students`.
+**Status:** Bank review is complete. Every ingested CLF and AIF item is `valid`, `needs_edit`, or `retire`. Practice bank mode draws only `status=valid`. Reviewers use Cognito group `bank-reviewers` on Validate bank. That group is granted at sign-in when the Identity Center user type is `Instructor` or `TA`. Students keep the student screens.
 
 Upstream mirrors stay in gitignored `question-banks/upstream/`. Contributor CSVs follow [`question-banks/SCHEMA.md`](./question-banks/SCHEMA.md). AI mode uses an approved CLF/AIF corpus, separate from the banks.
 
@@ -89,17 +89,13 @@ Upstream mirrors stay in gitignored `question-banks/upstream/`. Contributor CSVs
 
 **Status:** Two deploy paths, both in account `388691194728`.
 
-The static site is `https://dlevq3gifcrp9.cloudfront.net` (distribution `E122ZDHYHNKFE3`, bucket `aws-cert-study-foxtrot-web-388691194728`). `scripts/deploy-web.sh` publishes that frontend only. It was synced again on 2026-12-13 after the multi-select results label was fixed. CloudFront does not update Cognito, AppSync, or Lambda.
+The static site is `https://dlevq3gifcrp9.cloudfront.net` (distribution `E122ZDHYHNKFE3`, bucket `aws-cert-study-foxtrot-web-388691194728`). `scripts/deploy-web.sh` publishes that frontend only and refuses a build without `VITE_SYNCFUSION_LICENSE`. CloudFront does not update Cognito, AppSync, or Lambda.
 
-The live API is the foxtrot sandbox stack `amplify-awscertificationstudyhelper-foxtrot-sandbox-1b01be6813`. Checked 2026-12-13: `UPDATE_COMPLETE`, last update 00:46 UTC. That stack is Cognito, AppSync, the study and bank Lambdas, and DynamoDB. It is the backend students already use, not a disposable copy. Update it with `npx ampx sandbox --once --identifier foxtrot` after `aws sts get-caller-identity` shows `388691194728`. The identifier must stay `foxtrot`.
+The live API is the foxtrot sandbox stack `amplify-awscertificationstudyhelper-foxtrot-sandbox-1b01be6813`. Checked 2026-12-14: `UPDATE_COMPLETE`. That stack is Cognito, AppSync, the study and bank Lambdas, and DynamoDB. It is the backend students already use, not a disposable copy. Update it with `npx ampx sandbox --once --identifier foxtrot` after `aws sts get-caller-identity` shows `388691194728`. The identifier must stay `foxtrot`.
 
-The accidental stack `amplify-awscertificationstudyhelper-stephenmckitrick-sandbox-92ac7c246c` was deleted on 2026-12-13. `describe-stacks` says it does not exist.
+The Cognito app client accepts `https://dlevq3gifcrp9.cloudfront.net/` and `http://localhost:5173/`. Its only provider is `CodePlatoonIDC`. Bank review calls require `bank-reviewers`. A signed-in pass is in [`SMOKE_TEST.md`](./SMOKE_TEST.md). The cross-read and cohort gate are in [`FIT_FOR_BUSINESS.md`](./FIT_FOR_BUSINESS.md).
 
-The Cognito app client accepts `https://dlevq3gifcrp9.cloudfront.net/` and `http://localhost:5173/`. Its only provider is `CodePlatoonIDC`. Bank review calls require `bank-reviewers`. A signed-in pass is in [`SMOKE_TEST.md`](./SMOKE_TEST.md). `steve` and `testy` both signed in on 2026-12-13. The cross-read result is in [`FIT_FOR_BUSINESS.md`](./FIT_FOR_BUSINESS.md).
-
-Still required: instructors accept [`FIT_FOR_BUSINESS.md`](./FIT_FOR_BUSINESS.md) before anyone invites more of `foxtrot-students`. The reviewer and cohort roles have an inline policy named `group-own-materials-access` for their own private prefix. The same statements are in the synthesized auth template. On 2026-12-13 the same command got past synthesis and type checks, published assets, then the Node process aborted with a heap out-of-memory error at 8 GB, 12 GB, and 16 GB. The stack stayed `UPDATE_COMPLETE`. CloudFormation did not start that update.
-
-Checked 2026-12-13: `npm run ci` reached 144 passing tests and `validate:banks` ok. Lint was warnings only. The production build failed once because `attachBankKeys` used `scope` and `track` outside the component, then succeeded after those arguments were passed in. The live study Lambda has `CHAT_PROVIDER=bedrock` and its model is the application inference profile in this account. It is not set to call `api.x.ai`. A 65-question full exam is planned in `docs/superpowers/plans/2026-12-13-full-exam-lambda.md` and is not in the deployed function.
+Still required: instructors accept [`FIT_FOR_BUSINESS.md`](./FIT_FOR_BUSINESS.md) before anyone invites the cohort. The live study Lambda has `CHAT_PROVIDER=bedrock` and uses the application inference profile in this account. It is not set to call `api.x.ai`. A 65-question full exam is planned in `docs/superpowers/plans/2026-12-13-full-exam-lambda.md` and is not in the deployed function.
 
 ---
 
@@ -108,5 +104,5 @@ Checked 2026-12-13: `npm run ci` reached 144 passing tests and `validate:banks` 
 - One phase at a time. If scope starts to grow, stay in the current phase.
 - Confirm the caller identity before any cloud change.
 - Prefer `npx ampx sandbox --once --identifier foxtrot`. No always-on EC2, NAT, or RDS.
-- Syncfusion license and any credentials stay in env only.
+- Syncfusion license and any credentials stay in env or local secrets files. Do not commit them.
 - Study aid only. Unvalidated banks and unofficial exam dumps stay out of student Practice.

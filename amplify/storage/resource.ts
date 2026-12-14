@@ -1,9 +1,12 @@
 import { defineStorage } from '@aws-amplify/backend'
 
 /**
- * Private uploads stay per-identity. Class library is readable by any signed-in
- * classmate; only the uploading identity can write under their entity_id.
- * {entity_id} must be the final path segment before the wildcard (Amplify Gen 2).
+ * Private uploads stay per-identity.
+ * class-library/ is readable by any signed-in student. This prefix is not
+ * the 21-day doc-snapshots expiry. Students do not get write or delete.
+ * {entity_id} stays paired with an identity rule, and it is the final path
+ * segment before the wildcard. Staff publish uses the existing group-role
+ * object policy in backend.ts, scoped to that caller's own prefix.
  */
 export const storage = defineStorage({
   name: 'studyMaterials',
@@ -13,7 +16,7 @@ export const storage = defineStorage({
     ],
     'class-library/{entity_id}/*': [
       allow.authenticated.to(['read']),
-      allow.entity('identity').to(['write', 'delete']),
+      allow.entity('identity').to(['read']),
     ],
   }),
 })

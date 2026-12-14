@@ -22,6 +22,12 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { dataClient } from '@/lib/amplifyData'
+import {
+  CLASS_LIBRARY_EMPTY_MESSAGE,
+  canPublishClassLibrary,
+  rowsForClassLibrary,
+  rowsForPersonalMaterials,
+} from '@/lib/classLibrary'
 import { extractTextFromFile, isSupportedMaterial } from '@/lib/extractText'
 import { listAllMaterials, listClassMaterials } from '@/lib/listAll'
 import type { Schema } from '../../amplify/data/resource'
@@ -53,9 +59,10 @@ export function MaterialsPage() {
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
+  const [canPublish, setCanPublish] = useState(false)
 
   const sortedPersonal = useMemo(() => {
-    const rows = [...materials]
+    const rows = rowsForPersonalMaterials(materials)
     if (!highlightFile) return rows
     return rows.sort((a, b) => {
       const aHit = (a.filename ?? '').toLowerCase().includes(highlightFile) ? 0 : 1
@@ -65,7 +72,7 @@ export function MaterialsPage() {
   }, [materials, highlightFile])
 
   const sortedClass = useMemo(() => {
-    const rows = [...classMaterials]
+    const rows = rowsForClassLibrary(classMaterials)
     if (!highlightFile) return rows
     return rows.sort((a, b) => {
       const aHit = (a.filename ?? '').toLowerCase().includes(highlightFile) ? 0 : 1
@@ -77,6 +84,15 @@ export function MaterialsPage() {
   const loadMaterials = useCallback(async () => {
     setError(null)
     try {
+      const session = await fetchAuthSession()
+      setCanPublish(
+        canPublishClassLibrary({
+          claims: (session.tokens?.accessToken?.payload ?? null) as Record<
+            string,
+            unknown
+          > | null,
+        }),
+      )
       const [personal, shared] = await Promise.all([
         listAllMaterials(),
         listClassMaterials(),
@@ -93,6 +109,7 @@ export function MaterialsPage() {
       )
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load materials')
+      setCanPublish(false)
       setMaterials([])
       setClassMaterials([])
     }
@@ -103,13 +120,21 @@ export function MaterialsPage() {
     void loadMaterials()
   }, [loadMaterials])
 
-  async function onFileChange(event: ChangeEvent<HTMLInputElement>) {
+  async function onFileChange(
+    event: ChangeEvent<HTMLInputElement>,
+    destination: 'personal' | 'class',
+  ) {
     const file = event.target.files?.[0]
     event.target.value = ''
     if (!file) return
 
     setSuccess(null)
     setError(null)
+
+    if (destination === 'class' && !canPublish) {
+      setError('Only instructors can publish class materials.')
+      return
+    }
 
     if (!isSupportedMaterial(file)) {
       setError('Only PDF and DOCX files are supported.')
@@ -123,13 +148,23 @@ export function MaterialsPage() {
     setUploading(true)
     try {
       const session = await fetchAuthSession()
+      const publishing = canPublishClassLibrary({
+        claims: (session.tokens?.accessToken?.payload ?? null) as Record<
+          string,
+          unknown
+        > | null,
+      })
+      if (destination === 'class' && !publishing) {
+        throw new Error('Only instructors can publish class materials.')
+      }
       const identityId = session.identityId
       if (!identityId) {
         throw new Error('Missing identity. Sign out and sign in again.')
       }
 
       const safeName = file.name.replace(/[^\w.\- ()]+/g, '_')
-      const objectKey = `private/materials/${identityId}/${crypto.randomUUID()}-${safeName}`
+      const prefix = destination === 'class' ? 'class-library' : 'private/materials'
+      const objectKey = `${prefix}/${identityId}/${crypto.randomUUID()}-${safeName}`
 
       await uploadData({
         path: objectKey,
@@ -157,7 +192,7 @@ export function MaterialsPage() {
             : 'Text extraction failed'
       }
 
-      const { errors } = await dataClient.models.Material.create({
+      const payload = {
         filename: file.name,
         contentType: file.type || 'application/octet-stream',
         sizeBytes: file.size,
@@ -166,16 +201,24 @@ export function MaterialsPage() {
         extractStatus,
         extractError,
         uploadedAt: new Date().toISOString(),
-      })
+      }
+      const { errors } =
+        destination === 'class'
+          ? await dataClient.models.ClassMaterial.create(payload)
+          : await dataClient.models.Material.create(payload)
 
       if (errors?.length) {
         throw new Error(errors.map((e) => e.message).join('; '))
       }
 
       setSuccess(
-        extractStatus === 'ready'
-          ? `Uploaded “${file.name}” and extracted text for study context.`
-          : `Uploaded “${file.name}”, but text extraction failed. You can still keep the file.`,
+        destination === 'class'
+          ? extractStatus === 'ready'
+            ? `Published “${file.name}” to the class library.`
+            : `Published “${file.name}” to the class library, but text extraction failed.`
+          : extractStatus === 'ready'
+            ? `Uploaded “${file.name}” and extracted text for study context.`
+            : `Uploaded “${file.name}”, but text extraction failed. You can still keep the file.`,
       )
       await loadMaterials()
     } catch (err) {
@@ -211,6 +254,43 @@ export function MaterialsPage() {
     }
   }
 
+  async function onDeleteClass(material: ClassMaterial) {
+    setError(null)
+    setSuccess(null)
+    try {
+      const session = await fetchAuthSession()
+      if (
+        !canPublishClassLibrary({
+          claims: (session.tokens?.accessToken?.payload ?? null) as Record<
+            string,
+            unknown
+          > | null,
+        })
+      ) {
+        throw new Error('Only instructors can remove class materials.')
+      }
+      if (material.s3Key) {
+        try {
+          await remove({ path: material.s3Key })
+        } catch {
+          // File may already be gone; still remove metadata.
+        }
+      }
+      if (material.id) {
+        const { errors } = await dataClient.models.ClassMaterial.delete({
+          id: material.id,
+        })
+        if (errors?.length) {
+          throw new Error(errors.map((e) => e.message).join('; '))
+        }
+      }
+      setSuccess(`Removed “${material.filename}” from the class library.`)
+      await loadMaterials()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Delete failed')
+    }
+  }
+
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
       <div>
@@ -231,19 +311,39 @@ export function MaterialsPage() {
         <CardHeader>
           <CardTitle>Class library</CardTitle>
           <CardDescription>
-            Shared course pack (readable by every signed-in classmate). Practice
-            tests and Tutor use this automatically.
+            Shared course materials. Every signed-in classmate can read them.
+            Private uploads stay in Your materials.
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {canPublish ? (
+            <label className="border-border hover:bg-muted/40 mb-4 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-6 py-8 text-center">
+              {uploading ? (
+                <Loader2 className="text-muted-foreground size-6 animate-spin" />
+              ) : (
+                <FileUp className="text-muted-foreground size-6" />
+              )}
+              <span className="text-sm font-medium">
+                {uploading ? 'Publishing…' : 'Publish a PDF or DOCX for the class'}
+              </span>
+              <span className="text-muted-foreground text-xs">
+                Signed-in classmates can read it. Private uploads stay below.
+              </span>
+              <input
+                type="file"
+                accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                className="sr-only"
+                disabled={uploading}
+                onChange={(e) => {
+                  void onFileChange(e, 'class')
+                }}
+              />
+            </label>
+          ) : null}
           {loading ? (
             <p className="text-muted-foreground text-sm">Loading…</p>
-          ) : classMaterials.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              No shared class materials yet. An admin runs{' '}
-              <code className="text-xs">npm run upload:course</code> once to
-              publish the textbook pack.
-            </p>
+          ) : sortedClass.length === 0 ? (
+            <p className="text-muted-foreground text-sm">{CLASS_LIBRARY_EMPTY_MESSAGE}</p>
           ) : (
             <Table>
               <TableHeader>
@@ -252,6 +352,7 @@ export function MaterialsPage() {
                   <TableHead>Size</TableHead>
                   <TableHead>Uploaded</TableHead>
                   <TableHead>Text</TableHead>
+                  {canPublish ? <TableHead className="w-12" /> : null}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -285,6 +386,21 @@ export function MaterialsPage() {
                         <Badge variant="outline">Pending</Badge>
                       )}
                     </TableCell>
+                    {canPublish ? (
+                      <TableCell>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Remove ${material.filename} from the class library`}
+                          onClick={() => {
+                            void onDeleteClass(material)
+                          }}
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
+                      </TableCell>
+                    ) : null}
                   </TableRow>
                   )
                 })}
@@ -320,7 +436,7 @@ export function MaterialsPage() {
               className="sr-only"
               disabled={uploading}
               onChange={(e) => {
-                void onFileChange(e)
+                void onFileChange(e, 'personal')
               }}
             />
           </label>
@@ -352,7 +468,7 @@ export function MaterialsPage() {
         <CardContent>
           {loading ? (
             <p className="text-muted-foreground text-sm">Loading…</p>
-          ) : materials.length === 0 ? (
+          ) : sortedPersonal.length === 0 ? (
             <p className="text-muted-foreground text-sm">
               No materials yet. Upload a syllabus or chapter PDF to get
               started.
