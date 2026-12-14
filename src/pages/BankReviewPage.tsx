@@ -32,6 +32,15 @@ type ReviewItem = {
 
 const STATUSES = ['pending_review', 'valid', 'needs_edit', 'retire'] as const
 
+type StatusCounts = Record<(typeof STATUSES)[number], number>
+
+const EMPTY_COUNTS: StatusCounts = {
+  pending_review: 0,
+  valid: 0,
+  needs_edit: 0,
+  retire: 0,
+}
+
 function readPayload(data: unknown): Record<string, unknown> {
   if (typeof data === 'string') {
     return JSON.parse(data) as Record<string, unknown>
@@ -40,13 +49,27 @@ function readPayload(data: unknown): Record<string, unknown> {
   return {}
 }
 
+function readCounts(raw: unknown): StatusCounts {
+  if (!raw || typeof raw !== 'object') return { ...EMPTY_COUNTS }
+  const row = raw as Record<string, unknown>
+  const next = { ...EMPTY_COUNTS }
+  for (const key of STATUSES) {
+    const value = Number(row[key])
+    next[key] = Number.isFinite(value) ? value : 0
+  }
+  return next
+}
+
 export function BankReviewPage() {
   const [allowed, setAllowed] = useState<boolean | null>(null)
   const [cert, setCert] = useState<CertTrackId>('clf')
-  const [status, setStatus] = useState<(typeof STATUSES)[number]>('pending_review')
+  // Review ingest is complete: pending_review is empty. Default to remaining edit work.
+  const [status, setStatus] = useState<(typeof STATUSES)[number]>('needs_edit')
   const [items, setItems] = useState<ReviewItem[]>([])
+  const [counts, setCounts] = useState<StatusCounts>(EMPTY_COUNTS)
   const [notes, setNotes] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
+  const [loaded, setLoaded] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -60,20 +83,30 @@ export function BankReviewPage() {
       const { data, errors } = await dataClient.queries.listBankReviewQueue({
         cert,
         status,
-        limit: 8,
+        limit: 20,
       })
       if (errors?.length) {
         throw new Error(errors.map((item) => item.message).join('; '))
       }
       const payload = readPayload(data)
       setItems(Array.isArray(payload.items) ? (payload.items as ReviewItem[]) : [])
+      setCounts(readCounts(payload.counts))
+      setLoaded(true)
     } catch (err) {
       setItems([])
+      setCounts(EMPTY_COUNTS)
+      setLoaded(true)
       setError(err instanceof Error ? err.message : 'Could not load the queue')
     } finally {
       setBusy(false)
     }
   }
+
+  useEffect(() => {
+    if (!allowed) return
+    void loadQueue()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload when filters or access change
+  }, [allowed, cert, status])
 
   async function decide(id: string, next: 'valid' | 'needs_edit' | 'retire') {
     setBusy(true)
@@ -88,6 +121,13 @@ export function BankReviewPage() {
         throw new Error(errors.map((item) => item.message).join('; '))
       }
       setItems((current) => current.filter((item) => item.id !== id))
+      setCounts((current) => {
+        const from = status
+        const nextCounts = { ...current }
+        if (from in nextCounts && nextCounts[from] > 0) nextCounts[from] -= 1
+        nextCounts[next] += 1
+        return nextCounts
+      })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save the decision')
     } finally {
@@ -104,9 +144,8 @@ export function BankReviewPage() {
       <Alert>
         <AlertTitle>Bank validation is for reviewers</AlertTitle>
         <AlertDescription>
-          Instructors and TAs in the Cognito group bank-reviewers mark
-          questions valid, needs edit, or retire. Students do not see
-          unvalidated items. This sign-in is not in that group.
+          Instructors and teaching assistants certify questions. This
+          sign-in cannot certify questions.
         </AlertDescription>
       </Alert>
     )
@@ -117,8 +156,12 @@ export function BankReviewPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Validate bank</h1>
         <p className="text-muted-foreground text-sm">
-          CLF and AIF items stay out of Practice until you mark them valid.
-          Highlighted options are the stored key.
+          Instructors and teaching assistants use the same actions. Mark an
+          item valid, needs edit, or retire. Practice stays closed to anything
+          that is not valid. Highlighted options are the stored key. The first
+          ingest is already reviewed, so pending review is empty — use needs
+          edit (or valid / retire) to browse the remaining items. Each load
+          returns up to 20 rows.
         </p>
       </div>
 
@@ -158,6 +201,27 @@ export function BankReviewPage() {
         </Button>
       </div>
 
+      <div className="flex flex-wrap items-center gap-2 text-sm" aria-live="polite">
+        <span className="font-medium">
+          Needs edit: {counts.needs_edit.toLocaleString()}
+        </span>
+        <span className="text-muted-foreground">·</span>
+        <span className="text-muted-foreground">
+          Valid: {counts.valid.toLocaleString()}
+        </span>
+        <span className="text-muted-foreground">·</span>
+        <span className="text-muted-foreground">
+          Retire: {counts.retire.toLocaleString()}
+        </span>
+        <span className="text-muted-foreground">·</span>
+        <span className="text-muted-foreground">
+          Pending: {counts.pending_review.toLocaleString()}
+        </span>
+        <span className="text-muted-foreground">
+          ({cert.toUpperCase()})
+        </span>
+      </div>
+
       {error ? (
         <Alert variant="destructive">
           <AlertTitle>Could not update the bank</AlertTitle>
@@ -165,9 +229,11 @@ export function BankReviewPage() {
         </Alert>
       ) : null}
 
-      {items.length === 0 ? (
+      {loaded && items.length === 0 && !error ? (
         <p className="text-muted-foreground text-sm">
-          No items in this view. Load the queue after the ingest has landed.
+          {status === 'pending_review'
+            ? 'No pending items — the CLF/AIF ingest has already been classified. Switch status to needs edit to work the remaining queue, or valid / retire to browse those sets.'
+            : `No ${status.replaceAll('_', ' ')} items for ${cert.toUpperCase()} in this page. Try the other track or status.`}
         </p>
       ) : null}
 

@@ -21,13 +21,12 @@ import {
   isBankStatus,
   reviewerId,
   sampleItems,
-  signDrawToken,
   toStudentBankQuestion,
-  verifyDrawToken,
   type BankIdentity,
   type BankStatus,
   type StoredBankItem,
 } from '../../../shared/bankReview.ts'
+import { signDrawToken, verifyDrawToken } from '../../../shared/drawToken.ts'
 
 type AppSyncEvent = {
   fieldName?: string
@@ -162,6 +161,43 @@ async function queryByStatus(
     startKey = page.LastEvaluatedKey
   } while (startKey)
   return items
+}
+
+async function countByStatus(
+  cert: 'clf' | 'aif',
+  status: BankStatus,
+): Promise<number> {
+  let total = 0
+  let startKey: Record<string, unknown> | undefined
+  do {
+    const page = await client.send(
+      new QueryCommand({
+        TableName: tableName(),
+        IndexName: indexName(),
+        KeyConditionExpression: 'cert = :cert AND #status = :status',
+        ExpressionAttributeNames: { '#status': 'status' },
+        ExpressionAttributeValues: { ':cert': cert, ':status': status },
+        ExclusiveStartKey: startKey,
+        Select: 'COUNT',
+      }),
+    )
+    total += page.Count ?? 0
+    startKey = page.LastEvaluatedKey
+  } while (startKey)
+  return total
+}
+
+async function statusCounts(cert: 'clf' | 'aif') {
+  const statuses = [
+    'pending_review',
+    'valid',
+    'needs_edit',
+    'retire',
+  ] as const satisfies readonly BankStatus[]
+  const entries = await Promise.all(
+    statuses.map(async (status) => [status, await countByStatus(cert, status)] as const),
+  )
+  return Object.fromEntries(entries) as Record<BankStatus, number>
 }
 
 function studentQuestion(item: StoredBankItem) {
@@ -391,10 +427,13 @@ async function listBankReviewQueue(
   }
   const status = typeof args.status === 'string' && isBankStatus(args.status)
     ? args.status
-    : 'pending_review'
+    : 'needs_edit'
   const limit = Math.min(20, Math.max(1, Number(args.limit) || 8))
-  const items = await queryByStatus(cert, status, limit)
-  return { cert, status, items }
+  const [items, counts] = await Promise.all([
+    queryByStatus(cert, status, limit),
+    statusCounts(cert),
+  ])
+  return { cert, status, items, counts }
 }
 
 async function setBankItemStatus(
