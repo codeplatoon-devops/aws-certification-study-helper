@@ -55,9 +55,10 @@ test('handler ignores a Lambda context second argument', async () => {
   const { handler } = await import('./handler.ts')
   const event = eventFor('student@example.com', 'CodePlatoonIDC_student')
   const fakeContext = { callbackWaitsForEmptyEventLoop: true, getRemainingTimeInMillis: () => 1 }
-  const result = await (handler as (e: unknown, c?: unknown) => Promise<typeof event>)(
-    event,
-    fakeContext,
-  )
+  const result = await (
+    handler as (e: typeof event, c?: unknown) => Promise<typeof event & {
+      response: { claimsAndScopeOverrideDetails?: unknown }
+    }>
+  )(event, fakeContext)
   assert.equal(result.response.claimsAndScopeOverrideDetails, undefined)
 })
