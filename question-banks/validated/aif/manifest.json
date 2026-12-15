@@ -6,9 +6,9 @@
     "gitSha": "3040c5a9ea7dfd117d29f0edc34f5b691af0795c",
     "fetchedAt": "2026-12-12"
   },
-  "validatedAt": null,
-  "validator": null,
-  "notes": "items lists reviewed AIF rows. valid rows passed a responsible-AI spot-check. counts are the live app table. Nothing remains pending_review.",
+  "validatedAt": "2026-12-15",
+  "validator": "live-export-from-BankItem",
+  "notes": "Synced from live BankItem on 2026-12-15. items lists reviewed AIF rows. valid rows passed a responsible-AI spot-check. counts are the live app table. Nothing remains pending_review.",
   "counts": {
     "valid": 185,
     "needs_edit": 10,

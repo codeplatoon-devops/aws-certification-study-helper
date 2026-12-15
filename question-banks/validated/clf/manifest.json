@@ -6,13 +6,13 @@
     "gitSha": "3040c5a9ea7dfd117d29f0edc34f5b691af0795c",
     "fetchedAt": "2026-12-12"
   },
-  "validatedAt": null,
-  "validator": null,
-  "notes": "items lists reviewed CLF rows. valid rows passed a shared-responsibility spot-check against the AWS Shared Responsibility Model. counts are the live app table.",
+  "validatedAt": "2026-12-15",
+  "validator": "live-export-from-BankItem",
+  "notes": "Synced from live BankItem on 2026-12-15. items lists reviewed CLF rows. valid rows passed a shared-responsibility spot-check against the AWS Shared Responsibility Model. counts are the live app table.",
   "counts": {
-    "valid": 955,
-    "needs_edit": 142,
-    "retire": 45,
+    "valid": 957,
+    "needs_edit": 136,
+    "retire": 49,
     "pending_review": 0
   },
   "items": [
@@ -560,7 +560,7 @@
       "status": "valid",
       "file": "chunked_ccp_questions_02.csv",
       "question_number": 25,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
     },
     {
       "id": "clf:chunked_ccp_questions_02.csv:26",
@@ -1682,7 +1682,7 @@
       "status": "valid",
       "file": "chunked_ccp_questions_04.csv",
       "question_number": 7,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
     },
     {
       "id": "clf:chunked_ccp_questions_04.csv:8",
@@ -2001,7 +2001,7 @@
     },
     {
       "id": "clf:chunked_ccp_questions_05.csv:49",
-      "status": "needs_edit",
+      "status": "retire",
       "file": "chunked_ccp_questions_05.csv",
       "question_number": 49,
       "notes": "Out of scope for CLF-C02: Amazon Personalize. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
@@ -2515,7 +2515,7 @@
       "status": "valid",
       "file": "chunked_ccp_questions_06.csv",
       "question_number": 60,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
     },
     {
       "id": "clf:chunked_ccp_questions_06.csv:7",
@@ -2711,7 +2711,7 @@
       "status": "valid",
       "file": "chunked_ccp_questions_07.csv",
       "question_number": 31,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
     },
     {
       "id": "clf:chunked_ccp_questions_07.csv:32",
@@ -2872,7 +2872,7 @@
       "status": "valid",
       "file": "chunked_ccp_questions_07.csv",
       "question_number": 52,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
     },
     {
       "id": "clf:chunked_ccp_questions_07.csv:53",
@@ -3219,7 +3219,7 @@
     },
     {
       "id": "clf:chunked_ccp_questions_08.csv:43",
-      "status": "needs_edit",
+      "status": "retire",
       "file": "chunked_ccp_questions_08.csv",
       "question_number": 43,
       "notes": "Renamed to the Amazon S3 Glacier storage classes. Amazon Glacier Source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
@@ -3276,7 +3276,7 @@
     },
     {
       "id": "clf:chunked_ccp_questions_08.csv:50",
-      "status": "needs_edit",
+      "status": "retire",
       "file": "chunked_ccp_questions_08.csv",
       "question_number": 50,
       "notes": "Needs edit. A choice still offers Amazon Machine Learning, which no longer accepts new users. Use Amazon SageMaker AI. The cache answer is otherwise ElastiCache. Source: https://docs.aws.amazon.com/machine-learning/latest/dg/what-is-amazon-machine-learning.html"
@@ -4099,7 +4099,7 @@
       "status": "retire",
       "file": "chunked_ccp_questions_10.csv",
       "question_number": 48,
-      "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+      "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html Full shutdown. AWS OpsWorks Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
       "id": "clf:chunked_ccp_questions_10.csv:49",
@@ -4145,7 +4145,7 @@
     },
     {
       "id": "clf:chunked_ccp_questions_10.csv:54",
-      "status": "needs_edit",
+      "status": "valid",
       "file": "chunked_ccp_questions_10.csv",
       "question_number": 54,
       "notes": "Renamed to the Amazon S3 Glacier storage classes. Amazon Glacier Source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
@@ -5061,7 +5061,7 @@
       "status": "retire",
       "file": "chunked_ccp_questions_12.csv",
       "question_number": 9,
-      "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+      "notes": "Out of scope for CLF-C02: AWS CodeDeploy. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html Full shutdown. AWS OpsWorks Source: https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"
     },
     {
       "cert": "clf",
@@ -5363,7 +5363,7 @@
       "status": "valid",
       "file": "chunked_ccp_questions_13.csv",
       "question_number": 48,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
     },
     {
       "id": "clf:chunked_ccp_questions_13.csv:49",
@@ -5692,7 +5692,7 @@
       "status": "needs_edit",
       "file": "chunked_ccp_questions_14.csv",
       "question_number": 36,
-      "notes": "Out of scope for CLF-C02: Amazon GameLift. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html"
+      "notes": "Out of scope for CLF-C02: Amazon GameLift. Source: https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-out-of-scope-services.html Closed to new customers and in maintenance mode. AWS Data Pipeline Source: https://docs.aws.amazon.com/datapipeline/latest/DeveloperGuide/what-is-datapipeline.html"
     },
     {
       "id": "clf:chunked_ccp_questions_14.csv:37",
@@ -5731,7 +5731,7 @@
     },
     {
       "id": "clf:chunked_ccp_questions_14.csv:41",
-      "status": "needs_edit",
+      "status": "retire",
       "file": "chunked_ccp_questions_14.csv",
       "question_number": 41,
       "notes": "Needs edit. The keyed answer is the AWS TCO Calculator. AWS cost estimates now use the Pricing Calculator. Source: https://calculator.aws/"
@@ -6217,7 +6217,7 @@
       "status": "valid",
       "file": "chunked_ccp_questions_15.csv",
       "question_number": 5,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
     },
     {
       "id": "clf:chunked_ccp_questions_15.csv:50",
@@ -6420,7 +6420,7 @@
       "status": "valid",
       "file": "chunked_ccp_questions_16.csv",
       "question_number": 21,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
     },
     {
       "id": "clf:chunked_ccp_questions_16.csv:22",
@@ -6658,7 +6658,7 @@
       "status": "valid",
       "file": "chunked_ccp_questions_16.csv",
       "question_number": 52,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
     },
     {
       "id": "clf:chunked_ccp_questions_16.csv:53",
@@ -6788,7 +6788,7 @@
     },
     {
       "id": "clf:chunked_ccp_questions_17.csv:15",
-      "status": "needs_edit",
+      "status": "valid",
       "file": "chunked_ccp_questions_17.csv",
       "question_number": 15,
       "notes": "Retired. Use the AWS Pricing Calculator. AWS Simple Monthly Calculator Source: https://aws.amazon.com/blogs/aws-cloud-financial-management/la-time-to-say-goodbye-to-the-simple-monthly-calculator/"
@@ -6924,7 +6924,7 @@
       "status": "valid",
       "file": "chunked_ccp_questions_17.csv",
       "question_number": 32,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
     },
     {
       "id": "clf:chunked_ccp_questions_17.csv:33",
@@ -7538,14 +7538,14 @@
       "status": "valid",
       "file": "chunked_ccp_questions_18.csv",
       "question_number": 57,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
     },
     {
       "id": "clf:chunked_ccp_questions_18.csv:58",
       "status": "valid",
       "file": "chunked_ccp_questions_18.csv",
       "question_number": 58,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
     },
     {
       "id": "clf:chunked_ccp_questions_18.csv:59",
@@ -7580,7 +7580,7 @@
       "status": "valid",
       "file": "chunked_ccp_questions_18.csv",
       "question_number": 8,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches the AWS Well-Architected Framework pillars. Source: https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
     },
     {
       "id": "clf:chunked_ccp_questions_18.csv:9",

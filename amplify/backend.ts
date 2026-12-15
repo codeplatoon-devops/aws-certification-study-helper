@@ -1,5 +1,5 @@
 import { defineBackend } from '@aws-amplify/backend'
-import { Duration, Stack, Tags } from 'aws-cdk-lib'
+import { Duration, RemovalPolicy, Stack, Tags } from 'aws-cdk-lib'
 import {
   CfnUserPoolDomain,
   LambdaVersion,
@@ -9,8 +9,9 @@ import {
   UserPoolIdentityProviderSamlMetadata,
   UserPoolOperation,
 } from 'aws-cdk-lib/aws-cognito'
+import { CfnTable, Table } from 'aws-cdk-lib/aws-dynamodb'
 import { Policy, PolicyStatement } from 'aws-cdk-lib/aws-iam'
-import { Bucket } from 'aws-cdk-lib/aws-s3'
+import { Bucket, CfnBucket } from 'aws-cdk-lib/aws-s3'
 import { preTokenGeneration } from './auth/pre-token-generation/resource'
 import { auth } from './auth/resource'
 import { data } from './data/resource'
@@ -124,6 +125,8 @@ preTokenLambda.addToRolePolicy(
     resources: [
       'arn:aws:identitystore::388691194728:identitystore/d-9066346963',
       'arn:aws:identitystore::388691194728:identitystore/d-9066346963/*',
+      // DescribeUser authorizes against the user ARN, not only the store.
+      'arn:aws:identitystore:::user/*',
     ],
   }),
 )
@@ -150,12 +153,6 @@ attemptTable.grantReadData(backend.cohortProgress.resources.lambda)
 profileTable.grantReadData(backend.cohortProgress.resources.lambda)
 attemptTable.grantWriteData(backend.bankReview.resources.lambda)
 backend.bankReview.addEnvironment('ATTEMPT_TABLE_NAME', attemptTable.tableName)
-if (process.env.DRAW_TOKEN_SECRET?.trim()) {
-  backend.bankReview.addEnvironment(
-    'DRAW_TOKEN_SECRET',
-    process.env.DRAW_TOKEN_SECRET.trim(),
-  )
-}
 backend.bankReview.resources.lambda.addToRolePolicy(
   new PolicyStatement({
     actions: ['dynamodb:Query'],
@@ -244,3 +241,22 @@ for (const name of ['bank-reviewers', 'cohort-reports'] as const) {
   })
   policy.attachToRole(role)
 }
+
+// Review decisions and student progress live only in DynamoDB today.
+// Retain tables and the user pool across stack deletes; enable PITR so
+// a bad replace can still be restored. This is a sandbox stack used as
+// the cohort API — treat it as durable until a separate prod stack exists.
+cfnUserPool.deletionProtection = 'ACTIVE'
+for (const table of Object.values(backend.data.resources.tables)) {
+  const cdkTable = table as Table
+  cdkTable.applyRemovalPolicy(RemovalPolicy.RETAIN)
+  const cfnTable = cdkTable.node.defaultChild as CfnTable
+  cfnTable.pointInTimeRecoverySpecification = {
+    pointInTimeRecoveryEnabled: true,
+  }
+  cfnTable.deletionProtectionEnabled = true
+}
+
+studyBucket.applyRemovalPolicy(RemovalPolicy.RETAIN)
+const cfnMaterialsBucket = studyBucket.node.defaultChild as CfnBucket
+cfnMaterialsBucket.versioningConfiguration = { status: 'Enabled' }

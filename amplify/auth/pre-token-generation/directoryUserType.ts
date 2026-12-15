@@ -31,7 +31,12 @@ export async function directoryUserType(lookup: DirectoryLookup): Promise<string
       new DescribeUserCommand({ IdentityStoreId: storeId, UserId: userId }),
     )
     return described.UserType ?? null
-  } catch {
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    console.error('identitystore DescribeUser/GetUserId failed', {
+      username: lookup.username,
+      message,
+    })
     return null
   }
 }
