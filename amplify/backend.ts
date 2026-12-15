@@ -1,5 +1,5 @@
 import { defineBackend } from '@aws-amplify/backend'
-import { Duration, RemovalPolicy, Stack, Tags } from 'aws-cdk-lib'
+import { CfnDeletionPolicy, Duration, Stack, Tags } from 'aws-cdk-lib'
 import {
   CfnUserPoolDomain,
   LambdaVersion,
@@ -9,7 +9,7 @@ import {
   UserPoolIdentityProviderSamlMetadata,
   UserPoolOperation,
 } from 'aws-cdk-lib/aws-cognito'
-import { CfnTable, Table } from 'aws-cdk-lib/aws-dynamodb'
+import { CfnTable } from 'aws-cdk-lib/aws-dynamodb'
 import { Policy, PolicyStatement } from 'aws-cdk-lib/aws-iam'
 import { Bucket, CfnBucket } from 'aws-cdk-lib/aws-s3'
 import { preTokenGeneration } from './auth/pre-token-generation/resource'
@@ -247,16 +247,17 @@ for (const name of ['bank-reviewers', 'cohort-reports'] as const) {
 // a bad replace can still be restored. This is a sandbox stack used as
 // the cohort API — treat it as durable until a separate prod stack exists.
 cfnUserPool.deletionProtection = 'ACTIVE'
-for (const table of Object.values(backend.data.resources.tables)) {
-  const cdkTable = table as Table
-  cdkTable.applyRemovalPolicy(RemovalPolicy.RETAIN)
-  const cfnTable = cdkTable.node.defaultChild as CfnTable
-  cfnTable.pointInTimeRecoverySpecification = {
+for (const construct of backend.data.stack.node.findAll()) {
+  if (!(construct instanceof CfnTable)) continue
+  construct.pointInTimeRecoverySpecification = {
     pointInTimeRecoveryEnabled: true,
   }
-  cfnTable.deletionProtectionEnabled = true
+  construct.deletionProtectionEnabled = true
+  construct.cfnOptions.deletionPolicy = CfnDeletionPolicy.RETAIN
+  construct.cfnOptions.updateReplacePolicy = CfnDeletionPolicy.RETAIN
 }
 
-studyBucket.applyRemovalPolicy(RemovalPolicy.RETAIN)
 const cfnMaterialsBucket = studyBucket.node.defaultChild as CfnBucket
 cfnMaterialsBucket.versioningConfiguration = { status: 'Enabled' }
+cfnMaterialsBucket.cfnOptions.deletionPolicy = CfnDeletionPolicy.RETAIN
+cfnMaterialsBucket.cfnOptions.updateReplacePolicy = CfnDeletionPolicy.RETAIN
