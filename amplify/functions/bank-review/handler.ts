@@ -19,6 +19,9 @@ import {
   indexesForAnswerTexts,
   isBankReviewer,
   isBankStatus,
+  repairAnswerKey,
+  repairStoredChoices,
+  reviewNoteUpdate,
   reviewerId,
   sampleItems,
   toStudentBankQuestion,
@@ -131,6 +134,7 @@ function toStored(row: Record<string, unknown>): StoredBankItem | null {
     sourceFile: typeof row.sourceFile === 'string' ? row.sourceFile : undefined,
     questionNumber:
       typeof row.questionNumber === 'number' ? row.questionNumber : undefined,
+    notes: typeof row.notes === 'string' ? row.notes : '',
   }
 }
 
@@ -436,6 +440,38 @@ async function listBankReviewQueue(
   return { cert, status, items, counts }
 }
 
+function parseRepairOptions(raw: unknown): string[] {
+  if (typeof raw !== 'string') {
+    throw new Error('optionsJson must be a JSON array')
+  }
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(raw)
+  } catch {
+    throw new Error('optionsJson must be a JSON array')
+  }
+  if (!Array.isArray(parsed) || parsed.some((value) => typeof value !== 'string')) {
+    throw new Error('optionsJson must be a JSON array')
+  }
+  return parsed
+}
+
+function parseRepairIndexes(raw: unknown): number[] {
+  if (typeof raw !== 'string') {
+    throw new Error('correctIndexesJson must be a JSON array')
+  }
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(raw)
+  } catch {
+    throw new Error('correctIndexesJson must be a JSON array')
+  }
+  if (!Array.isArray(parsed) || parsed.some((value) => typeof value !== 'number')) {
+    throw new Error('correctIndexesJson must be a JSON array')
+  }
+  return parsed
+}
+
 async function setBankItemStatus(
   args: Record<string, unknown>,
   identity: BankIdentity | null | undefined,
@@ -446,21 +482,64 @@ async function setBankItemStatus(
   if (!isBankStatus(status) || status === 'pending_review') {
     throw new Error('status must be valid, needs_edit, or retire')
   }
-  const notes = typeof args.notes === 'string' ? args.notes.trim().slice(0, 500) : ''
+  const noteUpdate = reviewNoteUpdate(args.notes)
+  const values: Record<string, unknown> = {
+    ':status': status,
+    ':reviewedBy': reviewerId(identity),
+    ':updatedAt': new Date().toISOString(),
+  }
+  let updateExpression =
+    'SET #status = :status, reviewedBy = :reviewedBy, updatedAt = :updatedAt'
+  if (noteUpdate.write) {
+    updateExpression += ', notes = :notes'
+    values[':notes'] = noteUpdate.notes
+  }
+  const rawKey = args.correctIndexesJson
+  const rawOptions = args.optionsJson
+  const hasKey = typeof rawKey === 'string' && rawKey.trim().length > 0
+  const hasOptions = typeof rawOptions === 'string' && rawOptions.trim().length > 0
+  if (hasKey || hasOptions) {
+    const page = await client.send(
+      new GetCommand({
+        TableName: tableName(),
+        Key: { id },
+      }),
+    )
+    if (!page.Item) throw new Error('Question not found')
+    const stored = toStored(page.Item)
+    if (!stored) throw new Error('Question cannot be repaired')
+    const indexes = hasKey ? parseRepairIndexes(rawKey) : stored.correctIndexes
+    const storedKeyCount = stored.correctIndexes.length
+    if (hasOptions) {
+      const repaired = repairStoredChoices(
+        stored.options,
+        parseRepairOptions(rawOptions),
+        indexes,
+        stored.stem,
+        storedKeyCount,
+      )
+      if (!repaired.ok) throw new Error(repaired.reason)
+      updateExpression +=
+        ', optionsJson = :optionsJson, correctIndexesJson = :correctIndexesJson, multiSelect = :multiSelect'
+      values[':optionsJson'] = JSON.stringify(repaired.options)
+      values[':correctIndexesJson'] = JSON.stringify(repaired.correctIndexes)
+      values[':multiSelect'] = repaired.multiSelect
+    } else {
+      const repaired = repairAnswerKey(stored.options, indexes, stored.stem, storedKeyCount)
+      if (!repaired.ok) throw new Error(repaired.reason)
+      updateExpression += ', correctIndexesJson = :correctIndexesJson, multiSelect = :multiSelect'
+      values[':correctIndexesJson'] = JSON.stringify(repaired.correctIndexes)
+      values[':multiSelect'] = repaired.multiSelect
+    }
+  }
   await client.send(
     new UpdateCommand({
       TableName: tableName(),
       Key: { id },
       ConditionExpression: 'attribute_exists(id)',
-      UpdateExpression:
-        'SET #status = :status, notes = :notes, reviewedBy = :reviewedBy, updatedAt = :updatedAt',
+      UpdateExpression: updateExpression,
       ExpressionAttributeNames: { '#status': 'status' },
-      ExpressionAttributeValues: {
-        ':status': status,
-        ':notes': notes,
-        ':reviewedBy': reviewerId(identity),
-        ':updatedAt': new Date().toISOString(),
-      },
+      ExpressionAttributeValues: values,
     }),
   )
   return { id, status }

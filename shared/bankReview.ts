@@ -8,6 +8,7 @@ import {
   normalizeAnswerText,
   parseMultiSelectAnswer,
 } from './grading.ts'
+import { claimedChooseCount } from './questionBank.ts'
 
 export const BANK_REVIEWER_GROUP = 'bank-reviewers'
 
@@ -67,6 +68,7 @@ export type StoredBankItem = {
   status: BankStatus
   sourceFile?: string
   questionNumber?: number
+  notes?: string
 }
 
 /** Fisher-Yates. Correct indexes follow the options so the key stays true. */
@@ -114,6 +116,139 @@ export function toStudentBankQuestion(
     tags: shown.tags,
     domainNumber: shown.domainNumber,
   }
+}
+
+export type AnswerKeyMode = 'single' | 'multi'
+
+/**
+ * Choose-N stems, and items that already store more than one key, toggle.
+ * A single stored key on any other stem is replaced by the clicked choice.
+ */
+export function answerKeyMode(stem: string, storedKeyCount: number): AnswerKeyMode {
+  if (claimedChooseCount(stem) !== null) return 'multi'
+  if (storedKeyCount > 1) return 'multi'
+  return 'single'
+}
+
+/** Next key after the reviewer clicks one stored choice. Out-of-range clicks keep the current key. */
+export function applyAnswerSelection(
+  mode: AnswerKeyMode,
+  current: readonly number[],
+  clicked: number,
+  optionCount: number,
+): number[] {
+  const kept = current.filter(
+    (index) => Number.isInteger(index) && index >= 0 && index < optionCount,
+  )
+  if (!Number.isInteger(clicked) || clicked < 0 || clicked >= optionCount) {
+    return [...new Set(kept)].sort((a, b) => a - b)
+  }
+  if (mode === 'single') return [clicked]
+  const selected = new Set(kept)
+  if (selected.has(clicked)) selected.delete(clicked)
+  else selected.add(clicked)
+  return [...selected].sort((a, b) => a - b)
+}
+
+function chooseCountReason(claimed: number, selected: number): string {
+  const noun = selected === 1 ? 'choice is' : 'choices are'
+  return `stem says choose ${claimed} but ${selected} ${noun} selected`
+}
+
+export type RepairedAnswerKey =
+  | { ok: true; correctIndexes: number[]; multiSelect: boolean }
+  | { ok: false; reason: string }
+
+/** A replacement choice stays a single exam option, not a paragraph. */
+export const MAX_CHOICE_LENGTH = 1000
+
+export type RepairedChoices =
+  | { ok: true; options: string[]; correctIndexes: number[]; multiSelect: boolean }
+  | { ok: false; reason: string }
+
+/**
+ * Replace the text of existing choices. The question keeps the same number
+ * of choices, and the key indexes refer to that same list.
+ */
+export function repairStoredChoices(
+  storedOptions: readonly string[],
+  nextOptions: readonly string[],
+  indexes: readonly number[],
+  stem: string,
+  storedKeyCount?: number,
+): RepairedChoices {
+  if (nextOptions.length !== storedOptions.length) {
+    return { ok: false, reason: 'keep the same number of choices' }
+  }
+  const cleaned: string[] = []
+  const seen = new Set<string>()
+  for (const raw of nextOptions) {
+    if (typeof raw !== 'string') {
+      return { ok: false, reason: 'each choice needs text' }
+    }
+    const text = raw.trim()
+    if (!text || text.length > MAX_CHOICE_LENGTH) {
+      return {
+        ok: false,
+        reason: text ? 'a choice is too long' : 'each choice needs text',
+      }
+    }
+    const key = normalizeAnswerText(text)
+    if (!key) return { ok: false, reason: 'each choice needs text' }
+    if (seen.has(key)) return { ok: false, reason: 'two choices say the same thing' }
+    seen.add(key)
+    cleaned.push(text)
+  }
+  const repaired = repairAnswerKey(cleaned, indexes, stem, storedKeyCount)
+  if (!repaired.ok) return repaired
+  return { ...repaired, options: cleaned }
+}
+
+/** Accept a reviewer key only when every index is a stored choice and Choose-N matches. */
+export function repairAnswerKey(
+  options: readonly string[],
+  indexes: readonly number[],
+  stem: string,
+  storedKeyCount?: number,
+): RepairedAnswerKey {
+  if (options.length < 2) {
+    return { ok: false, reason: 'question needs at least two choices' }
+  }
+  const claimed = claimedChooseCount(stem)
+  if (indexes.length === 0) {
+    if (claimed !== null) {
+      return { ok: false, reason: chooseCountReason(claimed, 0) }
+    }
+    return { ok: false, reason: 'select at least one correct choice' }
+  }
+  const seen = new Set<number>()
+  for (const index of indexes) {
+    if (!Number.isInteger(index) || index < 0 || index >= options.length) {
+      return { ok: false, reason: 'correct choice is not one of the stored options' }
+    }
+    if (seen.has(index)) {
+      return { ok: false, reason: 'the same choice is selected more than once' }
+    }
+    seen.add(index)
+  }
+  if (claimed !== null && indexes.length !== claimed) {
+    return { ok: false, reason: chooseCountReason(claimed, indexes.length) }
+  }
+  if (claimed === null && storedKeyCount === 1 && indexes.length !== 1) {
+    return { ok: false, reason: 'this question keeps one correct choice' }
+  }
+  const correctIndexes = [...seen].sort((a, b) => a - b)
+  return {
+    ok: true,
+    correctIndexes,
+    multiSelect: correctIndexes.length > 1,
+  }
+}
+
+/** An omitted note stays on the row. An empty string clears a note the reviewer erased. */
+export function reviewNoteUpdate(notes: unknown): { write: boolean; notes: string } {
+  if (typeof notes !== 'string') return { write: false, notes: '' }
+  return { write: true, notes: notes.trim().slice(0, 500) }
 }
 
 export function correctAnswerTexts(item: StoredBankItem): string[] {

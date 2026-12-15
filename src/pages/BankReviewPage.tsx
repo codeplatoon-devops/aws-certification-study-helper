@@ -14,6 +14,11 @@ import {
 import { Label } from '@/components/ui/label'
 import { dataClient } from '@/lib/amplifyData'
 import { currentUserIsBankReviewer } from '@/lib/bankAccess'
+import {
+  answerKeyMode,
+  applyAnswerSelection,
+  repairStoredChoices,
+} from '../../shared/bankReview.ts'
 import type { CertTrackId } from '../../shared/domains.ts'
 
 type ReviewItem = {
@@ -28,6 +33,7 @@ type ReviewItem = {
   status: string
   sourceFile?: string
   questionNumber?: number
+  notes?: string
 }
 
 const STATUSES = ['pending_review', 'valid', 'needs_edit', 'retire'] as const
@@ -68,6 +74,8 @@ export function BankReviewPage() {
   const [items, setItems] = useState<ReviewItem[]>([])
   const [counts, setCounts] = useState<StatusCounts>(EMPTY_COUNTS)
   const [notes, setNotes] = useState<Record<string, string>>({})
+  const [keys, setKeys] = useState<Record<string, number[]>>({})
+  const [choices, setChoices] = useState<Record<string, string[]>>({})
   const [busy, setBusy] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -91,6 +99,9 @@ export function BankReviewPage() {
       const payload = readPayload(data)
       setItems(Array.isArray(payload.items) ? (payload.items as ReviewItem[]) : [])
       setCounts(readCounts(payload.counts))
+      setKeys({})
+      setChoices({})
+      setNotes({})
       setLoaded(true)
     } catch (err) {
       setItems([])
@@ -108,19 +119,34 @@ export function BankReviewPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reload when filters or access change
   }, [allowed, cert, status])
 
-  async function decide(id: string, next: 'valid' | 'needs_edit' | 'retire') {
+  async function decide(item: ReviewItem, next: 'valid' | 'needs_edit' | 'retire') {
+    const selected = keys[item.id] ?? item.correctIndexes ?? []
+    const options = choices[item.id] ?? item.options ?? []
+    const repaired = repairStoredChoices(
+      item.options ?? [],
+      options,
+      selected,
+      item.stem,
+      item.correctIndexes?.length ?? 0,
+    )
+    if (!repaired.ok) {
+      setError(repaired.reason)
+      return
+    }
     setBusy(true)
     setError(null)
     try {
       const { errors } = await dataClient.mutations.setBankItemStatus({
-        id,
+        id: item.id,
         status: next,
-        notes: notes[id] ?? '',
+        notes: notes[item.id] ?? item.notes ?? '',
+        optionsJson: JSON.stringify(repaired.options),
+        correctIndexesJson: JSON.stringify(repaired.correctIndexes),
       })
       if (errors?.length) {
         throw new Error(errors.map((item) => item.message).join('; '))
       }
-      setItems((current) => current.filter((item) => item.id !== id))
+      setItems((current) => current.filter((row) => row.id !== item.id))
       setCounts((current) => {
         const from = status
         const nextCounts = { ...current }
@@ -156,12 +182,14 @@ export function BankReviewPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Validate bank</h1>
         <p className="text-muted-foreground text-sm">
-          Instructors and teaching assistants use the same actions. Mark an
-          item valid, needs edit, or retire. Practice stays closed to anything
-          that is not valid. Highlighted options are the stored key. The first
-          ingest is already reviewed, so pending review is empty — use needs
-          edit (or valid / retire) to browse the remaining items. Each load
-          returns up to 20 rows.
+          Instructors and teaching assistants use the same actions. Clear a
+          wrong choice and type the correct answer, then press Key on that
+          row. Mark the item valid, needs edit, or retire. A single-answer
+          item keeps one key. Choose TWO and Choose THREE items need that
+          many keys. Practice stays closed to anything that is not valid. The
+          first ingest is already reviewed, so pending review is empty — use
+          needs edit (or valid / retire) to browse the remaining items. Each
+          load returns up to 20 rows.
         </p>
       </div>
 
@@ -238,7 +266,17 @@ export function BankReviewPage() {
       ) : null}
 
       {items.map((item) => {
-        const correct = new Set(item.correctIndexes ?? [])
+        const selected = keys[item.id] ?? item.correctIndexes ?? []
+        const optionText = choices[item.id] ?? item.options ?? []
+        const correct = new Set(selected)
+        const mode = answerKeyMode(item.stem, item.correctIndexes?.length ?? 0)
+        const repaired = repairStoredChoices(
+          item.options ?? [],
+          optionText,
+          selected,
+          item.stem,
+          item.correctIndexes?.length ?? 0,
+        )
         return (
           <Card key={item.id}>
             <CardHeader>
@@ -247,23 +285,63 @@ export function BankReviewPage() {
                 {item.cert.toUpperCase()}
                 {item.sourceFile ? ` · ${item.sourceFile}` : ''}
                 {item.questionNumber ? ` · #${item.questionNumber}` : ''}
-                {item.multiSelect ? ' · Choose more than one' : ''}
+                {mode === 'multi' ? ' · Choose more than one' : ''}
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-2">
-              {(item.options ?? []).map((option, index) => (
-                <p
-                  key={`${item.id}-${index}`}
-                  className={
-                    correct.has(index)
-                      ? 'bg-muted rounded-md px-3 py-2 text-sm'
-                      : 'px-3 py-2 text-sm'
-                  }
-                >
-                  {correct.has(index) ? <Badge className="mr-2">Key</Badge> : null}
-                  {option}
-                </p>
+              <p className="text-muted-foreground text-xs">
+                {mode === 'single'
+                  ? 'Edit a wrong choice, then press Key on the correct answer.'
+                  : 'Edit a wrong choice, then press Key on each correct answer.'}
+              </p>
+              {optionText.map((option, index) => (
+                <div key={`${item.id}-${index}`} className="flex items-start gap-2">
+                  <button
+                    type="button"
+                    aria-pressed={correct.has(index)}
+                    aria-label={
+                      correct.has(index)
+                        ? `Choice ${index + 1} is the key`
+                        : `Mark choice ${index + 1} as the key`
+                    }
+                    className={
+                      correct.has(index)
+                        ? 'border-input bg-muted focus-visible:border-ring focus-visible:ring-ring/50 mt-1 shrink-0 rounded-md border px-2 py-1 text-xs focus-visible:ring-3'
+                        : 'text-muted-foreground hover:bg-muted/60 focus-visible:border-ring focus-visible:ring-ring/50 mt-1 shrink-0 rounded-md border border-transparent px-2 py-1 text-xs focus-visible:ring-3'
+                    }
+                    onClick={() =>
+                      setKeys((current) => ({
+                        ...current,
+                        [item.id]: applyAnswerSelection(
+                          mode,
+                          current[item.id] ?? item.correctIndexes ?? [],
+                          index,
+                          optionText.length,
+                        ),
+                      }))
+                    }
+                  >
+                    {correct.has(index) ? <Badge>Key</Badge> : 'Mark'}
+                  </button>
+                  <textarea
+                    aria-label={`Choice ${index + 1}`}
+                    rows={2}
+                    className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 min-w-0 flex-1 rounded-md border px-3 py-2 text-sm focus-visible:ring-3"
+                    value={option}
+                    onChange={(event) =>
+                      setChoices((current) => {
+                        const existing = current[item.id] ?? [...(item.options ?? [])]
+                        const next = [...existing]
+                        next[index] = event.target.value
+                        return { ...current, [item.id]: next }
+                      })
+                    }
+                  />
+                </div>
               ))}
+              {repaired.ok ? null : (
+                <p className="text-destructive text-sm">{repaired.reason}</p>
+              )}
               {item.tags?.length ? (
                 <p className="text-muted-foreground text-xs">
                   Tags: {item.tags.join(', ')}
@@ -277,7 +355,7 @@ export function BankReviewPage() {
                 id={`notes-${item.id}`}
                 rows={2}
                 className="border-input bg-background rounded-md border px-3 py-2 text-sm"
-                value={notes[item.id] ?? ''}
+                value={notes[item.id] ?? item.notes ?? ''}
                 onChange={(event) =>
                   setNotes((current) => ({
                     ...current,
@@ -287,22 +365,26 @@ export function BankReviewPage() {
               />
             </CardContent>
             <CardFooter className="flex flex-wrap gap-2">
-              <Button type="button" disabled={busy} onClick={() => void decide(item.id, 'valid')}>
+              <Button
+                type="button"
+                disabled={busy || !repaired.ok}
+                onClick={() => void decide(item, 'valid')}
+              >
                 Valid
               </Button>
               <Button
                 type="button"
                 variant="outline"
-                disabled={busy}
-                onClick={() => void decide(item.id, 'needs_edit')}
+                disabled={busy || !repaired.ok}
+                onClick={() => void decide(item, 'needs_edit')}
               >
                 Needs edit
               </Button>
               <Button
                 type="button"
                 variant="outline"
-                disabled={busy}
-                onClick={() => void decide(item.id, 'retire')}
+                disabled={busy || !repaired.ok}
+                onClick={() => void decide(item, 'retire')}
               >
                 Retire
               </Button>

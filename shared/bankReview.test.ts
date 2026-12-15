@@ -2,10 +2,15 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   allocateFullExam,
+  answerKeyMode,
+  applyAnswerSelection,
   attemptOwner,
   gradeStoredBankAnswer,
   isBankReviewer,
   presentBankItem,
+  repairAnswerKey,
+  repairStoredChoices,
+  reviewNoteUpdate,
   sampleItems,
   toStudentBankQuestion,
   type StoredBankItem,
@@ -42,8 +47,9 @@ test('shuffling keeps the same correct option texts', () => {
 })
 
 test('student draw omits the answer key and explanation', () => {
-  const shown = toStudentBankQuestion(item, () => 0)
+  const shown = toStudentBankQuestion({ ...item, notes: 'currency audit' }, () => 0)
   assert.equal('correctIndexes' in shown, false)
+  assert.equal('notes' in shown, false)
   assert.equal('correctIndex' in shown, false)
   assert.equal('explanation' in shown, false)
   assert.equal(shown.domainNumber, 2)
@@ -148,4 +154,135 @@ test('a draw token grades only its own questions for that student', () => {
   assert.equal(verifyDrawToken(token, 'sub::codeplatoonidc_testy', now + 5 * 60 * 60 * 1000, secret).ok, false)
   assert.equal(verifyDrawToken(`${token}x`, 'sub::codeplatoonidc_testy', now, secret).ok, false)
   assert.equal(attemptOwner({ sub: 'sub', username: 'codeplatoonidc_testy' }), 'sub::codeplatoonidc_testy')
+})
+
+test('a repaired single key grades the newly selected choice', () => {
+  const options = ['AWS TCO Calculator', 'AWS Pricing Calculator', 'AWS Budgets', 'Cost Explorer']
+  const repaired = repairAnswerKey(options, [1], 'Which tool estimates the cost of a new workload?')
+  assert.equal(repaired.ok, true)
+  if (!repaired.ok) return
+  assert.deepEqual(repaired.correctIndexes, [1])
+  assert.equal(repaired.multiSelect, false)
+  const graded = gradeStoredBankAnswer(
+    { ...item, stem: 'Which tool estimates the cost of a new workload?', options, correctIndexes: repaired.correctIndexes, multiSelect: repaired.multiSelect },
+    'AWS Pricing Calculator',
+  )
+  assert.equal(graded.correct, true)
+  assert.equal(
+    gradeStoredBankAnswer(
+      { ...item, options, correctIndexes: repaired.correctIndexes, multiSelect: false },
+      'AWS TCO Calculator',
+    ).correct,
+    false,
+  )
+})
+
+test('Choose TWO repair requires two stored choices', () => {
+  const options = ['elasticity', 'scalability', 'agility', 'durability']
+  const repaired = repairAnswerKey(options, [0, 2], 'Which benefits apply? (Choose TWO)')
+  assert.equal(repaired.ok, true)
+  if (!repaired.ok) return
+  assert.deepEqual(repaired.correctIndexes, [0, 2])
+  assert.equal(repaired.multiSelect, true)
+  const short = repairAnswerKey(options, [0], 'Which benefits apply? (Choose TWO)')
+  assert.equal(short.ok, false)
+  if (!short.ok) assert.match(short.reason, /choose 2/)
+  const none = repairAnswerKey(options, [], 'Which benefits apply? (Choose TWO)')
+  assert.equal(none.ok, false)
+  if (!none.ok) assert.match(none.reason, /choose 2/)
+  const flipped = repairAnswerKey(options, [2, 0], 'Which benefits apply? (Choose TWO)')
+  assert.equal(flipped.ok, true)
+  if (flipped.ok) assert.deepEqual(flipped.correctIndexes, [0, 2])
+})
+
+test('repair rejects an index that is not a stored choice', () => {
+  const missing = repairAnswerKey(['A', 'B', 'C'], [3], 'Which one?')
+  assert.equal(missing.ok, false)
+  const duplicate = repairAnswerKey(['A', 'B', 'C'], [1, 1], 'Which one?')
+  assert.equal(duplicate.ok, false)
+  const empty = repairAnswerKey(['A', 'B', 'C'], [], 'Which one?')
+  assert.equal(empty.ok, false)
+})
+
+test('a multi-select key can be reduced to one choice when the stem does not say Choose N', () => {
+  const repaired = repairAnswerKey(['A', 'B', 'C', 'D'], [2], 'Which statement is true?', 2)
+  assert.equal(repaired.ok, true)
+  if (!repaired.ok) return
+  assert.deepEqual(repaired.correctIndexes, [2])
+  assert.equal(repaired.multiSelect, false)
+})
+
+test('a one-key item rejects a second key', () => {
+  const rejected = repairAnswerKey(['A', 'B', 'C', 'D'], [0, 1], 'Which one?', 1)
+  assert.equal(rejected.ok, false)
+  if (!rejected.ok) assert.match(rejected.reason, /one correct choice/)
+  const kept = repairAnswerKey(['A', 'B', 'C', 'D'], [2], 'Which one?', 1)
+  assert.equal(kept.ok, true)
+})
+
+test('an omitted review note is not cleared', () => {
+  assert.deepEqual(reviewNoteUpdate(undefined), { write: false, notes: '' })
+  assert.deepEqual(reviewNoteUpdate('  kept  '), { write: true, notes: 'kept' })
+  assert.deepEqual(reviewNoteUpdate(''), { write: true, notes: '' })
+})
+
+test('clicking a choice replaces a single key and toggles a multi key', () => {
+  assert.equal(answerKeyMode('Which one?', 1), 'single')
+  assert.equal(answerKeyMode('Which apply? (Choose TWO)', 1), 'multi')
+  assert.equal(answerKeyMode('Which statement is true?', 2), 'multi')
+  assert.deepEqual(applyAnswerSelection('single', [0], 2, 4), [2])
+  assert.deepEqual(applyAnswerSelection('multi', [0, 1], 1, 4), [0])
+  assert.deepEqual(applyAnswerSelection('multi', [0], 2, 4), [0, 2])
+  assert.deepEqual(applyAnswerSelection('single', [0], 9, 4), [0])
+})
+
+test('a reviewer can replace a wrong choice and point the key at the new text', () => {
+  const stored = ['AWS TCO Calculator', 'AWS Budgets', 'Cost Explorer', 'AWS Cost and Usage Report']
+  const next = ['AWS Pricing Calculator', 'AWS Budgets', 'Cost Explorer', 'AWS Cost and Usage Report']
+  const repaired = repairStoredChoices(
+    stored,
+    next,
+    [0],
+    'Which tool estimates the cost of a new workload?',
+  )
+  assert.equal(repaired.ok, true)
+  if (!repaired.ok) return
+  assert.deepEqual(repaired.options, next)
+  assert.deepEqual(repaired.correctIndexes, [0])
+  assert.equal(repaired.multiSelect, false)
+  const graded = gradeStoredBankAnswer(
+    {
+      ...item,
+      options: repaired.options,
+      correctIndexes: repaired.correctIndexes,
+      multiSelect: repaired.multiSelect,
+    },
+    'AWS Pricing Calculator',
+  )
+  assert.equal(graded.correct, true)
+  assert.equal(
+    gradeStoredBankAnswer(
+      {
+        ...item,
+        options: repaired.options,
+        correctIndexes: repaired.correctIndexes,
+        multiSelect: false,
+      },
+      'AWS TCO Calculator',
+    ).correct,
+    false,
+  )
+})
+
+test('replacing a choice keeps the count and rejects a blank or a duplicate', () => {
+  const stored = ['A', 'B', 'C', 'D']
+  const blank = repairStoredChoices(stored, ['', 'B', 'C', 'D'], [1], 'Which one?')
+  assert.equal(blank.ok, false)
+  if (!blank.ok) assert.match(blank.reason, /text/)
+  const duplicate = repairStoredChoices(stored, ['B', 'B', 'C', 'D'], [0], 'Which one?')
+  assert.equal(duplicate.ok, false)
+  if (!duplicate.ok) assert.match(duplicate.reason, /same thing/)
+  const dropped = repairStoredChoices(stored, ['A', 'B', 'C'], [0], 'Which one?')
+  assert.equal(dropped.ok, false)
+  if (!dropped.ok) assert.match(dropped.reason, /same number/)
 })

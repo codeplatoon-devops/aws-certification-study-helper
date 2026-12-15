@@ -167,8 +167,9 @@ const schema = a.schema({
 
   /**
    * Shared CLF/AIF bank. Reviewers in the Cognito group bank-reviewers
-   * read and update status. Students do not get model access; the
-   * drawValidBankQuestions query returns status=valid items without the key.
+   * read items, update status, and correct the answer key. Students do
+   * not get model access; the drawValidBankQuestions query returns
+   * status=valid items without the key.
    */
   BankItem: a
     .model({
@@ -248,6 +249,10 @@ const schema = a.schema({
       id: a.string().required(),
       status: a.string().required(),
       notes: a.string(),
+      /** JSON array of indexes into the choices. Omitted leaves the key unchanged. */
+      correctIndexesJson: a.string(),
+      /** JSON array of choice text. Same length as the stored choices. Omitted leaves the text unchanged. */
+      optionsJson: a.string(),
     })
     .returns(a.json())
     .authorization((allow) => [allow.group('bank-reviewers')])
