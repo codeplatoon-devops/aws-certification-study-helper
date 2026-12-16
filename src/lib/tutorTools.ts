@@ -91,24 +91,27 @@ export async function runTutorTools(opts: {
     return Number.isFinite(n) && n > max ? n : max
   }, 0)
   const nextId = createSourceIdFactory(maxSrc + 1)
-  const bankFacts = searchOfficialKnowledge(opts.message, 3)
+  const materialsEmpty = !tagged.context.trim()
+  // Pull more official-doc facts when personal uploads are empty so Quiz/Explain
+  // can still ground on AWS documentation instead of refusing.
+  const bankFacts = searchOfficialKnowledge(opts.message, materialsEmpty ? 5 : 3)
   const uploadCutOff = excerptLooksCutOff(tagged.context)
   if (bankFacts.length > 0) {
-    toolsUsed.push('search_validated_bank')
+    toolsUsed.push('search_official_aws_docs')
     const lines = bankFacts.map((fact) => {
       const id = nextId()
       sources.push({
         id,
         kind: 'external',
-        label: `Validated ${fact.cert.toUpperCase()} bank`,
-        detail: 'Official AWS documentation cited by a reviewed bank note',
+        label: `Official AWS docs (${fact.cert.toUpperCase()})`,
+        detail: 'Approved AWS documentation excerpt for study grounding',
         excerpt: fact.fact,
         href: fact.sourceUrl,
       })
       return `[${id}] ${fact.fact}\nSource: ${fact.sourceUrl}`
     })
     blocks.push(
-      `### Tool: search_validated_bank\nValidated question-bank notes grounded in official AWS documentation. Use these when an upload is missing or cut off. Do not invent a definition from a word fragment.\n${lines.join('\n')}`,
+      `### Tool: search_official_aws_docs\nOfficial AWS documentation excerpts (and validated bank notes grounded in those docs). Prefer these when an upload is missing, empty, or cut off. Quiz and explain from these excerpts and cite them. Do not invent a definition from a word fragment or from model memory.\n${lines.join('\n')}`,
     )
   }
   blocks.push(validatedBankNotice())

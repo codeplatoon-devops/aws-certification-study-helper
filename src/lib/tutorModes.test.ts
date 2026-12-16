@@ -5,7 +5,7 @@ import {
   composerSeedForMode,
   isTutorModeId,
   joinModeAndCourseContext,
-  shouldApplyComposerSeed,
+  shouldReplaceComposerDraft,
   tutorModeById,
 } from './tutorModes.ts'
 
@@ -64,8 +64,15 @@ test('joinModeAndCourseContext reserves room for the mode block', () => {
   assert.ok(joined.startsWith(mode))
 })
 
-test('shouldApplyComposerSeed only fills an empty composer', () => {
-  assert.equal(shouldApplyComposerSeed('', 'Quiz me on IAM'), true)
-  assert.equal(shouldApplyComposerSeed('  already typed  ', 'Quiz me on IAM'), false)
-  assert.equal(shouldApplyComposerSeed('', '   '), false)
+test('shouldReplaceComposerDraft swaps a prior mode seed but keeps typed drafts', () => {
+  const explain = 'Explain this concept in plain language for an AWS cert student: '
+  const quiz = 'Quiz me with one multiple-choice question on: '
+  assert.equal(shouldReplaceComposerDraft('', quiz, null), true)
+  assert.equal(shouldReplaceComposerDraft(explain, quiz, explain), true)
+  assert.equal(shouldReplaceComposerDraft(explain, '', explain), true)
+  assert.equal(
+    shouldReplaceComposerDraft('CloudTrail and my own notes', quiz, explain),
+    false,
+  )
+  assert.equal(shouldReplaceComposerDraft(quiz, quiz, explain), true)
 })

@@ -87,7 +87,8 @@ export function buildTutorModeBlock(
   const scope = opts.scopeHint?.trim() || ''
   const shared = [
     '### Tutor mode instructions (follow for this turn)',
-    '- Stay inside the course material and validated bank notes in this chat.',
+    '- Stay inside the course material, validated bank notes, and official AWS documentation excerpts in this chat.',
+    '- If personal Materials are empty but official AWS documentation excerpts are present, teach or quiz from those excerpts and cite them. Do not refuse solely because Materials is empty.',
     '- Prefer short, scannable markdown: short headings, bullet lists, bold key terms.',
     '- End with 1–2 follow-up suggestions a student can tap.',
     '- When useful, put a concrete practice topic label in citedTopics (for example a domain or service name).',
@@ -107,7 +108,8 @@ export function buildTutorModeBlock(
       return [
         ...shared,
         '- Mode: Quiz me. Ask exactly ONE multiple-choice question with four options labeled A–D.',
-        '- Ground the stem and the keyed answer in the provided notes. Do not invent AWS facts.',
+        '- Ground the stem and the keyed answer in the provided notes or official AWS documentation excerpts in this chat. Do not invent AWS facts.',
+        '- If official AWS documentation excerpts cover the topic, quiz from them even when personal Materials are empty.',
         '- After the options, do NOT reveal the answer yet. Ask the student to reply with a letter.',
         '- When the student already answered with A/B/C/D in recent chat, grade that letter, explain briefly, then offer another question on the same topic.',
         scope ? `- Quiz topic hint: ${scope}` : null,
@@ -198,11 +200,30 @@ export function joinModeAndCourseContext(
   return `${modeBlock}${sep}${courseContext.slice(0, room)}`
 }
 
-/** Mode seeds are for an empty composer — never wipe a draft the student typed. */
+/**
+ * Decide whether a mode chip may rewrite the composer.
+ * - Empty composer → apply (including clearing to blank Ask).
+ * - Composer still equals the last auto-seed we applied → swap/clear for the new mode.
+ * - Anything else → leave the student’s typed draft alone.
+ */
+export function shouldReplaceComposerDraft(
+  currentDraft: string | null | undefined,
+  nextSeed: string,
+  lastAppliedSeed: string | null | undefined,
+): boolean {
+  const current = (currentDraft ?? '').trim()
+  const next = (nextSeed ?? '').trim()
+  const last = (lastAppliedSeed ?? '').trim()
+  if (!current) return true
+  if (last && current === last) return true
+  if (next && current === next) return true
+  return false
+}
+
+/** @deprecated Use shouldReplaceComposerDraft so mode switches can replace prior seeds. */
 export function shouldApplyComposerSeed(
   currentDraft: string | null | undefined,
   seed: string,
 ): boolean {
-  if (!seed.trim()) return false
-  return !(currentDraft ?? '').trim()
+  return shouldReplaceComposerDraft(currentDraft, seed, null)
 }

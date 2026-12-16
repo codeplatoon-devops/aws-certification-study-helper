@@ -220,5 +220,41 @@
     "cert": "aif",
     "fact": "responsible AI practice: bias review, human oversight, data minimization, and auditability.",
     "sourceUrl": "https://aws.amazon.com/ai/responsible-ai/"
+  },
+  {
+    "id": "doc-clf-cloudtrail",
+    "cert": "clf",
+    "fact": "AWS CloudTrail monitors and records account activity across your AWS infrastructure as events, including actions taken through the console, SDKs, and command line tools. You can deliver CloudTrail event history to Amazon S3 and optionally to CloudWatch Logs.",
+    "sourceUrl": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html"
+  },
+  {
+    "id": "doc-clf-cloudtrail-vs-cloudwatch",
+    "cert": "clf",
+    "fact": "CloudTrail focuses on auditing API activity and account events. Amazon CloudWatch collects metrics, logs, and alarms for operational monitoring and performance. Use CloudTrail for who did what API call; use CloudWatch for metrics and alarms.",
+    "sourceUrl": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html"
+  },
+  {
+    "id": "doc-clf-cloudwatch",
+    "cert": "clf",
+    "fact": "Amazon CloudWatch monitors AWS resources and applications in real time with metrics, logs, dashboards, and alarms. You can set alarms that notify you or take automated actions when a metric crosses a threshold.",
+    "sourceUrl": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html"
+  },
+  {
+    "id": "doc-clf-config",
+    "cert": "clf",
+    "fact": "AWS Config records configuration changes to AWS resources and evaluates them against rules. It helps with compliance auditing and relationship mapping, and is not the same as CloudTrail API event history.",
+    "sourceUrl": "https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html"
+  },
+  {
+    "id": "doc-clf-shared-responsibility",
+    "cert": "clf",
+    "fact": "Under the AWS shared responsibility model, AWS is responsible for security of the cloud. Customers are responsible for security in the cloud, including guest OS, applications, identity and access, and data.",
+    "sourceUrl": "https://aws.amazon.com/compliance/shared-responsibility-model/"
+  },
+  {
+    "id": "doc-clf-iam",
+    "cert": "clf",
+    "fact": "AWS Identity and Access Management (IAM) lets you securely control access to AWS services and resources with users, groups, roles, and policies. Grant least privilege and prefer roles with temporary credentials over long-lived access keys when possible.",
+    "sourceUrl": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
   }
 ]

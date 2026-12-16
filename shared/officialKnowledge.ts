@@ -38,6 +38,8 @@ function contentTokens(text: string): string[] {
 }
 
 function scoreFact(queryTokens: string[], fact: OfficialFact): number {
+  // Score fact text only — URL path tokens (amazon, latest, guide, concepts)
+  // are too common and mis-rank unrelated excerpts.
   const hay = new Set(contentTokens(fact.fact))
   let score = 0
   for (const token of queryTokens) {
@@ -46,6 +48,10 @@ function scoreFact(queryTokens: string[], fact: OfficialFact): number {
   if (score === 0) return 0
   if (/^current aws (practice|fundamentals|pricing)/i.test(fact.fact)) score -= 2
   if (/\b(contain|caches|secures|means|failover|designed)\b/i.test(fact.fact)) {
+    score += 2
+  }
+  // Prefer concrete service facts over generic whitepaper blurbs.
+  if (/\b(cloudtrail|cloudwatch|config|iam|vpc|s3|ec2|lambda)\b/i.test(fact.fact)) {
     score += 2
   }
   return score

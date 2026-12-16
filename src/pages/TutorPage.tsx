@@ -47,7 +47,7 @@ import {
   buildTutorModeBlock,
   composerSeedForMode,
   joinModeAndCourseContext,
-  shouldApplyComposerSeed,
+  shouldReplaceComposerDraft,
   tutorModeById,
   type TutorModeId,
 } from '@/lib/tutorModes'
@@ -201,6 +201,8 @@ export function TutorPage() {
   const contextLoadingRef = useRef(true)
   const modeIdRef = useRef<TutorModeId>('ask')
   const scopeHintRef = useRef<string | null>(null)
+  /** Last composer text we auto-seeded; used so mode chips can replace it. */
+  const lastAppliedSeedRef = useRef('')
   const viewRef = useRef(0)
   const busyTokenRef = useRef(0)
   const chatRef = useRef<ChatUIComponent | null>(null)
@@ -405,6 +407,12 @@ export function TutorPage() {
         toolCount: tools.toolsUsed.length,
         mode: modeIdRef.current,
       })
+      // Clear only after a successful send on this conversation. A failed send
+      // restores the draft and must keep the marker; a stale success after
+      // New chat / thread switch must not wipe a newer mode seed.
+      if (stillOpen()) {
+        lastAppliedSeedRef.current = ''
+      }
     } catch (err) {
       if (!persisted && stillOpen()) {
         setMessages(prior)
@@ -461,6 +469,24 @@ export function TutorPage() {
       .finally(() => endBusy(token))
   }, [beginBusy, contextLoading, endBusy, searchParams])
 
+  function applyComposerSeed(seed: string) {
+    window.setTimeout(() => {
+      const root = chatRef.current?.element
+      const current = readChatDraft(root)
+      if (
+        !shouldReplaceComposerDraft(
+          current,
+          seed,
+          lastAppliedSeedRef.current,
+        )
+      ) {
+        return
+      }
+      restoreChatDraft(root, seed)
+      lastAppliedSeedRef.current = seed.trim()
+    }, 0)
+  }
+
   useEffect(() => {
     if (explainStarted.current) return
     const scope = searchParams.get('scope')?.trim()
@@ -468,10 +494,7 @@ export function TutorPage() {
     const seed = composerSeedForMode('ask', { scopeHint: scope })
     if (!seed) return
     const id = window.setTimeout(() => {
-      const root = chatRef.current?.element
-      if (shouldApplyComposerSeed(readChatDraft(root), seed)) {
-        restoreChatDraft(root, seed)
-      }
+      applyComposerSeed(seed)
     }, 0)
     return () => window.clearTimeout(id)
   }, [searchParams, contextLoading])
@@ -485,6 +508,7 @@ export function TutorPage() {
     setLastTools([])
     setHandoff(null)
     setError(null)
+    lastAppliedSeedRef.current = ''
     setChatKey((key) => key + 1)
   }
 
@@ -496,17 +520,13 @@ export function TutorPage() {
     setLastTools([])
     setHandoff(null)
     setError(null)
+    lastAppliedSeedRef.current = ''
     setChatKey((key) => key + 1)
     const seed = composerSeedForMode(modeIdRef.current, {
       weakTopics: profileRef.current?.selfWeakTopics,
       scopeHint: scopeHintRef.current,
     })
-    window.setTimeout(() => {
-      const root = chatRef.current?.element
-      if (shouldApplyComposerSeed(readChatDraft(root), seed)) {
-        restoreChatDraft(root, seed)
-      }
-    }, 0)
+    applyComposerSeed(seed)
   }
 
   function selectMode(next: TutorModeId) {
@@ -515,12 +535,7 @@ export function TutorPage() {
       weakTopics: profileRef.current?.selfWeakTopics,
       scopeHint: scopeHintRef.current,
     })
-    window.setTimeout(() => {
-      const root = chatRef.current?.element
-      if (shouldApplyComposerSeed(readChatDraft(root), seed)) {
-        restoreChatDraft(root, seed)
-      }
-    }, 0)
+    applyComposerSeed(seed)
   }
 
   sendRef.current = sendMessage

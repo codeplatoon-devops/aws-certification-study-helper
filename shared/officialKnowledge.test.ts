@@ -17,6 +17,26 @@ test('an unrelated question does not invent a bank fact', () => {
   assert.deepEqual(searchOfficialKnowledge('zzzz quantum knitting'), [])
 })
 
+test('a CloudTrail quiz can ground on official AWS documentation excerpts', () => {
+  const hits = searchOfficialKnowledge('Quiz me on CloudTrail', 5)
+  assert.ok(hits.length > 0)
+  assert.match(hits[0].fact, /CloudTrail/i)
+  assert.match(hits[0].sourceUrl, /cloudtrail|CloudWatch/i)
+})
+
+test('Explain seeds do not rank EC2 concepts URLs over CloudTrail facts', () => {
+  const hits = searchOfficialKnowledge(
+    'Explain CloudTrail like I am new. Keep it short and cite the source.',
+    5,
+  )
+  assert.ok(hits.length > 0)
+  assert.match(hits[0].fact, /CloudTrail/i)
+  assert.equal(
+    hits.some((hit) => /ec2\.amazonaws\.com.*concepts/i.test(hit.sourceUrl)),
+    false,
+  )
+})
+
 test('a cut-off smoke excerpt is detected', () => {
   assert.equal(
     excerptLooksCutOff(
