@@ -158,7 +158,7 @@ function StatCard({
     >
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm font-medium text-slate-600 dark:text-slate-300">{title}</p>
-        <span className="flex size-11 items-center justify-center rounded-xl bg-white/80 text-indigo-700 shadow-sm dark:bg-white/10 dark:text-indigo-200">
+        <span className="flex size-11 items-center justify-center rounded-xl bg-white/80 text-primary shadow-sm dark:bg-brand-muted dark:text-brand-muted-foreground">
           <Icon className="size-5" aria-hidden />
         </span>
       </div>
@@ -191,7 +191,7 @@ function Surface({
   return (
     <section
       className={cn(
-        'rounded-2xl border border-slate-200/80 bg-gradient-to-b from-indigo-50/80 via-white to-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_rgba(15,23,42,0.04)] dark:border-border dark:from-indigo-500/10 dark:via-card dark:to-card',
+        'rounded-2xl border border-slate-200/80 bg-gradient-to-b from-brand-muted via-white to-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_rgba(15,23,42,0.04)] dark:border-border dark:from-brand-muted dark:via-card dark:to-card',
         className,
       )}
     >
@@ -295,7 +295,7 @@ export function CohortReportsPage() {
             icon={TrendingUp}
             trend={report.scoreTrend}
             trendUnit="pts"
-            wash="bg-gradient-to-br from-indigo-50 via-white to-white dark:from-indigo-500/15 dark:via-card dark:to-card"
+            wash="bg-gradient-to-br from-brand-muted via-white to-white dark:from-brand-muted dark:via-card dark:to-card"
           />
         </div>
         <div className="grid gap-6 sm:grid-cols-3 lg:col-span-7">

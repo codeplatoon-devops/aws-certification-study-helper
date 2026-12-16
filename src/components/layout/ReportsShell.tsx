@@ -112,10 +112,10 @@ function readReport(data: unknown): CohortReport {
 
 function navClass(active: boolean, collapsed: boolean) {
   return cn(
-    'relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600',
+    'relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
     collapsed && 'justify-center px-0',
     active
-      ? 'bg-indigo-100 text-indigo-950 shadow-[inset_3px_0_0_0] shadow-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-100 dark:shadow-indigo-400'
+      ? 'bg-brand-muted text-accent-foreground shadow-[inset_3px_0_0_0] shadow-primary dark:bg-brand-muted dark:text-brand-muted-foreground dark:shadow-primary'
       : 'text-slate-600 hover:bg-white/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white',
   )
 }
@@ -271,7 +271,7 @@ export function ReportsShell() {
         <div className="font-reports flex h-svh overflow-hidden bg-[#F8FAFC] text-slate-900 dark:bg-background dark:text-foreground">
           <aside
             className={cn(
-              'hidden shrink-0 flex-col border-r border-indigo-100/80 bg-indigo-50/80 transition-[width] duration-200 ease-out md:flex dark:border-indigo-400/20 dark:bg-indigo-950/40',
+              'hidden shrink-0 flex-col border-r border-primary/15 bg-brand-muted/80 transition-[width] duration-200 ease-out md:flex dark:border-primary/25 dark:bg-brand-muted',
               collapsed ? 'w-[4.5rem]' : 'w-64',
             )}
           >
@@ -294,7 +294,7 @@ export function ReportsShell() {
                 onClick={toggleCollapsed}
                 aria-pressed={collapsed}
                 aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl text-sm text-slate-600 transition-colors duration-200 hover:bg-white/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:text-slate-300 dark:hover:bg-white/10"
+                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl text-sm text-slate-600 transition-colors duration-200 hover:bg-white/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-slate-300 dark:hover:bg-white/10"
               >
                 {collapsed ? (
                   <PanelLeftOpen className="size-5" />
@@ -332,7 +332,7 @@ export function ReportsShell() {
                 </Sheet>
 
                 <div className="hidden items-center gap-3 sm:flex">
-                  <span className="flex size-11 items-center justify-center rounded-xl bg-indigo-600 text-white">
+                  <span className="flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
                     <GraduationCap className="size-5" aria-hidden />
                   </span>
                   <span className="leading-tight">
@@ -360,7 +360,7 @@ export function ReportsShell() {
                       type="button"
                       onClick={() => setQuery('')}
                       aria-label="Clear search"
-                      className="absolute top-1/2 right-1 flex size-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:hover:bg-white/10"
+                      className="absolute top-1/2 right-1 flex size-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:hover:bg-white/10"
                     >
                       <X className="size-4" />
                     </button>
@@ -369,7 +369,7 @@ export function ReportsShell() {
 
                 <DropdownMenu>
                   <DropdownMenuTrigger
-                    className="relative inline-flex size-11 items-center justify-center rounded-xl text-slate-700 transition-colors duration-200 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:text-slate-200 dark:hover:bg-white/10"
+                    className="relative inline-flex size-11 items-center justify-center rounded-xl text-slate-700 transition-colors duration-200 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-slate-200 dark:hover:bg-white/10"
                     aria-label={
                       needsSupport.length
                         ? `${needsSupport.length} students need support`
@@ -419,7 +419,7 @@ export function ReportsShell() {
 
                 <DropdownMenu>
                   <DropdownMenuTrigger
-                    className="inline-flex min-h-11 items-center gap-2 rounded-xl px-1.5 transition-colors duration-200 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:hover:bg-white/10"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-xl px-1.5 transition-colors duration-200 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:hover:bg-white/10"
                     aria-label="Account menu"
                   >
                     <Avatar className="size-9">
