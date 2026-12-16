@@ -29,6 +29,7 @@ import {
   type BankStatus,
   type StoredBankItem,
 } from '../../../shared/bankReview.ts'
+import { sanitizeStudentAnswer } from '../../../shared/bankText.ts'
 import { signDrawToken, verifyDrawToken } from '../../../shared/drawToken.ts'
 
 type AppSyncEvent = {
@@ -330,7 +331,9 @@ async function saveBankAttempt(input: {
   const now = new Date().toISOString()
   const id = randomUUID()
   const answers: Record<string, string> = {}
-  for (const [key, value] of input.answers) answers[key] = value
+  for (const [key, value] of input.answers) {
+    answers[key] = sanitizeStudentAnswer(value)
+  }
   await client.send(
     new PutCommand({
       TableName: table,

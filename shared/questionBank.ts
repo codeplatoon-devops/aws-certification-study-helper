@@ -110,24 +110,8 @@ export function normalizeCert(raw: string | undefined): CertTrack | undefined {
   return undefined
 }
 
-/** Known HTML tags only — keep AWS placeholders like &lt;bucket-name&gt;. */
-const BANK_HTML_TAG_RE =
-  /<\/?(?:br|b|i|em|strong|p|span|div|u|s|ul|ol|li|hr|sub|sup)\b[^>]*>/gi
-
-/**
- * Strip HTML line breaks and simple tags from bank stems/options so students
- * never see literal &lt;br/&gt; in the UI. Keeps text as plain study content.
- */
-export function sanitizeBankText(value: string): string {
-  return String(value ?? '')
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(BANK_HTML_TAG_RE, '')
-    .replace(/\r\n?/g, '\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .replace(/[ \t]+\n/g, '\n')
-    .replace(/\n[ \t]+/g, '\n')
-    .trim()
-}
+import { sanitizeBankText } from './bankText.ts'
+export { sanitizeBankText }
 
 /**
  * Parse one CSV data row (already split into a record).

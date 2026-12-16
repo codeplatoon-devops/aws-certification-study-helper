@@ -8,6 +8,7 @@
  * JSON array of option texts (or newline-joined texts). Set equality only —
  * no partial credit, no fuzzy matching.
  */
+import { sanitizeBankText } from './bankText.ts'
 
 export type ObjectiveType = 'multiple_choice' | 'true_false' | 'multi_select'
 
@@ -144,9 +145,12 @@ export function normalizeAnswerText(value: string): string {
 /** Index of the option whose normalized text equals value, or -1. */
 export function indexOfOption(options: string[], value: string | null | undefined): number {
   if (value == null) return -1
-  const target = normalizeAnswerText(String(value))
+  // Sanitize before normalize so raw HTML answers match cleaned option text.
+  const target = normalizeAnswerText(sanitizeBankText(String(value)))
   if (!target) return -1
-  return options.findIndex((opt) => normalizeAnswerText(opt) === target)
+  return options.findIndex(
+    (opt) => normalizeAnswerText(sanitizeBankText(opt)) === target,
+  )
 }
 
 /** A bare letter key such as "C", "(c)", "C.", "Option C", "answer: c". */

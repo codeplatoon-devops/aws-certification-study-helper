@@ -4,6 +4,7 @@ import {
   correctOptionText,
   expectedIndex,
   formatSelectedOptions,
+  indexOfOption,
   isMultiSelectCorrect,
   isObjectiveCorrect,
   quoteGroundedInContext,
@@ -370,6 +371,27 @@ test('shouldKeepStoredBankScore only when bank payloads still have ungradable ke
     false,
   )
   assert.equal(shouldKeepStoredBankScore(ungradable, { retrieval: 'semantic' }), false)
+})
+
+test('History grades raw HTML answers against sanitized options', () => {
+  const q = {
+    id: 'html-single',
+    type: 'multiple_choice',
+    options: ['Hybrid cloud', 'On-prem only', 'Serverless', 'Edge'],
+    correctIndexes: [0],
+  }
+  assert.equal(isObjectiveCorrect('Hybrid <b>cloud</b>', q), true)
+  assert.equal(indexOfOption(q.options, 'Hybrid <b>cloud</b>'), 0)
+  const multi = {
+    id: 'html-multi',
+    type: 'multi_select',
+    options: ['Hybrid cloud', 'On-prem only', 'Serverless'],
+    correctIndexes: [0, 2],
+  }
+  assert.equal(
+    isObjectiveCorrect(JSON.stringify(['Hybrid <b>cloud</b>', 'Serverless']), multi),
+    true,
+  )
 })
 
 test('bank-shaped length-1 correctIndexes grades without correctIndex/correctAnswer', () => {
