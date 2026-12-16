@@ -8,6 +8,7 @@
  * JSON array of option texts (or newline-joined texts). Set equality only —
  * no partial credit, no fuzzy matching.
  */
+import { sanitizeBankText } from './bankText.ts'
 
 export type ObjectiveType = 'multiple_choice' | 'true_false' | 'multi_select'
 
@@ -144,9 +145,12 @@ export function normalizeAnswerText(value: string): string {
 /** Index of the option whose normalized text equals value, or -1. */
 export function indexOfOption(options: string[], value: string | null | undefined): number {
   if (value == null) return -1
-  const target = normalizeAnswerText(String(value))
+  // Sanitize before normalize so raw HTML answers match cleaned option text.
+  const target = normalizeAnswerText(sanitizeBankText(String(value)))
   if (!target) return -1
-  return options.findIndex((opt) => normalizeAnswerText(opt) === target)
+  return options.findIndex(
+    (opt) => normalizeAnswerText(sanitizeBankText(opt)) === target,
+  )
 }
 
 /** A bare letter key such as "C", "(c)", "C.", "Option C", "answer: c". */
@@ -236,7 +240,12 @@ export function expectedIndex(q: GradableQuestion): number {
   const options = q.options ?? []
   const idx = validIndex(q.correctIndex, options.length)
   if (idx >= 0) return idx
-  return indexOfOption(options, q.correctAnswer ?? null)
+  const fromAnswer = indexOfOption(options, q.correctAnswer ?? null)
+  if (fromAnswer >= 0) return fromAnswer
+  // Bank saves often store only a length-1 correctIndexes array.
+  const indexes = q.correctIndexes ?? []
+  if (indexes.length === 1) return validIndex(indexes[0], options.length)
+  return -1
 }
 
 /**
@@ -247,7 +256,8 @@ export function isObjectiveCorrect(
   given: string | null | undefined,
   q: GradableQuestion,
 ): boolean | null {
-  if (q.type === 'multi_select' || (q.correctIndexes?.length ?? 0) > 1) {
+  // Any non-empty correctIndexes is authoritative (including length-1 bank singles).
+  if (q.type === 'multi_select' || (q.correctIndexes?.length ?? 0) >= 1) {
     return isMultiSelectCorrect(given, { ...q, type: 'multi_select' })
   }
   const options = q.options ?? []
@@ -261,7 +271,7 @@ export function isObjectiveCorrect(
 /** Display text for the key. */
 export function correctOptionText(q: GradableQuestion): string {
   const options = q.options ?? []
-  const many = q.type === 'multi_select' || (q.correctIndexes?.length ?? 0) > 1
+  const many = q.type === 'multi_select' || (q.correctIndexes?.length ?? 0) >= 1
   if (many) {
     return [...new Set(q.correctIndexes ?? [])]
       .filter((index) => Number.isInteger(index) && index >= 0 && index < options.length)

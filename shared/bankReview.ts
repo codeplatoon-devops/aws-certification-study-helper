@@ -338,6 +338,124 @@ export function indexesForAnswerTexts(
   return indexes
 }
 
+/** True when shown options are a permutation of the stored bank options. */
+export function optionsArePermutation(
+  shown: string[],
+  stored: string[],
+): boolean {
+  if (shown.length !== stored.length || shown.length < 2) return false
+  const normalize = (value: string) =>
+    normalizeAnswerText(sanitizeBankText(value))
+  const left = shown.map(normalize).filter(Boolean).sort()
+  const right = stored.map(normalize).filter(Boolean).sort()
+  if (left.length !== shown.length || right.length !== stored.length) return false
+  return left.every((value, index) => value === right[index])
+}
+
+export type BoundBankSaveQuestion = {
+  id: string
+  type: 'multiple_choice' | 'multi_select'
+  stem: string
+  options: string[]
+  correctIndexes: number[]
+  correctIndex?: number
+  correctAnswer?: string
+  correctAnswers: string[]
+  domainNumber: number | null
+  explanation?: string
+}
+
+/**
+ * Bind client questionsJson to the draw/grade id set and stored BankItems.
+ * Forces type from the server item; refuses omitted ids, retypes, or option edits.
+ */
+export function buildBoundBankSaveQuestions(input: {
+  clientQuestions: Array<Record<string, unknown>>
+  expectedIds: string[]
+  itemsById: Map<string, Pick<StoredBankItem, 'options' | 'multiSelect' | 'domainNumber'>>
+  results: Array<{ id: string; correctAnswers: string[]; explanation: string }>
+  domainNumberOf?: (value: unknown) => number | null
+}): BoundBankSaveQuestion[] {
+  const expected = [...new Set(input.expectedIds.map((id) => id.trim()).filter(Boolean))]
+  if (expected.length === 0) {
+    throw new Error('Draw token has no questions. Start again.')
+  }
+  if (input.clientQuestions.length !== expected.length) {
+    throw new Error(
+      'Saved question count does not match the draw token. Start again.',
+    )
+  }
+  const byClientId = new Map<string, Record<string, unknown>>()
+  for (const question of input.clientQuestions) {
+    const id = String(question.id ?? '').trim()
+    if (!id) {
+      throw new Error('A saved question is missing its id. Start again.')
+    }
+    if (byClientId.has(id)) {
+      throw new Error('Saved questions include a duplicate id. Start again.')
+    }
+    byClientId.set(id, question)
+  }
+  for (const id of expected) {
+    if (!byClientId.has(id)) {
+      throw new Error(
+        'Saved questions omit an item from this practice set. Start again.',
+      )
+    }
+  }
+  if (byClientId.size !== expected.length) {
+    throw new Error(
+      'Saved questions include an id outside this practice set. Start again.',
+    )
+  }
+  const resultsById = new Map(input.results.map((row) => [row.id, row]))
+  const domainNumberOf =
+    input.domainNumberOf ??
+    ((value: unknown) => {
+      const n = Number(value)
+      return Number.isInteger(n) && n >= 1 && n <= 4 ? n : null
+    })
+
+  return expected.map((id) => {
+    const question = byClientId.get(id)!
+    const graded = resultsById.get(id)
+    if (!graded) {
+      throw new Error(`Missing grade for question ${id}.`)
+    }
+    const stored = input.itemsById.get(id)
+    if (!stored) {
+      throw new Error(
+        'A question in this practice set is no longer available. Start again.',
+      )
+    }
+    const options = Array.isArray(question.options)
+      ? question.options.map((option) => sanitizeBankText(String(option)))
+      : []
+    if (!optionsArePermutation(options, stored.options)) {
+      throw new Error(
+        'Saved options do not match the drawn question. Start again.',
+      )
+    }
+    const correctIndexes = requireRemappedIndexes(options, graded.correctAnswers)
+    const multi = stored.multiSelect
+    return {
+      id,
+      type: multi ? 'multi_select' : 'multiple_choice',
+      stem: sanitizeBankText(String(question.stem ?? '')),
+      options,
+      correctIndexes,
+      correctIndex: multi ? undefined : correctIndexes[0],
+      correctAnswer: multi ? undefined : graded.correctAnswers[0],
+      correctAnswers: graded.correctAnswers,
+      domainNumber:
+        stored.domainNumber ?? domainNumberOf(question.domainNumber),
+      explanation: graded.explanation
+        ? sanitizeBankText(graded.explanation)
+        : undefined,
+    }
+  })
+}
+
 export type ExamPoolItem = { id: string; domainNumber: number | null }
 
 /** Fill each domain from tagged items, then from untagged items. Untagged rows stay untagged. */

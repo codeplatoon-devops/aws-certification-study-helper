@@ -5,8 +5,10 @@ import {
   answerKeyMode,
   applyAnswerSelection,
   attemptOwner,
+  buildBoundBankSaveQuestions,
   gradeStoredBankAnswer,
   isBankReviewer,
+  optionsArePermutation,
   presentBankItem,
   repairAnswerKey,
   repairStoredChoices,
@@ -61,6 +63,110 @@ test('requireRemappedIndexes maps shuffled options and throws on miss', () => {
     /map the answer key/i,
   )
   assert.throws(() => requireRemappedIndexes(['A', 'B'], []), /missing/i)
+})
+
+test('optionsArePermutation accepts shuffled options and rejects edits', () => {
+  assert.equal(optionsArePermutation(['B', 'A', 'C'], ['A', 'B', 'C']), true)
+  assert.equal(optionsArePermutation(['A', 'B'], ['A', 'B', 'C']), false)
+  assert.equal(optionsArePermutation(['A', 'X', 'C'], ['A', 'B', 'C']), false)
+  assert.equal(
+    optionsArePermutation(['Hybrid cloud', 'On-prem'], ['Hybrid <b>cloud</b>', 'On-prem']),
+    true,
+  )
+})
+
+test('buildBoundBankSaveQuestions binds ids, forces type, and rejects tampering', () => {
+  const single: StoredBankItem = {
+    ...item,
+    id: 'clf:file:1',
+    stem: 'Pick one',
+    multiSelect: false,
+    correctIndexes: [0],
+    options: ['A', 'B', 'C', 'D'],
+  }
+  const multi: StoredBankItem = {
+    ...item,
+    id: 'clf:file:2',
+    stem: 'Choose TWO',
+    multiSelect: true,
+    correctIndexes: [0, 1],
+    options: ['W', 'X', 'Y', 'Z'],
+  }
+  const results = [
+    { id: single.id, correctAnswers: ['A'], explanation: 'A is right' },
+    { id: multi.id, correctAnswers: ['W', 'X'], explanation: 'Both' },
+  ]
+  const itemsById = new Map([
+    [single.id, single],
+    [multi.id, multi],
+  ])
+  const ok = buildBoundBankSaveQuestions({
+    clientQuestions: [
+      {
+        id: multi.id,
+        type: 'written',
+        stem: multi.stem,
+        options: ['X', 'W', 'Z', 'Y'],
+      },
+      {
+        id: single.id,
+        type: 'written',
+        stem: single.stem,
+        options: ['B', 'A', 'D', 'C'],
+      },
+    ],
+    expectedIds: [single.id, multi.id],
+    itemsById,
+    results,
+  })
+  assert.equal(ok.length, 2)
+  assert.equal(ok[0].id, single.id)
+  assert.equal(ok[0].type, 'multiple_choice')
+  assert.deepEqual(ok[0].correctIndexes, [1])
+  assert.equal(ok[1].id, multi.id)
+  assert.equal(ok[1].type, 'multi_select')
+  assert.deepEqual(ok[1].correctIndexes, [1, 0])
+
+  assert.throws(
+    () =>
+      buildBoundBankSaveQuestions({
+        clientQuestions: [
+          {
+            id: single.id,
+            type: 'multiple_choice',
+            stem: single.stem,
+            options: single.options,
+          },
+        ],
+        expectedIds: [single.id, multi.id],
+        itemsById,
+        results,
+      }),
+    /count does not match/i,
+  )
+  assert.throws(
+    () =>
+      buildBoundBankSaveQuestions({
+        clientQuestions: [
+          {
+            id: single.id,
+            type: 'multiple_choice',
+            stem: single.stem,
+            options: ['A', 'B', 'C', 'EDITED'],
+          },
+          {
+            id: multi.id,
+            type: 'multi_select',
+            stem: multi.stem,
+            options: multi.options,
+          },
+        ],
+        expectedIds: [single.id, multi.id],
+        itemsById,
+        results,
+      }),
+    /options do not match/i,
+  )
 })
 
 test('gradeStoredBankAnswer matches sanitized student options to raw stored keys', () => {
