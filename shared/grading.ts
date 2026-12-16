@@ -236,7 +236,12 @@ export function expectedIndex(q: GradableQuestion): number {
   const options = q.options ?? []
   const idx = validIndex(q.correctIndex, options.length)
   if (idx >= 0) return idx
-  return indexOfOption(options, q.correctAnswer ?? null)
+  const fromAnswer = indexOfOption(options, q.correctAnswer ?? null)
+  if (fromAnswer >= 0) return fromAnswer
+  // Bank saves often store only a length-1 correctIndexes array.
+  const indexes = q.correctIndexes ?? []
+  if (indexes.length === 1) return validIndex(indexes[0], options.length)
+  return -1
 }
 
 /**
@@ -247,7 +252,8 @@ export function isObjectiveCorrect(
   given: string | null | undefined,
   q: GradableQuestion,
 ): boolean | null {
-  if (q.type === 'multi_select' || (q.correctIndexes?.length ?? 0) > 1) {
+  // Any non-empty correctIndexes is authoritative (including length-1 bank singles).
+  if (q.type === 'multi_select' || (q.correctIndexes?.length ?? 0) >= 1) {
     return isMultiSelectCorrect(given, { ...q, type: 'multi_select' })
   }
   const options = q.options ?? []
@@ -261,7 +267,7 @@ export function isObjectiveCorrect(
 /** Display text for the key. */
 export function correctOptionText(q: GradableQuestion): string {
   const options = q.options ?? []
-  const many = q.type === 'multi_select' || (q.correctIndexes?.length ?? 0) > 1
+  const many = q.type === 'multi_select' || (q.correctIndexes?.length ?? 0) >= 1
   if (many) {
     return [...new Set(q.correctIndexes ?? [])]
       .filter((index) => Number.isInteger(index) && index >= 0 && index < options.length)

@@ -129,11 +129,18 @@ export function withCorrectedScore(attempt: Attempt): Attempt & {
   }
   const score = scoreSavedQuestions(rawQuestions, payload.answers ?? {}, payload.grades ?? [])
   if (score.objectiveTotal + score.writtenGraded === 0) return attempt
+  const bankMeta = payload as AttemptPayload & { retrieval?: unknown; form?: unknown }
+  if (shouldKeepStoredBankScore(score, bankMeta)) {
+    return attempt
+  }
+  // Defense in depth: never shrink a bank denominator below the submit total.
   if (
-    shouldKeepStoredBankScore(
-      score,
-      payload as AttemptPayload & { retrieval?: unknown; form?: unknown },
-    )
+    (bankMeta.retrieval === 'bank' ||
+      bankMeta.form === 'full' ||
+      bankMeta.form === 'drill') &&
+    typeof attempt.mcTotal === 'number' &&
+    attempt.mcTotal > 0 &&
+    score.objectiveTotal < attempt.mcTotal
   ) {
     return attempt
   }

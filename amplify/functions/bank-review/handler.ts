@@ -15,12 +15,12 @@ import {
 import {
   allocateFullExam,
   attemptOwner,
+  buildBoundBankSaveQuestions,
   gradeStoredBankAnswer,
   isBankReviewer,
   isBankStatus,
   repairAnswerKey,
   repairStoredChoices,
-  requireRemappedIndexes,
   reviewNoteUpdate,
   reviewerId,
   sampleItems,
@@ -30,7 +30,6 @@ import {
   type StoredBankItem,
 } from '../../../shared/bankReview.ts'
 import { signDrawToken, verifyDrawToken } from '../../../shared/drawToken.ts'
-import { sanitizeBankText } from '../../../shared/questionBank.ts'
 
 type AppSyncEvent = {
   fieldName?: string
@@ -253,6 +252,7 @@ async function gradeBankAttempt(
     byId.set(id, answer)
   }
   const results = []
+  const itemsById = new Map<string, StoredBankItem>()
   for (const id of ticket.ids) {
     const item = await getValidItem(id)
     if (!item) {
@@ -260,6 +260,7 @@ async function gradeBankAttempt(
         'A question in this practice set is no longer available. Start again.',
       )
     }
+    itemsById.set(id, item)
     results.push(gradeStoredBankAnswer(item, byId.get(id) ?? ''))
   }
   if (results.length !== ticket.ids.length) {
@@ -278,6 +279,8 @@ async function gradeBankAttempt(
     questionsJson: typeof args.questionsJson === 'string' ? args.questionsJson : '[]',
     answers: byId,
     results,
+    expectedIds: ticket.ids,
+    itemsById,
     form: ticket.ids.length === 65 ? 'full' : 'drill',
   })
   return { results, scorePercent, mcCorrect, mcTotal, attemptId }
@@ -293,6 +296,8 @@ async function saveBankAttempt(input: {
   questionsJson: string
   answers: Map<string, string>
   results: Array<{ id: string; correctAnswers: string[]; explanation: string }>
+  expectedIds: string[]
+  itemsById: Map<string, StoredBankItem>
   form: 'full' | 'drill'
 }): Promise<string | null> {
   const table = process.env.ATTEMPT_TABLE_NAME?.trim()
@@ -315,37 +320,12 @@ async function saveBankAttempt(input: {
   } catch {
     questions = []
   }
-  const byId = new Map(input.results.map((row) => [row.id, row]))
-  if (questions.length !== input.results.length) {
-    throw new Error(
-      'Saved question count does not match graded results. Start again.',
-    )
-  }
-  const scored = questions.map((question) => {
-    const id = String(question.id ?? '').trim()
-    const graded = byId.get(id)
-    if (!graded) {
-      throw new Error(`Missing grade for question ${id || '(unknown)'}.`)
-    }
-    const options = Array.isArray(question.options)
-      ? question.options.map((option) => sanitizeBankText(String(option)))
-      : []
-    const correctIndexes = requireRemappedIndexes(options, graded.correctAnswers)
-    const multi = graded.correctAnswers.length > 1
-    return {
-      id,
-      type: question.type ?? (multi ? 'multi_select' : 'multiple_choice'),
-      stem: sanitizeBankText(String(question.stem ?? '')),
-      options,
-      correctIndexes,
-      correctIndex: multi ? undefined : correctIndexes[0],
-      correctAnswer: multi ? undefined : graded.correctAnswers[0],
-      correctAnswers: graded.correctAnswers,
-      domainNumber: domainNumberOf(question.domainNumber),
-      explanation: graded.explanation
-        ? sanitizeBankText(graded.explanation)
-        : undefined,
-    }
+  const scored = buildBoundBankSaveQuestions({
+    clientQuestions: questions,
+    expectedIds: input.expectedIds,
+    itemsById: input.itemsById,
+    results: input.results,
+    domainNumberOf,
   })
   const now = new Date().toISOString()
   const id = randomUUID()

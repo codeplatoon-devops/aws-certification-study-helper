@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   correctOptionText,
+  expectedIndex,
   formatSelectedOptions,
   isMultiSelectCorrect,
   isObjectiveCorrect,
@@ -369,4 +370,97 @@ test('shouldKeepStoredBankScore only when bank payloads still have ungradable ke
     false,
   )
   assert.equal(shouldKeepStoredBankScore(ungradable, { retrieval: 'semantic' }), false)
+})
+
+test('bank-shaped length-1 correctIndexes grades without correctIndex/correctAnswer', () => {
+  const q = {
+    id: 'bank-single',
+    type: 'multiple_choice',
+    options: ['A', 'B', 'C', 'D'],
+    correctIndexes: [0],
+  }
+  assert.equal(isObjectiveCorrect('A', q), true)
+  assert.equal(isObjectiveCorrect('B', q), false)
+  assert.equal(isObjectiveCorrect('', q), false)
+  assert.equal(correctOptionText(q), 'A')
+  assert.equal(expectedIndex(q), 0)
+  const score = scoreAttempt([q], { 'bank-single': 'A' }, [])
+  assert.equal(score.objectiveUngradable, 0)
+  assert.equal(score.objectiveCorrect, 1)
+  assert.equal(score.objectiveTotal, 1)
+})
+
+test('mixed bank singles (length-1 indexes only) plus multi keep full denominator', () => {
+  const questions = [
+    {
+      id: 's1',
+      type: 'multiple_choice',
+      options: ['A', 'B'],
+      correctIndexes: [0],
+    },
+    {
+      id: 's2',
+      type: 'multiple_choice',
+      options: ['A', 'B'],
+      correctIndexes: [1],
+    },
+    {
+      id: 's3',
+      type: 'multiple_choice',
+      options: ['A', 'B'],
+      correctIndexes: [0],
+    },
+    {
+      id: 's4',
+      type: 'multiple_choice',
+      options: ['A', 'B'],
+      correctIndexes: [0],
+    },
+    {
+      id: 'm1',
+      type: 'multi_select',
+      options: ['W', 'X', 'Y', 'Z'],
+      correctIndexes: [0, 2],
+    },
+  ]
+  // 3 singles correct, 1 single wrong, 1 multi correct → 4/5 = 80
+  const answers = {
+    s1: 'A',
+    s2: 'A', // wrong (key is B)
+    s3: 'A',
+    s4: 'A',
+    m1: JSON.stringify(['W', 'Y']),
+  }
+  const score = scoreAttempt(questions, answers, [])
+  assert.equal(score.objectiveUngradable, 0)
+  assert.equal(score.objectiveCorrect, 4)
+  assert.equal(score.objectiveTotal, 5)
+  assert.equal(score.overall, 80)
+
+  // Opposite mix: all singles correct, multi wrong → still 4/5, not 0/1
+  const opposite = scoreAttempt(
+    questions,
+    {
+      s1: 'A',
+      s2: 'B',
+      s3: 'A',
+      s4: 'A',
+      m1: JSON.stringify(['W']),
+    },
+    [],
+  )
+  assert.equal(opposite.objectiveUngradable, 0)
+  assert.equal(opposite.objectiveCorrect, 4)
+  assert.equal(opposite.objectiveTotal, 5)
+  assert.equal(opposite.overall, 80)
+
+  const fromSaved = scoreSavedQuestions(
+    questions.map((q) => ({ ...q })),
+    answers,
+    [],
+  )
+  assert.equal(fromSaved.objectiveUngradable, 0)
+  assert.equal(fromSaved.objectiveCorrect, 4)
+  assert.equal(fromSaved.objectiveTotal, 5)
+  assert.equal(fromSaved.overall, 80)
 })
