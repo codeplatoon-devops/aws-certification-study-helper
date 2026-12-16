@@ -5,6 +5,7 @@ import {
   decideTutorSend,
   formatMessageStamp,
   lockChatComposer,
+  readChatDraft,
   restoreChatDraft,
   transcriptStillOpen,
 } from './tutorSendGate.ts'
@@ -63,6 +64,17 @@ test('restoreChatDraft writes the prompt back into the composer', () => {
 
 test('restoreChatDraft reports a missing composer', () => {
   assert.equal(restoreChatDraft(null, 'hello'), false)
+})
+
+test('readChatDraft returns the current composer text', () => {
+  const area = { innerText: '  What is a VPC?  ' }
+  const root = {
+    querySelector(selector: string) {
+      return selector === '.e-chat-textarea' ? area : null
+    },
+  }
+  assert.equal(readChatDraft(root as unknown as ParentNode), 'What is a VPC?')
+  assert.equal(readChatDraft(null), '')
 })
 
 test('lockChatComposer disables editing and unlocks it again', () => {

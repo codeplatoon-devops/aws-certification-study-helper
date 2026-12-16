@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -82,6 +83,7 @@ function wrongAnswerContext(attempt: Attempt): string | null {
 }
 
 export function FlashcardsPage() {
+  const [searchParams] = useSearchParams()
   const [cards, setCards] = useState<Flashcard[]>([])
   const [materials, setMaterials] = useState<Material[]>([])
   const [attempts, setAttempts] = useState<Attempt[]>([])
@@ -92,7 +94,10 @@ export function FlashcardsPage() {
   const [error, setError] = useState<string | null>(null)
   const [sourceMaterialId, setSourceMaterialId] = useState('')
   const [sourceAttemptId, setSourceAttemptId] = useState('')
-  const [topicHint, setTopicHint] = useState('AWS certification topics')
+  const [topicHint, setTopicHint] = useState(() => {
+    const fromTutor = searchParams.get('topic')?.trim()
+    return fromTutor || 'AWS certification topics'
+  })
   const [drafts, setDrafts] = useState<DraftCard[]>([])
   const [pendingSource, setPendingSource] = useState<{
     sourceType: 'material' | 'attempt'
@@ -130,6 +135,11 @@ export function FlashcardsPage() {
       }
     })()
   }, [])
+
+  useEffect(() => {
+    const fromTutor = searchParams.get('topic')?.trim()
+    if (fromTutor) setTopicHint(fromTutor)
+  }, [searchParams])
 
   async function generateFromMaterial() {
     setBusy(true)

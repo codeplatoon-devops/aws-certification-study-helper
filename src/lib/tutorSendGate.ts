@@ -36,6 +36,14 @@ export function restoreChatDraft(
   return true
 }
 
+export function readChatDraft(
+  root: ParentNode | null | undefined,
+): string {
+  const area = root?.querySelector<HTMLElement>('.e-chat-textarea')
+  if (!area) return ''
+  return (area.innerText ?? '').trim()
+}
+
 export function lockChatComposer(
   root: ParentNode | null | undefined,
   locked: boolean,

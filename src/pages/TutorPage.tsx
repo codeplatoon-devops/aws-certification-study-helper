@@ -12,7 +12,8 @@ import {
 import { useStudentProfile } from '@/auth/student-profile-context'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import {
   Card,
   CardContent,
@@ -36,10 +37,26 @@ import {
 } from '@/lib/tutorSources'
 import { runTutorTools } from '@/lib/tutorTools'
 import {
+  pickTutorHandoffTopic,
+  tutorHandoffsForTopic,
+  type TutorHandoffTopic,
+} from '@/lib/tutorHandoffs'
+import { tutorMarkdownToHtml } from '@/lib/tutorMarkdown'
+import {
+  TUTOR_MODES,
+  buildTutorModeBlock,
+  composerSeedForMode,
+  joinModeAndCourseContext,
+  shouldApplyComposerSeed,
+  tutorModeById,
+  type TutorModeId,
+} from '@/lib/tutorModes'
+import {
   copyTutorMessage,
   decideTutorSend,
   formatMessageStamp,
   lockChatComposer,
+  readChatDraft,
   restoreChatDraft,
   transcriptStillOpen,
 } from '@/lib/tutorSendGate'
@@ -171,6 +188,9 @@ export function TutorPage() {
   >('sample')
   const [followUps, setFollowUps] = useState<string[]>([])
   const [lastTools, setLastTools] = useState<string[]>([])
+  const [modeId, setModeId] = useState<TutorModeId>('ask')
+  const [chatKey, setChatKey] = useState(0)
+  const [handoff, setHandoff] = useState<TutorHandoffTopic | null>(null)
   const materialsRef = useRef<Material[]>([])
   const explainStarted = useRef(false)
   const profileRef = useRef(profile)
@@ -179,6 +199,8 @@ export function TutorPage() {
   const activeIdRef = useRef(activeId)
   const busyRef = useRef(busy)
   const contextLoadingRef = useRef(true)
+  const modeIdRef = useRef<TutorModeId>('ask')
+  const scopeHintRef = useRef<string | null>(null)
   const viewRef = useRef(0)
   const busyTokenRef = useRef(0)
   const chatRef = useRef<ChatUIComponent | null>(null)
@@ -196,6 +218,8 @@ export function TutorPage() {
   checkInsRef.current = checkIns
   messagesRef.current = messages
   activeIdRef.current = activeId
+  modeIdRef.current = modeId
+  scopeHintRef.current = searchParams.get('scope')?.trim() || null
 
   async function loadThreads() {
     const { data, errors } = await dataClient.models.TutorThread.list({
@@ -274,9 +298,15 @@ export function TutorPage() {
           })),
       })
 
+      const modeBlock = buildTutorModeBlock(modeIdRef.current, {
+        weakTopics: profileRef.current?.selfWeakTopics,
+        scopeHint: scopeHintRef.current,
+      })
+      const context = joinModeAndCourseContext(modeBlock, tools.context)
+
       const { data, errors } = await dataClient.mutations.tutorChat({
         message: text,
-        context: tools.context,
+        context,
         historyJson: JSON.stringify(
           prior.map((m) => ({
             role: m.role,
@@ -295,11 +325,13 @@ export function TutorPage() {
           ? (JSON.parse(data) as {
               reply?: string
               followUps?: string[]
+              citedTopics?: string[]
               citations?: unknown
             })
           : ((data ?? {}) as {
               reply?: string
               followUps?: string[]
+              citedTopics?: string[]
               citations?: unknown
             })
 
@@ -307,6 +339,14 @@ export function TutorPage() {
       if (!reply) throw new Error('Empty tutor reply')
 
       const citations = resolveCitations(payload.citations, tools.sources)
+      const handoffTopic = pickTutorHandoffTopic({
+        citedTopics: Array.isArray(payload.citedTopics)
+          ? payload.citedTopics.map(String)
+          : [],
+        scopeHint: scopeHintRef.current,
+        weakTopics: profileRef.current?.selfWeakTopics,
+        modeId: modeIdRef.current,
+      })
       const withAssistant: ChatMessage[] = [
         ...pending,
         {
@@ -356,12 +396,14 @@ export function TutorPage() {
             ? payload.followUps.map(String).filter(Boolean)
             : [],
         )
+        setHandoff(handoffTopic ? tutorHandoffsForTopic(handoffTopic) : null)
         if (!threadId) setActiveId(createdId)
       }
       track('tutor_message_sent', {
         messageLength: text.length,
         citationCount: citations.length,
         toolCount: tools.toolsUsed.length,
+        mode: modeIdRef.current,
       })
     } catch (err) {
       if (!persisted && stillOpen()) {
@@ -404,17 +446,35 @@ export function TutorPage() {
     const prompt = formatExplainPrompt(seed)
     const token = beginBusy()
     setError(null)
+    setModeId('walk_miss')
     viewRef.current += 1
     const view = viewRef.current
     setActiveId(null)
     setMessages([])
     setFollowUps([])
+    setHandoff(null)
+    setChatKey((key) => key + 1)
     void sendMessage(prompt, [], null, view)
       .catch((err) => {
         setError(err instanceof Error ? err.message : 'Tutor request failed')
       })
       .finally(() => endBusy(token))
   }, [beginBusy, contextLoading, endBusy, searchParams])
+
+  useEffect(() => {
+    if (explainStarted.current) return
+    const scope = searchParams.get('scope')?.trim()
+    if (!scope || messagesRef.current.length > 0) return
+    const seed = composerSeedForMode('ask', { scopeHint: scope })
+    if (!seed) return
+    const id = window.setTimeout(() => {
+      const root = chatRef.current?.element
+      if (shouldApplyComposerSeed(readChatDraft(root), seed)) {
+        restoreChatDraft(root, seed)
+      }
+    }, 0)
+    return () => window.clearTimeout(id)
+  }, [searchParams, contextLoading])
 
   function openThread(thread: TutorThread) {
     releaseOpenConversation()
@@ -423,7 +483,9 @@ export function TutorPage() {
     setUsedSample(Boolean(thread.usedSampleContext))
     setFollowUps([])
     setLastTools([])
+    setHandoff(null)
     setError(null)
+    setChatKey((key) => key + 1)
   }
 
   function startNewThread() {
@@ -432,7 +494,33 @@ export function TutorPage() {
     setMessages([])
     setFollowUps([])
     setLastTools([])
+    setHandoff(null)
     setError(null)
+    setChatKey((key) => key + 1)
+    const seed = composerSeedForMode(modeIdRef.current, {
+      weakTopics: profileRef.current?.selfWeakTopics,
+      scopeHint: scopeHintRef.current,
+    })
+    window.setTimeout(() => {
+      const root = chatRef.current?.element
+      if (shouldApplyComposerSeed(readChatDraft(root), seed)) {
+        restoreChatDraft(root, seed)
+      }
+    }, 0)
+  }
+
+  function selectMode(next: TutorModeId) {
+    setModeId(next)
+    const seed = composerSeedForMode(next, {
+      weakTopics: profileRef.current?.selfWeakTopics,
+      scopeHint: scopeHintRef.current,
+    })
+    window.setTimeout(() => {
+      const root = chatRef.current?.element
+      if (shouldApplyComposerSeed(readChatDraft(root), seed)) {
+        restoreChatDraft(root, seed)
+      }
+    }, 0)
   }
 
   sendRef.current = sendMessage
@@ -463,6 +551,7 @@ export function TutorPage() {
       ? citationsRef.current.get(message.id)
       : undefined
     const stamp = formatMessageStamp(message?.timeStamp)
+    const isTutor = message?.author?.id === 'tutor'
     return (
       <div>
         <div className="mb-1 flex items-baseline justify-between gap-3">
@@ -475,7 +564,16 @@ export function TutorPage() {
             </time>
           ) : null}
         </div>
-        <p className="whitespace-pre-wrap text-sm">{message?.text}</p>
+        {isTutor ? (
+          <div
+            className="tutor-md text-sm"
+            dangerouslySetInnerHTML={{
+              __html: tutorMarkdownToHtml(message?.text ?? ''),
+            }}
+          />
+        ) : (
+          <p className="whitespace-pre-wrap text-sm">{message?.text}</p>
+        )}
         {citations?.length ? <CitationList citations={citations} /> : null}
       </div>
     )
@@ -537,7 +635,8 @@ export function TutorPage() {
         </h1>
         <p className="text-muted-foreground text-sm">
           Grounded in your study materials, validated bank notes, and your
-          private study profile, with clickable source citations.
+          private study profile. Pick a study mode, then ask — replies use
+          markdown and cite sources you can open.
         </p>
       </div>
 
@@ -547,6 +646,32 @@ export function TutorPage() {
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       ) : null}
+
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Study mode">
+        {TUTOR_MODES.map((mode) => {
+          const active = mode.id === modeId
+          return (
+            <Button
+              key={mode.id}
+              type="button"
+              size="sm"
+              variant={active ? 'default' : 'outline'}
+              disabled={busy || contextLoading}
+              title={mode.shortHint}
+              onClick={() => selectMode(mode.id)}
+            >
+              {mode.label}
+            </Button>
+          )
+        })}
+      </div>
+      <p className="text-muted-foreground -mt-3 text-xs">
+        {tutorModeById(modeId).shortHint}
+        {(() => {
+          const focus = searchParams.get('scope')?.trim()
+          return focus ? ` · Focus: ${focus}` : null
+        })()}
+      </p>
 
       <div className="grid gap-4 lg:grid-cols-[220px_1fr]">
         <Card>
@@ -601,9 +726,26 @@ export function TutorPage() {
             </div>
           </CardHeader>
           <CardContent className={busy || contextLoading ? 'tutor-chat-locked pt-0' : 'pt-0'}>
+            {handoff ? (
+              <div className="mb-3 flex flex-wrap gap-2 px-1">
+                <Link
+                  to={handoff.practiceHref}
+                  className={cn(buttonVariants({ size: 'sm', variant: 'secondary' }))}
+                >
+                  Practice: {handoff.topic}
+                </Link>
+                <Link
+                  to={handoff.flashcardsHref}
+                  className={cn(buttonVariants({ size: 'sm', variant: 'outline' }))}
+                >
+                  Flashcards: {handoff.topic}
+                </Link>
+              </div>
+            ) : null}
             <ChatUIComponent
+              key={chatKey}
               ref={chatRef}
-              id="tutor-chat"
+              id={`tutor-chat-${chatKey}`}
               cssClass="tutor-chat"
               user={studentUser}
               height="520px"
@@ -617,7 +759,7 @@ export function TutorPage() {
                   ? 'Loading your materials…'
                   : busy
                     ? 'Tutor is replying…'
-                    : 'Ask about a CLF or AIF topic…'
+                    : tutorModeById(modeId).placeholder
               }
               suggestions={busy ? [] : followUps}
               typingUsers={busy ? [TUTOR_USER] : []}
@@ -625,8 +767,9 @@ export function TutorPage() {
               messageTemplate={messageTemplate}
               emptyChatTemplate={() => (
                 <p className="text-muted-foreground px-4 py-6 text-sm">
-                  Ask about a CLF or AIF topic from your materials. Replies
-                  cite those files.
+                  Choose a study mode above, then ask from your materials.
+                  Quiz mode asks one multiple-choice item at a time. Replies
+                  cite your files and validated bank notes.
                 </p>
               )}
               messageToolbarSettings={messageToolbarSettings}
