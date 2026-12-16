@@ -16,11 +16,11 @@ import {
   allocateFullExam,
   attemptOwner,
   gradeStoredBankAnswer,
-  indexesForAnswerTexts,
   isBankReviewer,
   isBankStatus,
   repairAnswerKey,
   repairStoredChoices,
+  requireRemappedIndexes,
   reviewNoteUpdate,
   reviewerId,
   sampleItems,
@@ -30,6 +30,7 @@ import {
   type StoredBankItem,
 } from '../../../shared/bankReview.ts'
 import { signDrawToken, verifyDrawToken } from '../../../shared/drawToken.ts'
+import { sanitizeBankText } from '../../../shared/questionBank.ts'
 
 type AppSyncEvent = {
   fieldName?: string
@@ -254,8 +255,15 @@ async function gradeBankAttempt(
   const results = []
   for (const id of ticket.ids) {
     const item = await getValidItem(id)
-    if (!item) continue
+    if (!item) {
+      throw new Error(
+        'A question in this practice set is no longer available. Start again.',
+      )
+    }
     results.push(gradeStoredBankAnswer(item, byId.get(id) ?? ''))
+  }
+  if (results.length !== ticket.ids.length) {
+    throw new Error('Grading incomplete. Start the practice set again.')
   }
   const mcCorrect = results.filter((row) => row.correct).length
   const mcTotal = results.length
@@ -308,25 +316,37 @@ async function saveBankAttempt(input: {
     questions = []
   }
   const byId = new Map(input.results.map((row) => [row.id, row]))
-  const scored = questions
-    .map((question) => {
-      const id = String(question.id ?? '').trim()
-      const graded = byId.get(id)
-      if (!graded) return null
-      const options = Array.isArray(question.options)
-        ? question.options.map((option) => String(option))
-        : []
-      return {
-        id,
-        type: question.type ?? (graded.correctAnswers.length > 1 ? 'multi_select' : 'multiple_choice'),
-        stem: String(question.stem ?? ''),
-        options,
-        correctIndexes: indexesForAnswerTexts(options, graded.correctAnswers),
-        domainNumber: domainNumberOf(question.domainNumber),
-        explanation: graded.explanation || undefined,
-      }
-    })
-    .filter((row) => row != null)
+  if (questions.length !== input.results.length) {
+    throw new Error(
+      'Saved question count does not match graded results. Start again.',
+    )
+  }
+  const scored = questions.map((question) => {
+    const id = String(question.id ?? '').trim()
+    const graded = byId.get(id)
+    if (!graded) {
+      throw new Error(`Missing grade for question ${id || '(unknown)'}.`)
+    }
+    const options = Array.isArray(question.options)
+      ? question.options.map((option) => sanitizeBankText(String(option)))
+      : []
+    const correctIndexes = requireRemappedIndexes(options, graded.correctAnswers)
+    const multi = graded.correctAnswers.length > 1
+    return {
+      id,
+      type: question.type ?? (multi ? 'multi_select' : 'multiple_choice'),
+      stem: sanitizeBankText(String(question.stem ?? '')),
+      options,
+      correctIndexes,
+      correctIndex: multi ? undefined : correctIndexes[0],
+      correctAnswer: multi ? undefined : graded.correctAnswers[0],
+      correctAnswers: graded.correctAnswers,
+      domainNumber: domainNumberOf(question.domainNumber),
+      explanation: graded.explanation
+        ? sanitizeBankText(graded.explanation)
+        : undefined,
+    }
+  })
   const now = new Date().toISOString()
   const id = randomUUID()
   const answers: Record<string, string> = {}

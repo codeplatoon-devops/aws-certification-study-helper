@@ -8,7 +8,7 @@ import {
   normalizeAnswerText,
   parseMultiSelectAnswer,
 } from './grading.ts'
-import { claimedChooseCount } from './questionBank.ts'
+import { claimedChooseCount, sanitizeBankText } from './questionBank.ts'
 
 export const BANK_REVIEWER_GROUP = 'bank-reviewers'
 
@@ -107,7 +107,15 @@ export function toStudentBankQuestion(
   item: StoredBankItem,
   random: () => number = Math.random,
 ): StudentBankQuestion {
-  const shown = presentBankItem(item, random)
+  const shown = presentBankItem(
+    {
+      ...item,
+      stem: sanitizeBankText(item.stem),
+      options: item.options.map(sanitizeBankText),
+      explanations: item.explanations.map(sanitizeBankText),
+    },
+    random,
+  )
   return {
     id: shown.id,
     type: shown.multiSelect ? 'multi_select' : 'multiple_choice',
@@ -116,6 +124,26 @@ export function toStudentBankQuestion(
     tags: shown.tags,
     domainNumber: shown.domainNumber,
   }
+}
+
+/**
+ * Remap correct answer texts onto the options the student saw.
+ * Throws when any text cannot be matched — empty keys must not reach History.
+ */
+export function requireRemappedIndexes(
+  options: string[],
+  correctAnswers: string[],
+): number[] {
+  if (correctAnswers.length === 0) {
+    throw new Error('Answer key is missing for a graded bank question.')
+  }
+  const indexes = indexesForAnswerTexts(options, correctAnswers)
+  if (indexes.length !== correctAnswers.length) {
+    throw new Error(
+      'Could not map the answer key onto the options shown. Start the practice set again.',
+    )
+  }
+  return indexes
 }
 
 export type AnswerKeyMode = 'single' | 'multi'
@@ -270,15 +298,20 @@ export function gradeStoredBankAnswer(
   item: StoredBankItem,
   given: string,
 ): BankGradeResult {
-  const correctAnswers = correctAnswerTexts(item)
-  const expected = new Set(correctAnswers.map((text) => normalizeAnswerText(text)))
+  // Sanitize both sides so draw-time HTML cleanup cannot desync the key.
+  const correctAnswers = correctAnswerTexts(item).map(sanitizeBankText)
+  const expected = new Set(
+    correctAnswers.map((text) => normalizeAnswerText(text)).filter(Boolean),
+  )
   const selected = item.multiSelect
     ? parseMultiSelectAnswer(given)
     : given.trim()
       ? [given.trim()]
       : []
   const picked = new Set(
-    selected.map((text) => normalizeAnswerText(text)).filter(Boolean),
+    selected
+      .map((text) => normalizeAnswerText(sanitizeBankText(text)))
+      .filter(Boolean),
   )
   const correct =
     expected.size > 0 &&
@@ -288,7 +321,7 @@ export function gradeStoredBankAnswer(
     id: item.id,
     correct,
     correctAnswers,
-    explanation: item.explanations[0] ?? '',
+    explanation: sanitizeBankText(item.explanations[0] ?? ''),
   }
 }
 

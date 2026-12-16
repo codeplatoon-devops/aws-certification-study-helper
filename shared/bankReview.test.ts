@@ -10,6 +10,7 @@ import {
   presentBankItem,
   repairAnswerKey,
   repairStoredChoices,
+  requireRemappedIndexes,
   reviewNoteUpdate,
   sampleItems,
   toStudentBankQuestion,
@@ -34,6 +35,51 @@ test('students are not reviewers', () => {
   assert.equal(isBankReviewer({ groups: ['foxtrot-students'] }), false)
   assert.equal(isBankReviewer({ claims: { 'cognito:groups': 'bank-reviewers' } }), true)
   assert.equal(isBankReviewer(null), false)
+})
+
+test('toStudentBankQuestion strips br tags from live Dynamo stems', () => {
+  const shown = toStudentBankQuestion(
+    {
+      ...item,
+      stem: 'On premises and AWS. <br/> What architecture is this?',
+      options: ['Hybrid <b>cloud</b>', 'On-prem only', 'All serverless', 'Edge only'],
+      multiSelect: false,
+      correctIndexes: [0],
+    },
+    () => 0,
+  )
+  assert.doesNotMatch(shown.stem, /<br/i)
+  assert.match(shown.stem, /What architecture is this/)
+  assert.ok(shown.options.every((option) => !/<[a-z]/i.test(option)))
+  assert.ok(shown.options.includes('Hybrid cloud'))
+})
+
+test('requireRemappedIndexes maps shuffled options and throws on miss', () => {
+  assert.deepEqual(requireRemappedIndexes(['B', 'A', 'C'], ['A', 'B']), [1, 0])
+  assert.throws(
+    () => requireRemappedIndexes(['A', 'B'], ['C']),
+    /map the answer key/i,
+  )
+  assert.throws(() => requireRemappedIndexes(['A', 'B'], []), /missing/i)
+})
+
+test('gradeStoredBankAnswer matches sanitized student options to raw stored keys', () => {
+  const stored = {
+    ...item,
+    stem: 'Pick one',
+    multiSelect: false,
+    correctIndexes: [0],
+    options: ['Hybrid <b>cloud</b>', 'On-prem only', 'Serverless', 'Edge'],
+  }
+  const shown = toStudentBankQuestion(stored, () => 0)
+  assert.ok(shown.options.includes('Hybrid cloud'))
+  const graded = gradeStoredBankAnswer(stored, 'Hybrid cloud')
+  assert.equal(graded.correct, true)
+  assert.deepEqual(graded.correctAnswers, ['Hybrid cloud'])
+  assert.deepEqual(
+    requireRemappedIndexes(shown.options, graded.correctAnswers).length,
+    1,
+  )
 })
 
 test('shuffling keeps the same correct option texts', () => {

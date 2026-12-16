@@ -1,6 +1,9 @@
 import type { Schema } from '../../amplify/data/resource'
 import { listAllAttempts } from '@/lib/listAll'
-import { scoreSavedQuestions } from '../../shared/grading.ts'
+import {
+  scoreSavedQuestions,
+  shouldKeepStoredBankScore,
+} from '../../shared/grading.ts'
 
 export type Attempt = Schema['Attempt']['type']
 
@@ -107,6 +110,9 @@ export function parseAttemptPayload(attempt: Attempt): AttemptPayload {
  * multiple-choice answers counted as correct; this corrects every view
  * (dashboard, history, weak topics, tutor) without a data migration.
  * Returns the attempt unchanged when the payload cannot be re-scored.
+ *
+ * Bank attempts that still have ungradable keys keep the server score from
+ * submit so History does not drift from the completion screen.
  */
 export function withCorrectedScore(attempt: Attempt): Attempt & {
   originalScorePercent?: number
@@ -123,6 +129,14 @@ export function withCorrectedScore(attempt: Attempt): Attempt & {
   }
   const score = scoreSavedQuestions(rawQuestions, payload.answers ?? {}, payload.grades ?? [])
   if (score.objectiveTotal + score.writtenGraded === 0) return attempt
+  if (
+    shouldKeepStoredBankScore(
+      score,
+      payload as AttemptPayload & { retrieval?: unknown; form?: unknown },
+    )
+  ) {
+    return attempt
+  }
   if (
     score.overall === attempt.scorePercent &&
     score.objectiveCorrect === attempt.mcCorrect &&

@@ -289,6 +289,19 @@ export type AttemptScore = {
   overall: number
 }
 
+/** Bank History must keep the submit score when remapped keys are incomplete. */
+export function shouldKeepStoredBankScore(
+  score: AttemptScore,
+  payload: { retrieval?: unknown; form?: unknown },
+): boolean {
+  if (score.objectiveUngradable <= 0) return false
+  return (
+    payload.retrieval === 'bank' ||
+    payload.form === 'full' ||
+    payload.form === 'drill'
+  )
+}
+
 export function scoreAttempt(
   questions: GradableQuestion[],
   answers: Record<string, string | undefined>,
@@ -345,6 +358,18 @@ export function scoreAttempt(
  * Score a saved attempt from the raw question records. Keeps multi-select
  * `correctIndexes`, which a display-only normalizer must not drop.
  */
+function remapIndexesFromTexts(
+  options: string[],
+  texts: string[],
+): number[] {
+  const indexes: number[] = []
+  for (const text of texts) {
+    const index = indexOfOption(options, text)
+    if (index >= 0 && !indexes.includes(index)) indexes.push(index)
+  }
+  return indexes
+}
+
 export function scoreSavedQuestions(
   rawQuestions: unknown,
   answers: Record<string, string | undefined>,
@@ -357,18 +382,45 @@ export function scoreSavedQuestions(
       const row = item as Record<string, unknown>
       const id = String(row.id ?? '').trim()
       if (!id) continue
-      const correctIndexes = Array.isArray(row.correctIndexes)
+      const options = Array.isArray(row.options)
+        ? row.options.map((option) => String(option))
+        : undefined
+      let correctIndexes = Array.isArray(row.correctIndexes)
         ? row.correctIndexes
             .map((index) => Number(index))
             .filter((index) => Number.isInteger(index) && index >= 0)
         : undefined
+      const correctAnswer =
+        row.correctAnswer == null ? undefined : String(row.correctAnswer)
+      const correctAnswers = Array.isArray(row.correctAnswers)
+        ? row.correctAnswers.map((text) => String(text)).filter(Boolean)
+        : undefined
+      // Recover keys from stored answer text when indexes were lost after shuffle.
+      if (
+        options &&
+        (!correctIndexes || correctIndexes.length === 0)
+      ) {
+        if (correctAnswers && correctAnswers.length > 0) {
+          correctIndexes = remapIndexesFromTexts(options, correctAnswers)
+        } else if (correctAnswer) {
+          correctIndexes = remapIndexesFromTexts(options, [correctAnswer])
+        }
+      }
+      const correctIndex = Number.isInteger(row.correctIndex)
+        ? Number(row.correctIndex)
+        : correctIndexes?.length === 1
+          ? correctIndexes[0]
+          : undefined
       questions.push({
         id,
         type: String(row.type ?? 'multiple_choice'),
-        options: Array.isArray(row.options) ? row.options.map((option) => String(option)) : undefined,
-        correctIndex: Number.isInteger(row.correctIndex) ? Number(row.correctIndex) : undefined,
-        correctIndexes,
-        correctAnswer: row.correctAnswer == null ? undefined : String(row.correctAnswer),
+        options,
+        correctIndex,
+        correctIndexes:
+          correctIndexes && correctIndexes.length > 0
+            ? correctIndexes
+            : undefined,
+        correctAnswer,
       })
     }
   }

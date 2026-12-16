@@ -12,6 +12,7 @@ import {
   resolveTrueFalseIndex,
   scoreAttempt,
   scoreSavedQuestions,
+  shouldKeepStoredBankScore,
   splitRubric,
 } from './grading.ts'
 
@@ -324,4 +325,48 @@ test('a semicolon inside one option is not split into extra choices', () => {
     isObjectiveCorrect('Block public access; then check the policy', q),
     false,
   )
+})
+
+test('scoreSavedQuestions remaps keys from correctAnswers when indexes are missing', () => {
+  const score = scoreSavedQuestions(
+    [
+      {
+        id: 'q1',
+        type: 'multiple_choice',
+        options: ['B', 'A', 'C'],
+        correctAnswers: ['A'],
+      },
+      {
+        id: 'q2',
+        type: 'multi_select',
+        options: ['X', 'Y', 'Z'],
+        correctAnswers: ['Y', 'Z'],
+      },
+    ],
+    { q1: 'A', q2: JSON.stringify(['Z', 'Y']) },
+    [],
+  )
+  assert.equal(score.objectiveUngradable, 0)
+  assert.equal(score.objectiveCorrect, 2)
+  assert.equal(score.objectiveTotal, 2)
+  assert.equal(score.overall, 100)
+})
+
+test('shouldKeepStoredBankScore only when bank payloads still have ungradable keys', () => {
+  const ungradable = {
+    objectiveCorrect: 1,
+    objectiveTotal: 1,
+    objectiveUngradable: 1,
+    writtenTotal: 0,
+    writtenGraded: 0,
+    writtenAvg: null,
+    overall: 100,
+  }
+  assert.equal(shouldKeepStoredBankScore(ungradable, { retrieval: 'bank' }), true)
+  assert.equal(shouldKeepStoredBankScore(ungradable, { form: 'full' }), true)
+  assert.equal(
+    shouldKeepStoredBankScore({ ...ungradable, objectiveUngradable: 0 }, { retrieval: 'bank' }),
+    false,
+  )
+  assert.equal(shouldKeepStoredBankScore(ungradable, { retrieval: 'semantic' }), false)
 })

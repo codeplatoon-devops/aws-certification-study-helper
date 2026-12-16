@@ -14,6 +14,7 @@ import {
   isDrawableStatus,
   parseBankRow,
   parseCsv,
+  sanitizeBankText,
 } from './questionBank.ts'
 
 const SINGLE = {
@@ -40,6 +41,19 @@ const MULTI = {
   cert: 'aif',
 }
 
+test('sanitizeBankText turns br tags into newlines and strips markup', () => {
+  assert.equal(
+    sanitizeBankText('Scenario text. <br/> What is best?'),
+    'Scenario text.\nWhat is best?',
+  )
+  assert.equal(sanitizeBankText('A <b>bold</b> option'), 'A bold option')
+  assert.equal(sanitizeBankText('  keep   spaces  '), 'keep   spaces')
+  assert.equal(
+    sanitizeBankText('Create a bucket named <bucket-name> in <region>.'),
+    'Create a bucket named <bucket-name> in <region>.',
+  )
+})
+
 test('parseBankRow accepts single-select CCP-shaped rows', () => {
   const result = parseBankRow(SINGLE)
   assert.equal(result.ok, true)
@@ -48,6 +62,20 @@ test('parseBankRow accepts single-select CCP-shaped rows', () => {
   assert.deepEqual(result.question.correctIndexes, [0])
   assert.equal(result.question.options.length, 4)
   assert.equal(result.question.cert, 'clf')
+})
+
+test('parseBankRow strips br tags from stems and keeps Choose TWO detection', () => {
+  const result = parseBankRow({
+    ...MULTI,
+    question:
+      'A company needs two controls. <br/> Which actions support responsible AI? (Choose TWO)',
+  })
+  assert.equal(result.ok, true)
+  if (!result.ok) return
+  assert.match(result.question.stem, /Choose TWO/)
+  assert.doesNotMatch(result.question.stem, /<br/i)
+  assert.equal(result.question.multiSelect, true)
+  assert.deepEqual(result.question.correctIndexes, [0, 1])
 })
 
 test('parseBankRow detects multi-select from Choose TWO and correct count', () => {

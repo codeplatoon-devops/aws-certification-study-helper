@@ -35,7 +35,8 @@ import {
 } from '../../shared/domains.ts'
 import { weakDomains } from '../../shared/readiness.ts'
 import type { Schema } from '../../amplify/data/resource'
-import { indexesForAnswerTexts } from '../../shared/bankReview.ts'
+import { requireRemappedIndexes } from '../../shared/bankReview.ts'
+import { sanitizeBankText } from '../../shared/questionBank.ts'
 import {
   correctOptionText,
   formatSelectedOptions,
@@ -63,6 +64,8 @@ type Question = {
   /** Bank grade returned with the score. Results use this label. */
   serverCorrect?: boolean
   correctAnswer?: string
+  /** Text keys for History rescoring after option shuffle. */
+  correctAnswers?: string[]
   rubric?: string
   rubricPoints?: string[]
   explanation?: string
@@ -190,20 +193,35 @@ async function attachBankKeys(
       .filter((row) => typeof row.id === 'string')
       .map((row) => [row.id as string, row]),
   )
+  if (byId.size !== questions.length) {
+    throw new Error(
+      'Grading returned an incomplete key set. Start the practice set again.',
+    )
+  }
   const scored = questions.map((question) => {
     const row = byId.get(question.id)
-    if (!row) return question
-    const correctIndexes = indexesForAnswerTexts(
-      question.options ?? [],
-      row.correctAnswers ?? [],
-    )
+    if (!row) {
+      throw new Error(
+        `Missing grade for question ${question.id}. Start the practice set again.`,
+      )
+    }
+    const options = (question.options ?? []).map(sanitizeBankText)
+    const correctAnswers = row.correctAnswers ?? []
+    const correctIndexes = requireRemappedIndexes(options, correctAnswers)
+    const multi =
+      question.type === 'multi_select' || correctAnswers.length > 1
     return {
       ...question,
+      stem: sanitizeBankText(question.stem),
+      options,
       correctIndexes,
-      correctIndex:
-        question.type === 'multi_select' ? undefined : correctIndexes[0],
+      correctIndex: multi ? undefined : correctIndexes[0],
+      correctAnswer: multi ? undefined : correctAnswers[0],
+      correctAnswers,
       serverCorrect: typeof row.correct === 'boolean' ? row.correct : undefined,
-      explanation: row.explanation || undefined,
+      explanation: row.explanation
+        ? sanitizeBankText(row.explanation)
+        : undefined,
     }
   })
   return {

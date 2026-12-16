@@ -110,6 +110,25 @@ export function normalizeCert(raw: string | undefined): CertTrack | undefined {
   return undefined
 }
 
+/** Known HTML tags only — keep AWS placeholders like &lt;bucket-name&gt;. */
+const BANK_HTML_TAG_RE =
+  /<\/?(?:br|b|i|em|strong|p|span|div|u|s|ul|ol|li|hr|sub|sup)\b[^>]*>/gi
+
+/**
+ * Strip HTML line breaks and simple tags from bank stems/options so students
+ * never see literal &lt;br/&gt; in the UI. Keeps text as plain study content.
+ */
+export function sanitizeBankText(value: string): string {
+  return String(value ?? '')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(BANK_HTML_TAG_RE, '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n[ \t]+/g, '\n')
+    .trim()
+}
+
 /**
  * Parse one CSV data row (already split into a record).
  * Options are correct choices first, then incorrect (stable for fixtures);
@@ -117,7 +136,7 @@ export function normalizeCert(raw: string | undefined): CertTrack | undefined {
  */
 export function parseBankRow(row: BankCsvRow): ParseResult {
   const issues: ParseIssue[] = []
-  const stem = String(row.question ?? '').trim()
+  const stem = sanitizeBankText(String(row.question ?? ''))
   if (!stem) issues.push({ field: 'question', reason: 'empty stem' })
 
   const n = Number(String(row.question_number ?? '').trim())
@@ -147,9 +166,17 @@ export function parseBankRow(row: BankCsvRow): ParseResult {
     return { ok: false, issues }
   }
 
-  const options = [...correct.value, ...incorrect.value]
+  const correctChoices = correct.value.map(sanitizeBankText).filter(Boolean)
+  const incorrectChoices = incorrect.value.map(sanitizeBankText).filter(Boolean)
+  const options = [...correctChoices, ...incorrectChoices]
   if (options.length < 2) {
     return { ok: false, issues: [{ reason: 'need at least 2 total options' }] }
+  }
+  if (correctChoices.length === 0) {
+    return {
+      ok: false,
+      issues: [{ field: 'correct_choices', reason: 'need at least one correct choice' }],
+    }
   }
 
   const seen = new Set<string>()
@@ -162,19 +189,19 @@ export function parseBankRow(row: BankCsvRow): ParseResult {
   }
 
   const claimed = claimedChooseCount(stem)
-  if (claimed !== null && claimed !== correct.value.length) {
+  if (claimed !== null && claimed !== correctChoices.length) {
     return {
       ok: false,
       issues: [
         {
-          reason: `stem says choose ${claimed} but has ${correct.value.length} correct choice(s)`,
+          reason: `stem says choose ${claimed} but has ${correctChoices.length} correct choice(s)`,
         },
       ],
     }
   }
 
-  const correctIndexes = correct.value.map((_, i) => i)
-  const multiSelect = detectMultiSelect(stem, correct.value.length)
+  const correctIndexes = correctChoices.map((_, i) => i)
+  const multiSelect = detectMultiSelect(stem, correctChoices.length)
   const cert = normalizeCert(row.cert)
 
   if (row.cert && !cert) {
@@ -186,13 +213,15 @@ export function parseBankRow(row: BankCsvRow): ParseResult {
     question: {
       questionNumber: n,
       stem,
-      correctChoices: correct.value,
-      incorrectChoices: incorrect.value,
+      correctChoices,
+      incorrectChoices,
       options,
       correctIndexes,
       multiSelect,
       metadata: meta.ok ? meta.value : {},
-      explanations: explanations.ok ? explanations.value : [],
+      explanations: explanations.ok
+        ? explanations.value.map(sanitizeBankText).filter(Boolean)
+        : [],
       tags: tags.ok ? tags.value : [],
       cert,
       domain: row.domain?.trim() || undefined,
