@@ -141,8 +141,9 @@ export function buildTutorModeBlock(
       return [
         ...shared,
         '- Mode: Walk through a miss. The student is reviewing a practice item they got wrong.',
-        '- Explain the keyed approach, the likely misconception, and one related drill topic.',
-        '- Do not invent an answer key that is not in the message or materials.',
+        '- When the student asks about a recent miss (or pastes one), explain the concept using any official AWS excerpt or Source URL in the message or personalization block, contrast their choice with the correct one, and suggest one targeted practice drill. Cite the source.',
+        '- Prefer facts already listed under Recent practice misses or in the Explain hand-off message over inventing a key.',
+        '- Do not invent an answer key or AWS facts that are not in the message, materials, or linked official docs.',
         '- Official items are multiple choice — do not ask for a free-response rewrite of the stem.',
       ].join('\n')
     case 'ask':

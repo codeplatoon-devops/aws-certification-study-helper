@@ -18,6 +18,10 @@ import {
   copyText,
   downloadText,
 } from '@/lib/exportAttempt'
+import {
+  domainLabelForQuestion,
+  officialSourceUrlFromQuestion,
+} from '@/lib/attemptMisses'
 import { track } from '@/lib/telemetry'
 import { saveTutorExplainSeed } from '@/lib/tutorSeed'
 import {
@@ -107,6 +111,9 @@ export function AttemptDetailPage() {
     correctAnswer?: string
     rubric?: string
     explanation?: string
+    domainLabel?: string
+    tags?: string[]
+    sourceUrl?: string
   }) {
     if (!attempt) return
     saveTutorExplainSeed({
@@ -296,10 +303,13 @@ export function AttemptDetailPage() {
                         correctAnswer: keyText || q.correctAnswer,
                         rubric: q.rubric,
                         explanation: q.explanation,
+                        domainLabel: domainLabelForQuestion(q),
+                        tags: q.tags,
+                        sourceUrl: officialSourceUrlFromQuestion(q),
                       })
                     }
                   >
-                    Explain this
+                    Explain this miss
                   </Button>
                 ) : null}
               </CardContent>

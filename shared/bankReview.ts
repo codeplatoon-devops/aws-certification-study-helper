@@ -3,6 +3,7 @@
  * Students may receive only items already marked valid, and the draw
  * payload does not include the answer key. Grading uses option text.
  */
+import { sourceUrlsFromNotes } from './docSnapshots.ts'
 import {
   indexOfOption,
   normalizeAnswerText,
@@ -362,6 +363,9 @@ export type BoundBankSaveQuestion = {
   correctAnswer?: string
   correctAnswers: string[]
   domainNumber: number | null
+  tags?: string[]
+  /** First official docs URL from bank review notes, when present. */
+  sourceUrl?: string
   explanation?: string
 }
 
@@ -372,7 +376,10 @@ export type BoundBankSaveQuestion = {
 export function buildBoundBankSaveQuestions(input: {
   clientQuestions: Array<Record<string, unknown>>
   expectedIds: string[]
-  itemsById: Map<string, Pick<StoredBankItem, 'options' | 'multiSelect' | 'domainNumber'>>
+  itemsById: Map<
+    string,
+    Pick<StoredBankItem, 'options' | 'multiSelect' | 'domainNumber' | 'tags' | 'notes'>
+  >
   results: Array<{ id: string; correctAnswers: string[]; explanation: string }>
   domainNumberOf?: (value: unknown) => number | null
 }): BoundBankSaveQuestion[] {
@@ -438,6 +445,14 @@ export function buildBoundBankSaveQuestions(input: {
     }
     const correctIndexes = requireRemappedIndexes(options, graded.correctAnswers)
     const multi = stored.multiSelect
+    const tags = Array.isArray(stored.tags)
+      ? stored.tags.map(String).map((tag) => tag.trim()).filter(Boolean)
+      : []
+    const sourceUrl = sourceUrlsFromNotes(
+      typeof stored.notes === 'string' && stored.notes.trim()
+        ? [stored.notes]
+        : [],
+    )[0]
     return {
       id,
       type: multi ? 'multi_select' : 'multiple_choice',
@@ -449,6 +464,8 @@ export function buildBoundBankSaveQuestions(input: {
       correctAnswers: graded.correctAnswers,
       domainNumber:
         stored.domainNumber ?? domainNumberOf(question.domainNumber),
+      ...(tags.length ? { tags } : {}),
+      ...(sourceUrl ? { sourceUrl } : {}),
       explanation: graded.explanation
         ? sanitizeBankText(graded.explanation)
         : undefined,

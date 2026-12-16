@@ -169,6 +169,45 @@ test('buildBoundBankSaveQuestions binds ids, forces type, and rejects tampering'
   )
 })
 
+test('buildBoundBankSaveQuestions keeps tags and official source URL from notes', () => {
+  const stored: StoredBankItem = {
+    ...item,
+    id: 'clf:file:9',
+    stem: 'What is a Region?',
+    multiSelect: false,
+    correctIndexes: [0],
+    options: ['Geographic area', 'One AZ', 'One edge', 'One VPC'],
+    tags: ['CLF-C02', 'infrastructure'],
+    notes:
+      'Spot-check. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html',
+  }
+  const saved = buildBoundBankSaveQuestions({
+    clientQuestions: [
+      {
+        id: stored.id,
+        type: 'multiple_choice',
+        stem: stored.stem,
+        options: stored.options,
+      },
+    ],
+    expectedIds: [stored.id],
+    itemsById: new Map([[stored.id, stored]]),
+    results: [
+      {
+        id: stored.id,
+        correctAnswers: ['Geographic area'],
+        explanation: 'Regions contain AZs.',
+      },
+    ],
+  })
+  assert.equal(saved.length, 1)
+  assert.deepEqual(saved[0].tags, ['CLF-C02', 'infrastructure'])
+  assert.equal(
+    saved[0].sourceUrl,
+    'https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html',
+  )
+})
+
 test('gradeStoredBankAnswer matches sanitized student options to raw stored keys', () => {
   const stored = {
     ...item,

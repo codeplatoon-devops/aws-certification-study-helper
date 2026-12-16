@@ -1,5 +1,9 @@
 import type { Attempt } from '@/lib/attempts'
 import type { StudentProfile, StudyCheckIn } from '@/lib/studentProfile'
+import {
+  collectRecentMisses,
+  formatMissesForPersonalization,
+} from './attemptMisses.ts'
 import { looksLikeAccountId, usablePersonName } from './chatName.ts'
 
 const MAX_CHARS = 5000
@@ -157,6 +161,8 @@ export function buildPersonalizationSummary(opts: {
     if (weak.length) {
       lines.push(`Weakest topics from those attempts: ${weak.join('; ')}.`)
     }
+    const missBlock = formatMissesForPersonalization(collectRecentMisses(attempts))
+    if (missBlock) lines.push(missBlock)
   }
 
   const recentCheckIns = checkIns.slice(0, 5)
