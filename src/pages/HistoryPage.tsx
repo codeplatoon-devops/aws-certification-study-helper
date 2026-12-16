@@ -97,18 +97,27 @@ export function HistoryPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">History</h1>
           <p className="text-muted-foreground text-sm">
-            Past practice tests for your account only. Click a row, or select it and press Enter, for detail.
+            Full attempt grid for your account. Progress shows the recent list;
+            click a row here, or select it and press Enter, for detail.
           </p>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={attempts.length === 0}
-          onClick={() => void exportLatest()}
-        >
-          Copy latest as Markdown
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            to="/progress"
+            className="border-input bg-background hover:bg-muted inline-flex h-8 items-center rounded-md border px-3 text-sm"
+          >
+            Back to progress
+          </Link>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={attempts.length === 0}
+            onClick={() => void exportLatest()}
+          >
+            Copy latest as Markdown
+          </Button>
+        </div>
       </div>
       {exportMsg ? (
         <p className="text-muted-foreground text-sm">{exportMsg}</p>

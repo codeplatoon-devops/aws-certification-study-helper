@@ -634,9 +634,8 @@ export function TutorPage() {
           {chatName !== 'You' ? ` for ${chatName}` : ''}
         </h1>
         <p className="text-muted-foreground text-sm">
-          Grounded in your study materials, validated bank notes, and your
-          private study profile. Pick a study mode, then ask — replies use
-          markdown and cite sources you can open.
+          Pick a mode, then ask. Replies stay grounded in your materials and
+          cite sources you can open.
         </p>
       </div>
 

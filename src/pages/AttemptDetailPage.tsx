@@ -134,10 +134,10 @@ export function AttemptDetailPage() {
             Download .md
           </Button>
           <Link
-            to="/history"
+            to="/progress"
             className={cn(buttonVariants({ variant: 'outline' }))}
           >
-            Back to history
+            Back to progress
           </Link>
         </div>
       </div>

@@ -235,6 +235,9 @@ export function PracticeTestPage() {
     'bank',
   )
   const [practiceLength, setPracticeLength] = useState<'drill' | 'full'>('drill')
+  const linkedScope = Boolean(searchParams.get('scope')?.trim())
+  const [showMoreOptions, setShowMoreOptions] = useState(linkedScope)
+  const [preserveLinkedScope, setPreserveLinkedScope] = useState(linkedScope)
   const [phase, setPhase] = useState<Phase>('setup')
   const [busy, setBusy] = useState(false)
   const [contextLoading, setContextLoading] = useState(true)
@@ -471,6 +474,11 @@ export function PracticeTestPage() {
   async function onGenerate(event: FormEvent) {
     event.preventDefault()
     setError(null)
+    if (!scope.trim()) {
+      setShowMoreOptions(true)
+      setError('Add a scope or topic before starting practice.')
+      return
+    }
     setBusy(true)
     autoSubmitRef.current = false
     try {
@@ -803,44 +811,30 @@ export function PracticeTestPage() {
     return `${m}:${s.toString().padStart(2, '0')}`
   }
 
-  const sourceWeakness = searchParams.get('source') === 'weakness'
+  const sourceWeakness =
+    searchParams.get('source') === 'weakness' && preserveLinkedScope
+  const bankFullExam = questionSource === 'bank' && practiceLength === 'full'
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Practice Test</h1>
         <p className="text-muted-foreground text-sm">
-          Generate MC, true/false, and written questions from your study
-          materials.
+          {sourceWeakness
+            ? 'Scoped from your weakest topics. Adjust before starting.'
+            : 'Choose a track, length, and source — then start.'}
         </p>
       </div>
 
-      {contextLoading ? (
-        <Alert>
-          <AlertTitle>Loading course context…</AlertTitle>
-          <AlertDescription>
-            Materials load first; embeddings may take a moment for semantic
-            retrieval.
-          </AlertDescription>
-        </Alert>
-      ) : readyCount === 0 ? (
-        <Alert>
-          <AlertTitle>No study materials yet</AlertTitle>
-          <AlertDescription>
-            Add approved files on Materials. Generation stays inside those
-            files and does not use sample notes.
-          </AlertDescription>
-        </Alert>
-      ) : (
-        <Alert>
-          <AlertTitle>{readyCount} material(s) ready</AlertTitle>
-          <AlertDescription>
-            Questions are drawn from a semantic search of your study
-            materials. Every answer key is checked against that text before
-            you see it.
-          </AlertDescription>
-        </Alert>
-      )}
+      {phase === 'setup' ? (
+        <p className="text-muted-foreground text-sm">
+          {contextLoading
+            ? 'Loading materials…'
+            : readyCount === 0
+              ? 'No materials uploaded yet — bank practice still works; generate needs files on Materials.'
+              : `${readyCount} material(s) ready for generated practice.`}
+        </p>
+      ) : null}
 
       {error ? (
         <Alert variant="destructive">
@@ -862,33 +856,70 @@ export function PracticeTestPage() {
       {phase === 'setup' ? (
         <Card>
           <CardHeader>
-            <CardTitle>Exam scope</CardTitle>
+            <CardTitle>Start practice</CardTitle>
             <CardDescription>
-              {sourceWeakness
-                ? 'Scoped from your weakest topics. Adjust before generating.'
-                : 'Describe what the next exam covers. Optional exam mode defers feedback until submit.'}
+              Bank items are instructor-validated only. Full exam hides feedback
+              until submit.
             </CardDescription>
           </CardHeader>
           <form onSubmit={onGenerate}>
             <CardContent className="flex flex-col gap-4">
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="track">Cert track</Label>
+                <select
+                  id="track"
+                  className="border-input bg-background focus-visible:ring-ring h-9 rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
+                  value={track}
+                  onChange={(e) => {
+                    const next = e.target.value as CertTrackId
+                    const domain = domainsForTrack(next)[0]
+                    setTrack(next)
+                    setDomainNumber(domain.number)
+                    if (preserveLinkedScope) return
+                    if (bankFullExam) {
+                      const code =
+                        CERT_TRACKS.find((item) => item.id === next)?.code ??
+                        'CLF-C02'
+                      setScope(`${code} full practice exam`)
+                    } else {
+                      setScope(scopeFromDomain(domain))
+                    }
+                  }}
+                >
+                  {CERT_TRACKS.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.code} {item.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               <div className="flex flex-col gap-2">
                 <Label htmlFor="question-source">Question source</Label>
                 <select
                   id="question-source"
                   className="border-input bg-background focus-visible:ring-ring h-9 rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
                   value={questionSource}
-                  onChange={(e) =>
-                    setQuestionSource(e.target.value as 'bank' | 'generate')
-                  }
+                  onChange={(e) => {
+                    const next = e.target.value as 'bank' | 'generate'
+                    setQuestionSource(next)
+                    if (next === 'generate' && practiceLength === 'full') {
+                      setPracticeLength('drill')
+                      setExamMode(false)
+                      setTimeLimitMinutes(0)
+                      setQuestionCount((count) => clampInt(count, 3, 15, 5))
+                      if (!preserveLinkedScope) {
+                        const domain = findDomain(track, domainNumber)
+                        if (domain) setScope(scopeFromDomain(domain))
+                      }
+                    }
+                  }}
                 >
                   <option value="bank">Validated bank</option>
                   <option value="generate">Generate from materials</option>
                 </select>
-                <p className="text-muted-foreground text-xs">
-                  The bank includes only items an instructor marked valid.
-                  Everything else stays in review.
-                </p>
               </div>
+
               {questionSource === 'bank' ? (
                 <div className="flex flex-col gap-2">
                   <Label htmlFor="practice-length">Practice length</Label>
@@ -900,6 +931,7 @@ export function PracticeTestPage() {
                       const next = e.target.value as 'drill' | 'full'
                       setPracticeLength(next)
                       if (next === 'full') {
+                        setPreserveLinkedScope(false)
                         const code =
                           CERT_TRACKS.find((item) => item.id === track)?.code ??
                           'CLF-C02'
@@ -908,10 +940,12 @@ export function PracticeTestPage() {
                         setExamMode(true)
                         setTimeLimitMinutes(90)
                       } else {
-                        const domain = findDomain(track, domainNumber)
-                        if (domain) setScope(scopeFromDomain(domain))
                         setQuestionCount((count) => clampInt(count, 3, 15, 5))
                         setTimeLimitMinutes(0)
+                        if (!preserveLinkedScope) {
+                          const domain = findDomain(track, domainNumber)
+                          if (domain) setScope(scopeFromDomain(domain))
+                        }
                       }
                     }}
                   >
@@ -922,188 +956,154 @@ export function PracticeTestPage() {
                   </select>
                   {practiceLength === 'full' ? (
                     <p className="text-muted-foreground text-xs">
-                      Feedback stays hidden until you submit. The score is a
-                      raw percent on this practice form. It is not an official
-                      AWS score, and a passing result here does not mean you
-                      will pass the certification exam.
+                      Raw practice percent only — not an official AWS score.
                     </p>
                   ) : null}
                 </div>
-              ) : null}
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="track">Cert track</Label>
-                  <select
-                    id="track"
-                    className="border-input bg-background focus-visible:ring-ring h-9 rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
-                    value={track}
-                    onChange={(e) => {
-                      const next = e.target.value as CertTrackId
-                      const domain = domainsForTrack(next)[0]
-                      setTrack(next)
-                      setDomainNumber(domain.number)
-                      if (practiceLength === 'full') {
-                        const code =
-                          CERT_TRACKS.find((item) => item.id === next)?.code ??
-                          'CLF-C02'
-                        setScope(`${code} full practice exam`)
-                      } else {
-                        setScope(scopeFromDomain(domain))
-                      }
-                    }}
-                  >
-                    {CERT_TRACKS.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.code} {item.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                {questionSource === 'bank' && practiceLength === 'full' ? null : (
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="domain">Domain</Label>
-                  <select
-                    id="domain"
-                    className="border-input bg-background focus-visible:ring-ring h-9 rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
-                    value={domainNumber}
-                    onChange={(e) => {
-                      const number = Number(e.target.value)
-                      const domain = findDomain(track, number)
-                      if (!domain) return
-                      setDomainNumber(domain.number)
-                      setScope(scopeFromDomain(domain))
-                    }}
-                  >
-                    {domainsForTrack(track).map((domain) => (
-                      <option key={domain.number} value={domain.number}>
-                        {domain.number}. {domain.title} ({domain.weight}%)
-                      </option>
-                    ))}
-                  </select>
-                  {questionSource === 'bank' ? (
-                    <p className="text-muted-foreground text-xs">
-                      This domain labels the attempt. The draw is still a
-                      random sample of valid questions. The bank API accepts
-                      cert, count, and form, and it does not receive the
-                      domain. Filtering waits until a later backend deploy.
-                    </p>
-                  ) : null}
-                </div>
-                )}
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="scope">Scope / topics</Label>
-                <textarea
-                  id="scope"
-                  required
-                  rows={4}
-                  className="border-input bg-background focus-visible:ring-ring min-h-24 w-full rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-2"
-                  value={scope}
-                  onChange={(e) => {
-                    const next = e.target.value
-                    setScope(next)
-                    const match = domainFromScope(next)
-                    if (match) {
-                      setTrack(match.track)
-                      setDomainNumber(match.number)
-                    }
-                  }}
-                />
+              ) : (
                 <p className="text-muted-foreground text-xs">
-                  Domain names and weights follow the public CLF-C02 and
-                  AIF-C01 exam guides. This is a study aid, not official AWS
-                  exam content.
+                  Generated quizzes use your uploaded materials (3–15 questions).
                 </p>
+              )}
+
+              {!showMoreOptions && scope.trim() ? (
+                <p className="text-muted-foreground text-sm">
+                  <span className="text-foreground font-medium">Scope: </span>
+                  {scope.length > 120 ? `${scope.slice(0, 118)}…` : scope}
+                </p>
+              ) : null}
+
+              <div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="-ml-2"
+                  aria-expanded={showMoreOptions}
+                  onClick={() => setShowMoreOptions((open) => !open)}
+                >
+                  {showMoreOptions ? 'Hide options' : 'More options'}
+                </Button>
               </div>
 
-              {questionSource === 'generate' ? (
-                <>
-                  {profile?.selfWeakTopics?.trim() &&
+              {showMoreOptions ? (
+                <div className="border-border space-y-4 rounded-md border p-3">
+                  {bankFullExam ? null : (
+                    <div className="flex flex-col gap-2">
+                      <Label htmlFor="domain">Domain</Label>
+                      <select
+                        id="domain"
+                        className="border-input bg-background focus-visible:ring-ring h-9 rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
+                        value={domainNumber}
+                        onChange={(e) => {
+                          const number = Number(e.target.value)
+                          const domain = findDomain(track, number)
+                          if (!domain) return
+                          setPreserveLinkedScope(false)
+                          setDomainNumber(domain.number)
+                          setScope(scopeFromDomain(domain))
+                        }}
+                      >
+                        {domainsForTrack(track).map((domain) => (
+                          <option key={domain.number} value={domain.number}>
+                            {domain.number}. {domain.title} ({domain.weight}%)
+                          </option>
+                        ))}
+                      </select>
+                      {questionSource === 'bank' ? (
+                        <p className="text-muted-foreground text-xs">
+                          Labels the attempt; bank draws are still a random valid
+                          sample until domain filter ships on the API.
+                        </p>
+                      ) : null}
+                    </div>
+                  )}
+
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="scope">Scope / topics</Label>
+                    <textarea
+                      id="scope"
+                      required
+                      rows={3}
+                      className="border-input bg-background focus-visible:ring-ring min-h-20 w-full rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-2"
+                      value={scope}
+                      onChange={(e) => {
+                        const next = e.target.value
+                        setPreserveLinkedScope(false)
+                        setScope(next)
+                        const match = domainFromScope(next)
+                        if (match) {
+                          setTrack(match.track)
+                          setDomainNumber(match.number)
+                        }
+                      }}
+                    />
+                  </div>
+
+                  {questionSource === 'generate' &&
+                  profile?.selfWeakTopics?.trim() &&
                   !searchParams.get('scope')?.trim() ? (
                     <div className="flex flex-wrap items-center gap-2 text-sm">
-                      <span className="text-muted-foreground">
-                        From Settings:
-                      </span>
+                      <span className="text-muted-foreground">From Settings:</span>
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
-                        onClick={() =>
-                          setScope(profile.selfWeakTopics!.trim())
-                        }
+                        onClick={() => setScope(profile.selfWeakTopics!.trim())}
                       >
                         Use my focus areas
                       </Button>
                     </div>
                   ) : null}
+
+                  {questionSource === 'generate' || !bankFullExam ? (
+                    <div className="flex flex-col gap-2 sm:max-w-xs">
+                      <Label htmlFor="count">Number of questions</Label>
+                      <Input
+                        id="count"
+                        type="number"
+                        min={3}
+                        max={15}
+                        value={questionCount}
+                        onChange={(e) =>
+                          setQuestionCount(
+                            clampInt(Number(e.target.value), 3, 15, 5),
+                          )
+                        }
+                        onBlur={() =>
+                          setQuestionCount((n) => clampInt(n, 3, 15, 5))
+                        }
+                      />
+                    </div>
+                  ) : null}
+
+                  <label className="flex items-center gap-2 text-sm font-medium">
+                    <input
+                      type="checkbox"
+                      checked={bankFullExam || examMode}
+                      disabled={bankFullExam}
+                      onChange={(e) => setExamMode(e.target.checked)}
+                    />
+                    Exam mode (hide feedback until submit)
+                  </label>
                   <div className="flex flex-col gap-2 sm:max-w-xs">
-                    <Label htmlFor="count">Number of questions</Label>
+                    <Label htmlFor="timer">Time limit (minutes, 0 = none)</Label>
                     <Input
-                      id="count"
+                      id="timer"
                       type="number"
-                      min={3}
-                      max={15}
-                      value={questionCount}
+                      min={0}
+                      max={180}
+                      disabled={bankFullExam || !examMode}
+                      value={bankFullExam ? 90 : timeLimitMinutes}
                       onChange={(e) =>
-                        setQuestionCount(
-                          clampInt(Number(e.target.value), 3, 15, 5),
+                        setTimeLimitMinutes(
+                          clampInt(Number(e.target.value), 0, 180, 0),
                         )
-                      }
-                      onBlur={() =>
-                        setQuestionCount((n) => clampInt(n, 3, 15, 5))
                       }
                     />
                   </div>
-                  <p className="text-muted-foreground text-xs">
-                    CLF-C02 and AIF-C01 items are multiple choice. Generated
-                    quizzes are select-one questions with four options. Written
-                    questions are not part of the official exam.
-                  </p>
-                </>
-              ) : practiceLength === 'full' ? null : (
-                <div className="flex flex-col gap-2 sm:max-w-xs">
-                  <Label htmlFor="count">Number of questions</Label>
-                  <Input
-                    id="count"
-                    type="number"
-                    min={3}
-                    max={15}
-                    value={questionCount}
-                    onChange={(e) =>
-                      setQuestionCount(clampInt(Number(e.target.value), 3, 15, 5))
-                    }
-                    onBlur={() => setQuestionCount((n) => clampInt(n, 3, 15, 5))}
-                  />
                 </div>
-              )}
-
-              <div className="border-border space-y-3 rounded-md border p-3">
-                <label className="flex items-center gap-2 text-sm font-medium">
-                  <input
-                    type="checkbox"
-                    checked={practiceLength === 'full' || examMode}
-                    disabled={practiceLength === 'full'}
-                    onChange={(e) => setExamMode(e.target.checked)}
-                  />
-                  Exam mode (hide feedback until submit)
-                </label>
-                <div className="flex flex-col gap-2 sm:max-w-xs">
-                  <Label htmlFor="timer">Time limit (minutes, 0 = none)</Label>
-                  <Input
-                    id="timer"
-                    type="number"
-                    min={0}
-                    max={180}
-                    disabled={practiceLength === 'full' || !examMode}
-                    value={practiceLength === 'full' ? 90 : timeLimitMinutes}
-                    onChange={(e) =>
-                      setTimeLimitMinutes(
-                        clampInt(Number(e.target.value), 0, 180, 0),
-                      )
-                    }
-                  />
-                </div>
-              </div>
+              ) : null}
             </CardContent>
             <CardFooter>
               <Button

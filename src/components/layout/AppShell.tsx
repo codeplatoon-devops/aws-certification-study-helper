@@ -1,21 +1,16 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
-  BookOpen,
-  CalendarCheck,
   ChartColumn,
   ClipboardCheck,
-  ClipboardList,
-  History,
+  Compass,
   Info,
-  LayoutDashboard,
-  Layers,
-  Presentation,
   Lightbulb,
   LogOut,
   Mail,
   Menu,
   MessagesSquare,
+  Presentation,
   Settings,
 } from 'lucide-react'
 import { useAuth } from '@/auth/auth-context'
@@ -44,20 +39,52 @@ import { textScaleClass } from '@/lib/studentProfile'
 import { currentUserIsBankReviewer, currentUserIsCohortReporter } from '@/lib/bankAccess'
 import { cn } from '@/lib/utils'
 
-const navItems = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/materials', label: 'Materials', icon: BookOpen },
-  { to: '/practice', label: 'Practice Test', icon: ClipboardList },
-  { to: '/review', label: 'Review today', icon: CalendarCheck },
-  { to: '/progress', label: 'Progress', icon: ChartColumn },
+const primaryNav = [
+  { to: '/dashboard', label: 'Study', icon: Compass },
   { to: '/tutor', label: 'AI Tutor', icon: MessagesSquare },
-  { to: '/flashcards', label: 'Flashcards', icon: Layers },
-  { to: '/requests', label: 'Requests', icon: Lightbulb },
-  { to: '/history', label: 'History', icon: History },
-  { to: '/settings', label: 'Settings', icon: Settings },
-  { to: '/contact', label: 'Contact', icon: Mail },
-  { to: '/about', label: 'About', icon: Info },
+  { to: '/progress', label: 'Progress', icon: ChartColumn },
 ] as const
+
+/** Labels for secondary routes so breadcrumbs stay readable after nav shrink. */
+const pathLabels: Array<{ to: string; label: string }> = [
+  ...primaryNav,
+  { to: '/reports', label: 'Cohort reports' },
+  { to: '/bank-review', label: 'Validate bank' },
+  { to: '/materials', label: 'Materials' },
+  { to: '/practice', label: 'Practice Test' },
+  { to: '/review', label: 'Review today' },
+  { to: '/flashcards', label: 'Flashcards' },
+  { to: '/history', label: 'History' },
+  { to: '/requests', label: 'Requests' },
+  { to: '/settings', label: 'Settings' },
+  { to: '/contact', label: 'Contact' },
+  { to: '/about', label: 'About' },
+]
+
+const studySectionPaths = [
+  '/dashboard',
+  '/practice',
+  '/materials',
+  '/flashcards',
+  '/review',
+] as const
+const progressSectionPaths = ['/progress', '/history'] as const
+
+function pathMatchesSection(
+  pathname: string,
+  roots: readonly string[],
+): boolean {
+  return roots.some(
+    (root) => pathname === root || pathname.startsWith(`${root}/`),
+  )
+}
+
+function navItemIsActive(pathname: string, to: string): boolean {
+  if (to === '/dashboard') return pathMatchesSection(pathname, studySectionPaths)
+  if (to === '/progress')
+    return pathMatchesSection(pathname, progressSectionPaths)
+  return pathname === to || pathname.startsWith(`${to}/`)
+}
 
 function NavItems({
   onNavigate,
@@ -68,37 +95,41 @@ function NavItems({
   showBankReview?: boolean
   showCohortReports?: boolean
 }) {
+  const location = useLocation()
   const items = [
-    navItems[0],
+    primaryNav[0],
     ...(showCohortReports
       ? [{ to: '/reports', label: 'Cohort reports', icon: Presentation }]
       : []),
-    ...navItems.slice(1, 3),
     ...(showBankReview
       ? [{ to: '/bank-review', label: 'Validate bank', icon: ClipboardCheck }]
       : []),
-    ...navItems.slice(3),
+    primaryNav[1],
+    primaryNav[2],
   ]
   return (
     <nav className="flex flex-col gap-1">
-        {items.map(({ to, label, icon: Icon }) => (
-        <NavLink
-          key={to}
-          to={to}
-          onClick={onNavigate}
-          className={({ isActive }) =>
-            cn(
+      {items.map(({ to, label, icon: Icon }) => {
+        const active = navItemIsActive(location.pathname, to)
+        return (
+          <NavLink
+            key={to}
+            to={to}
+            end={to === '/dashboard' || to === '/progress'}
+            onClick={onNavigate}
+            className={cn(
               'flex items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors',
-              isActive
+              active
                 ? 'bg-muted text-foreground font-medium'
                 : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
-            )
-          }
-        >
-          <Icon className="size-4" />
-          {label}
-        </NavLink>
-      ))}
+            )}
+            aria-current={active ? 'page' : undefined}
+          >
+            <Icon className="size-4" />
+            {label}
+          </NavLink>
+        )
+      })}
     </nav>
   )
 }
@@ -119,7 +150,7 @@ export function AppShell() {
   const initials = (preferredName?.[0] ?? user?.email?.[0] ?? 'U').toUpperCase()
 
   useEffect(() => {
-    const match = [...navItems]
+    const match = [...pathLabels]
       .reverse()
       .find(
         ({ to }) =>
@@ -137,7 +168,7 @@ export function AppShell() {
           <p className="text-sm font-semibold tracking-tight">
             AWS Cert Study Helper
           </p>
-          <p className="text-muted-foreground text-xs">Practice & progress</p>
+          <p className="text-muted-foreground text-xs">Study · Tutor · Progress</p>
         </div>
         <Separator />
         <div className="flex-1 p-3">
@@ -188,39 +219,55 @@ export function AppShell() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuGroup>
-                <DropdownMenuLabel className="font-normal">
-                  <div className="flex flex-col gap-1">
-                    <span className="text-sm font-medium">{preferredName}</span>
-                    <span className="text-muted-foreground text-xs truncate">
-                      {user?.email}
-                    </span>
-                  </div>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={() => {
-                    navigate('/settings')
-                  }}
-                >
-                  <Settings className="size-4" />
-                  Settings
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => {
-                    navigate('/contact')
-                  }}
-                >
-                  <Mail className="size-4" />
-                  Contact
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => {
-                    void signOut()
-                  }}
-                >
-                  <LogOut className="size-4" />
-                  Sign out
-                </DropdownMenuItem>
+                  <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col gap-1">
+                      <span className="text-sm font-medium">{preferredName}</span>
+                      <span className="text-muted-foreground text-xs truncate">
+                        {user?.email}
+                      </span>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={() => {
+                      navigate('/settings')
+                    }}
+                  >
+                    <Settings className="size-4" />
+                    Settings
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      navigate('/requests')
+                    }}
+                  >
+                    <Lightbulb className="size-4" />
+                    Requests
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      navigate('/contact')
+                    }}
+                  >
+                    <Mail className="size-4" />
+                    Contact
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      navigate('/about')
+                    }}
+                  >
+                    <Info className="size-4" />
+                    About
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      void signOut()
+                    }}
+                  >
+                    <LogOut className="size-4" />
+                    Sign out
+                  </DropdownMenuItem>
                 </DropdownMenuGroup>
               </DropdownMenuContent>
             </DropdownMenu>

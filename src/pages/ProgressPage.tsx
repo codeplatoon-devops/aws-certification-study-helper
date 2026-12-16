@@ -1,5 +1,18 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import {
+  Category,
+  ChartComponent,
+  ColumnSeries,
+  Inject,
+  Legend,
+  LineSeries,
+  SeriesCollectionDirective,
+  SeriesDirective,
+  Tooltip,
+} from '@syncfusion/ej2-react-charts'
+import { useTheme } from '@/components/theme-context'
+import { DomainFeedback } from '@/components/DomainFeedback'
 import { buttonVariants } from '@/components/ui/button'
 import {
   Card,
@@ -16,10 +29,13 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { listAttempts } from '@/lib/attempts'
+import { attemptStats, listAttempts, type Attempt } from '@/lib/attempts'
 import { dataClient } from '@/lib/amplifyData'
 import { buildProgressMap, type ProgressRow } from '@/lib/progress'
+import { buildTopicBreakdown } from '@/lib/topics'
 import { cn } from '@/lib/utils'
+import { CERT_TRACKS } from '../../shared/domains.ts'
+import { readinessSummary } from '../../shared/readiness.ts'
 import type { Schema } from '../../amplify/data/resource'
 
 type Flashcard = Schema['Flashcard']['type']
@@ -42,7 +58,10 @@ async function listFlashcards(): Promise<Flashcard[]> {
 }
 
 export function ProgressPage() {
+  const { scheme } = useTheme()
+  const chartTheme = scheme === 'dark' ? 'Fluent2Dark' : 'Fluent2'
   const [rows, setRows] = useState<ProgressRow[]>([])
+  const [attempts, setAttempts] = useState<Attempt[]>([])
   const [filter, setFilter] = useState<'all' | 'studied' | 'weak'>('studied')
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -51,11 +70,25 @@ export function ProgressPage() {
     let cancelled = false
     ;(async () => {
       try {
-        const [attempts, cards] = await Promise.all([
-          listAttempts(200),
-          listFlashcards(),
-        ])
-        if (!cancelled) setRows(buildProgressMap(attempts, cards))
+        // Load all attempts for totals/readiness; flashcards are optional for
+        // the chapter map so a cards failure must not blank score analytics.
+        const attemptRows = await listAttempts(0)
+        if (cancelled) return
+        setAttempts(attemptRows)
+
+        let cards: Flashcard[] = []
+        try {
+          cards = await listFlashcards()
+        } catch (cardErr) {
+          if (!cancelled) {
+            setError(
+              cardErr instanceof Error
+                ? `Flashcards unavailable: ${cardErr.message}`
+                : 'Flashcards unavailable',
+            )
+          }
+        }
+        if (!cancelled) setRows(buildProgressMap(attemptRows, cards))
       } catch (err) {
         if (!cancelled) {
           setError(err instanceof Error ? err.message : 'Failed to load progress')
@@ -75,13 +108,31 @@ export function ProgressPage() {
     return r.attemptCount > 0 || r.dueCards > 0 || r.lastStudiedAt != null
   })
 
+  const stats = attemptStats(attempts)
+  const topicBreakdown = buildTopicBreakdown(attempts)
+  const chartData = [...attempts]
+    .reverse()
+    .slice(-12)
+    .map((a, i) => ({
+      x: `${i + 1}`,
+      label: new Date(a.completedAt ?? '').toLocaleDateString(undefined, {
+        month: 'short',
+        day: 'numeric',
+      }),
+      score: a.scorePercent ?? 0,
+    }))
+  const topicChart = topicBreakdown.slice(0, 10).map((t) => ({
+    topic: t.topic.length > 18 ? `${t.topic.slice(0, 16)}…` : t.topic,
+    avgScore: t.avgScore,
+  }))
+
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Progress</h1>
           <p className="text-muted-foreground text-sm">
-            Chapter and topic coverage from your attempts and flashcards.
+            Scores, weak topics, and recent attempts — private to your account.
           </p>
         </div>
         <Link to="/practice" className={cn(buttonVariants())}>
@@ -91,11 +142,284 @@ export function ProgressPage() {
 
       {error ? <p className="text-destructive text-sm">{error}</p> : null}
 
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardDescription>Total tests</CardDescription>
+            <CardTitle className="text-3xl">
+              {loading ? '…' : stats.total}
+            </CardTitle>
+          </CardHeader>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardDescription>Average score</CardDescription>
+            <CardTitle className="text-3xl">
+              {loading
+                ? '…'
+                : stats.averageScore == null
+                  ? '—'
+                  : `${stats.averageScore}%`}
+            </CardTitle>
+          </CardHeader>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardDescription>Last score</CardDescription>
+            <CardTitle className="text-3xl">
+              {loading
+                ? '…'
+                : stats.lastScore == null
+                  ? '—'
+                  : `${stats.lastScore}%`}
+            </CardTitle>
+          </CardHeader>
+          {stats.lastScope ? (
+            <CardContent className="text-muted-foreground pt-0 text-xs">
+              {stats.lastScope}
+            </CardContent>
+          ) : null}
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Readiness estimate</CardTitle>
+          <CardDescription>
+            Full practice exams only (65 questions or marked full). Not an
+            official AWS score.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-2">
+          {loading ? (
+            <p className="text-muted-foreground text-sm">Loading…</p>
+          ) : (
+            CERT_TRACKS.map((item) => {
+              const summary = readinessSummary(attempts, item.id)
+              return (
+                <div key={item.id} className="space-y-2">
+                  <p className="text-sm font-medium">
+                    {item.code} {item.name}
+                  </p>
+                  {summary.estimate == null ? (
+                    <p className="text-sm">
+                      {summary.examCount} of 10 full practice exams on this
+                      track.
+                    </p>
+                  ) : (
+                    <p className="text-sm">
+                      {summary.estimate}% average raw percent of your latest 10
+                      full practice exams.
+                    </p>
+                  )}
+                  <DomainFeedback
+                    weakDomains={summary.weakDomains}
+                    taggedQuestionCount={summary.taggedQuestionCount}
+                  />
+                </div>
+              )
+            })
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Score trend</CardTitle>
+          <CardDescription>
+            Recent practice scores (newest on the right).
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <p className="text-muted-foreground text-sm">Loading…</p>
+          ) : chartData.length === 0 ? (
+            <p className="text-muted-foreground text-sm">
+              No attempts yet. Start a practice test to see your trend.
+            </p>
+          ) : (
+            <ChartComponent
+              key={`score-trend-${scheme}`}
+              id="score-trend"
+              theme={chartTheme}
+              background="transparent"
+              accessibility={{
+                accessibilityRole: 'img',
+                accessibilityDescription:
+                  'Line chart of recent practice test scores from 0 to 100 percent, oldest to newest.',
+              }}
+              primaryXAxis={{
+                valueType: 'Category',
+                labelStyle: { size: '11px' },
+                majorGridLines: { width: 0 },
+              }}
+              primaryYAxis={{
+                minimum: 0,
+                maximum: 100,
+                interval: 20,
+                labelFormat: '{value}%',
+                title: 'Score',
+              }}
+              tooltip={{ enable: true }}
+              legendSettings={{ visible: false }}
+              height="280px"
+            >
+              <Inject services={[LineSeries, Category, Tooltip, Legend]} />
+              <SeriesCollectionDirective>
+                <SeriesDirective
+                  dataSource={chartData}
+                  xName="label"
+                  yName="score"
+                  name="Score"
+                  type="Line"
+                  width={2}
+                  marker={{ visible: true, width: 8, height: 8 }}
+                />
+              </SeriesCollectionDirective>
+            </ChartComponent>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Weakness by topic</CardTitle>
+          <CardDescription>
+            Lower average scores first (from tagged practice attempts).
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <p className="text-muted-foreground text-sm">Loading…</p>
+          ) : topicBreakdown.length === 0 ? (
+            <p className="text-muted-foreground text-sm">
+              Complete a practice test to see topic performance.
+            </p>
+          ) : (
+            <div className="grid gap-4 lg:grid-cols-2">
+              <ChartComponent
+                key={`topic-weakness-${scheme}`}
+                id="topic-weakness"
+                theme={chartTheme}
+                background="transparent"
+                accessibility={{
+                  accessibilityRole: 'img',
+                  accessibilityDescription:
+                    'Column chart of average score by topic, 0 to 100 percent, weakest topics first.',
+                }}
+                primaryXAxis={{
+                  valueType: 'Category',
+                  labelStyle: { size: '10px' },
+                  majorGridLines: { width: 0 },
+                }}
+                primaryYAxis={{
+                  minimum: 0,
+                  maximum: 100,
+                  interval: 20,
+                  labelFormat: '{value}%',
+                }}
+                tooltip={{ enable: true }}
+                legendSettings={{ visible: false }}
+                height="260px"
+              >
+                <Inject services={[ColumnSeries, Category, Tooltip, Legend]} />
+                <SeriesCollectionDirective>
+                  <SeriesDirective
+                    dataSource={topicChart}
+                    xName="topic"
+                    yName="avgScore"
+                    name="Avg score"
+                    type="Column"
+                  />
+                </SeriesCollectionDirective>
+              </ChartComponent>
+              <ul className="divide-border max-h-64 divide-y overflow-auto text-sm">
+                {topicBreakdown.map((t) => (
+                  <li
+                    key={t.topic}
+                    className="flex items-center justify-between gap-3 py-2"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-medium">{t.topic}</p>
+                      <p className="text-muted-foreground text-xs">
+                        {t.attempts} attempt{t.attempts === 1 ? '' : 's'} ·{' '}
+                        {t.totalQuestions} questions
+                      </p>
+                    </div>
+                    <span className="font-mono text-sm">{t.avgScore}%</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
+          <div>
+            <CardTitle>Recent attempts</CardTitle>
+            <CardDescription>
+              Open an attempt for detail, or the full history grid.
+            </CardDescription>
+          </div>
+          <Link
+            to="/history"
+            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+          >
+            Full history
+          </Link>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <p className="text-muted-foreground text-sm">Loading…</p>
+          ) : attempts.length === 0 ? (
+            <p className="text-muted-foreground text-sm">
+              No practice history yet.{' '}
+              <Link
+                className="text-primary underline-offset-2 hover:underline"
+                to="/practice"
+              >
+                Start a practice test
+              </Link>
+              .
+            </p>
+          ) : (
+            <ul className="divide-border divide-y text-sm">
+              {attempts.slice(0, 8).map((a) => (
+                <li
+                  key={a.id}
+                  className="flex items-center justify-between gap-3 py-2"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">{a.scope}</p>
+                    <p className="text-muted-foreground text-xs">
+                      {a.completedAt
+                        ? new Date(a.completedAt).toLocaleString()
+                        : '—'}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono text-sm">{a.scorePercent}%</span>
+                    <Link
+                      className="text-primary text-xs underline-offset-2 hover:underline"
+                      to={`/history/${a.id}`}
+                    >
+                      View
+                    </Link>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+
       <Card>
         <CardHeader>
           <CardTitle>Chapter / topic map</CardTitle>
           <CardDescription>
-            Basic coverage and last-studied signals. Weak = average under 70%.
+            Coverage and last-studied signals. Weak = average under 70%.
           </CardDescription>
           <div className="flex flex-wrap gap-2 pt-2">
             {(
