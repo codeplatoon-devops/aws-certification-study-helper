@@ -607,6 +607,7 @@ Rules:
 - Prefer facts from the course material context, validated bank notes, and official AWS documentation excerpts in that context. When listing items, quote or enumerate them from that context.
 - Context blocks are tagged like [src-1]. When you use a fact, cite that source id in the citations array.
 - A block marked TRUNCATED UPLOAD stops mid-sentence. Do not present the cut-off words as the full answer. Complete the answer from the validated bank notes and their official AWS documentation links.
+- Live or curated official AWS excerpts tagged with Source URLs may be used and cited; do not invent facts outside those excerpts; if nothing relevant is present, say so.
 - Do NOT use commercial textbooks, unofficial exam dumps, or facts that are not in the provided materials or official AWS documentation excerpts in this chat.
 - ${TUTOR_BANK_RULE}
 - ${TUTOR_OFFICIAL_DOCS_RULE}

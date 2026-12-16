@@ -37,3 +37,15 @@ test('tutorHandoffsForTopic builds Practice and Flashcards links', () => {
     '/flashcards?topic=Amazon%20VPC&source=tutor',
   )
 })
+
+test('walk_miss uses scopeHint from explain seed when citations are empty', () => {
+  assert.equal(
+    pickTutorHandoffTopic({
+      modeId: 'walk_miss',
+      scopeHint: 'Domain 2: Security',
+      weakTopics: 'IAM; VPC',
+      citedTopics: [],
+    }),
+    'Domain 2: Security',
+  )
+})

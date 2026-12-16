@@ -1,5 +1,9 @@
 import type { Schema } from '../../amplify/data/resource'
 import type { Attempt } from '@/lib/attempts'
+import {
+  collectRecentMisses,
+  formatRecentMissToolBlock,
+} from '@/lib/attemptMisses'
 import { buildPersonalizationSummary, type EarlierChat } from '@/lib/personalization'
 import { joinTutorContext, studentFocusBlock } from '@/lib/tutorContext'
 import {
@@ -11,6 +15,7 @@ import {
   excerptLooksCutOff,
   searchOfficialKnowledge,
 } from '../../shared/officialKnowledge.ts'
+import { searchOfficialAwsDocs } from '../../shared/officialDocsSearch.ts'
 import {
   COHORT_SCHEDULE_VISIBLE,
   loadCycleSchedule,
@@ -114,6 +119,37 @@ export async function runTutorTools(opts: {
       `### Tool: search_official_aws_docs\nOfficial AWS documentation excerpts (and validated bank notes grounded in those docs). Prefer these when an upload is missing, empty, or cut off. Quiz and explain from these excerpts and cite them. Do not invent a definition from a word fragment or from model memory.\n${lines.join('\n')}`,
     )
   }
+  // Tool: search_live_official_aws_docs (curated allowlisted index; offline by default)
+  // Runs when the static bank catalog is thin or uploads are empty/truncated.
+  // Distinct tool name from search_official_aws_docs so telemetry stays honest.
+  const needLiveDocs =
+    bankFacts.length < 2 || materialsEmpty || uploadCutOff
+  if (needLiveDocs) {
+    const liveDocs = await searchOfficialAwsDocs(opts.message, 3, {
+      offlineOnly: true,
+      excludeUrls: bankFacts.map((fact) => fact.sourceUrl),
+    })
+    if (liveDocs.length > 0) {
+      toolsUsed.push('search_live_official_aws_docs')
+      const liveLines = liveDocs.map((doc) => {
+        const id = nextId()
+        sources.push({
+          id,
+          kind: 'external',
+          label: doc.title
+            ? `Official AWS docs — ${doc.title}`
+            : 'Official AWS documentation',
+          detail: 'Allowlisted AWS documentation excerpt (curated index)',
+          excerpt: doc.fact,
+          href: doc.sourceUrl,
+        })
+        return `[${id}] ${doc.fact}\nSource: ${doc.sourceUrl}`
+      })
+      blocks.push(
+        `### Tool: search_live_official_aws_docs\nAllowlisted official AWS documentation excerpts for topics where the static bank catalog or personal upload is thin. Cite these Source URLs. Do not invent AWS facts outside these excerpts.\n${liveLines.join('\n')}`,
+      )
+    }
+  }
   blocks.push(validatedBankNotice())
   blocks.push(
     tagged.context
@@ -175,6 +211,15 @@ export async function runTutorTools(opts: {
     }
   }
 
+  // Tool: recent_miss (up to 3 structured misses with citable sources)
+  const recentMisses = collectRecentMisses(opts.recentAttempts)
+  if (recentMisses.length > 0) {
+    toolsUsed.push('recent_miss')
+    const missTool = formatRecentMissToolBlock(recentMisses, nextId)
+    for (const s of missTool.sources) sources.push(s)
+    blocks.push(missTool.block)
+  }
+
   // Tool: get_student_focus
   toolsUsed.push('get_student_focus')
   const studentContext = buildPersonalizationSummary({
@@ -183,6 +228,8 @@ export async function runTutorTools(opts: {
     recentAttempts: opts.recentAttempts,
     addressAs: opts.addressAs,
     earlierChats: opts.earlierChats,
+    // Detail lives in Tool: recent_miss — keep personalization to a pointer.
+    embedMissDetails: recentMisses.length === 0,
   })
   let focusBlock = studentFocusBlock(null)
   if (studentContext) {

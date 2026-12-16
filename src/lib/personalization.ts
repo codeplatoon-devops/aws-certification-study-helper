@@ -3,6 +3,7 @@ import type { StudentProfile, StudyCheckIn } from '@/lib/studentProfile'
 import {
   collectRecentMisses,
   formatMissesForPersonalization,
+  formatMissesPointerForPersonalization,
 } from './attemptMisses.ts'
 import { looksLikeAccountId, usablePersonName } from './chatName.ts'
 
@@ -92,8 +93,20 @@ export function buildPersonalizationSummary(opts: {
   recentAttempts: Attempt[]
   earlierChats?: EarlierChat[]
   addressAs?: string
+  /**
+   * When false, only a short pointer is embedded (Tool: recent_miss has detail).
+   * Default true keeps the full miss prose for callers without the tool block.
+   */
+  embedMissDetails?: boolean
 }): string {
-  const { profile, checkIns, recentAttempts, earlierChats = [], addressAs } = opts
+  const {
+    profile,
+    checkIns,
+    recentAttempts,
+    earlierChats = [],
+    addressAs,
+    embedMissDetails = true,
+  } = opts
   const name =
     addressAs && addressAs !== 'You' && !looksLikeAccountId(addressAs)
       ? addressAs
@@ -161,8 +174,14 @@ export function buildPersonalizationSummary(opts: {
     if (weak.length) {
       lines.push(`Weakest topics from those attempts: ${weak.join('; ')}.`)
     }
-    const missBlock = formatMissesForPersonalization(collectRecentMisses(attempts))
-    if (missBlock) lines.push(missBlock)
+    const misses = collectRecentMisses(attempts)
+    if (misses.length) {
+      lines.push(
+        embedMissDetails
+          ? formatMissesForPersonalization(misses)
+          : formatMissesPointerForPersonalization(misses.length),
+      )
+    }
   }
 
   const recentCheckIns = checkIns.slice(0, 5)

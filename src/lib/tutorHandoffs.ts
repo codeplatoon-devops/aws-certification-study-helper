@@ -31,6 +31,8 @@ export function pickTutorHandoffTopic(input: {
       return normalizeTutorTopic(first) ?? weak
     }
   }
+  // walk_miss / explain seeds: TutorPage sets scopeHint from domain/tags/scope
+  // so Practice still appears when the model omits citedTopics.
   return normalizeTutorTopic(input.scopeHint)
 }
 

@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   Category,
   ChartComponent,
@@ -33,6 +33,10 @@ import { attemptStats, listAttempts, type Attempt } from '@/lib/attempts'
 import { dataClient } from '@/lib/amplifyData'
 import { buildProgressMap, type ProgressRow } from '@/lib/progress'
 import { buildTopicBreakdown } from '@/lib/topics'
+import {
+  buildWeakDomainExplainSeed,
+  saveTutorExplainSeed,
+} from '@/lib/tutorSeed'
 import { cn } from '@/lib/utils'
 import { CERT_TRACKS } from '../../shared/domains.ts'
 import { readinessSummary } from '../../shared/readiness.ts'
@@ -58,6 +62,7 @@ async function listFlashcards(): Promise<Flashcard[]> {
 }
 
 export function ProgressPage() {
+  const navigate = useNavigate()
   const { scheme } = useTheme()
   const chartTheme = scheme === 'dark' ? 'Fluent2Dark' : 'Fluent2'
   const [rows, setRows] = useState<ProgressRow[]>([])
@@ -110,6 +115,14 @@ export function ProgressPage() {
 
   const stats = attemptStats(attempts)
   const topicBreakdown = buildTopicBreakdown(attempts)
+  const weakestTopic = topicBreakdown[0]?.topic ?? ''
+  const weakDomainSeed = useMemo(
+    () =>
+      weakestTopic
+        ? buildWeakDomainExplainSeed(attempts, weakestTopic)
+        : null,
+    [attempts, weakestTopic],
+  )
   const chartData = [...attempts]
     .reverse()
     .slice(-12)
@@ -135,9 +148,23 @@ export function ProgressPage() {
             Scores, weak topics, and recent attempts — private to your account.
           </p>
         </div>
-        <Link to="/practice" className={cn(buttonVariants())}>
-          Practice
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          {weakDomainSeed ? (
+            <button
+              type="button"
+              className={cn(buttonVariants({ variant: 'outline' }))}
+              onClick={() => {
+                saveTutorExplainSeed(weakDomainSeed)
+                navigate('/tutor?explain=1')
+              }}
+            >
+              Explain my weakest domain
+            </button>
+          ) : null}
+          <Link to="/practice" className={cn(buttonVariants())}>
+            Practice
+          </Link>
+        </div>
       </div>
 
       {error ? <p className="text-destructive text-sm">{error}</p> : null}

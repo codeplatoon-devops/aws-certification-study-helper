@@ -204,6 +204,30 @@ export function collectRecentMisses(
   return out
 }
 
+/**
+ * Keep misses that share a domain label, tag, or scope with the topic string
+ * (case-insensitive substring either way).
+ */
+export function filterMissesForTopic(
+  misses: AttemptMiss[],
+  topic: string,
+): AttemptMiss[] {
+  const needle = topic.replace(/\s+/g, ' ').trim().toLowerCase()
+  if (!needle) return []
+  return misses.filter((miss) => {
+    const haystacks = [
+      miss.domainLabel,
+      miss.scope,
+      ...miss.tags,
+    ]
+      .map((value) => value?.replace(/\s+/g, ' ').trim().toLowerCase())
+      .filter((value): value is string => Boolean(value))
+    return haystacks.some(
+      (hay) => hay.includes(needle) || needle.includes(hay),
+    )
+  })
+}
+
 /** Compact multi-line block for the Tutor personalization summary. */
 export function formatMissesForPersonalization(misses: AttemptMiss[]): string {
   if (misses.length === 0) return ''
@@ -225,4 +249,76 @@ export function formatMissesForPersonalization(misses: AttemptMiss[]): string {
     if (miss.sourceUrl) lines.push(`  Source: ${miss.sourceUrl}`)
   }
   return lines.join('\n')
+}
+
+/**
+ * One-line personalization pointer when Tool: recent_miss already carries
+ * full stems / choices / Source URLs (avoids duplicating into the 5k summary).
+ */
+export function formatMissesPointerForPersonalization(count: number): string {
+  if (count <= 0) return ''
+  return `Recent practice misses (${count}): full stems, choices, and official Source URLs are in Tool: recent_miss — cite those [src-N] entries; do not invent keys or AWS facts.`
+}
+
+/** Citable source rows produced alongside Tool: recent_miss. */
+export type RecentMissToolSource = {
+  id: string
+  kind: 'external' | 'profile'
+  label: string
+  detail?: string
+  excerpt?: string
+  href?: string
+}
+
+/**
+ * Tagged, citable recent_miss tool block for runTutorTools.
+ * Assigns one [src-N] per miss via nextId; never invents Source URLs.
+ */
+export function formatRecentMissToolBlock(
+  misses: AttemptMiss[],
+  nextId: () => string,
+): { block: string; sources: RecentMissToolSource[] } {
+  if (misses.length === 0) {
+    return { block: '', sources: [] }
+  }
+  const sources: RecentMissToolSource[] = []
+  const entries: string[] = []
+  for (const miss of misses) {
+    const id = nextId()
+    const stem = clip(miss.stem, 200)
+    const chose = clip(miss.userAnswer, 160)
+    const correct = miss.correctAnswer
+      ? clip(miss.correctAnswer, 160)
+      : '(not stored)'
+    const domain = miss.domainLabel?.trim() || undefined
+    const href = miss.sourceUrl?.trim()
+    const hasOfficial = Boolean(href && /^https:\/\//i.test(href))
+    const excerptLines = [
+      `Missed question: ${stem}`,
+      `Student chose: ${chose}`,
+      `Correct: ${correct}`,
+      domain ? `Domain: ${domain}` : null,
+      hasOfficial ? `Official source: ${href}` : null,
+    ].filter(Boolean) as string[]
+    const excerpt = excerptLines.join('\n')
+    sources.push({
+      id,
+      kind: hasOfficial ? 'external' : 'profile',
+      label: domain
+        ? `Practice miss (${domain})`
+        : `Practice miss (${clip(miss.scope, 40) || 'practice'})`,
+      detail: miss.tags.length
+        ? miss.tags.slice(0, 4).join(', ')
+        : 'Owner-private recent practice miss',
+      excerpt: excerpt.slice(0, 500),
+      href: hasOfficial ? href : '/settings',
+    })
+    entries.push(`[${id}] ${excerpt}`)
+  }
+  const block = [
+    '### Tool: recent_miss',
+    'Recent practice misses from the student’s attempts. When explaining a miss: contrast their choice with the correct one, ground on any Official source URL or course excerpt already provided, suggest one targeted practice drill, and cite the [src-N] id. Do not invent keys or AWS facts.',
+    entries.join('\n\n'),
+  ].join('\n')
+  return { block, sources }
 }
