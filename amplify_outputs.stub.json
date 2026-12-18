@@ -17,6 +17,14 @@
       "require_symbols": true,
       "require_uppercase": true
     },
-    "unauthenticated_identities_enabled": false
+    "unauthenticated_identities_enabled": false,
+    "oauth": {
+      "identity_providers": [],
+      "redirect_sign_in_uri": ["http://localhost:5173/"],
+      "redirect_sign_out_uri": ["http://localhost:5173/"],
+      "response_type": "code",
+      "scopes": ["openid", "email", "profile"],
+      "domain": "stub.auth.us-east-1.amazoncognito.com"
+    }
   }
 }
