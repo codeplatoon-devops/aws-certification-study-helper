@@ -13,8 +13,9 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 /**
- * Student path is IAM Identity Center. The portal tile is IdP-initiated SAML,
- * so this app client cannot also offer the Cognito email provider.
+ * Everyone signs in with their Code Platoon IAM Identity Center user
+ * (portal username such as kim or troy). Cognito only brokers that SAML
+ * IdP; there is no app-local password or public sign-up.
  */
 export function LoginPage() {
   const { signInWithCodePlatoon, isAuthenticated, isLoading } = useAuth()
@@ -50,17 +51,24 @@ export function LoginPage() {
         <CardHeader>
           <CardTitle>Sign in</CardTitle>
           <CardDescription>
-            AWS Certification Study Helper — Foxtrot / Code Platoon. Attempts and
-            progress stay private to your account.
+            Use your Code Platoon AWS access portal username and password.
+            Progress stays private to that account.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <Alert>
-            <AlertTitle>Your existing AWS password stays the same</AlertTitle>
+            <AlertTitle>One login for everyone</AlertTitle>
             <AlertDescription>
-              Sign in with Code Platoon AWS is a separate Identity Center login
-              for this study app. The IAM username and password you already use
-              for AWS labs and resources stay as they are.
+              Students, TAs, and instructors each have a Code Platoon Identity
+              Center user (for example <span className="font-medium">kim</span>{' '}
+              or <span className="font-medium">troy</span>). Portal:{' '}
+              <a
+                className="underline underline-offset-2"
+                href="https://d-9066346963.awsapps.com/start"
+              >
+                d-9066346963.awsapps.com/start
+              </a>
+              . If the password fails, use Forgot password on that portal.
             </AlertDescription>
           </Alert>
           <Button
@@ -71,8 +79,7 @@ export function LoginPage() {
             {submitting ? 'Redirecting…' : 'Sign in with Code Platoon AWS'}
           </Button>
           <p className="text-muted-foreground text-sm">
-            Students use the AWS account assigned for Foxtrot. Public sign-up is
-            closed.
+            Public sign-up is closed. Do not use a personal AWS account.
           </p>
           {error ? (
             <p className="text-destructive text-sm" role="alert">
