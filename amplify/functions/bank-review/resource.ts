@@ -11,8 +11,8 @@ export const bankReview = defineFunction({
   name: 'bank-review',
   entry: './handler.ts',
   resourceGroupName: 'data',
-  // Currency checks on draw may call Bedrock for stale items (parallel).
-  timeoutSeconds: 120,
+  // Draws cap currency checks at a 12s deadline; the rest is headroom.
+  timeoutSeconds: 60,
   memoryMB: 512,
   environment: {
     DRAW_TOKEN_SECRET: secret('DRAW_TOKEN_SECRET'),
