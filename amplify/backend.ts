@@ -18,7 +18,7 @@ import { data } from './data/resource'
 import { FOXTROT_GROK_PROFILE_ARN } from './functions/xai-study/chatProfile'
 import { bankReview } from './functions/bank-review/resource'
 import { cohortProgress } from './functions/cohort-progress/resource'
-import { xaiStudy } from './functions/xai-study/resource'
+import { TUTOR_CHAT_MODEL, xaiStudy } from './functions/xai-study/resource'
 import { storage } from './storage/resource'
 
 const backend = defineBackend({
@@ -216,6 +216,15 @@ studyLambda.addToRolePolicy(
   new PolicyStatement({
     actions: bedrockActions,
     resources: grokResources,
+  }),
+)
+// Tutor chat model (see TUTOR_CHAT_MODEL). One foundation model, invoke only.
+studyLambda.addToRolePolicy(
+  new PolicyStatement({
+    actions: bedrockActions,
+    resources: [
+      `arn:aws:bedrock:${studyStack.region}::foundation-model/${TUTOR_CHAT_MODEL}`,
+    ],
   }),
 )
 bankReviewLambda.addToRolePolicy(
