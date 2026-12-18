@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { BANK_REVIEWER_GROUP } from '../../../shared/bankReview.ts'
+import { COHORT_REPORTS_GROUP } from '../../../shared/cohortReport.ts'
 import { applyReviewerGroups } from './handler.ts'
 
 function eventFor(email: string | undefined, username: string, groups: string[] = []) {
@@ -34,13 +35,13 @@ test('a TA user type adds bank-reviewers on the access token and the ID token', 
   assert.deepEqual(id, ['cohort-reports', BANK_REVIEWER_GROUP])
 })
 
-test('an Instructor user type gets the same group as a TA', async () => {
+test('an Instructor user type gets both staff groups, same as a TA', async () => {
   const event = eventFor('jdcbautista@gmail.com', 'CodePlatoonIDC_julius')
   const result = await applyReviewerGroups(event, async () => 'Instructor')
   const access =
     result.response.claimsAndScopeOverrideDetails?.accessTokenGeneration.groupOverrideDetails
       .groupsToOverride
-  assert.deepEqual(access, [BANK_REVIEWER_GROUP])
+  assert.deepEqual(access, [BANK_REVIEWER_GROUP, COHORT_REPORTS_GROUP])
 })
 
 test('a directory failure leaves the token unchanged', async () => {

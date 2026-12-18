@@ -3,6 +3,7 @@ import {
   CognitoIdentityProviderClient,
 } from '@aws-sdk/client-cognito-identity-provider'
 import { BANK_REVIEWER_GROUP } from '../../../shared/bankReview.ts'
+import { COHORT_REPORTS_GROUP } from '../../../shared/cohortReport.ts'
 import {
   identityCenterUsername,
   isStaffUserType,
@@ -73,23 +74,27 @@ export async function applyReviewerGroups(
     currentGroups: current,
     nextGroups: groups,
   })
-  // Persist Cognito membership so Validate bank survives token refresh even
-  // when federated groupOverrideDetails is ignored for the access token.
+  // Persist Cognito membership so Validate bank and Cohort reports survive
+  // token refresh even when federated groupOverrideDetails is ignored for the
+  // access token.
   if (isStaffUserType(userType) && event.userPoolId && event.userName) {
-    try {
-      await cognito.send(
-        new AdminAddUserToGroupCommand({
-          UserPoolId: event.userPoolId,
-          Username: event.userName,
-          GroupName: BANK_REVIEWER_GROUP,
-        }),
-      )
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error)
-      console.error('admin-add bank-reviewers failed', {
-        username: event.userName,
-        message,
-      })
+    for (const groupName of [BANK_REVIEWER_GROUP, COHORT_REPORTS_GROUP]) {
+      try {
+        await cognito.send(
+          new AdminAddUserToGroupCommand({
+            UserPoolId: event.userPoolId,
+            Username: event.userName,
+            GroupName: groupName,
+          }),
+        )
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error)
+        console.error('admin-add staff group failed', {
+          username: event.userName,
+          groupName,
+          message,
+        })
+      }
     }
   }
   if (!groups) return event

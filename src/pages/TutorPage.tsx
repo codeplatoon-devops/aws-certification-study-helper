@@ -23,6 +23,8 @@ import {
 } from '@/components/ui/card'
 import { dataClient } from '@/lib/amplifyData'
 import { listAttempts } from '@/lib/attempts'
+import { buildTopicBreakdown, weakTopicsScope } from '@/lib/topics'
+import { isOfficialBankAttempt } from '../../shared/readiness.ts'
 import { SUMMARY_ATTEMPT_LIMIT } from '@/lib/personalization'
 import { listStudyMaterials } from '@/lib/listAll'
 import { reportCaught } from '@/lib/errorLog'
@@ -205,6 +207,7 @@ export function TutorPage() {
   const scopeHintRef = useRef<string | null>(null)
   /** Domain/tag/scope from an explain seed so walk_miss can offer Practice. */
   const explainHandoffRef = useRef<string | null>(null)
+  const computedWeakRef = useRef<string | null>(null)
   /** Last composer text we auto-seeded; used so mode chips can replace it. */
   const lastAppliedSeedRef = useRef('')
   const viewRef = useRef(0)
@@ -287,6 +290,13 @@ export function TutorPage() {
       } catch {
         recentAttempts = []
       }
+      // Weak topics from verified-bank attempts only; fall back to what the
+      // student said in their profile.
+      computedWeakRef.current = weakTopicsScope(
+        buildTopicBreakdown(recentAttempts.filter(isOfficialBankAttempt)),
+      )
+      const weakForTutor =
+        computedWeakRef.current || profileRef.current?.selfWeakTopics
 
       const tools = await runTutorTools({
         message: text,
@@ -306,7 +316,7 @@ export function TutorPage() {
       })
 
       const modeBlock = buildTutorModeBlock(modeIdRef.current, {
-        weakTopics: profileRef.current?.selfWeakTopics,
+        weakTopics: weakForTutor,
         scopeHint: scopeHintRef.current,
       })
       const context = joinModeAndCourseContext(modeBlock, tools.context)
@@ -351,7 +361,7 @@ export function TutorPage() {
           ? payload.citedTopics.map(String)
           : [],
         scopeHint: scopeHintRef.current,
-        weakTopics: profileRef.current?.selfWeakTopics,
+        weakTopics: weakForTutor,
         modeId: modeIdRef.current,
       })
       const withAssistant: ChatMessage[] = [
@@ -535,7 +545,7 @@ export function TutorPage() {
     lastAppliedSeedRef.current = ''
     setChatKey((key) => key + 1)
     const seed = composerSeedForMode(modeIdRef.current, {
-      weakTopics: profileRef.current?.selfWeakTopics,
+      weakTopics: computedWeakRef.current || profileRef.current?.selfWeakTopics,
       scopeHint: scopeHintRef.current,
     })
     applyComposerSeed(seed)
@@ -544,7 +554,7 @@ export function TutorPage() {
   function selectMode(next: TutorModeId) {
     setModeId(next)
     const seed = composerSeedForMode(next, {
-      weakTopics: profileRef.current?.selfWeakTopics,
+      weakTopics: computedWeakRef.current || profileRef.current?.selfWeakTopics,
       scopeHint: scopeHintRef.current,
     })
     applyComposerSeed(seed)
