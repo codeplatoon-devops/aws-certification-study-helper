@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
@@ -10,11 +10,11 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import { dataClient } from "@/lib/amplifyData";
-import { listAttempts } from "@/lib/attempts";
-import { rowsForPersonalMaterials } from "@/lib/classLibrary";
+} from '@/components/ui/card'
+import { Label } from '@/components/ui/label'
+import { dataClient } from '@/lib/amplifyData'
+import { listAttempts } from '@/lib/attempts'
+import { rowsForPersonalMaterials } from '@/lib/classLibrary'
 import {
   CUSTOM_TOPIC_VALUE,
   defaultDomainForTrack,
@@ -23,50 +23,50 @@ import {
   topicHintFromDomain,
   usableMaterialsForFlashcards,
   type FlashcardMaterialOption,
-} from "@/lib/flashcardGenerate";
-import { listAllMaterials, listClassMaterials } from "@/lib/listAll";
+} from '@/lib/flashcardGenerate'
+import { listAllMaterials, listClassMaterials } from '@/lib/listAll'
 import {
   draftsFromGradedBankQuestions,
   isVerifiedBankAttemptPayload,
-} from "../../shared/bankFlashcards.ts";
+} from '../../shared/bankFlashcards.ts'
 import {
   CERT_TRACKS,
   domainsForTrack,
   findDomain,
   type CertTrackId,
-} from "../../shared/domains.ts";
-import { selectMaterialContext } from "@/lib/materialContext";
-import { applySm2, initialSm2, type Sm2Rating } from "@/lib/sm2";
-import { reportCaught } from "@/lib/errorLog";
-import { track } from "@/lib/telemetry";
-import type { Schema } from "../../amplify/data/resource";
+} from '../../shared/domains.ts'
+import { selectMaterialContext } from '@/lib/materialContext'
+import { applySm2, initialSm2, type Sm2Rating } from '@/lib/sm2'
+import { reportCaught } from '@/lib/errorLog'
+import { track } from '@/lib/telemetry'
+import type { Schema } from '../../amplify/data/resource'
 
-type Attempt = Schema["Attempt"]["type"];
-type Flashcard = Schema["Flashcard"]["type"];
+type Attempt = Schema['Attempt']['type']
+type Flashcard = Schema['Flashcard']['type']
 
 type DraftCard = {
-  front: string;
-  back: string;
-  topic: string;
+  front: string
+  back: string
+  topic: string
   /** Bank item id when drawn from the validated corpus. */
-  sourceId?: string;
-};
+  sourceId?: string
+}
 
 async function listFlashcards(): Promise<Flashcard[]> {
-  const rows: Flashcard[] = [];
-  let nextToken: string | null | undefined;
+  const rows: Flashcard[] = []
+  let nextToken: string | null | undefined
   do {
     const result = await dataClient.models.Flashcard.list({
       limit: 100,
       nextToken: nextToken ?? undefined,
-    });
+    })
     if (result.errors?.length) {
-      throw new Error(result.errors.map((e) => e.message).join("; "));
+      throw new Error(result.errors.map((e) => e.message).join('; '))
     }
-    rows.push(...(result.data ?? []));
-    nextToken = result.nextToken;
-  } while (nextToken);
-  return rows;
+    rows.push(...(result.data ?? []))
+    nextToken = result.nextToken
+  } while (nextToken)
+  return rows
 }
 
 function draftsForBankAttempt(
@@ -74,31 +74,31 @@ function draftsForBankAttempt(
   missesOnly: boolean,
 ): DraftCard[] {
   let raw: {
-    retrieval?: unknown;
-    questionSource?: unknown;
-    answers?: Record<string, string>;
-    questions?: unknown;
-  } = {};
+    retrieval?: unknown
+    questionSource?: unknown
+    answers?: Record<string, string>
+    questions?: unknown
+  } = {}
   try {
-    raw = JSON.parse(attempt.payloadJson || "{}") as typeof raw;
+    raw = JSON.parse(attempt.payloadJson || '{}') as typeof raw
   } catch {
-    raw = {};
+    raw = {}
   }
   if (!isVerifiedBankAttemptPayload(raw)) {
     throw new Error(
-      "Cards from an attempt use only questions drawn from the verified bank. This attempt is AI practice.",
-    );
+      'Cards from an attempt use only questions drawn from the verified bank. This attempt is AI practice.',
+    )
   }
   const questions = Array.isArray(raw.questions)
     ? raw.questions.flatMap((row) =>
-        row && typeof row === "object" ? [row as Record<string, unknown>] : [],
+        row && typeof row === 'object' ? [row as Record<string, unknown>] : [],
       )
-    : [];
+    : []
   const drafts = draftsFromGradedBankQuestions(
     questions.map((question) => ({
-      id: typeof question.id === "string" ? question.id : undefined,
-      stem: typeof question.stem === "string" ? question.stem : undefined,
-      type: typeof question.type === "string" ? question.type : undefined,
+      id: typeof question.id === 'string' ? question.id : undefined,
+      stem: typeof question.stem === 'string' ? question.stem : undefined,
+      type: typeof question.type === 'string' ? question.type : undefined,
       options: Array.isArray(question.options)
         ? question.options.map((option) => String(option))
         : undefined,
@@ -106,22 +106,22 @@ function draftsForBankAttempt(
         ? question.correctAnswers.map((option) => String(option))
         : undefined,
       correctAnswer:
-        typeof question.correctAnswer === "string"
+        typeof question.correctAnswer === 'string'
           ? question.correctAnswer
           : undefined,
       correctIndex:
-        typeof question.correctIndex === "number"
+        typeof question.correctIndex === 'number'
           ? question.correctIndex
           : undefined,
       correctIndexes: Array.isArray(question.correctIndexes)
         ? question.correctIndexes.map((index) => Number(index))
         : undefined,
       explanation:
-        typeof question.explanation === "string"
+        typeof question.explanation === 'string'
           ? question.explanation
           : undefined,
       domainNumber:
-        typeof question.domainNumber === "number"
+        typeof question.domainNumber === 'number'
           ? question.domainNumber
           : undefined,
       tags: Array.isArray(question.tags)
@@ -133,20 +133,20 @@ function draftsForBankAttempt(
       answers: raw.answers,
       topicHint: attempt.scope,
     },
-  );
+  )
   if (drafts.length === 0) {
     throw new Error(
       missesOnly
-        ? "No missed verified-bank questions on that attempt."
-        : "No verified-bank questions with an answer key on that attempt.",
-    );
+        ? 'No missed verified-bank questions on that attempt.'
+        : 'No verified-bank questions with an answer key on that attempt.',
+    )
   }
   return drafts.map((card) => ({
     front: card.front,
     back: card.back,
     topic: card.topic,
     sourceId: card.sourceId,
-  }));
+  }))
 }
 
 /**
@@ -155,48 +155,48 @@ function draftsForBankAttempt(
  * from a graded attempt stay on. Set VITE_BANK_FLASHCARD_DRAW=1 and the
  * server's BANK_FLASHCARD_DRAW=1 together to re-enable.
  */
-const BANK_DRAW_ENABLED = import.meta.env.VITE_BANK_FLASHCARD_DRAW === "1";
+const BANK_DRAW_ENABLED = import.meta.env.VITE_BANK_FLASHCARD_DRAW === '1'
 
 export function FlashcardsPage() {
-  const [searchParams] = useSearchParams();
-  const [cards, setCards] = useState<Flashcard[]>([]);
-  const [materials, setMaterials] = useState<FlashcardMaterialOption[]>([]);
-  const [attempts, setAttempts] = useState<Attempt[]>([]);
-  const [mode, setMode] = useState<"list" | "review" | "drafts">("list");
-  const [reviewIndex, setReviewIndex] = useState(0);
-  const [flipped, setFlipped] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [sourceMaterialId, setSourceMaterialId] = useState("");
-  const [sourceAttemptId, setSourceAttemptId] = useState("");
-  const [certTrack, setCertTrack] = useState<CertTrackId>("clf");
-  const [domainNumber, setDomainNumber] = useState(1);
-  const tutorTopic = searchParams.get("topic")?.trim() || "";
-  const [topicMode, setTopicMode] = useState<"domain" | "custom">(() =>
-    tutorTopic ? "custom" : "domain",
-  );
+  const [searchParams] = useSearchParams()
+  const [cards, setCards] = useState<Flashcard[]>([])
+  const [materials, setMaterials] = useState<FlashcardMaterialOption[]>([])
+  const [attempts, setAttempts] = useState<Attempt[]>([])
+  const [mode, setMode] = useState<'list' | 'review' | 'drafts'>('list')
+  const [reviewIndex, setReviewIndex] = useState(0)
+  const [flipped, setFlipped] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [sourceMaterialId, setSourceMaterialId] = useState('')
+  const [sourceAttemptId, setSourceAttemptId] = useState('')
+  const [certTrack, setCertTrack] = useState<CertTrackId>('clf')
+  const [domainNumber, setDomainNumber] = useState(1)
+  const tutorTopic = searchParams.get('topic')?.trim() || ''
+  const [topicMode, setTopicMode] = useState<'domain' | 'custom'>(() =>
+    tutorTopic ? 'custom' : 'domain',
+  )
   const [topicHint, setTopicHint] = useState(() => {
-    if (tutorTopic) return tutorTopic;
-    return topicHintFromDomain(defaultDomainForTrack("clf"));
-  });
-  const [drafts, setDrafts] = useState<DraftCard[]>([]);
+    if (tutorTopic) return tutorTopic
+    return topicHintFromDomain(defaultDomainForTrack('clf'))
+  })
+  const [drafts, setDrafts] = useState<DraftCard[]>([])
   const [pendingSource, setPendingSource] = useState<{
-    sourceType: "material" | "attempt" | "bank";
-    sourceId?: string;
-  } | null>(null);
-  const [bankCount, setBankCount] = useState(8);
-  const [showAiNotes, setShowAiNotes] = useState(false);
+    sourceType: 'material' | 'attempt' | 'bank'
+    sourceId?: string
+  } | null>(null)
+  const [bankCount, setBankCount] = useState(8)
+  const [showAiNotes, setShowAiNotes] = useState(false)
 
   const dueCards = useMemo(() => {
-    const now = Date.now();
+    const now = Date.now()
     return [...cards]
       .filter((c) => new Date(c.dueAt).getTime() <= now)
-      .sort((a, b) => a.dueAt.localeCompare(b.dueAt));
-  }, [cards]);
+      .sort((a, b) => a.dueAt.localeCompare(b.dueAt))
+  }, [cards])
 
-  const current = mode === "review" ? dueCards[reviewIndex] : undefined;
-  const domainOptions = domainsForTrack(certTrack);
+  const current = mode === 'review' ? dueCards[reviewIndex] : undefined
+  const domainOptions = domainsForTrack(certTrack)
 
   async function reload() {
     const [c, personalRaw, shared, a] = await Promise.all([
@@ -204,91 +204,91 @@ export function FlashcardsPage() {
       listAllMaterials(),
       listClassMaterials(),
       listAttempts(0),
-    ]);
-    const personal = rowsForPersonalMaterials(personalRaw);
-    const usable = usableMaterialsForFlashcards(personal, shared);
-    setCards(c);
-    setMaterials(usable);
-    setAttempts(a);
+    ])
+    const personal = rowsForPersonalMaterials(personalRaw)
+    const usable = usableMaterialsForFlashcards(personal, shared)
+    setCards(c)
+    setMaterials(usable)
+    setAttempts(a)
     setSourceMaterialId((prev) => {
-      if (prev && usable.some((m) => m.id === prev)) return prev;
-      return usable[0]?.id ?? "";
-    });
+      if (prev && usable.some((m) => m.id === prev)) return prev
+      return usable[0]?.id ?? ''
+    })
     setSourceAttemptId((prev) => {
-      if (prev && a.some((row) => row.id === prev)) return prev;
-      return a[0]?.id ?? "";
-    });
+      if (prev && a.some((row) => row.id === prev)) return prev
+      return a[0]?.id ?? ''
+    })
   }
 
   useEffect(() => {
     void (async () => {
       try {
-        await reload();
+        await reload()
       } catch (err) {
-        reportCaught("flashcards.load", err);
+        reportCaught('flashcards.load', err)
         setError(
-          err instanceof Error ? err.message : "Failed to load flashcards",
-        );
+          err instanceof Error ? err.message : 'Failed to load flashcards',
+        )
       }
-    })();
-  }, []);
+    })()
+  }, [])
 
   useEffect(() => {
-    const fromTutor = searchParams.get("topic")?.trim();
-    if (!fromTutor) return;
-    setTopicMode("custom");
-    setTopicHint(fromTutor);
-  }, [searchParams]);
+    const fromTutor = searchParams.get('topic')?.trim()
+    if (!fromTutor) return
+    setTopicMode('custom')
+    setTopicHint(fromTutor)
+  }, [searchParams])
 
   function applyDomainTopic(nextTrack: CertTrackId, nextNumber: number) {
     const domain =
-      findDomain(nextTrack, nextNumber) ?? defaultDomainForTrack(nextTrack);
-    setCertTrack(nextTrack);
-    setDomainNumber(domain.number);
-    setTopicMode("domain");
-    setTopicHint(topicHintFromDomain(domain));
+      findDomain(nextTrack, nextNumber) ?? defaultDomainForTrack(nextTrack)
+    setCertTrack(nextTrack)
+    setDomainNumber(domain.number)
+    setTopicMode('domain')
+    setTopicHint(topicHintFromDomain(domain))
   }
 
   async function generateFromBank() {
-    setBusy(true);
-    setError(null);
+    setBusy(true)
+    setError(null)
     try {
       const domainArg =
-        topicMode === "domain" && Number.isInteger(domainNumber)
+        topicMode === 'domain' && Number.isInteger(domainNumber)
           ? domainNumber
-          : undefined;
+          : undefined
       const { data, errors } =
         await dataClient.mutations.drawFlashcardsFromBank({
           cert: certTrack,
           count: bankCount,
           domainNumber: domainArg,
           topicHint: topicHint.trim() || undefined,
-        });
+        })
       if (errors?.length)
-        throw new Error(errors.map((e) => e.message).join("; "));
+        throw new Error(errors.map((e) => e.message).join('; '))
       type BankCardsPayload = {
-        domainApplied?: boolean;
+        domainApplied?: boolean
         cards?: Array<{
-          front: string;
-          back: string;
-          topic: string;
-          sourceId?: string;
-        }>;
-      };
+          front: string
+          back: string
+          topic: string
+          sourceId?: string
+        }>
+      }
       const payload =
-        typeof data === "string"
+        typeof data === 'string'
           ? (JSON.parse(data) as BankCardsPayload)
-          : ((data ?? {}) as BankCardsPayload);
+          : ((data ?? {}) as BankCardsPayload)
       setNotice(
         domainArg != null && payload.domainApplied === false
-          ? "The question bank is not tagged by domain yet, so these cards come from the whole validated bank for this track."
+          ? 'The question bank is not tagged by domain yet, so these cards come from the whole validated bank for this track.'
           : null,
-      );
-      const generated = Array.isArray(payload.cards) ? payload.cards : [];
+      )
+      const generated = Array.isArray(payload.cards) ? payload.cards : []
       if (generated.length === 0) {
         throw new Error(
-          "No validated bank questions returned for that selection",
-        );
+          'No validated bank questions returned for that selection',
+        )
       }
       setDrafts(
         generated.map((c) => ({
@@ -297,26 +297,26 @@ export function FlashcardsPage() {
           topic: c.topic || topicHint,
           sourceId: c.sourceId,
         })),
-      );
-      setPendingSource({ sourceType: "bank" });
-      setMode("drafts");
+      )
+      setPendingSource({ sourceType: 'bank' })
+      setMode('drafts')
     } catch (err) {
-      reportCaught("flashcards.bank", err);
+      reportCaught('flashcards.bank', err)
       setError(
-        err instanceof Error ? err.message : "Bank flashcard draw failed",
-      );
+        err instanceof Error ? err.message : 'Bank flashcard draw failed',
+      )
     } finally {
-      setBusy(false);
+      setBusy(false)
     }
   }
 
   async function generateFromMaterial() {
-    setBusy(true);
-    setError(null);
+    setBusy(true)
+    setError(null)
     try {
-      const material = materials.find((m) => m.id === sourceMaterialId);
+      const material = materials.find((m) => m.id === sourceMaterialId)
       if (!material?.extractedText.trim()) {
-        throw new Error("Select a material with extracted text");
+        throw new Error('Select a material with extracted text')
       }
       // Picker already requires extractStatus=ready + text (same as Practice).
       // Shape a Material row for selectMaterialContext's type/filter.
@@ -324,75 +324,74 @@ export function FlashcardsPage() {
         id: material.id,
         filename: material.filename,
         extractedText: material.extractedText,
-        extractStatus: "ready" as const,
-        contentType: "text/plain",
+        extractStatus: 'ready' as const,
+        contentType: 'text/plain',
         sizeBytes: material.extractedText.length,
         s3Key: `flashcard/${material.id}`,
         uploadedAt: new Date(0).toISOString(),
         createdAt: new Date(0).toISOString(),
         updatedAt: new Date(0).toISOString(),
-      };
+      }
       const selected = selectMaterialContext(
-        [asReady as Schema["Material"]["type"]],
+        [asReady as Schema['Material']['type']],
         topicHint || material.filename,
         16000,
-      );
+      )
       if (!selected.context.trim()) {
         throw new Error(
-          "Could not build context from that file. Try another upload or a broader topic.",
-        );
+          'Could not build context from that file. Try another upload or a broader topic.',
+        )
       }
-      await draftFromContext(selected.context, "material", material.id);
+      await draftFromContext(selected.context, 'material', material.id)
     } catch (err) {
-      reportCaught("flashcards.generate", err);
-      setError(err instanceof Error ? err.message : "Generation failed");
+      reportCaught('flashcards.generate', err)
+      setError(err instanceof Error ? err.message : 'Generation failed')
     } finally {
-      setBusy(false);
+      setBusy(false)
     }
   }
 
   async function generateFromAttempt(missesOnly: boolean) {
-    setBusy(true);
-    setError(null);
+    setBusy(true)
+    setError(null)
     try {
-      const attempt = attempts.find((a) => a.id === sourceAttemptId);
-      if (!attempt) throw new Error("Select an attempt");
-      setDrafts(draftsForBankAttempt(attempt, missesOnly));
+      const attempt = attempts.find((a) => a.id === sourceAttemptId)
+      if (!attempt) throw new Error('Select an attempt')
+      setDrafts(draftsForBankAttempt(attempt, missesOnly))
       setPendingSource({
-        sourceType: "attempt",
+        sourceType: 'attempt',
         sourceId: attempt.id ?? undefined,
-      });
-      setMode("drafts");
+      })
+      setMode('drafts')
     } catch (err) {
-      reportCaught("flashcards.attempt", err);
-      setError(err instanceof Error ? err.message : "Could not build cards");
+      reportCaught('flashcards.attempt', err)
+      setError(err instanceof Error ? err.message : 'Could not build cards')
     } finally {
-      setBusy(false);
+      setBusy(false)
     }
   }
 
   async function draftFromContext(
     context: string,
-    sourceType: "material" | "attempt" | "bank",
+    sourceType: 'material' | 'attempt' | 'bank',
     sourceId?: string,
   ) {
     const { data, errors } = await dataClient.mutations.generateFlashcards({
       context,
       count: 8,
       topicHint,
-    });
-    if (errors?.length)
-      throw new Error(errors.map((e) => e.message).join("; "));
+    })
+    if (errors?.length) throw new Error(errors.map((e) => e.message).join('; '))
     const payload =
-      typeof data === "string"
+      typeof data === 'string'
         ? (JSON.parse(data) as {
-            cards?: Array<{ front: string; back: string; topic: string }>;
+            cards?: Array<{ front: string; back: string; topic: string }>
           })
         : ((data ?? {}) as {
-            cards?: Array<{ front: string; back: string; topic: string }>;
-          });
-    const generated = Array.isArray(payload.cards) ? payload.cards : [];
-    if (generated.length === 0) throw new Error("No flashcards returned");
+            cards?: Array<{ front: string; back: string; topic: string }>
+          })
+    const generated = Array.isArray(payload.cards) ? payload.cards : []
+    if (generated.length === 0) throw new Error('No flashcards returned')
 
     setDrafts(
       generated.map((c) => ({
@@ -400,33 +399,33 @@ export function FlashcardsPage() {
         back: c.back,
         topic: c.topic || topicHint,
       })),
-    );
-    setPendingSource({ sourceType, sourceId });
-    setMode("drafts");
+    )
+    setPendingSource({ sourceType, sourceId })
+    setMode('drafts')
   }
 
   function updateDraft(index: number, patch: Partial<DraftCard>) {
     setDrafts((prev) =>
       prev.map((d, i) => (i === index ? { ...d, ...patch } : d)),
-    );
+    )
   }
 
   function removeDraft(index: number) {
-    setDrafts((prev) => prev.filter((_, i) => i !== index));
+    setDrafts((prev) => prev.filter((_, i) => i !== index))
   }
 
   async function saveDrafts() {
-    if (!pendingSource) return;
-    const usable = drafts.filter((d) => d.front.trim() && d.back.trim());
+    if (!pendingSource) return
+    const usable = drafts.filter((d) => d.front.trim() && d.back.trim())
     if (usable.length === 0) {
-      setError("Add at least one card with front and back text");
-      return;
+      setError('Add at least one card with front and back text')
+      return
     }
-    setBusy(true);
-    setError(null);
+    setBusy(true)
+    setError(null)
     try {
-      const sm = initialSm2();
-      const createdAt = new Date().toISOString();
+      const sm = initialSm2()
+      const createdAt = new Date().toISOString()
       for (const card of usable) {
         const { errors: createErrors } =
           await dataClient.models.Flashcard.create({
@@ -440,39 +439,39 @@ export function FlashcardsPage() {
             repetitions: sm.repetitions,
             dueAt: sm.dueAt,
             createdAt,
-          });
+          })
         if (createErrors?.length) {
-          throw new Error(createErrors.map((e) => e.message).join("; "));
+          throw new Error(createErrors.map((e) => e.message).join('; '))
         }
       }
-      setDrafts([]);
-      setPendingSource(null);
-      setMode("list");
-      await reload();
+      setDrafts([])
+      setPendingSource(null)
+      setMode('list')
+      await reload()
     } catch (err) {
-      reportCaught("flashcards.save", err);
-      setError(err instanceof Error ? err.message : "Save failed");
+      reportCaught('flashcards.save', err)
+      setError(err instanceof Error ? err.message : 'Save failed')
     } finally {
-      setBusy(false);
+      setBusy(false)
     }
   }
 
   function startReview() {
     if (dueCards.length === 0) {
       setError(
-        "No cards due. Generate some or wait for the next review interval.",
-      );
-      return;
+        'No cards due. Generate some or wait for the next review interval.',
+      )
+      return
     }
-    setError(null);
-    setMode("review");
-    setReviewIndex(0);
-    setFlipped(false);
+    setError(null)
+    setMode('review')
+    setReviewIndex(0)
+    setFlipped(false)
   }
 
   async function rate(rating: Sm2Rating) {
-    if (!current?.id) return;
-    setBusy(true);
+    if (!current?.id) return
+    setBusy(true)
     try {
       const next = applySm2(
         {
@@ -482,46 +481,46 @@ export function FlashcardsPage() {
           dueAt: current.dueAt,
         },
         rating,
-      );
+      )
       const { errors } = await dataClient.models.Flashcard.update({
         id: current.id,
         ease: next.ease,
         intervalDays: next.intervalDays,
         repetitions: next.repetitions,
         dueAt: next.dueAt,
-      });
+      })
       if (errors?.length)
-        throw new Error(errors.map((e) => e.message).join("; "));
-      track("flashcard_reviewed", { rating, source: "flashcards" });
-      await reload();
-      setFlipped(false);
+        throw new Error(errors.map((e) => e.message).join('; '))
+      track('flashcard_reviewed', { rating, source: 'flashcards' })
+      await reload()
+      setFlipped(false)
       setReviewIndex((i) => {
-        const remaining = dueCards.length - 1;
+        const remaining = dueCards.length - 1
         if (remaining <= 0) {
-          setMode("list");
-          return 0;
+          setMode('list')
+          return 0
         }
-        return Math.min(i, remaining - 1);
-      });
+        return Math.min(i, remaining - 1)
+      })
     } catch (err) {
-      reportCaught("flashcards.rate", err);
-      setError(err instanceof Error ? err.message : "Could not update card");
+      reportCaught('flashcards.rate', err)
+      setError(err instanceof Error ? err.message : 'Could not update card')
     } finally {
-      setBusy(false);
+      setBusy(false)
     }
   }
 
   const topicSelectValue =
-    topicMode === "custom" ? CUSTOM_TOPIC_VALUE : String(domainNumber);
+    topicMode === 'custom' ? CUSTOM_TOPIC_VALUE : String(domainNumber)
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Flashcards</h1>
         <p className="text-muted-foreground text-sm">
-          Default cards come from the verified bank, or from a bank practice
-          attempt’s stems, correct answers, and explanations. AI cards from
-          uploaded notes are optional and are not scored practice.
+          Make cards from a verified-bank practice attempt: the stems, correct
+          answers, and explanations of questions you have already answered. AI
+          cards from uploaded notes are optional and are not scored practice.
         </p>
       </div>
 
@@ -537,7 +536,7 @@ export function FlashcardsPage() {
         </Alert>
       ) : null}
 
-      {mode === "drafts" ? (
+      {mode === 'drafts' ? (
         <Card>
           <CardHeader>
             <CardTitle>Review drafts</CardTitle>
@@ -595,16 +594,16 @@ export function FlashcardsPage() {
               disabled={busy}
               onClick={() => void saveDrafts()}
             >
-              {busy ? "Saving…" : "Save cards"}
+              {busy ? 'Saving…' : 'Save cards'}
             </Button>
             <Button
               type="button"
               variant="outline"
               disabled={busy}
               onClick={() => {
-                setDrafts([]);
-                setPendingSource(null);
-                setMode("list");
+                setDrafts([])
+                setPendingSource(null)
+                setMode('list')
               }}
             >
               Discard
@@ -613,7 +612,7 @@ export function FlashcardsPage() {
         </Card>
       ) : null}
 
-      {mode === "list" ? (
+      {mode === 'list' ? (
         <>
           <Card>
             <CardHeader>
@@ -631,14 +630,14 @@ export function FlashcardsPage() {
                   className="border-input bg-background rounded-md border px-3 py-2 text-sm"
                   value={certTrack}
                   onChange={(e) => {
-                    const next = e.target.value as CertTrackId;
-                    const first = defaultDomainForTrack(next);
-                    if (topicMode === "custom") {
-                      setCertTrack(next);
-                      setDomainNumber(first.number);
-                      return;
+                    const next = e.target.value as CertTrackId
+                    const first = defaultDomainForTrack(next)
+                    if (topicMode === 'custom') {
+                      setCertTrack(next)
+                      setDomainNumber(first.number)
+                      return
                     }
-                    applyDomainTopic(next, first.number);
+                    applyDomainTopic(next, first.number)
                   }}
                 >
                   {CERT_TRACKS.map((item) => (
@@ -653,13 +652,13 @@ export function FlashcardsPage() {
                   className="border-input bg-background rounded-md border px-3 py-2 text-sm"
                   value={topicSelectValue}
                   onChange={(e) => {
-                    const value = e.target.value;
+                    const value = e.target.value
                     if (value === CUSTOM_TOPIC_VALUE) {
-                      setTopicMode("custom");
-                      setTopicHint("");
-                      return;
+                      setTopicMode('custom')
+                      setTopicHint('')
+                      return
                     }
-                    applyDomainTopic(certTrack, Number(value));
+                    applyDomainTopic(certTrack, Number(value))
                   }}
                 >
                   {domainOptions.map((domain) => (
@@ -669,7 +668,7 @@ export function FlashcardsPage() {
                   ))}
                   <option value={CUSTOM_TOPIC_VALUE}>Custom topic…</option>
                 </select>
-                {topicMode === "custom" ? (
+                {topicMode === 'custom' ? (
                   <>
                     <Label htmlFor="topic">Custom topic hint</Label>
                     <input
@@ -682,7 +681,7 @@ export function FlashcardsPage() {
                   </>
                 ) : (
                   <p className="text-muted-foreground text-xs leading-relaxed">
-                    Topic:{" "}
+                    Topic:{' '}
                     <span className="text-foreground font-medium">
                       {topicHint}
                     </span>
@@ -698,9 +697,9 @@ export function FlashcardsPage() {
                   <p className="text-muted-foreground text-xs leading-relaxed">
                     Pulls only <strong>status=valid</strong> items for the cert
                     track above
-                    {topicMode === "domain"
+                    {topicMode === 'domain'
                       ? ` and Domain ${domainNumber}`
-                      : " (all domains when topic is custom)"}
+                      : ' (all domains when topic is custom)'}
                     . Cards use the stem and correct answer text — not
                     distractors. This is not a scored practice draw.
                   </p>
@@ -727,7 +726,7 @@ export function FlashcardsPage() {
                       disabled={busy}
                       onClick={() => void generateFromBank()}
                     >
-                      {busy ? "Drawing…" : "Generate from bank"}
+                      {busy ? 'Drawing…' : 'Generate from bank'}
                     </Button>
                   </div>
                 </div>
@@ -754,13 +753,13 @@ export function FlashcardsPage() {
                 </select>
                 {attempts.length === 0 ? (
                   <p className="text-muted-foreground text-xs leading-relaxed">
-                    Complete a drill on{" "}
+                    Complete a drill on{' '}
                     <Link
                       className="text-primary underline-offset-4 hover:underline"
                       to="/practice"
                     >
                       Practice
-                    </Link>{" "}
+                    </Link>{' '}
                     first, then return here to turn misses into cards.
                   </p>
                 ) : (
@@ -824,7 +823,7 @@ export function FlashcardsPage() {
                         disabled={busy || materials.length === 0}
                         onClick={() => void generateFromMaterial()}
                       >
-                        {busy ? "Generating…" : "Generate from notes"}
+                        {busy ? 'Generating…' : 'Generate from notes'}
                       </Button>
                       <Button
                         type="button"
@@ -862,8 +861,8 @@ export function FlashcardsPage() {
             <CardContent>
               {cards.length === 0 ? (
                 <p className="text-muted-foreground text-sm">
-                  No flashcards yet. Generate from the verified bank or a bank
-                  attempt above.
+                  No flashcards yet. Finish a bank practice attempt, then make
+                  cards from it above.
                 </p>
               ) : (
                 <ul className="divide-border max-h-96 divide-y overflow-auto text-sm">
@@ -882,7 +881,7 @@ export function FlashcardsPage() {
         </>
       ) : null}
 
-      {mode === "review" && current ? (
+      {mode === 'review' && current ? (
         <Card>
           <CardHeader>
             <CardDescription>
@@ -898,7 +897,7 @@ export function FlashcardsPage() {
               variant="outline"
               onClick={() => setFlipped((f) => !f)}
             >
-              {flipped ? "Show front" : "Show back"}
+              {flipped ? 'Show front' : 'Show back'}
             </Button>
           </CardContent>
           <CardFooter className="flex flex-wrap gap-2">
@@ -906,7 +905,7 @@ export function FlashcardsPage() {
               type="button"
               variant="destructive"
               disabled={busy || !flipped}
-              onClick={() => void rate("again")}
+              onClick={() => void rate('again')}
             >
               Again
             </Button>
@@ -914,14 +913,14 @@ export function FlashcardsPage() {
               type="button"
               variant="outline"
               disabled={busy || !flipped}
-              onClick={() => void rate("hard")}
+              onClick={() => void rate('hard')}
             >
               Hard
             </Button>
             <Button
               type="button"
               disabled={busy || !flipped}
-              onClick={() => void rate("good")}
+              onClick={() => void rate('good')}
             >
               Good
             </Button>
@@ -929,14 +928,14 @@ export function FlashcardsPage() {
               type="button"
               variant="secondary"
               disabled={busy || !flipped}
-              onClick={() => void rate("easy")}
+              onClick={() => void rate('easy')}
             >
               Easy
             </Button>
             <Button
               type="button"
               variant="ghost"
-              onClick={() => setMode("list")}
+              onClick={() => setMode('list')}
             >
               Exit review
             </Button>
@@ -944,19 +943,19 @@ export function FlashcardsPage() {
         </Card>
       ) : null}
 
-      {mode === "review" && !current ? (
+      {mode === 'review' && !current ? (
         <Card>
           <CardHeader>
             <CardTitle>Review complete</CardTitle>
             <CardDescription>No more cards due right now.</CardDescription>
           </CardHeader>
           <CardFooter>
-            <Button type="button" onClick={() => setMode("list")}>
+            <Button type="button" onClick={() => setMode('list')}>
               Back to deck
             </Button>
           </CardFooter>
         </Card>
       ) : null}
     </div>
-  );
+  )
 }
