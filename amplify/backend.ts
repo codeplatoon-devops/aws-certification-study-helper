@@ -130,6 +130,12 @@ preTokenLambda.addToRolePolicy(
     ],
   }),
 )
+preTokenLambda.addToRolePolicy(
+  new PolicyStatement({
+    actions: ['cognito-idp:AdminAddUserToGroup'],
+    resources: [userPool.userPoolArn],
+  }),
+)
 
 // Full-course RAG index (scripts/build-rag-index.mjs → rag-index/). Written
 // only with the developer's AWS profile; no Cognito identity can read or
