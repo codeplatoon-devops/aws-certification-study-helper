@@ -23,6 +23,7 @@ import {
   AI_PRACTICE_NOTICE,
   VERIFIED_BANK_NOTICE,
   bankDrawStudentError,
+  currencyDrawNote,
   launchFromSearch,
 } from '@/lib/practiceLaunch'
 import { clampQuestionCount } from '@/lib/studentProfile'
@@ -545,6 +546,7 @@ export function PracticeTestPage() {
           complete?: boolean
           currencyChecked?: number
           currencyCached?: number
+          currencyUnchecked?: number
           currencyValidate?: boolean
         }
         try {
@@ -582,14 +584,13 @@ export function PracticeTestPage() {
         setContextUsed('')
         setRetrievalMode('enhanced-lexical')
         setContextTopics([track === 'aif' ? 'AIF-C01' : 'CLF-C02'])
-        const checked = Number(payload.currencyChecked) || 0
-        const cached = Number(payload.currencyCached) || 0
         setRetrievalNote(
-          payload.currencyValidate && (checked > 0 || cached > 0)
-            ? checked > 0
-              ? `${checked} question${checked === 1 ? '' : 's'} re-checked against current AWS docs; ${cached} already current.`
-              : `${cached} question${cached === 1 ? '' : 's'} already current for AWS docs.`
-            : null,
+          currencyDrawNote({
+            currencyValidate: payload.currencyValidate,
+            checked: payload.currencyChecked,
+            cached: payload.currencyCached,
+            unchecked: payload.currencyUnchecked,
+          }),
         )
         setVignette('')
         setScenarioPack([])

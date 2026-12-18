@@ -43,6 +43,8 @@ import {
   currencyPassFields,
   currencyValidateEnabled,
   mapPool,
+  shouldDemoteForCurrency,
+  uncheckedTopUp,
 } from './currencyValidate.ts'
 
 type AppSyncEvent = {
@@ -212,7 +214,8 @@ async function markCurrencyFailed(
 
 /**
  * Prefer fresh items. When currency validate is on, Bedrock-check stale
- * candidates until the draw is full or the pool / budget is exhausted.
+ * candidates up to the budget, then fill any gap with status=valid rows not
+ * yet re-checked (reported as currencyUnchecked).
  */
 async function pickCurrencyReady(
   valid: StoredBankItem[],
@@ -222,15 +225,20 @@ async function pickCurrencyReady(
   picked: StoredBankItem[]
   currencyChecked: number
   currencyCached: number
+  currencyUnchecked: number
+  demoted: string[]
 }> {
   const now = Date.now()
   const freshOf = (item: StoredBankItem) => isCurrencyFresh(item, now)
   if (!currencyValidateEnabled()) {
     const picked = sampleItems(valid, need)
+    const currencyCached = picked.filter(freshOf).length
     return {
       picked,
       currencyChecked: 0,
-      currencyCached: picked.filter(freshOf).length,
+      currencyCached,
+      currencyUnchecked: picked.length - currencyCached,
+      demoted: [],
     }
   }
 
@@ -244,6 +252,7 @@ async function pickCurrencyReady(
   }
   let currencyCached = picked.length
   let currencyChecked = 0
+  const demoted: string[] = []
 
   const stale = sampleItems(
     valid.filter((item) => !used.has(item.id) && !freshOf(item)),
@@ -258,15 +267,14 @@ async function pickCurrencyReady(
   for (const { item, verdict } of verdicts) {
     if (picked.length >= need) break
     currencyChecked += 1
-    if (!verdict.ok) {
+    if (shouldDemoteForCurrency(verdict)) {
       await markCurrencyFailed(item, verdict.reason)
+      used.add(item.id)
+      demoted.push(item.id)
       continue
     }
     const fields = currencyPassFields(item, verdict, new Date().toISOString())
-    if (!fields) {
-      await markCurrencyFailed(item, 'missing source after pass')
-      continue
-    }
+    if (!fields) continue
     const saved = await persistCurrencyPass(item, fields)
     picked.push(saved)
     used.add(saved.id)
@@ -284,7 +292,16 @@ async function pickCurrencyReady(
     }
   }
 
-  return { picked: picked.slice(0, need), currencyChecked, currencyCached }
+  const topUp = uncheckedTopUp(valid, used, need - picked.length)
+  picked.push(...topUp)
+
+  return {
+    picked: picked.slice(0, need),
+    currencyChecked,
+    currencyCached,
+    currencyUnchecked: topUp.length,
+    demoted,
+  }
 }
 
 async function queryByStatus(
@@ -582,6 +599,7 @@ async function drawValidBankQuestions(
   let counts: Array<{ number: number; count: number }> = []
   let currencyChecked = 0
   let currencyCached = 0
+  let currencyUnchecked = 0
   if (form === 'full') {
     // Prefer currency-fresh domain fills. Cap Bedrock calls so a cold
     // 65-draw cannot blow the Lambda budget on day one.
@@ -592,7 +610,10 @@ async function drawValidBankQuestions(
     const ready = await pickCurrencyReady(candidates, FULL_EXAM_QUESTIONS, 10)
     // If currency dropped domain-tagged rows, top up from the broader valid pool.
     if (ready.picked.length < FULL_EXAM_QUESTIONS) {
-      const used = new Set(ready.picked.map((item) => item.id))
+      const used = new Set([
+        ...ready.picked.map((item) => item.id),
+        ...ready.demoted,
+      ])
       const filler = await pickCurrencyReady(
         valid.filter((item) => !used.has(item.id)),
         FULL_EXAM_QUESTIONS - ready.picked.length,
@@ -601,22 +622,23 @@ async function drawValidBankQuestions(
       picked = [...ready.picked, ...filler.picked].slice(0, FULL_EXAM_QUESTIONS)
       currencyChecked = ready.currencyChecked + filler.currencyChecked
       currencyCached = ready.currencyCached + filler.currencyCached
+      currencyUnchecked = ready.currencyUnchecked + filler.currencyUnchecked
     } else {
       picked = ready.picked
       currencyChecked = ready.currencyChecked
       currencyCached = ready.currencyCached
+      currencyUnchecked = ready.currencyUnchecked
     }
   } else {
-    // Domain drills stay a random valid sample. This query accepts cert,
-    // count, and form only, so the selected domain cannot filter the draw
-    // until a later deploy adds that input. domainNumberForItem (used in
-    // toStored) reads an explicit domain already on the item. It does not
-    // guess from the stem, and it does not change which drill rows are picked.
+    // Drills are a random valid sample with no domain filter. As of
+    // 2026-12-17 no valid item carries a domain label, so a domain filter
+    // would return nothing. Add one after the bank is domain-tagged.
     const count = Math.min(15, Math.max(1, Number(args.count) || 5))
     const ready = await pickCurrencyReady(valid, count, count)
     picked = ready.picked
     currencyChecked = ready.currencyChecked
     currencyCached = ready.currencyCached
+    currencyUnchecked = ready.currencyUnchecked
   }
   const questions = picked.map(studentQuestion)
   const drawToken =
@@ -637,6 +659,7 @@ async function drawValidBankQuestions(
     counts,
     currencyChecked,
     currencyCached,
+    currencyUnchecked,
     currencyValidate: currencyValidateEnabled(),
     questions,
     drawToken,

@@ -8,6 +8,8 @@ import {
   currencyValidateEnabled,
   mapPool,
   parseCurrencyVerdict,
+  shouldDemoteForCurrency,
+  uncheckedTopUp,
 } from './currencyValidate.ts'
 
 const item: StoredBankItem = {
@@ -95,6 +97,40 @@ test('checkBankItemCurrency fails closed when chat throws', async () => {
   assert.equal(verdict.ok, false)
   assert.match(verdict.reason, /timed out/)
   assert.equal(currencyPassFields(item, verdict, '2026-12-17T00:00:00.000Z'), null)
+  assert.equal(shouldDemoteForCurrency(verdict), false)
+})
+
+test('only an explicit model rejection demotes an item', () => {
+  const allowed = new Set<string>()
+  const rejected = parseCurrencyVerdict(
+    JSON.stringify({ ok: false, reason: 'outdated key' }),
+    'model',
+    allowed,
+  )
+  assert.equal(shouldDemoteForCurrency(rejected), true)
+
+  const garbled = parseCurrencyVerdict('not json', 'model', allowed)
+  assert.equal(garbled.ok, false)
+  assert.equal(shouldDemoteForCurrency(garbled), false)
+
+  const passNoCite = parseCurrencyVerdict(
+    JSON.stringify({ ok: true, reason: 'matches' }),
+    'model',
+    allowed,
+  )
+  assert.equal(passNoCite.ok, false)
+  assert.equal(shouldDemoteForCurrency(passNoCite), false)
+})
+
+test('uncheckedTopUp skips picked, demoted, and non-valid rows', () => {
+  const rows: StoredBankItem[] = ['a', 'b', 'c', 'd'].map((id) => ({
+    ...item,
+    id,
+  }))
+  rows[3] = { ...rows[3]!, status: 'needs_edit' }
+  const out = uncheckedTopUp(rows, new Set(['a']), 5, () => 0)
+  assert.deepEqual(out.map((row) => row.id).sort(), ['b', 'c'])
+  assert.deepEqual(uncheckedTopUp(rows, new Set(), 0), [])
 })
 
 test('buildCurrencyUserPrompt includes stem and keyed answers', () => {

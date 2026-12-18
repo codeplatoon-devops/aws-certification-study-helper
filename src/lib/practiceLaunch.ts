@@ -29,6 +29,32 @@ export function bankDrawStudentError(input: {
   return null
 }
 
+function plural(n: number) {
+  return `${n} question${n === 1 ? '' : 's'}`
+}
+
+/** Docs-currency summary for a verified-bank draw, or null when off. */
+export function currencyDrawNote(input: {
+  currencyValidate?: boolean
+  checked?: number
+  cached?: number
+  unchecked?: number
+}): string | null {
+  if (!input.currencyValidate) return null
+  const checked = Number(input.checked) || 0
+  const cached = Number(input.cached) || 0
+  const unchecked = Number(input.unchecked) || 0
+  const parts: string[] = []
+  if (checked > 0) parts.push(`${plural(checked)} re-checked against current AWS docs`)
+  if (cached > 0) parts.push(`${plural(cached)} already current`)
+  if (unchecked > 0) {
+    parts.push(
+      `${plural(unchecked)} still instructor-validated but not yet re-checked against current docs`,
+    )
+  }
+  return parts.length > 0 ? `${parts.join('; ')}.` : null
+}
+
 /** Search params that should leave the validated-bank default. */
 export function launchFromSearch(params: URLSearchParams): {
   questionSource: 'generate' | null

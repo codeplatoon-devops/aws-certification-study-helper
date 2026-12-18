@@ -11,6 +11,7 @@ import {
   bankItemSourceUrl,
   correctAnswerTexts,
   notesWithSource,
+  sampleItems,
   type StoredBankItem,
 } from '../../../shared/bankReview.ts'
 import { isAllowedOfficialDocUrl } from '../../../shared/officialDocUrl.ts'
@@ -18,9 +19,19 @@ import { canonicalDocUrl, sourceUrlsFromNotes } from '../../../shared/docSnapsho
 
 export type CurrencyVerdict = {
   ok: boolean
+  /**
+   * True only when the model answered ok=false. Timeouts, throttling, bad
+   * JSON, and pass-without-cite are inconclusive: no stamp, no demotion.
+   */
+  rejected: boolean
   sourceUrl?: string
   reason: string
   model: string
+}
+
+/** Demote to needs_edit only on an explicit model rejection. */
+export function shouldDemoteForCurrency(verdict: CurrencyVerdict): boolean {
+  return !verdict.ok && verdict.rejected
 }
 
 export type CurrencyChatFn = (
@@ -167,6 +178,7 @@ export function parseCurrencyVerdict(
   } catch (err) {
     return {
       ok: false,
+      rejected: false,
       reason: err instanceof Error ? err.message : 'invalid JSON',
       model,
     }
@@ -181,11 +193,12 @@ export function parseCurrencyVerdict(
   const rawUrl =
     typeof parsed.sourceUrl === 'string' ? parsed.sourceUrl.trim() : ''
   if (!ok) {
-    return { ok: false, reason, model }
+    return { ok: false, rejected: parsed.ok === false, reason, model }
   }
   if (!rawUrl || !isAllowedOfficialDocUrl(rawUrl)) {
     return {
       ok: false,
+      rejected: false,
       reason: 'missing or disallowed sourceUrl',
       model,
     }
@@ -196,9 +209,9 @@ export function parseCurrencyVerdict(
   )
   // Prefer known cites; still accept other allowlisted official hosts.
   if (!preferred && !isAllowedOfficialDocUrl(sourceUrl)) {
-    return { ok: false, reason: 'sourceUrl not allowlisted', model }
+    return { ok: false, rejected: false, reason: 'sourceUrl not allowlisted', model }
   }
-  return { ok: true, sourceUrl, reason, model }
+  return { ok: true, rejected: false, sourceUrl, reason, model }
 }
 
 export async function checkBankItemCurrency(
@@ -225,6 +238,7 @@ export async function checkBankItemCurrency(
   } catch (err) {
     return {
       ok: false,
+      rejected: false,
       reason: err instanceof Error ? err.message : 'currency check failed',
       model,
     }
@@ -250,6 +264,24 @@ export function currencyPassFields(
     currencyModel: verdict.model,
     notes: notesWithSource(item.notes, verdict.sourceUrl),
   }
+}
+
+/**
+ * Fill a short draw with status=valid rows not yet re-checked this cycle.
+ * Rows already picked or demoted during this draw are excluded.
+ */
+export function uncheckedTopUp(
+  valid: readonly StoredBankItem[],
+  exclude: ReadonlySet<string>,
+  need: number,
+  random: () => number = Math.random,
+): StoredBankItem[] {
+  if (need <= 0) return []
+  return sampleItems(
+    valid.filter((item) => item.status === 'valid' && !exclude.has(item.id)),
+    need,
+    random,
+  )
 }
 
 /** Run async work with a fixed concurrency limit. */
