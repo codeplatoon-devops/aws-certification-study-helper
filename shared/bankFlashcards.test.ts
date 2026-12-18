@@ -9,6 +9,7 @@ import {
   draftsFromGradedBankQuestions,
   isFlashcardEligibleBankItem,
   isVerifiedBankAttemptPayload,
+  pickBankFlashcardItems,
   pickValidBankItemsForFlashcards,
 } from './bankFlashcards.ts'
 import type { StoredBankItem } from './bankReview.ts'
@@ -176,5 +177,55 @@ describe('draftsFromGradedBankQuestions', () => {
       drafts.map((card) => card.sourceId),
       ['miss'],
     )
+  })
+})
+
+describe('pickBankFlashcardItems', () => {
+  const untagged = [1, 2, 3].map((n) =>
+    item({ id: `u${n}`, domainNumber: null, tags: [] }),
+  )
+
+  it('falls back to the whole track when no item has the requested domain', () => {
+    const out = pickBankFlashcardItems(untagged, {
+      cert: 'clf',
+      count: 3,
+      domainNumber: 1,
+      random: () => 0,
+    })
+    assert.equal(out.domainApplied, false)
+    assert.equal(out.items.length, 3)
+  })
+
+  it('keeps the domain filter when items carry that domain', () => {
+    const pool = [
+      item({ id: 'a', domainNumber: 2 }),
+      item({ id: 'b', domainNumber: 3 }),
+    ]
+    const out = pickBankFlashcardItems(pool, {
+      cert: 'clf',
+      count: 5,
+      domainNumber: 2,
+      random: () => 0,
+    })
+    assert.equal(out.domainApplied, true)
+    assert.deepEqual(out.items.map((row) => row.id), ['a'])
+  })
+
+  it('does not report a domain when none was requested', () => {
+    const out = pickBankFlashcardItems(untagged, {
+      cert: 'clf',
+      count: 2,
+      random: () => 0,
+    })
+    assert.equal(out.domainApplied, false)
+    assert.equal(out.items.length, 2)
+  })
+
+  it('never returns non-valid items on fallback', () => {
+    const out = pickBankFlashcardItems(
+      [item({ id: 'x', status: 'needs_edit', domainNumber: null })],
+      { cert: 'clf', count: 3, domainNumber: 1, random: () => 0 },
+    )
+    assert.equal(out.items.length, 0)
   })
 })

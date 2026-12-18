@@ -15,7 +15,7 @@ import {
 import {
   clampBankFlashcardCount,
   draftsFromBankItems,
-  pickValidBankItemsForFlashcards,
+  pickBankFlashcardItems,
 } from '../../../shared/bankFlashcards.ts'
 import {
   allocateFullExam,
@@ -572,12 +572,14 @@ async function drawFlashcardsFromBank(
       : undefined
 
   const valid = await queryByStatus(cert, 'valid', 2000)
-  const picked = pickValidBankItemsForFlashcards(valid, {
+  const { items: picked, domainApplied } = pickBankFlashcardItems(valid, {
     cert,
     count,
     domainNumber,
   })
-  const cards = draftsFromBankItems(picked, topicHint)
+  // A domain topic label on cards drawn from the whole track would be wrong.
+  const domainFellBack = domainNumber != null && !domainApplied
+  const cards = draftsFromBankItems(picked, domainFellBack ? undefined : topicHint)
   if (cards.length === 0) {
     throw new Error(
       domainNumber != null
@@ -588,6 +590,7 @@ async function drawFlashcardsFromBank(
   return {
     cert,
     domainNumber: domainNumber ?? null,
+    domainApplied: domainNumber == null ? false : domainApplied,
     available: valid.length,
     requested: count,
     cards,

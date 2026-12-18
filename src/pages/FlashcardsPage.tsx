@@ -148,6 +148,7 @@ export function FlashcardsPage() {
   const [flipped, setFlipped] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
   const [sourceMaterialId, setSourceMaterialId] = useState('')
   const [sourceAttemptId, setSourceAttemptId] = useState('')
   const [certTrack, setCertTrack] = useState<CertTrackId>('clf')
@@ -241,24 +242,24 @@ export function FlashcardsPage() {
         topicHint: topicHint.trim() || undefined,
       })
       if (errors?.length) throw new Error(errors.map((e) => e.message).join('; '))
+      type BankCardsPayload = {
+        domainApplied?: boolean
+        cards?: Array<{
+          front: string
+          back: string
+          topic: string
+          sourceId?: string
+        }>
+      }
       const payload =
         typeof data === 'string'
-          ? (JSON.parse(data) as {
-              cards?: Array<{
-                front: string
-                back: string
-                topic: string
-                sourceId?: string
-              }>
-            })
-          : ((data ?? {}) as {
-              cards?: Array<{
-                front: string
-                back: string
-                topic: string
-                sourceId?: string
-              }>
-            })
+          ? (JSON.parse(data) as BankCardsPayload)
+          : ((data ?? {}) as BankCardsPayload)
+      setNotice(
+        domainArg != null && payload.domainApplied === false
+          ? 'The question bank is not tagged by domain yet, so these cards come from the whole validated bank for this track.'
+          : null,
+      )
       const generated = Array.isArray(payload.cards) ? payload.cards : []
       if (generated.length === 0) {
         throw new Error('No validated bank questions returned for that selection')
@@ -492,6 +493,11 @@ export function FlashcardsPage() {
         <Alert>
           <AlertTitle>Flashcards</AlertTitle>
           <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      ) : notice ? (
+        <Alert role="status">
+          <AlertTitle>Flashcards</AlertTitle>
+          <AlertDescription>{notice}</AlertDescription>
         </Alert>
       ) : null}
 

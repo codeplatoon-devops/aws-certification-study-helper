@@ -110,6 +110,34 @@ export function pickValidBankItemsForFlashcards(
   return sampleItems(eligible, opts.count, opts.random ?? Math.random)
 }
 
+/**
+ * Like pickValidBankItemsForFlashcards, but when a domain is requested and no
+ * valid item carries that domain label (the bank is not domain-tagged yet),
+ * fall back to the whole track and report domainApplied=false so the caller
+ * can tell the student and skip the domain topic label.
+ */
+export function pickBankFlashcardItems(
+  pool: readonly StoredBankItem[],
+  opts: {
+    cert: CertTrackId
+    count: number
+    domainNumber?: number | null
+    random?: () => number
+  },
+): { items: StoredBankItem[]; domainApplied: boolean } {
+  const exact = pickValidBankItemsForFlashcards(pool, opts)
+  const wantsDomain =
+    typeof opts.domainNumber === 'number' &&
+    Number.isInteger(opts.domainNumber) &&
+    opts.domainNumber >= 1
+  if (!wantsDomain) return { items: exact, domainApplied: false }
+  if (exact.length > 0) return { items: exact, domainApplied: true }
+  return {
+    items: pickValidBankItemsForFlashcards(pool, { ...opts, domainNumber: null }),
+    domainApplied: false,
+  }
+}
+
 export function draftsFromBankItems(
   items: readonly StoredBankItem[],
   topicHint?: string | null,
