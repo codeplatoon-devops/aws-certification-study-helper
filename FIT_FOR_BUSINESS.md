@@ -46,7 +46,7 @@ On that day Validate bank was absent. `testy` later has user type `TA`, so a new
 
 ## Operational notes
 
-- The live API is Amplify sandbox `amplify-awscertificationstudyhelper-foxtrot-sandbox-1b01be6813` (`UPDATE_COMPLETE`, last update 2026-12-14). CloudFront is the static site only. `scripts/deploy-web.sh` publishes the frontend and requires `VITE_SYNCFUSION_LICENSE` (or `~/.cursor/secrets/syncfusion-license-35` on this machine).
+- The live cohort API is `amplify-awscertificationstudyhelper-foxtrot-sandbox-1b01be6813` (`UPDATE_COMPLETE`, last update 2026-12-14). CloudFront is the static site only. `scripts/deploy-web.sh` publishes the frontend and requires `VITE_SYNCFUSION_LICENSE` (or `~/.cursor/secrets/syncfusion-license-35` on this machine).
 - Update the API with `npx ampx sandbox --once --identifier foxtrot` after `aws sts get-caller-identity` shows `388691194728`. The identifier must stay `foxtrot`.
 - Re-running question-bank ingest with `--write` sets every item back to `pending_review` unless `--reset-reviews` is also passed. Do not run that during the evaluation.
 - Official documentation snapshots are in [`docs/DOC_SNAPSHOTS.md`](./docs/DOC_SNAPSHOTS.md). Page text under `doc-snapshots/` expires after 21 days.

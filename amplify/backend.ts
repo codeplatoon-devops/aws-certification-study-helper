@@ -254,8 +254,8 @@ for (const name of ['bank-reviewers', 'cohort-reports'] as const) {
 
 // Review decisions and student progress live only in DynamoDB today.
 // Retain tables and the user pool across stack deletes; enable PITR so
-// a bad replace can still be restored. This is a sandbox stack used as
-// the cohort API — treat it as durable until a separate prod stack exists.
+// a bad replace can still be restored. This is the Foxtrot Amplify backend
+// used as the cohort API — treat it as durable until a separate prod stack exists.
 cfnUserPool.deletionProtection = 'ACTIVE'
 for (const construct of backend.data.stack.node.findAll()) {
   if (!(construct instanceof CfnTable)) continue

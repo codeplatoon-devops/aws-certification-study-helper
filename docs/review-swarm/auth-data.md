@@ -8,7 +8,7 @@ Docs loaded: [Customize your auth rules](https://docs.amplify.aws/react/build-a-
 
 ### Documented contract
 
-Amplify Gen 2 authorization is deny-by-default. Multiple rules on one model are logically OR. Field-level rules replace the model rule for that field. Dynamic rules (`allow.owner()`, `allow.ownerDefinedIn()`, `allow.groupsDefinedIn()`) are not supported on custom queries and mutations; a sandbox deploy fails if they are used there. Static rules (`allow.publicApiKey()`, `allow.authenticated()`, `allow.group()`, `allow.groups()`) are supported on those operations.
+Amplify Gen 2 authorization is deny-by-default. Multiple rules on one model are logically OR. Field-level rules replace the model rule for that field. Dynamic rules (`allow.owner()`, `allow.ownerDefinedIn()`, `allow.groupsDefinedIn()`) are not supported on custom queries and mutations; an Amplify backend deploy fails if they are used there. Static rules (`allow.publicApiKey()`, `allow.authenticated()`, `allow.group()`, `allow.groups()`) are supported on those operations.
 
 | Method | Contract |
 | --- | --- |
@@ -190,7 +190,7 @@ owner: a.string().authorization((allow) => [allow.owner().to(['read', 'delete'])
 
 Do not add `allow.authenticated()` to `Attempt`, `TutorThread`, or `Flashcard`.
 
-2. **Leave `gradeBankAttempt` as `allow.authenticated()`.** `allow.owner()` on that mutation will fail sandbox validation. Keep `drawToken` required. Do not move `DRAW_TOKEN_SECRET` to the client. Optional comment at `resource.ts` 226 pointing at `handler.ts` 171.
+2. **Leave `gradeBankAttempt` as `allow.authenticated()`.** `allow.owner()` on that mutation will fail Amplify backend validation. Keep `drawToken` required. Do not move `DRAW_TOKEN_SECRET` to the client. Optional comment at `resource.ts` 226 pointing at `handler.ts` 171.
 
 3. **Prefix-condition the group `ListBucket`.** On the statement at `backend.ts` 204-207, add a condition so list is limited to `private/materials/${cognito-identity.amazonaws.com:sub}/` and `class-library/`. Do not grant `GetObject` on `private/materials/*`.
 

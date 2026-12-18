@@ -39,8 +39,8 @@ Instructor attack surface & review checklist: [`INSTRUCTOR_REVIEW.md`](./INSTRUC
 ```bash
 npm install
 cp .env.example .env.local   # Syncfusion + optional ingest
-# amplify_outputs.json from the foxtrot sandbox (gitignored).
-# That sandbox stack is the live Cognito, AppSync, and Lambda backend.
+# amplify_outputs.json from the Foxtrot Amplify backend (gitignored).
+# That stack is the live Cognito, AppSync, and Lambda backend.
 # The accidental stephenmckitrick sandbox was deleted on 2026-12-13.
 ```
 
