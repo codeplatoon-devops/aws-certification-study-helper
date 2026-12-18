@@ -130,10 +130,14 @@ preTokenLambda.addToRolePolicy(
     ],
   }),
 )
+// Hard-coded pool ARN avoids a circular dependency with the pre-token
+// trigger attachment on the same user pool.
 preTokenLambda.addToRolePolicy(
   new PolicyStatement({
     actions: ['cognito-idp:AdminAddUserToGroup'],
-    resources: [userPool.userPoolArn],
+    resources: [
+      'arn:aws:cognito-idp:us-east-1:388691194728:userpool/us-east-1_JPz2ebt56',
+    ],
   }),
 )
 
