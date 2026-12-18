@@ -48,7 +48,7 @@ const schema = a.schema({
       front: a.string().required(),
       back: a.string().required(),
       topic: a.string().required(),
-      sourceType: a.enum(['material', 'attempt', 'manual']),
+      sourceType: a.enum(['material', 'attempt', 'manual', 'bank']),
       sourceId: a.string(),
       ease: a.float().required(),
       intervalDays: a.float().required(),
@@ -74,8 +74,8 @@ const schema = a.schema({
 
   /**
    * Shared class library. Any signed-in student can read.
-   * Publish is limited to the existing staff groups. Attempts, tutor
-   * threads, and flashcards stay owner-private.
+   * Publish is Instructors and TAs only (bank-reviewers). Attempts,
+   * tutor threads, and flashcards stay owner-private.
    */
   ClassMaterial: a
     .model({
@@ -90,11 +90,10 @@ const schema = a.schema({
     })
     .authorization((allow) => [
       allow.group('bank-reviewers'),
-      allow.group('cohort-reports'),
       allow.authenticated().to(['read']),
     ]),
 
-  /** Shared class RAG chunks (authenticated read; staff groups write). */
+  /** Shared class RAG chunks (authenticated read; bank-reviewers write). */
   ClassChunk: a
     .model({
       chapter: a.string().required(),
@@ -108,7 +107,6 @@ const schema = a.schema({
     })
     .authorization((allow) => [
       allow.group('bank-reviewers'),
-      allow.group('cohort-reports'),
       allow.authenticated().to(['read']),
     ]),
 
@@ -188,6 +186,12 @@ const schema = a.schema({
       sourceCommit: a.string(),
       notes: a.string(),
       reviewedBy: a.string(),
+      /** Official docs URL from currency validation (also mirrored in notes). */
+      sourceUrl: a.string(),
+      /** Last Bedrock currency pass. Fresh for CURRENCY_TTL_MS (180 days). */
+      currencyValidatedAt: a.datetime(),
+      /** Model id used for the last currency pass. */
+      currencyModel: a.string(),
     })
     .secondaryIndexes((index) => [
       index('cert').sortKeys(['status']).queryField('listBankItemsByCert'),
@@ -210,6 +214,23 @@ const schema = a.schema({
       cert: a.string().required(),
       count: a.integer().required(),
       form: a.string(),
+    })
+    .returns(a.json())
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(bankReview)),
+
+  /**
+   * Deterministic flashcard drafts from status=valid bank items only.
+   * Returns front/back/topic/sourceId — not options, indexes, or raw keys.
+   */
+  drawFlashcardsFromBank: a
+    .mutation()
+    .arguments({
+      cert: a.string().required(),
+      count: a.integer(),
+      /** Optional public exam-guide domain number (1–5). */
+      domainNumber: a.integer(),
+      topicHint: a.string(),
     })
     .returns(a.json())
     .authorization((allow) => [allow.authenticated()])

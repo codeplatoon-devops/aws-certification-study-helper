@@ -23,6 +23,15 @@ export type AttemptQuestion = {
   rubricPoints?: string[]
   /** Verbatim course-text span supporting the key / rubric. */
   evidenceQuote?: string
+  /** Bank domain number when the item was tagged. */
+  domainNumber?: number | null
+  /** Free-text domain label when present (legacy / CSV). */
+  domain?: string
+  tags?: string[]
+  /** Official AWS docs URL from the bank item notes, when attached. */
+  sourceUrl?: string
+  /** Bank review notes (may embed Source: URLs). Rarely stored on attempts. */
+  notes?: string
 }
 
 export type AttemptGrade = {
@@ -85,6 +94,19 @@ export function normalizeAttemptQuestions(raw: unknown): AttemptQuestion[] {
     if (q.rubric != null) question.rubric = String(q.rubric)
     if (Array.isArray(q.rubricPoints)) question.rubricPoints = q.rubricPoints.map(String)
     if (q.evidenceQuote != null) question.evidenceQuote = String(q.evidenceQuote)
+    if (Number.isInteger(q.domainNumber)) question.domainNumber = Number(q.domainNumber)
+    if (q.domain != null && String(q.domain).trim()) {
+      question.domain = String(q.domain).trim()
+    }
+    if (Array.isArray(q.tags)) {
+      question.tags = q.tags.map(String).map((t) => t.trim()).filter(Boolean)
+    }
+    if (q.sourceUrl != null && String(q.sourceUrl).trim()) {
+      question.sourceUrl = String(q.sourceUrl).trim()
+    }
+    if (q.notes != null && String(q.notes).trim()) {
+      question.notes = String(q.notes).trim()
+    }
     out.push(question)
   })
   return out

@@ -2,7 +2,7 @@ import {
   TUTOR_BANK_RULE,
   TUTOR_OFFICIAL_DOCS_RULE,
 } from '../../../shared/tutorBankNotice.ts'
-import { loadRagIndex, retrieveFromIndex } from './retrieval.ts'
+import { isRagIndexMissing, loadRagIndex, retrieveFromIndex } from './retrieval.ts'
 import {
   blankGrade,
   compareAudit,
@@ -23,10 +23,6 @@ type AppSyncEvent = {
   arguments?: Record<string, unknown>
 }
 
-function fieldName(event: AppSyncEvent): string {
-  return event.info?.fieldName ?? event.fieldName ?? ''
-}
-
 function requireString(value: unknown, name: string): string {
   if (typeof value !== 'string' || !value.trim()) {
     throw new Error(`${name} is required`)
@@ -36,6 +32,21 @@ function requireString(value: unknown, name: string): string {
 
 function redactKey(message: string): string {
   return message.replace(/xai-[A-Za-z0-9_-]+/g, 'xai-[REDACTED]')
+}
+
+function logStudy(
+  level: 'info' | 'error',
+  eventName: string,
+  fields: Record<string, unknown>,
+) {
+  const line = JSON.stringify({
+    source: 'xai-study',
+    level,
+    event: eventName,
+    ...fields,
+  })
+  if (level === 'error') console.error(line)
+  else console.info(line)
 }
 
 /** Exported for tests. Every call is bounded (AppSync gives up at ~30s). */
@@ -308,6 +319,13 @@ async function generatePracticeTest(args: Record<string, unknown>) {
     )
   }
 
+  logStudy('info', 'generatePracticeTest', {
+    requested: questionCount,
+    kept: final.length,
+    dropped: allDropped.length,
+    dropReasons: summarizeDrops(allDropped),
+    ms: Date.now() - started,
+  })
   return {
     questions: final,
     generation: {
@@ -399,7 +417,13 @@ Return JSON:
         })),
   )
   const verifiedCount = results.filter((r) => r.verified).length
-  return { results, verifiedCount, rejectedCount: results.length - verifiedCount }
+  const rejectedCount = results.length - verifiedCount
+  logStudy('info', 'verifyPracticeTest', {
+    verifiedCount,
+    rejectedCount,
+    ms: Date.now() - started,
+  })
+  return { results, verifiedCount, rejectedCount }
 }
 
 /* ------------------------------------------------------------------ */
@@ -527,10 +551,17 @@ async function retrieveCourseContext(args: Record<string, unknown>) {
     24000,
     Math.max(2000, Number.isFinite(rawMax) ? Math.round(rawMax) : 20000),
   )
-  const [index, embedded] = await Promise.all([
-    loadRagIndex(),
-    embedQuery({ query }),
-  ])
+  let index: Awaited<ReturnType<typeof loadRagIndex>>
+  try {
+    index = await loadRagIndex()
+  } catch (err) {
+    if (!isRagIndexMissing(err)) throw err
+    console.warn(
+      JSON.stringify({ source: 'xai-study', event: 'rag-index-missing' }),
+    )
+    return { context: '', sources: [], topics: [], matchedCount: 0 }
+  }
+  const embedded = await embedQuery({ query })
   if (embedded.dimensions !== index.manifest.dims) {
     throw new Error(
       `Query embedding has ${embedded.dimensions} dims; index has ${index.manifest.dims}`,
@@ -613,7 +644,8 @@ Rules:
 - If the student asks for a practice question, exam item, or answer key, point them to the Practice page. Do not invent bank stems, options, or keys in chat.
 - If a personal upload and the official AWS documentation / validated bank notes in this chat both lack the fact, say you cannot find it in the provided notes and suggest Practice or official AWS docs. Do not fill the gap from memory. Do not tell the student the practice bank is missing.
 - Official CLF-C02 and AIF-C01 items are multiple choice. Do not ask the student to write a free-response answer.
-- When student personalization is provided: address them by the first name in that block when greeting is allowed. Never address them by an account id, username, or email. Use their practice record, weak topics, check-ins, and earlier tutor chats to continue coaching. Do not invent scores, attempts, or prior conversations that are not in that block. If greet-by-name is off, do not open with their name unless they ask. If ask-about-tests is on and a recent check-in mentions an external exam, you may briefly ask how it went — once, not every message.
+- When student personalization is provided: address them by the first name in that block when greeting is allowed. Never address them by an account id, username, or email. Use their practice record, weak topics, check-ins, recent practice misses, and earlier tutor chats to continue coaching. Do not invent scores, attempts, misses, or prior conversations that are not in that block. If greet-by-name is off, do not open with their name unless they ask. If ask-about-tests is on and a recent check-in mentions an external exam, you may briefly ask how it went — once, not every message.
+- When the student asks about a recent miss: explain the concept using any official AWS excerpt or Source URL already in the personalization miss block or the student message, contrast their choice with the correct one, and suggest one targeted practice drill. Cite the source. Do not invent AWS facts or an answer key that is not provided.
 - Be concise and technically accurate. Prefer short markdown in reply (headings, bullets, bold) when it helps scanning.
 - Return JSON only.`
 
@@ -768,8 +800,8 @@ async function generateClinicalScenario(_args: Record<string, unknown>) {
 }
 
 export const handler = async (event: AppSyncEvent) => {
+  const name = event?.info?.fieldName ?? event?.fieldName ?? ''
   try {
-    const name = fieldName(event)
     const args = event.arguments ?? {}
     if (name === 'generatePracticeTest') {
       return await generatePracticeTest(args)
@@ -799,6 +831,9 @@ export const handler = async (event: AppSyncEvent) => {
   } catch (error) {
     const message =
       error instanceof Error ? redactKey(error.message) : 'Unknown error'
+    logStudy('error', name || 'unknown', {
+      message: message.slice(0, 300),
+    })
     throw new Error(message)
   }
 }

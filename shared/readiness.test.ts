@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  isOfficialBankAttempt,
   readinessSummary,
   weakDomains,
   type ReadinessAttempt,
@@ -39,6 +40,25 @@ test('ten full exams average the latest ten raw percents', () => {
   const summary = readinessSummary([older, ...latest], 'clf')
   assert.equal(summary.examCount, 11)
   assert.equal(summary.estimate, 55)
+})
+
+test('AI practice exams do not count toward readiness', () => {
+  const bank = clfExam(1, 90, {
+    payloadJson: JSON.stringify({ form: 'full', retrieval: 'bank', questions: [] }),
+  })
+  const generated = clfExam(2, 10, {
+    questionCount: 65,
+    payloadJson: JSON.stringify({
+      form: 'full',
+      questionSource: 'generate',
+      retrieval: 'semantic',
+      questions: [],
+    }),
+  })
+  const summary = readinessSummary([bank, generated], 'clf')
+  assert.equal(isOfficialBankAttempt(bank), true)
+  assert.equal(isOfficialBankAttempt(generated), false)
+  assert.equal(summary.examCount, 1)
 })
 
 test('form full and a 65-question sitting both count, drills do not', () => {

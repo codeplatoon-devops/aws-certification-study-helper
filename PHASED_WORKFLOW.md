@@ -57,7 +57,7 @@ Already true: Cognito domain `foxtrot-cert-study`, SAML provider `CodePlatoonIDC
 
 Order:
 
-1. `npx ampx sandbox --once --identifier foxtrot` with `AWS_PROFILE=codeplatoon` and `AWS_REGION=us-east-1`. Confirm the caller is `388691194728` first. The identifier must be `foxtrot`. Omitting it creates a second sandbox. This updates the Cognito user pool and domain in Code Platoon.
+1. `npx ampx sandbox --once --identifier foxtrot` with `AWS_PROFILE=codeplatoon` and `AWS_REGION=us-east-1`. Confirm the caller is `388691194728` first. The identifier must be `foxtrot`. Omitting it creates a second Amplify backend stack. This updates the Cognito user pool and domain in Code Platoon.
 2. In the Identity Center console, create the custom SAML application using [`infra/SAML_APPLICATION.md`](./infra/SAML_APPLICATION.md). ACS URL is `https://<prefix>.auth.us-east-1.amazoncognito.com/saml2/idpresponse`. Do not assign `foxtrot-students` in the console.
 3. Put the application ARN, metadata URL, and issuer into `infra/terraform.tfvars`. `terraform plan` must show only the group assignment. The ARN check rejects any other application.
 4. In [`amplify/auth/resource.ts`](./amplify/auth/resource.ts), add the Identity Center SAML provider from that metadata URL, turn on hosted UI, and turn off public self-signup for students.
@@ -71,7 +71,7 @@ Order:
 
 **Status:** Done on 2026-12-12. Ready for Phase 4.
 
-Chat uses the Lambda role and application inference profile `aws-cert-study-foxtrot-grok` (`Project=aws-cert-study`, `Cohort=foxtrot`). No personal xAI key in this product. The `CHAT_PROVIDER=xai` escape hatch is not the Foxtrot path. The foxtrot sandbox Lambda calls that profile. A three-question generate, verify, and grade smoke passed on 2026-12-12.
+Chat uses the Lambda role and application inference profile `aws-cert-study-foxtrot-grok` (`Project=aws-cert-study`, `Cohort=foxtrot`). No personal xAI key in this product. The `CHAT_PROVIDER=xai` escape hatch is not the Foxtrot path. The Foxtrot backend Lambda calls that profile. A three-question generate, verify, and grade smoke passed on 2026-12-12.
 
 ## Phase 4 — Domain retarget
 
@@ -91,7 +91,7 @@ Upstream mirrors stay in gitignored `question-banks/upstream/`. Contributor CSVs
 
 The static site is `https://dlevq3gifcrp9.cloudfront.net` (distribution `E122ZDHYHNKFE3`, bucket `aws-cert-study-foxtrot-web-388691194728`). `scripts/deploy-web.sh` publishes that frontend only and refuses a build without `VITE_SYNCFUSION_LICENSE`. CloudFront does not update Cognito, AppSync, or Lambda.
 
-The live API is the foxtrot sandbox stack `amplify-awscertificationstudyhelper-foxtrot-sandbox-1b01be6813`. Checked 2026-12-14: `UPDATE_COMPLETE`. That stack is Cognito, AppSync, the study and bank Lambdas, and DynamoDB. It is the backend students already use, not a disposable copy. Update it with `npx ampx sandbox --once --identifier foxtrot` after `aws sts get-caller-identity` shows `388691194728`. The identifier must stay `foxtrot`.
+The live cohort API is stack `amplify-awscertificationstudyhelper-foxtrot-sandbox-1b01be6813`. Checked 2026-12-14: `UPDATE_COMPLETE`. That stack is Cognito, AppSync, the study and bank Lambdas, and DynamoDB. It is the backend students already use, not a disposable copy. Update it with `npx ampx sandbox --once --identifier foxtrot` after `aws sts get-caller-identity` shows `388691194728`. The identifier must stay `foxtrot`.
 
 The Cognito app client accepts `https://dlevq3gifcrp9.cloudfront.net/` and `http://localhost:5173/`. Its only provider is `CodePlatoonIDC`. Bank review calls require `bank-reviewers`. A signed-in pass is in [`SMOKE_TEST.md`](./SMOKE_TEST.md). The cross-read and cohort gate are in [`FIT_FOR_BUSINESS.md`](./FIT_FOR_BUSINESS.md).
 

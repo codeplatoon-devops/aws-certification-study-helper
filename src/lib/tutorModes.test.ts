@@ -56,6 +56,15 @@ test('weak topics without a list prefers practice misses over asking blank', () 
   assert.doesNotMatch(block, /Ask which CLF\/AIF domain feels weakest, then teach that/)
 })
 
+test('walk_miss mode tells the model to contrast choices and cite official sources', () => {
+  const block = buildTutorModeBlock('walk_miss')
+  assert.match(block, /Walk through a miss/)
+  assert.match(block, /contrast their choice with the correct one/)
+  assert.match(block, /one targeted practice drill/)
+  assert.match(block, /Cite the source/)
+  assert.match(block, /Do not invent/)
+})
+
 test('joinModeAndCourseContext reserves room for the mode block', () => {
   const mode = 'MODE'.repeat(10)
   const course = 'C'.repeat(30_000)

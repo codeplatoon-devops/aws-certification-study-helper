@@ -22,6 +22,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { dataClient } from '@/lib/amplifyData'
+import { reportCaught } from '@/lib/errorLog'
 import {
   CLASS_LIBRARY_EMPTY_MESSAGE,
   canPublishClassLibrary,
@@ -108,6 +109,7 @@ export function MaterialsPage() {
         ),
       )
     } catch (err) {
+      reportCaught('materials.load', err)
       setError(err instanceof Error ? err.message : 'Failed to load materials')
       setCanPublish(false)
       setMaterials([])
@@ -132,7 +134,7 @@ export function MaterialsPage() {
     setError(null)
 
     if (destination === 'class' && !canPublish) {
-      setError('Only instructors can publish class materials.')
+      setError('Only instructors and teaching assistants can publish class materials.')
       return
     }
 
@@ -155,7 +157,9 @@ export function MaterialsPage() {
         > | null,
       })
       if (destination === 'class' && !publishing) {
-        throw new Error('Only instructors can publish class materials.')
+        throw new Error(
+          'Only instructors and teaching assistants can publish class materials.',
+        )
       }
       const identityId = session.identityId
       if (!identityId) {
@@ -222,6 +226,7 @@ export function MaterialsPage() {
       )
       await loadMaterials()
     } catch (err) {
+      reportCaught('materials.upload', err)
       setError(err instanceof Error ? err.message : 'Upload failed')
     } finally {
       setUploading(false)
@@ -267,7 +272,9 @@ export function MaterialsPage() {
           > | null,
         })
       ) {
-        throw new Error('Only instructors can remove class materials.')
+        throw new Error(
+          'Only instructors and teaching assistants can remove class materials.',
+        )
       }
       if (material.s3Key) {
         try {
@@ -311,8 +318,8 @@ export function MaterialsPage() {
         <CardHeader>
           <CardTitle>Class library</CardTitle>
           <CardDescription>
-            Shared course materials. Every signed-in classmate can read them.
-            Private uploads stay in Your materials.
+            Shared course materials. Students can read them. Only instructors
+            and teaching assistants can add materials here.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -324,10 +331,10 @@ export function MaterialsPage() {
                 <FileUp className="text-muted-foreground size-6" />
               )}
               <span className="text-sm font-medium">
-                {uploading ? 'Publishing…' : 'Publish a PDF or DOCX for the class'}
+                {uploading ? 'Publishing…' : 'Add materials for the class'}
               </span>
               <span className="text-muted-foreground text-xs">
-                Signed-in classmates can read it. Private uploads stay below.
+                PDF or DOCX. Students can read it. Private uploads stay below.
               </span>
               <input
                 type="file"

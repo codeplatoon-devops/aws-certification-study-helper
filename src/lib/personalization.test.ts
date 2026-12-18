@@ -111,3 +111,82 @@ test('buildPersonalizationSummary does not treat an email as the preferred name'
   assert.equal(summary.includes('@'), false)
   assert.match(summary, /Address the student as Stephen/)
 })
+
+test('buildPersonalizationSummary includes a structured recent-miss block', () => {
+  const withMiss = {
+    scope: 'CLF Domain 1',
+    scorePercent: 50,
+    questionCount: 1,
+    topicsJson: JSON.stringify(['CLF-C02', 'IAM']),
+    completedAt: '2026-12-01T15:00:00.000Z',
+    payloadJson: JSON.stringify({
+      questions: [
+        {
+          id: 'q1',
+          type: 'multiple_choice',
+          stem: 'What does IAM stand for?',
+          options: ['Identity and Access Management', 'Internet Access Module'],
+          correctIndex: 0,
+          domainNumber: 2,
+          tags: ['IAM'],
+          sourceUrl:
+            'https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html',
+        },
+      ],
+      answers: { q1: 'Internet Access Module' },
+    }),
+  } as Attempt
+
+  const summary = buildPersonalizationSummary({
+    profile: null,
+    checkIns: [],
+    recentAttempts: [withMiss],
+    addressAs: 'Steve',
+  })
+
+  assert.match(summary, /Recent practice misses/)
+  assert.match(summary, /What does IAM stand for/)
+  assert.match(summary, /Chose: Internet Access Module/)
+  assert.match(summary, /Correct: Identity and Access Management/)
+  assert.match(summary, /Domain\/tags: Domain 2; IAM/)
+  assert.match(summary, /Source: https:\/\/docs\.aws\.amazon\.com\/IAM/)
+})
+
+test('buildPersonalizationSummary can slim misses when Tool: recent_miss owns detail', () => {
+  const withMiss = {
+    scope: 'CLF Domain 1',
+    scorePercent: 50,
+    questionCount: 1,
+    topicsJson: JSON.stringify(['CLF-C02', 'IAM']),
+    completedAt: '2026-12-01T15:00:00.000Z',
+    payloadJson: JSON.stringify({
+      questions: [
+        {
+          id: 'q1',
+          type: 'multiple_choice',
+          stem: 'What does IAM stand for?',
+          options: ['Identity and Access Management', 'Internet Access Module'],
+          correctIndex: 0,
+          domainNumber: 2,
+          tags: ['IAM'],
+          sourceUrl:
+            'https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html',
+        },
+      ],
+      answers: { q1: 'Internet Access Module' },
+    }),
+  } as Attempt
+
+  const summary = buildPersonalizationSummary({
+    profile: null,
+    checkIns: [],
+    recentAttempts: [withMiss],
+    addressAs: 'Steve',
+    embedMissDetails: false,
+  })
+
+  assert.match(summary, /Recent practice misses \(1\)/)
+  assert.match(summary, /Tool: recent_miss/)
+  assert.equal(summary.includes('What does IAM stand for'), false)
+  assert.equal(summary.includes('Chose: Internet Access Module'), false)
+})

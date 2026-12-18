@@ -3,12 +3,17 @@
  * Students may receive only items already marked valid, and the draw
  * payload does not include the answer key. Grading uses option text.
  */
+import { canonicalDocUrl, sourceUrlsFromNotes } from './docSnapshots.ts'
 import {
   indexOfOption,
   normalizeAnswerText,
   parseMultiSelectAnswer,
 } from './grading.ts'
+import { isAllowedOfficialDocUrl } from './officialDocUrl.ts'
 import { claimedChooseCount, sanitizeBankText } from './questionBank.ts'
+
+/** Six months. Future cohorts re-check aged items on draw. */
+export const CURRENCY_TTL_MS = 180 * 24 * 60 * 60 * 1000
 
 export const BANK_REVIEWER_GROUP = 'bank-reviewers'
 
@@ -69,6 +74,72 @@ export type StoredBankItem = {
   sourceFile?: string
   questionNumber?: number
   notes?: string
+  sourceUrl?: string
+  currencyValidatedAt?: string
+  currencyModel?: string
+}
+
+/** Official cite on the item field or mirrored in notes. */
+export function bankItemSourceUrl(
+  item: Pick<StoredBankItem, 'sourceUrl' | 'notes'>,
+): string | undefined {
+  const direct = item.sourceUrl?.trim()
+  if (direct && isAllowedOfficialDocUrl(direct)) {
+    return canonicalDocUrl(direct)
+  }
+  const fromNotes = sourceUrlsFromNotes(
+    typeof item.notes === 'string' && item.notes.trim() ? [item.notes] : [],
+  )[0]
+  if (fromNotes && isAllowedOfficialDocUrl(fromNotes)) {
+    return canonicalDocUrl(fromNotes)
+  }
+  return undefined
+}
+
+/** True when the item has an allowed cite and a currency pass within TTL. */
+export function isCurrencyFresh(
+  item: Pick<StoredBankItem, 'sourceUrl' | 'notes' | 'currencyValidatedAt'>,
+  now: number = Date.now(),
+): boolean {
+  if (!bankItemSourceUrl(item)) return false
+  const raw = item.currencyValidatedAt?.trim()
+  if (!raw) return false
+  const ts = Date.parse(raw)
+  if (!Number.isFinite(ts)) return false
+  return now - ts <= CURRENCY_TTL_MS
+}
+
+/** Keep or add a Source: line for tutor / miss hand-offs. */
+export function notesWithSource(
+  notes: string | undefined,
+  sourceUrl: string,
+): string {
+  const url = canonicalDocUrl(sourceUrl.trim())
+  const base = (notes ?? '').replace(/\s*Source:\s*https:\/\/\S+/gi, '').trim()
+  const next = base ? `${base} Source: ${url}` : `Source: ${url}`
+  return next.slice(0, 1000)
+}
+
+/**
+ * Prefer currency-fresh items, then fill from the rest. Used when
+ * CURRENCY_VALIDATE is on so draws spend Bedrock only on stale rows.
+ */
+export function preferCurrencyFresh<T>(
+  items: T[],
+  need: number,
+  isFresh: (item: T) => boolean,
+  random: () => number = Math.random,
+): T[] {
+  const want = Math.max(0, need)
+  if (want === 0 || items.length === 0) return []
+  const fresh = items.filter(isFresh)
+  const stale = items.filter((item) => !isFresh(item))
+  const fromFresh = sampleItems(fresh, want, random)
+  if (fromFresh.length >= want) return fromFresh
+  return [
+    ...fromFresh,
+    ...sampleItems(stale, want - fromFresh.length, random),
+  ]
 }
 
 /** Fisher-Yates. Correct indexes follow the options so the key stays true. */
@@ -276,7 +347,7 @@ export function repairAnswerKey(
 /** An omitted note stays on the row. An empty string clears a note the reviewer erased. */
 export function reviewNoteUpdate(notes: unknown): { write: boolean; notes: string } {
   if (typeof notes !== 'string') return { write: false, notes: '' }
-  return { write: true, notes: notes.trim().slice(0, 500) }
+  return { write: true, notes: notes.trim().slice(0, 1000) }
 }
 
 export function correctAnswerTexts(item: StoredBankItem): string[] {
@@ -362,6 +433,9 @@ export type BoundBankSaveQuestion = {
   correctAnswer?: string
   correctAnswers: string[]
   domainNumber: number | null
+  tags?: string[]
+  /** First official docs URL from bank review notes, when present. */
+  sourceUrl?: string
   explanation?: string
 }
 
@@ -372,7 +446,13 @@ export type BoundBankSaveQuestion = {
 export function buildBoundBankSaveQuestions(input: {
   clientQuestions: Array<Record<string, unknown>>
   expectedIds: string[]
-  itemsById: Map<string, Pick<StoredBankItem, 'options' | 'multiSelect' | 'domainNumber'>>
+  itemsById: Map<
+    string,
+    Pick<
+      StoredBankItem,
+      'options' | 'multiSelect' | 'domainNumber' | 'tags' | 'notes' | 'sourceUrl'
+    >
+  >
   results: Array<{ id: string; correctAnswers: string[]; explanation: string }>
   domainNumberOf?: (value: unknown) => number | null
 }): BoundBankSaveQuestion[] {
@@ -438,6 +518,10 @@ export function buildBoundBankSaveQuestions(input: {
     }
     const correctIndexes = requireRemappedIndexes(options, graded.correctAnswers)
     const multi = stored.multiSelect
+    const tags = Array.isArray(stored.tags)
+      ? stored.tags.map(String).map((tag) => tag.trim()).filter(Boolean)
+      : []
+    const sourceUrl = bankItemSourceUrl(stored)
     return {
       id,
       type: multi ? 'multi_select' : 'multiple_choice',
@@ -449,6 +533,8 @@ export function buildBoundBankSaveQuestions(input: {
       correctAnswers: graded.correctAnswers,
       domainNumber:
         stored.domainNumber ?? domainNumberOf(question.domainNumber),
+      ...(tags.length ? { tags } : {}),
+      ...(sourceUrl ? { sourceUrl } : {}),
       explanation: graded.explanation
         ? sanitizeBankText(graded.explanation)
         : undefined,

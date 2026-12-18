@@ -332,6 +332,15 @@ export function buildIndex(
   }
 }
 
+/** S3 NoSuchKey: the course index has not been uploaded yet. */
+export function isRagIndexMissing(err: unknown): boolean {
+  return (
+    !!err &&
+    typeof err === 'object' &&
+    (err as { name?: unknown }).name === 'NoSuchKey'
+  )
+}
+
 async function fetchIndex(previous: RagIndex | null): Promise<RagIndex> {
   const bucket = process.env.RAG_BUCKET
   const prefix = process.env.RAG_INDEX_PREFIX || 'rag-index/'
@@ -340,9 +349,22 @@ async function fetchIndex(previous: RagIndex | null): Promise<RagIndex> {
   const { S3Client, GetObjectCommand } = await import('@aws-sdk/client-s3')
   const s3 = new S3Client({})
   const getText = async (Key: string) => {
-    const res = await s3.send(new GetObjectCommand({ Bucket: bucket, Key }))
-    if (!res.Body) throw new Error(`Empty S3 object ${Key}`)
-    return res.Body.transformToString('utf-8')
+    try {
+      const res = await s3.send(new GetObjectCommand({ Bucket: bucket, Key }))
+      if (!res.Body) throw new Error(`Empty S3 object ${Key}`)
+      return res.Body.transformToString('utf-8')
+    } catch (err) {
+      if (isRagIndexMissing(err)) throw err
+      console.error(
+        JSON.stringify({
+          source: 'xai-study',
+          event: 'rag-index-read',
+          key: Key,
+          message: err instanceof Error ? err.message : 'read failed',
+        }),
+      )
+      throw err
+    }
   }
   const manifest = JSON.parse(await getText(`${prefix}manifest.json`)) as RagManifest
   if (previous && previous.manifest.generatedAt === manifest.generatedAt) {

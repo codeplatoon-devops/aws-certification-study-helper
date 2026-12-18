@@ -19,8 +19,15 @@ import { DomainFeedback } from '@/components/DomainFeedback'
 import { dataClient } from '@/lib/amplifyData'
 import { listStudyMaterials } from '@/lib/listAll'
 import { selectRagContext } from '@/lib/ragContext'
-import { launchFromSearch } from '@/lib/practiceLaunch'
+import {
+  AI_PRACTICE_NOTICE,
+  VERIFIED_BANK_NOTICE,
+  bankDrawStudentError,
+  currencyDrawNote,
+  launchFromSearch,
+} from '@/lib/practiceLaunch'
 import { clampQuestionCount } from '@/lib/studentProfile'
+import { reportError } from '@/lib/errorLog'
 import { track as trackEvent } from '@/lib/telemetry'
 import { inferTopicsFromScope } from '@/lib/topics'
 import {
@@ -252,6 +259,7 @@ export function PracticeTestPage() {
   const [questionSource, setQuestionSource] = useState<'bank' | 'generate'>(
     'bank',
   )
+  const [showAiPractice, setShowAiPractice] = useState(false)
   const [practiceLength, setPracticeLength] = useState<'drill' | 'full'>('drill')
   const linkedScope = Boolean(searchParams.get('scope')?.trim())
   const [showMoreOptions, setShowMoreOptions] = useState(linkedScope)
@@ -309,7 +317,10 @@ export function PracticeTestPage() {
       }
     }
     const launch = launchFromSearch(searchParams)
-    if (launch.questionSource === 'generate') setQuestionSource('generate')
+    if (launch.questionSource === 'generate') {
+      setQuestionSource('generate')
+      setShowAiPractice(true)
+    }
     const countParam = searchParams.get('count')
     if (countParam) {
       setQuestionCount(clampInt(Number(countParam), 3, 15, 5))
@@ -448,7 +459,8 @@ export function PracticeTestPage() {
       grades: opts.grades,
       usedSample,
       topics,
-      retrieval: retrievalMode,
+      questionSource,
+      retrieval: questionSource === 'bank' ? 'bank' : retrievalMode,
       mode: opts.mode,
       examMode: examMode || opts.mode === 'exam',
       timeLimitMinutes: timeLimitMinutes > 0 ? timeLimitMinutes : undefined,
@@ -489,11 +501,16 @@ export function PracticeTestPage() {
     setPhase('results')
   }
 
-  async function onGenerate(event: FormEvent) {
+  async function onGenerate(
+    event: FormEvent,
+    source: 'bank' | 'generate' = 'bank',
+  ) {
     event.preventDefault()
+    setQuestionSource(source)
     setError(null)
     if (!scope.trim()) {
-      setShowMoreOptions(true)
+      if (source === 'generate') setShowAiPractice(true)
+      else setShowMoreOptions(true)
       setError('Add a scope or topic before starting practice.')
       return
     }
@@ -501,45 +518,61 @@ export function PracticeTestPage() {
     autoSubmitRef.current = false
     try {
       setKeyAudit(null)
-      if (questionSource === 'bank') {
-        setStatus('Loading validated questions…')
+      if (source === 'bank') {
+        const currencyWaitMessages = [
+          'Hold on while we check that these questions match current AWS documentation…',
+          'Checking official sources…',
+          'Almost ready…',
+        ]
+        let waitTick = 0
+        setStatus(currencyWaitMessages[0] ?? 'Loading validated questions…')
+        const waitStarted = Date.now()
+        const waitTimer = window.setInterval(() => {
+          waitTick += 1
+          const elapsedSec = Math.floor((Date.now() - waitStarted) / 1000)
+          const label =
+            currencyWaitMessages[waitTick % currencyWaitMessages.length] ??
+            currencyWaitMessages[0]
+          setStatus(`${label} (${elapsedSec}s)`)
+        }, 2500)
         const fullExam = practiceLength === 'full'
         // The deployed draw accepts cert, count, and form. Do not send the
         // selected domain: there is no argument for it, and filtering this
         // random sample on the client would drop untagged questions.
-        const { data, errors } = await dataClient.queries.drawValidBankQuestions({
-          cert: track,
-          count: fullExam ? FULL_EXAM_QUESTIONS : questionCount,
-          ...(fullExam ? { form: 'full' } : {}),
-        })
-        if (errors?.length) {
-          throw new Error(errors.map((item) => item.message).join('; '))
+        let payload: {
+          questions?: Question[]
+          available?: number
+          drawToken?: string
+          complete?: boolean
+          currencyChecked?: number
+          currencyCached?: number
+          currencyUnchecked?: number
+          currencyValidate?: boolean
         }
-        const payload =
-          typeof data === 'string'
-            ? (JSON.parse(data) as {
-                questions?: Question[]
-                available?: number
-                drawToken?: string
-                complete?: boolean
-              })
-            : ((data ?? {}) as {
-                questions?: Question[]
-                available?: number
-                drawToken?: string
-                complete?: boolean
-              })
+        try {
+          const { data, errors } = await dataClient.queries.drawValidBankQuestions({
+            cert: track,
+            count: fullExam ? FULL_EXAM_QUESTIONS : questionCount,
+            ...(fullExam ? { form: 'full' } : {}),
+          })
+          if (errors?.length) {
+            throw new Error(errors.map((item) => item.message).join('; '))
+          }
+          payload =
+            typeof data === 'string'
+              ? (JSON.parse(data) as typeof payload)
+              : ((data ?? {}) as typeof payload)
+        } finally {
+          window.clearInterval(waitTimer)
+        }
         const next = (payload.questions ?? []).map(withoutAnswerKey)
-        if (fullExam && next.length !== FULL_EXAM_QUESTIONS) {
-          throw new Error(
-            'The validated bank could not fill a 65-question exam. Start a domain drill instead.',
-          )
-        }
-        if (next.length === 0) {
-          throw new Error(
-            'No validated questions for this track yet. Instructors mark items valid on Validate bank before students can draw them. Generate from materials is on this form under Question source.',
-          )
-        }
+        const blocker = bankDrawStudentError({
+          form: fullExam ? 'full' : 'drill',
+          available: payload.available,
+          complete: payload.complete,
+          drawn: next.length,
+        })
+        if (blocker) throw new Error(blocker)
         if (!payload.drawToken) {
           throw new Error('Practice draw did not include a grading token. Start again.')
         }
@@ -551,7 +584,14 @@ export function PracticeTestPage() {
         setContextUsed('')
         setRetrievalMode('enhanced-lexical')
         setContextTopics([track === 'aif' ? 'AIF-C01' : 'CLF-C02'])
-        setRetrievalNote(null)
+        setRetrievalNote(
+          currencyDrawNote({
+            currencyValidate: payload.currencyValidate,
+            checked: payload.currencyChecked,
+            cached: payload.currencyCached,
+            unchecked: payload.currencyUnchecked,
+          }),
+        )
         setVignette('')
         setScenarioPack([])
         setPhase('taking')
@@ -582,6 +622,13 @@ export function PracticeTestPage() {
       setRetrievalMode(selected.retrieval)
       setContextTopics(selected.topics)
       if (!selected.context.trim()) {
+        const retrieval = selected.fallbackReason?.trim()
+        reportError({
+          message: retrieval
+            ? `AI practice had no course text. ${retrieval}`
+            : 'AI practice had no course text.',
+          componentHint: 'practice.generate',
+        })
         throw new Error(
           'Add study materials on the Materials page before generating. This app does not fill in sample notes.',
         )
@@ -677,7 +724,15 @@ export function PracticeTestPage() {
       })
       setPhase('taking')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Generation failed')
+      const message = err instanceof Error ? err.message : 'Generation failed'
+      if (!message.startsWith('Add study materials')) {
+        reportError({
+          message,
+          stack: err instanceof Error ? err.stack : undefined,
+          componentHint: 'practice.generate',
+        })
+      }
+      setError(message)
     } finally {
       setStatus(null)
       setBusy(false)
@@ -810,7 +865,13 @@ export function PracticeTestPage() {
         })
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Submit failed')
+      const message = err instanceof Error ? err.message : 'Submit failed'
+      reportError({
+        message,
+        stack: err instanceof Error ? err.stack : undefined,
+        componentHint: 'practice.submit',
+      })
+      setError(message)
     } finally {
       setStatus(null)
       setBusy(false)
@@ -831,7 +892,7 @@ export function PracticeTestPage() {
 
   const sourceWeakness =
     searchParams.get('source') === 'weakness' && preserveLinkedScope
-  const bankFullExam = questionSource === 'bank' && practiceLength === 'full'
+  const bankFullExam = practiceLength === 'full'
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
@@ -839,19 +900,13 @@ export function PracticeTestPage() {
         <h1 className="text-2xl font-semibold tracking-tight">Practice Test</h1>
         <p className="text-muted-foreground text-sm">
           {sourceWeakness
-            ? 'Scoped from your weakest topics. Adjust before starting.'
-            : 'Choose a track, length, and source — then start.'}
+            ? 'Linked from your weak topics. The drill below is still a random sample of valid questions. It is not filtered to one domain yet.'
+            : 'Start a drill or a full exam from the verified bank.'}
         </p>
       </div>
 
       {phase === 'setup' ? (
-        <p className="text-muted-foreground text-sm">
-          {contextLoading
-            ? 'Loading materials…'
-            : readyCount === 0
-              ? 'No materials uploaded yet — bank practice still works; generate needs files on Materials.'
-              : `${readyCount} material(s) ready for generated practice.`}
-        </p>
+        <p className="text-muted-foreground text-sm">{VERIFIED_BANK_NOTICE}</p>
       ) : null}
 
       {error ? (
@@ -872,15 +927,20 @@ export function PracticeTestPage() {
       ) : null}
 
       {phase === 'setup' ? (
+        <>
         <Card>
           <CardHeader>
             <CardTitle>Start practice</CardTitle>
             <CardDescription>
-              Bank items are instructor-validated only. Full exam hides feedback
-              until submit.
+              Scored practice uses the verified bank only. A full exam hides
+              feedback until you submit.
             </CardDescription>
           </CardHeader>
-          <form onSubmit={onGenerate}>
+          <form
+            onSubmit={(event) => {
+              void onGenerate(event, 'bank')
+            }}
+          >
             <CardContent className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
                 <Label htmlFor="track">Cert track</Label>
@@ -913,33 +973,6 @@ export function PracticeTestPage() {
               </div>
 
               <div className="flex flex-col gap-2">
-                <Label htmlFor="question-source">Question source</Label>
-                <select
-                  id="question-source"
-                  className="border-input bg-background focus-visible:ring-ring h-9 rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
-                  value={questionSource}
-                  onChange={(e) => {
-                    const next = e.target.value as 'bank' | 'generate'
-                    setQuestionSource(next)
-                    if (next === 'generate' && practiceLength === 'full') {
-                      setPracticeLength('drill')
-                      setExamMode(false)
-                      setTimeLimitMinutes(0)
-                      setQuestionCount((count) => clampInt(count, 3, 15, 5))
-                      if (!preserveLinkedScope) {
-                        const domain = findDomain(track, domainNumber)
-                        if (domain) setScope(scopeFromDomain(domain))
-                      }
-                    }
-                  }}
-                >
-                  <option value="bank">Validated bank</option>
-                  <option value="generate">Generate from materials</option>
-                </select>
-              </div>
-
-              {questionSource === 'bank' ? (
-                <div className="flex flex-col gap-2">
                   <Label htmlFor="practice-length">Practice length</Label>
                   <select
                     id="practice-length"
@@ -967,7 +1000,7 @@ export function PracticeTestPage() {
                       }
                     }}
                   >
-                    <option value="drill">Domain drill, up to 15 questions</option>
+                    <option value="drill">Short drill, up to 15 questions</option>
                     <option value="full">
                       Full exam, 65 questions, 90 minutes
                     </option>
@@ -978,11 +1011,6 @@ export function PracticeTestPage() {
                     </p>
                   ) : null}
                 </div>
-              ) : (
-                <p className="text-muted-foreground text-xs">
-                  Generated quizzes use your uploaded materials (3–15 questions).
-                </p>
-              )}
 
               {!showMoreOptions && scope.trim() ? (
                 <p className="text-muted-foreground text-sm">
@@ -1028,12 +1056,10 @@ export function PracticeTestPage() {
                           </option>
                         ))}
                       </select>
-                      {questionSource === 'bank' ? (
-                        <p className="text-muted-foreground text-xs">
-                          Labels the attempt; bank draws are still a random valid
-                          sample until domain filter ships on the API.
-                        </p>
-                      ) : null}
+                      <p className="text-muted-foreground text-xs">
+                        Labels the attempt. The draw is still a random sample of
+                        valid questions. It is not filtered to this domain yet.
+                      </p>
                     </div>
                   )}
 
@@ -1058,23 +1084,7 @@ export function PracticeTestPage() {
                     />
                   </div>
 
-                  {questionSource === 'generate' &&
-                  profile?.selfWeakTopics?.trim() &&
-                  !searchParams.get('scope')?.trim() ? (
-                    <div className="flex flex-wrap items-center gap-2 text-sm">
-                      <span className="text-muted-foreground">From Settings:</span>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setScope(profile.selfWeakTopics!.trim())}
-                      >
-                        Use my focus areas
-                      </Button>
-                    </div>
-                  ) : null}
-
-                  {questionSource === 'generate' || !bankFullExam ? (
+                  {!bankFullExam ? (
                     <div className="flex flex-col gap-2 sm:max-w-xs">
                       <Label htmlFor="count">Number of questions</Label>
                       <Input
@@ -1124,23 +1134,112 @@ export function PracticeTestPage() {
               ) : null}
             </CardContent>
             <CardFooter>
-              <Button
-                type="submit"
-                disabled={busy || (questionSource === 'generate' && contextLoading)}
-              >
-                {questionSource === 'generate' && contextLoading
-                  ? 'Loading context…'
-                  : busy
-                    ? 'Loading…'
-                    : questionSource === 'bank' && practiceLength === 'full'
-                      ? 'Start 65-question exam'
-                      : questionSource === 'bank'
-                        ? 'Start bank practice'
-                        : 'Generate practice test'}
+              <Button type="submit" disabled={busy}>
+                {busy && questionSource !== 'generate'
+                  ? 'Loading…'
+                  : practiceLength === 'full'
+                    ? 'Start 65-question exam'
+                    : 'Start bank practice'}
               </Button>
             </CardFooter>
           </form>
         </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>AI practice</CardTitle>
+            <CardDescription>{AI_PRACTICE_NOTICE}</CardDescription>
+          </CardHeader>
+          {showAiPractice ? (
+            <form
+              onSubmit={(event) => {
+                void onGenerate(event, 'generate')
+              }}
+            >
+              <CardContent className="flex flex-col gap-4">
+                <p className="text-muted-foreground text-sm">
+                  {contextLoading
+                    ? 'Loading materials…'
+                    : readyCount === 0
+                      ? 'Add files on Materials before generating. This does not draw the verified bank.'
+                      : `${readyCount} material(s) ready. Generated questions are not scored for readiness.`}
+                </p>
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="ai-scope">Scope / topics</Label>
+                  <textarea
+                    id="ai-scope"
+                    required
+                    rows={3}
+                    className="border-input bg-background focus-visible:ring-ring min-h-20 w-full rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-2"
+                    value={scope}
+                    onChange={(e) => {
+                      setPreserveLinkedScope(false)
+                      setScope(e.target.value)
+                    }}
+                  />
+                </div>
+                {profile?.selfWeakTopics?.trim() ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="w-fit"
+                    onClick={() => setScope(profile.selfWeakTopics!.trim())}
+                  >
+                    Use my focus areas
+                  </Button>
+                ) : null}
+                <div className="flex flex-col gap-2 sm:max-w-xs">
+                  <Label htmlFor="ai-count">Number of questions</Label>
+                  <Input
+                    id="ai-count"
+                    type="number"
+                    min={3}
+                    max={15}
+                    value={questionCount}
+                    onChange={(e) =>
+                      setQuestionCount(clampInt(Number(e.target.value), 3, 15, 5))
+                    }
+                    onBlur={() => setQuestionCount((n) => clampInt(n, 3, 15, 5))}
+                  />
+                </div>
+              </CardContent>
+              <CardFooter className="flex flex-wrap gap-2">
+                <Button type="submit" variant="secondary" disabled={busy || contextLoading}>
+                  {contextLoading ? 'Loading context…' : busy ? 'Writing…' : 'Generate AI practice'}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    setShowAiPractice(false)
+                    setQuestionSource('bank')
+                  }}
+                >
+                  Hide
+                </Button>
+              </CardFooter>
+            </form>
+          ) : (
+            <CardFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setShowAiPractice(true)
+                  setQuestionCount((count) => clampInt(count, 3, 15, 5))
+                  if (practiceLength === 'full' && !preserveLinkedScope) {
+                    const domain = findDomain(track, domainNumber)
+                    if (domain) setScope(scopeFromDomain(domain))
+                  }
+                }}
+              >
+                AI practice (not from the verified bank)
+              </Button>
+            </CardFooter>
+          )}
+        </Card>
+        </>
       ) : null}
 
       {phase === 'taking' ? (
@@ -1152,14 +1251,12 @@ export function PracticeTestPage() {
           }}
         >
           <div className="flex flex-wrap items-center gap-2">
-            {usedSample ? (
+            {questionSource === 'bank' ? (
+              <Badge variant="secondary">Verified bank</Badge>
+            ) : usedSample ? (
               <Badge variant="outline">Using sample context</Badge>
             ) : (
-              <Badge variant="secondary">
-                {retrievalMode === 'semantic'
-                  ? 'Semantic retrieval'
-                  : 'Using your materials'}
-              </Badge>
+              <Badge variant="outline">AI practice</Badge>
             )}
             {keyAudit ? (
               <Badge
@@ -1172,7 +1269,7 @@ export function PracticeTestPage() {
                   : ''}
               </Badge>
             ) : null}
-            {retrievalNote ? (
+            {retrievalNote && questionSource !== 'bank' ? (
               <Badge variant="outline" title={retrievalNote}>
                 Keyword fallback
               </Badge>
@@ -1195,6 +1292,14 @@ export function PracticeTestPage() {
               </Badge>
             ) : null}
           </div>
+          <p className="text-muted-foreground text-sm">
+            {questionSource === 'bank' ? VERIFIED_BANK_NOTICE : AI_PRACTICE_NOTICE}
+          </p>
+          {questionSource === 'bank' && retrievalNote ? (
+            <p className="text-muted-foreground text-xs" role="status">
+              {retrievalNote}
+            </p>
+          ) : null}
 
           {vignette ? (
             <Card>
@@ -1360,7 +1465,12 @@ export function PracticeTestPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="text-muted-foreground text-sm">
-              Attempt saved to your history.
+              <p>
+                {questionSource === 'bank'
+                  ? VERIFIED_BANK_NOTICE
+                  : AI_PRACTICE_NOTICE}
+              </p>
+              <p className="mt-2">Attempt saved to your history.</p>
               {practiceLength === 'full' ? (
                 <div className="mt-2 space-y-2">
                   <p>

@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   Category,
   ChartComponent,
@@ -31,11 +31,16 @@ import {
 } from '@/components/ui/table'
 import { attemptStats, listAttempts, type Attempt } from '@/lib/attempts'
 import { dataClient } from '@/lib/amplifyData'
+import { reportCaught } from '@/lib/errorLog'
 import { buildProgressMap, type ProgressRow } from '@/lib/progress'
 import { buildTopicBreakdown } from '@/lib/topics'
+import {
+  buildWeakDomainExplainSeed,
+  saveTutorExplainSeed,
+} from '@/lib/tutorSeed'
 import { cn } from '@/lib/utils'
 import { CERT_TRACKS } from '../../shared/domains.ts'
-import { readinessSummary } from '../../shared/readiness.ts'
+import { isOfficialBankAttempt, readinessSummary } from '../../shared/readiness.ts'
 import type { Schema } from '../../amplify/data/resource'
 
 type Flashcard = Schema['Flashcard']['type']
@@ -58,6 +63,7 @@ async function listFlashcards(): Promise<Flashcard[]> {
 }
 
 export function ProgressPage() {
+  const navigate = useNavigate()
   const { scheme } = useTheme()
   const chartTheme = scheme === 'dark' ? 'Fluent2Dark' : 'Fluent2'
   const [rows, setRows] = useState<ProgressRow[]>([])
@@ -88,9 +94,14 @@ export function ProgressPage() {
             )
           }
         }
-        if (!cancelled) setRows(buildProgressMap(attemptRows, cards))
+        if (!cancelled) {
+          setRows(
+            buildProgressMap(attemptRows.filter(isOfficialBankAttempt), cards),
+          )
+        }
       } catch (err) {
         if (!cancelled) {
+          reportCaught('progress.load', err)
           setError(err instanceof Error ? err.message : 'Failed to load progress')
         }
       } finally {
@@ -108,9 +119,21 @@ export function ProgressPage() {
     return r.attemptCount > 0 || r.dueCards > 0 || r.lastStudiedAt != null
   })
 
-  const stats = attemptStats(attempts)
-  const topicBreakdown = buildTopicBreakdown(attempts)
-  const chartData = [...attempts]
+  const officialAttempts = attempts.filter(isOfficialBankAttempt)
+  const stats = attemptStats(officialAttempts)
+  const topicBreakdown = buildTopicBreakdown(officialAttempts)
+  const weakestTopic = topicBreakdown[0]?.topic ?? ''
+  const weakDomainSeed = useMemo(
+    () =>
+      weakestTopic
+        ? buildWeakDomainExplainSeed(
+            attempts.filter(isOfficialBankAttempt),
+            weakestTopic,
+          )
+        : null,
+    [attempts, weakestTopic],
+  )
+  const chartData = [...officialAttempts]
     .reverse()
     .slice(-12)
     .map((a, i) => ({
@@ -132,12 +155,26 @@ export function ProgressPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Progress</h1>
           <p className="text-muted-foreground text-sm">
-            Scores, weak topics, and recent attempts — private to your account.
+            Verified-bank scores, weak topics, and recent attempts — private to your account.
           </p>
         </div>
-        <Link to="/practice" className={cn(buttonVariants())}>
-          Practice
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          {weakDomainSeed ? (
+            <button
+              type="button"
+              className={cn(buttonVariants({ variant: 'outline' }))}
+              onClick={() => {
+                saveTutorExplainSeed(weakDomainSeed)
+                navigate('/tutor?explain=1')
+              }}
+            >
+              Explain my weakest domain
+            </button>
+          ) : null}
+          <Link to="/practice" className={cn(buttonVariants())}>
+            Practice
+          </Link>
+        </div>
       </div>
 
       {error ? <p className="text-destructive text-sm">{error}</p> : null}
@@ -145,7 +182,7 @@ export function ProgressPage() {
       <div className="grid gap-4 sm:grid-cols-3">
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription>Total tests</CardDescription>
+            <CardDescription>Bank attempts</CardDescription>
             <CardTitle className="text-3xl">
               {loading ? '…' : stats.total}
             </CardTitle>
@@ -153,7 +190,7 @@ export function ProgressPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription>Average score</CardDescription>
+            <CardDescription>Average bank score</CardDescription>
             <CardTitle className="text-3xl">
               {loading
                 ? '…'
@@ -165,7 +202,7 @@ export function ProgressPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription>Last score</CardDescription>
+            <CardDescription>Last bank score</CardDescription>
             <CardTitle className="text-3xl">
               {loading
                 ? '…'
@@ -186,8 +223,8 @@ export function ProgressPage() {
         <CardHeader>
           <CardTitle>Readiness estimate</CardTitle>
           <CardDescription>
-            Full practice exams only (65 questions or marked full). Not an
-            official AWS score.
+            Verified-bank full exams only (65 questions). AI practice is not
+            included. Not an official AWS score.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
@@ -227,7 +264,7 @@ export function ProgressPage() {
         <CardHeader>
           <CardTitle>Score trend</CardTitle>
           <CardDescription>
-            Recent practice scores (newest on the right).
+            Verified-bank scores only (newest on the right). AI practice is excluded.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -235,7 +272,7 @@ export function ProgressPage() {
             <p className="text-muted-foreground text-sm">Loading…</p>
           ) : chartData.length === 0 ? (
             <p className="text-muted-foreground text-sm">
-              No attempts yet. Start a practice test to see your trend.
+              No verified-bank attempts yet. Start a bank drill or full exam to see your trend.
             </p>
           ) : (
             <ChartComponent
@@ -397,6 +434,9 @@ export function ProgressPage() {
                       {a.completedAt
                         ? new Date(a.completedAt).toLocaleString()
                         : '—'}
+                      {isOfficialBankAttempt(a)
+                        ? ''
+                        : ' · AI practice — not counted'}
                     </p>
                   </div>
                   <div className="flex items-center gap-3">

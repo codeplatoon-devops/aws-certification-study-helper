@@ -1,0 +1,149 @@
+[
+  {
+    "id": "global-infrastructure",
+    "title": "Global infrastructure - Overview of Amazon Web Services",
+    "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html",
+    "keywords": ["region", "regions", "availability", "zone", "zones", "edge", "location", "infrastructure", "latency"],
+    "excerpt": "The AWS Cloud infrastructure is built around AWS Regions and Availability Zones. An AWS Region is a physical location around the world where we cluster data centers. Each Group of logical data centers is an Availability Zone. Each AWS Region consists of multiple, isolated, and physically separate Availability Zones within a geographic area. Edge locations cache content closer to users."
+  },
+  {
+    "id": "six-advantages",
+    "title": "Six advantages of cloud computing - Overview of Amazon Web Services",
+    "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html",
+    "keywords": ["elasticity", "agility", "capex", "opex", "scale", "pricing", "cloud", "advantage"],
+    "excerpt": "AWS summarizes six advantages of cloud computing: trade capital expense for variable expense, benefit from massive economies of scale, stop guessing capacity, increase speed and agility, stop spending money running and maintaining data centers, and go global in minutes."
+  },
+  {
+    "id": "iam-introduction",
+    "title": "What is IAM? - AWS Identity and Access Management",
+    "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html",
+    "keywords": ["iam", "identity", "access", "user", "users", "group", "role", "roles", "policy", "policies", "privilege", "credentials"],
+    "excerpt": "AWS Identity and Access Management (IAM) lets you securely control access to AWS resources. You use IAM to control who is authenticated and authorized to use resources. IAM supports users, groups, roles, and policies, and encourages least privilege. Applications often use temporary credentials through roles instead of long-term access keys."
+  },
+  {
+    "id": "shared-responsibility",
+    "title": "Shared Responsibility Model - Amazon Web Services",
+    "url": "https://aws.amazon.com/compliance/shared-responsibility-model/",
+    "keywords": ["shared", "responsibility", "security", "compliance", "customer", "aws"],
+    "excerpt": "Security and Compliance is a shared responsibility between AWS and the customer. AWS operates, manages, and controls the components from the host operating system and virtualization layer down to the physical security of the facilities. The customer assumes responsibility and management of the guest operating system, applications, and security group configuration."
+  },
+  {
+    "id": "ec2-concepts",
+    "title": "What is Amazon EC2? - Amazon Elastic Compute Cloud",
+    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html",
+    "keywords": ["ec2", "instance", "instances", "compute", "on-demand", "spot", "reserved", "ami", "host"],
+    "excerpt": "Amazon Elastic Compute Cloud (Amazon EC2) provides scalable computing capacity in the AWS Cloud. You can launch virtual servers (instances), configure security and networking, and manage storage. Purchase options include On-Demand, Spot, and Savings Plans or Reserved capacity. Dedicated Hosts support bring-your-own-license use cases. Customers patch the guest operating system."
+  },
+  {
+    "id": "s3-welcome",
+    "title": "What is Amazon S3? - Amazon Simple Storage Service",
+    "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html",
+    "keywords": ["s3", "bucket", "object", "storage", "versioning", "website", "class"],
+    "excerpt": "Amazon Simple Storage Service (Amazon S3) is object storage built to store and retrieve any amount of data. You organize objects in buckets, choose storage classes for cost and access patterns, and can enable versioning and static website hosting."
+  },
+  {
+    "id": "vpc-overview",
+    "title": "What is Amazon VPC? - Amazon Virtual Private Cloud",
+    "url": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html",
+    "keywords": ["vpc", "subnet", "subnets", "nacl", "security", "group", "gateway", "network"],
+    "excerpt": "Amazon Virtual Private Cloud (Amazon VPC) lets you launch AWS resources in a logically isolated virtual network. You define IP ranges, create subnets, configure route tables, and use security groups and network ACLs. Internet gateways and NAT gateways control public connectivity. VPC Flow Logs capture IP traffic information."
+  },
+  {
+    "id": "lambda-welcome",
+    "title": "What is AWS Lambda? - AWS Lambda",
+    "url": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html",
+    "keywords": ["lambda", "serverless", "function", "event", "invoke", "duration"],
+    "excerpt": "AWS Lambda is a compute service that lets you run code without provisioning or managing servers. Lambda runs your code on a high-availability compute infrastructure and performs administration of the compute resources. You pay for the compute time you consume. Functions are commonly triggered by events from other AWS services."
+  },
+  {
+    "id": "cloudtrail-guide",
+    "title": "What Is AWS CloudTrail? - AWS CloudTrail",
+    "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html",
+    "keywords": ["cloudtrail", "trail", "audit", "api", "logging", "governance", "event"],
+    "excerpt": "AWS CloudTrail monitors and records account activity across your AWS infrastructure. CloudTrail provides event history of your AWS account activity, including actions taken through the AWS Management Console, AWS SDKs, command line tools, and other AWS services. That history simplifies security analysis, resource change tracking, and troubleshooting."
+  },
+  {
+    "id": "cloudwatch-whatis",
+    "title": "What is Amazon CloudWatch? - Amazon CloudWatch",
+    "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html",
+    "keywords": ["cloudwatch", "metric", "metrics", "alarm", "alarms", "monitor", "logs", "dashboard"],
+    "excerpt": "Amazon CloudWatch monitors your Amazon Web Services (AWS) resources and the applications you run on AWS in real time. You can collect and track metrics, create alarms that watch metrics and send notifications or automatically make changes, and use CloudWatch Logs to monitor, store, and access log files."
+  },
+  {
+    "id": "config-whatis",
+    "title": "What Is AWS Config? - AWS Config",
+    "url": "https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html",
+    "keywords": ["config", "configuration", "compliance", "inventory", "recorder", "rule"],
+    "excerpt": "AWS Config provides a detailed view of the configuration of AWS resources in your AWS account. This includes how resources are related to one another and how they were configured in the past so that you can see how configurations and relationships change over time. Config rules continuously evaluate resource configurations for compliance."
+  },
+  {
+    "id": "cloudfront-intro",
+    "title": "What is Amazon CloudFront? - Amazon CloudFront",
+    "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html",
+    "keywords": ["cloudfront", "cdn", "edge", "cache", "latency", "distribution"],
+    "excerpt": "Amazon CloudFront is a web service that speeds up distribution of your static and dynamic web content to your users. CloudFront delivers content through a worldwide network of data centers called edge locations. When a user requests content, CloudFront routes the request to the edge location that provides the lowest latency."
+  },
+  {
+    "id": "elb-overview",
+    "title": "What is Elastic Load Balancing? - Elastic Load Balancing",
+    "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html",
+    "keywords": ["elb", "load", "balancer", "balancing", "target", "health", "application", "network"],
+    "excerpt": "Elastic Load Balancing automatically distributes your incoming traffic across multiple targets, such as EC2 instances, containers, and IP addresses, in one or more Availability Zones. It monitors the health of registered targets and routes traffic only to healthy targets. Load balancer types include Application, Network, Gateway, and Classic."
+  },
+  {
+    "id": "rds-welcome",
+    "title": "What is Amazon RDS? - Amazon Relational Database Service",
+    "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html",
+    "keywords": ["rds", "aurora", "database", "relational", "replica", "multi-az", "managed"],
+    "excerpt": "Amazon Relational Database Service (Amazon RDS) makes it easier to set up, operate, and scale a relational database in the cloud. RDS manages hardware provisioning, database setup, patching, and backups. Multi-AZ deployments provide high availability. Read replicas offload read traffic. Amazon Aurora is a MySQL- and PostgreSQL-compatible engine built for the cloud."
+  },
+  {
+    "id": "organizations-intro",
+    "title": "What is AWS Organizations? - AWS Organizations",
+    "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html",
+    "keywords": ["organizations", "organization", "ou", "scp", "account", "consolidated", "billing"],
+    "excerpt": "AWS Organizations helps you centrally manage and govern your environment as you grow and scale your AWS resources. You can create new AWS accounts, group accounts into organizational units, apply policies for governance, and consolidate billing across accounts."
+  },
+  {
+    "id": "billing-whatis",
+    "title": "What is AWS Billing and Cost Management?",
+    "url": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html",
+    "keywords": ["billing", "cost", "pricing", "invoice", "usage", "budget", "consolidated"],
+    "excerpt": "AWS Billing and Cost Management is a suite of features that help you set up your billing, retrieve and pay invoices, analyze and control your costs, and estimate future spend. Consolidated billing combines usage across member accounts. You can track costs with Cost Explorer, budgets, and the Cost and Usage Report."
+  },
+  {
+    "id": "wellarchitected-defs",
+    "title": "Definitions - AWS Well-Architected Framework",
+    "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html",
+    "keywords": ["well-architected", "pillar", "pillars", "reliability", "security", "performance", "cost", "sustainability", "operational"],
+    "excerpt": "The AWS Well-Architected Framework describes key concepts, design principles, and architectural best practices for designing and running workloads in the cloud. The pillars include operational excellence, security, reliability, performance efficiency, cost optimization, and sustainability."
+  },
+  {
+    "id": "route53-welcome",
+    "title": "What is Amazon Route 53? - Amazon Route 53",
+    "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Welcome.html",
+    "keywords": ["route53", "route", "dns", "domain", "health", "failover", "resolver"],
+    "excerpt": "Amazon Route 53 is a highly available and scalable Domain Name System (DNS) web service. You can use Route 53 to register domains, route internet traffic to resources, check the health of resources, and manage DNS for Amazon VPCs with Route 53 Resolver."
+  },
+  {
+    "id": "support-plans",
+    "title": "AWS Support Plans - AWS Support",
+    "url": "https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html",
+    "keywords": ["support", "trusted", "advisor", "business", "enterprise", "developer", "plan"],
+    "excerpt": "AWS Support offers plans that provide combinations of tooling and expertise for supporting AWS environments. Higher-tier plans add faster response times and Trusted Advisor checks. Trusted Advisor inspects your AWS environment and makes recommendations for cost optimization, performance, security, and fault tolerance."
+  },
+  {
+    "id": "guardduty-whatis",
+    "title": "What is Amazon GuardDuty? - Amazon GuardDuty",
+    "url": "https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html",
+    "keywords": ["guardduty", "threat", "detection", "malware", "findings", "security"],
+    "excerpt": "Amazon GuardDuty is a threat detection service that continuously monitors your AWS accounts and workloads for malicious activity and delivers detailed security findings. GuardDuty analyzes signals from sources such as CloudTrail, VPC Flow Logs, and DNS logs to identify unexpected and potentially unauthorized activity."
+  },
+  {
+    "id": "responsible-ai",
+    "title": "Responsible AI – Building AI Responsibly – AWS",
+    "url": "https://aws.amazon.com/ai/responsible-ai/",
+    "keywords": ["responsible", "ai", "fairness", "explainability", "governance", "bedrock", "sagemaker"],
+    "excerpt": "AWS provides tools and guidance for building AI responsibly, covering fairness, explainability, privacy and security, robustness, governance, and transparency. Customers remain responsible for how they use AI services for their applications and for evaluating outputs for their use case."
+  }
+]

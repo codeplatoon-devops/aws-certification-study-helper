@@ -11,8 +11,8 @@ test('students cannot publish the class library', () => {
   assert.equal(canPublishClassLibrary(null), false)
   assert.equal(canPublishClassLibrary({ groups: [] }), false)
   assert.equal(canPublishClassLibrary({ groups: ['students'] }), false)
+  assert.equal(canPublishClassLibrary({ groups: ['cohort-reports'] }), false)
   assert.equal(canPublishClassLibrary({ groups: ['bank-reviewers'] }), true)
-  assert.equal(canPublishClassLibrary({ groups: ['cohort-reports'] }), true)
 })
 
 test('class library rows stay separate from private uploads', () => {

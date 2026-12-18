@@ -6,6 +6,7 @@ import { RequireAuth } from '@/auth/RequireAuth'
 import { StudentProfileProvider } from '@/auth/StudentProfileProvider'
 import { AppShell } from '@/components/layout/AppShell'
 import { ReportsShell } from '@/components/layout/ReportsShell'
+import { RequireBankReviewer } from '@/auth/RequireBankReviewer'
 import { RequireCohortReporter } from '@/auth/RequireCohortReporter'
 import { AboutPage } from '@/pages/AboutPage'
 import { BankReviewPage } from '@/pages/BankReviewPage'
@@ -85,7 +86,9 @@ export default function App() {
                 <Route path="/flashcards" element={<FlashcardsPage />} />
                 <Route path="/progress" element={<ProgressPage />} />
                 <Route path="/review" element={<ReviewPage />} />
-                <Route path="/bank-review" element={<BankReviewPage />} />
+                <Route element={<RequireBankReviewer />}>
+                  <Route path="/bank-review" element={<BankReviewPage />} />
+                </Route>
                 <Route path="/requests" element={<FeatureRequestsPage />} />
                 <Route path="/contact" element={<ContactDeveloperPage />} />
                 <Route path="/settings" element={<SettingsPage />} />

@@ -55,8 +55,22 @@ type PayloadQuestion = {
 
 type AttemptPayload = {
   form?: string
+  retrieval?: string
+  questionSource?: string
+  keyAudit?: unknown
   answers?: Record<string, string>
   questions?: PayloadQuestion[]
+}
+
+/** Readiness and official averages use verified-bank attempts only. */
+export function isOfficialBankAttempt(attempt: ReadinessAttempt): boolean {
+  const payload = readPayload(attempt.payloadJson)
+  if (payload.questionSource === 'generate') return false
+  if (payload.questionSource === 'bank') return true
+  if (payload.retrieval === 'bank') return true
+  if (typeof payload.retrieval === 'string' && payload.retrieval.trim()) return false
+  if (payload.keyAudit) return false
+  return true
 }
 
 function readPayload(raw: string | null | undefined): AttemptPayload {
@@ -171,6 +185,7 @@ export function readinessSummary(
   track: CertTrackId,
 ): ReadinessSummary {
   const exams = attempts
+    .filter(isOfficialBankAttempt)
     .filter(
       (attempt) =>
         certTrackForAttempt(attempt) === track && isFullExamAttempt(attempt),

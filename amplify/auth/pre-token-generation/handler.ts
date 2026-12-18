@@ -1,8 +1,20 @@
-import { identityCenterUsername, reviewerTokenGroups } from '../../../shared/reviewerAccess.ts'
+import {
+  AdminAddUserToGroupCommand,
+  CognitoIdentityProviderClient,
+} from '@aws-sdk/client-cognito-identity-provider'
+import { BANK_REVIEWER_GROUP } from '../../../shared/bankReview.ts'
+import {
+  identityCenterUsername,
+  isStaffUserType,
+  reviewerTokenGroups,
+} from '../../../shared/reviewerAccess.ts'
 import { directoryUserType, type DirectoryLookup } from './directoryUserType.ts'
+
+const cognito = new CognitoIdentityProviderClient({})
 
 type PreTokenEvent = {
   userName?: string
+  userPoolId?: string
   request: {
     userAttributes?: Record<string, string | undefined>
     groupConfiguration?: {
@@ -55,7 +67,34 @@ export async function applyReviewerGroups(
     userType = null
   }
   const groups = reviewerTokenGroups(userType, current)
+  console.info('pre-token reviewer lookup', {
+    username: identityCenterUsername(event.userName),
+    userType,
+    currentGroups: current,
+    nextGroups: groups,
+  })
+  // Persist Cognito membership so Validate bank survives token refresh even
+  // when federated groupOverrideDetails is ignored for the access token.
+  if (isStaffUserType(userType) && event.userPoolId && event.userName) {
+    try {
+      await cognito.send(
+        new AdminAddUserToGroupCommand({
+          UserPoolId: event.userPoolId,
+          Username: event.userName,
+          GroupName: BANK_REVIEWER_GROUP,
+        }),
+      )
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      console.error('admin-add bank-reviewers failed', {
+        username: event.userName,
+        message,
+      })
+    }
+  }
   if (!groups) return event
+  // V2_0 reads claimsAndScopeOverrideDetails. Keep claimsOverrideDetails for
+  // older trigger configs.
   event.response = {
     claimsOverrideDetails: { groupOverrideDetails: { groupsToOverride: [...groups] } },
     claimsAndScopeOverrideDetails: {

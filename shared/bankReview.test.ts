@@ -5,10 +5,15 @@ import {
   answerKeyMode,
   applyAnswerSelection,
   attemptOwner,
+  bankItemSourceUrl,
   buildBoundBankSaveQuestions,
+  CURRENCY_TTL_MS,
   gradeStoredBankAnswer,
   isBankReviewer,
+  isCurrencyFresh,
+  notesWithSource,
   optionsArePermutation,
+  preferCurrencyFresh,
   presentBankItem,
   repairAnswerKey,
   repairStoredChoices,
@@ -166,6 +171,45 @@ test('buildBoundBankSaveQuestions binds ids, forces type, and rejects tampering'
         results,
       }),
     /options do not match/i,
+  )
+})
+
+test('buildBoundBankSaveQuestions keeps tags and official source URL from notes', () => {
+  const stored: StoredBankItem = {
+    ...item,
+    id: 'clf:file:9',
+    stem: 'What is a Region?',
+    multiSelect: false,
+    correctIndexes: [0],
+    options: ['Geographic area', 'One AZ', 'One edge', 'One VPC'],
+    tags: ['CLF-C02', 'infrastructure'],
+    notes:
+      'Spot-check. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html',
+  }
+  const saved = buildBoundBankSaveQuestions({
+    clientQuestions: [
+      {
+        id: stored.id,
+        type: 'multiple_choice',
+        stem: stored.stem,
+        options: stored.options,
+      },
+    ],
+    expectedIds: [stored.id],
+    itemsById: new Map([[stored.id, stored]]),
+    results: [
+      {
+        id: stored.id,
+        correctAnswers: ['Geographic area'],
+        explanation: 'Regions contain AZs.',
+      },
+    ],
+  })
+  assert.equal(saved.length, 1)
+  assert.deepEqual(saved[0].tags, ['CLF-C02', 'infrastructure'])
+  assert.equal(
+    saved[0].sourceUrl,
+    'https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html',
   )
 })
 
@@ -437,4 +481,45 @@ test('replacing a choice keeps the count and rejects a blank or a duplicate', ()
   const dropped = repairStoredChoices(stored, ['A', 'B', 'C'], [0], 'Which one?')
   assert.equal(dropped.ok, false)
   if (!dropped.ok) assert.match(dropped.reason, /same number/)
+})
+
+test('currency freshness needs an official cite and a recent pass', () => {
+  const now = Date.parse('2026-12-17T00:00:00.000Z')
+  const url = 'https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html'
+  assert.equal(isCurrencyFresh({ notes: '', currencyValidatedAt: new Date(now).toISOString() }, now), false)
+  assert.equal(
+    isCurrencyFresh(
+      {
+        sourceUrl: url,
+        currencyValidatedAt: new Date(now - CURRENCY_TTL_MS - 1).toISOString(),
+      },
+      now,
+    ),
+    false,
+  )
+  assert.equal(
+    isCurrencyFresh(
+      {
+        notes: `Spot-check. Source: ${url}`,
+        currencyValidatedAt: new Date(now - 1000).toISOString(),
+      },
+      now,
+    ),
+    true,
+  )
+  assert.equal(bankItemSourceUrl({ notes: `Source: ${url}` }), url.replace(/\/$/, '') || url)
+  assert.match(notesWithSource('Prior note.', url), /Prior note\. Source: https:\/\//)
+})
+
+test('preferCurrencyFresh fills from stale only after fresh is exhausted', () => {
+  const rows = [
+    { id: 'fresh-a', fresh: true },
+    { id: 'stale-a', fresh: false },
+    { id: 'fresh-b', fresh: true },
+    { id: 'stale-b', fresh: false },
+  ]
+  const picked = preferCurrencyFresh(rows, 3, (row) => row.fresh, () => 0)
+  assert.equal(picked.length, 3)
+  assert.equal(picked.filter((row) => row.fresh).length, 2)
+  assert.equal(picked.filter((row) => !row.fresh).length, 1)
 })

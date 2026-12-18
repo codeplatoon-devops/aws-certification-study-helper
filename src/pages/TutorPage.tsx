@@ -25,10 +25,12 @@ import { dataClient } from '@/lib/amplifyData'
 import { listAttempts } from '@/lib/attempts'
 import { SUMMARY_ATTEMPT_LIMIT } from '@/lib/personalization'
 import { listStudyMaterials } from '@/lib/listAll'
+import { reportCaught } from '@/lib/errorLog'
 import { track } from '@/lib/telemetry'
 import {
   consumeTutorExplainSeed,
   formatExplainPrompt,
+  handoffTopicFromExplainSeed,
 } from '@/lib/tutorSeed'
 import {
   resolveCitations,
@@ -201,6 +203,8 @@ export function TutorPage() {
   const contextLoadingRef = useRef(true)
   const modeIdRef = useRef<TutorModeId>('ask')
   const scopeHintRef = useRef<string | null>(null)
+  /** Domain/tag/scope from an explain seed so walk_miss can offer Practice. */
+  const explainHandoffRef = useRef<string | null>(null)
   /** Last composer text we auto-seeded; used so mode chips can replace it. */
   const lastAppliedSeedRef = useRef('')
   const viewRef = useRef(0)
@@ -221,7 +225,8 @@ export function TutorPage() {
   messagesRef.current = messages
   activeIdRef.current = activeId
   modeIdRef.current = modeId
-  scopeHintRef.current = searchParams.get('scope')?.trim() || null
+  scopeHintRef.current =
+    searchParams.get('scope')?.trim() || explainHandoffRef.current || null
 
   async function loadThreads() {
     const { data, errors } = await dataClient.models.TutorThread.list({
@@ -437,6 +442,7 @@ export function TutorPage() {
         setMaterials(mats)
         await loadThreads()
       } catch (err) {
+        reportCaught('tutor.load', err)
         setError(err instanceof Error ? err.message : 'Failed to load tutor')
       } finally {
         contextLoadingRef.current = false
@@ -452,6 +458,9 @@ export function TutorPage() {
     if (!seed) return
     explainStarted.current = true
     const prompt = formatExplainPrompt(seed)
+    const handoffFocus = handoffTopicFromExplainSeed(seed)
+    explainHandoffRef.current = handoffFocus
+    if (handoffFocus) scopeHintRef.current = handoffFocus
     const token = beginBusy()
     setError(null)
     setModeId('walk_miss')
@@ -464,6 +473,7 @@ export function TutorPage() {
     setChatKey((key) => key + 1)
     void sendMessage(prompt, [], null, view)
       .catch((err) => {
+        reportCaught('tutor.chat', err)
         setError(err instanceof Error ? err.message : 'Tutor request failed')
       })
       .finally(() => endBusy(token))
@@ -501,6 +511,7 @@ export function TutorPage() {
 
   function openThread(thread: TutorThread) {
     releaseOpenConversation()
+    explainHandoffRef.current = null
     setActiveId(thread.id ?? null)
     setMessages(parseMessages(thread.messagesJson))
     setUsedSample(Boolean(thread.usedSampleContext))
@@ -514,6 +525,7 @@ export function TutorPage() {
 
   function startNewThread() {
     releaseOpenConversation()
+    explainHandoffRef.current = null
     setActiveId(null)
     setMessages([])
     setFollowUps([])
@@ -632,6 +644,7 @@ export function TutorPage() {
     void sendRef
       .current(decision.text, messagesRef.current, activeIdRef.current, view)
       .catch((err) => {
+        reportCaught('tutor.chat', err)
         setError(err instanceof Error ? err.message : 'Tutor request failed')
       })
       .finally(() => endBusy(token))

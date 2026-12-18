@@ -100,12 +100,12 @@ New `infra/` (Terraform) in the fork, profile `codeplatoon`, region `us-east-1` 
 - IAM Identity Center **custom SAML application** for the study helper. `CreateApplication` cannot create SAML apps, so the application is a console step after the Cognito domain exists. ACS URL is `https://<prefix>.auth.us-east-1.amazoncognito.com/saml2/idpresponse` (not `/oauth2/idpresponse`). See `infra/SAML_APPLICATION.md`.
 - Assign the `foxtrot-students` group to that application. Do not assign `accenture-devs` or `accenture-admin`.
 - IAM / Bedrock: ensure account can invoke `us.xai.grok-4.7` (and Titan embed); document model access enablement if console step required.
-- Cost guardrails: budget + tag `Project=aws-cert-study`, `Cohort=foxtrot`. The budget matches `Project` only, and only after that cost allocation tag is active. Amplify tags are set in `amplify/backend.ts` and apply on the next sandbox deploy.
+- Cost guardrails: budget + tag `Project=aws-cert-study`, `Cohort=foxtrot`. The budget matches `Project` only, and only after that cost allocation tag is active. Amplify tags are set in `amplify/backend.ts` and apply on the next Amplify backend deploy.
 - SAML metadata URL and issuer are Phase 2 outputs. They stay empty until the console application exists.
 
 ## Phase 2 — Amplify Gen 2 in Code Platoon + SSO auth
 
-- Point Amplify backend deploy at `codeplatoon` (sandbox or branch hosting)—separate from personal `570912405222`.
+- Point Amplify backend deploy at `codeplatoon` (via `ampx sandbox` or branch hosting)—separate from personal `570912405222`.
 - After the Cognito domain exists, create the custom SAML application in the console using [`infra/SAML_APPLICATION.md`](../infra/SAML_APPLICATION.md). Do not assign `foxtrot-students` in the console. Set `saml_application_arn`, `saml_metadata_url`, and `saml_issuer_url`, then let Terraform assign the group.
 - Extend [amplify/auth/resource.ts](amplify/auth/resource.ts): keep Cognito User Pool; add Identity Center as SAML IdP using the metadata URL; hosted UI / managed login; disable public self-signup (or leave email login off for students).
 - Update [AuthProvider](src/auth/AuthProvider.tsx) + Login UI: primary CTA **Sign in with Code Platoon AWS** via `signInWithRedirect` (Amplify). `AuthProvider` already branches on `signInWithRedirect`. Email/password on [LoginPage](src/pages/LoginPage.tsx) stays a local fallback until that redirect is the student path.

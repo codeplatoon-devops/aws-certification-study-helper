@@ -5,7 +5,7 @@
  * signed-in classmates. Attempts/tutor/flashcards stay per-user.
  *
  * Requires:
- *   - amplify_outputs.json (from sandbox)
+ *   - amplify_outputs.json (from the Foxtrot Amplify backend)
  *   - INGEST_EMAIL / INGEST_PASSWORD for a bank-reviewers or cohort-reports user
  *     (students cannot write class-library or ClassMaterial)
  *

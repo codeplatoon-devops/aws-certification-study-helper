@@ -10,13 +10,13 @@
 
 ## Global Constraints
 
-- Account for any later sandbox deploy: `388691194728`, profile `codeplatoon`, region `us-east-1`.
+- Account for any later Amplify backend deploy: `388691194728`, profile `codeplatoon`, region `us-east-1`.
 - Students see only `status=valid` items. The draw payload still omits the answer key and the explanation.
 - A full exam is 65 questions. CLF-C02 weights are 24, 30, 34, 12. AIF-C01 weights are 20, 24, 28, 14, 14.
 - A drill stays 1 to 15 questions. Do not raise that cap.
 - Grading is set equality for multi-select. One of two correct choices is wrong.
 - The Lambda returns a raw percent. It does not emit a scaled 100–1000 score or the number 700.
-- The live API is the foxtrot sandbox stack, not CloudFront. Tasks 1–4 are not deployed by Task 5.
+- The live cohort API is the Foxtrot Amplify backend stack, not CloudFront. Tasks 1–4 are not deployed by Task 5.
 
 ---
 
@@ -404,11 +404,11 @@ EOF
 )"
 ```
 
-### Task 5: Sandbox deploy of the current backend
+### Task 5: Amplify backend deploy of the current backend
 
 Tasks 1–4 are not implemented. This deploy does not add the 65-question form.
 
-The live API is `amplify-awscertificationstudyhelper-foxtrot-sandbox-1b01be6813` (`UPDATE_COMPLETE` as of 2026-12-14). CloudFront is the static site only.
+The live cohort API is `amplify-awscertificationstudyhelper-foxtrot-sandbox-1b01be6813` (`UPDATE_COMPLETE` as of 2026-12-14). CloudFront is the static site only.
 
 When the user asks to deploy the function, use account `388691194728`:
 

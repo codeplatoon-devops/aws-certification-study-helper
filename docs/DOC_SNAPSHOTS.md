@@ -12,7 +12,7 @@ Study aid only. This is not official AWS exam content.
 | Source URL list                       | [`question-banks/doc-sources.json`](../question-banks/doc-sources.json)                              | Stays in git                            |
 | Student uploads and the class library | Other prefixes in the same bucket                                                                    | Not covered by this expiry              |
 
-The 21-day rule is only on the `doc-snapshots/` prefix. Private materials and `class-library/` are left alone. The same rule is in `amplify/backend.ts` as `expire-doc-snapshots-21-days` so a later sandbox deploy keeps it.
+The 21-day rule is only on the `doc-snapshots/` prefix. Private materials and `class-library/` are left alone. The same rule is in `amplify/backend.ts` as `expire-doc-snapshots-21-days` so a later Amplify backend deploy keeps it.
 
 Re-uploading an object starts a new 21-day clock. Run the refresh at the start of a cohort. If that cohort is still in session on day 21, run it again so the pages the current questions were written from do not disappear mid-class.
 
