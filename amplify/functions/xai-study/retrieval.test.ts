@@ -1,6 +1,20 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { buildIndex, retrieveFromIndex, type IndexChunk } from './retrieval.ts'
+import {
+  buildIndex,
+  isRagIndexMissing,
+  retrieveFromIndex,
+  type IndexChunk,
+} from './retrieval.ts'
+
+test('isRagIndexMissing only matches S3 NoSuchKey', () => {
+  const missing = Object.assign(new Error('The specified key does not exist.'), {
+    name: 'NoSuchKey',
+  })
+  assert.equal(isRagIndexMissing(missing), true)
+  assert.equal(isRagIndexMissing(new Error('AccessDenied')), false)
+  assert.equal(isRagIndexMissing(null), false)
+})
 
 const DIMS = 4
 

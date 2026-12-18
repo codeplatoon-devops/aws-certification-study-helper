@@ -1269,7 +1269,7 @@ export function PracticeTestPage() {
                   : ''}
               </Badge>
             ) : null}
-            {retrievalNote ? (
+            {retrievalNote && questionSource !== 'bank' ? (
               <Badge variant="outline" title={retrievalNote}>
                 Keyword fallback
               </Badge>
@@ -1295,6 +1295,11 @@ export function PracticeTestPage() {
           <p className="text-muted-foreground text-sm">
             {questionSource === 'bank' ? VERIFIED_BANK_NOTICE : AI_PRACTICE_NOTICE}
           </p>
+          {questionSource === 'bank' && retrievalNote ? (
+            <p className="text-muted-foreground text-xs" role="status">
+              {retrievalNote}
+            </p>
+          ) : null}
 
           {vignette ? (
             <Card>

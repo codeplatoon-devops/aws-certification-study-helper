@@ -2,7 +2,7 @@ import {
   TUTOR_BANK_RULE,
   TUTOR_OFFICIAL_DOCS_RULE,
 } from '../../../shared/tutorBankNotice.ts'
-import { loadRagIndex, retrieveFromIndex } from './retrieval.ts'
+import { isRagIndexMissing, loadRagIndex, retrieveFromIndex } from './retrieval.ts'
 import {
   blankGrade,
   compareAudit,
@@ -551,10 +551,17 @@ async function retrieveCourseContext(args: Record<string, unknown>) {
     24000,
     Math.max(2000, Number.isFinite(rawMax) ? Math.round(rawMax) : 20000),
   )
-  const [index, embedded] = await Promise.all([
-    loadRagIndex(),
-    embedQuery({ query }),
-  ])
+  let index: Awaited<ReturnType<typeof loadRagIndex>>
+  try {
+    index = await loadRagIndex()
+  } catch (err) {
+    if (!isRagIndexMissing(err)) throw err
+    console.warn(
+      JSON.stringify({ source: 'xai-study', event: 'rag-index-missing' }),
+    )
+    return { context: '', sources: [], topics: [], matchedCount: 0 }
+  }
+  const embedded = await embedQuery({ query })
   if (embedded.dimensions !== index.manifest.dims) {
     throw new Error(
       `Query embedding has ${embedded.dimensions} dims; index has ${index.manifest.dims}`,
