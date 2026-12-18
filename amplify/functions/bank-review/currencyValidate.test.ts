@@ -100,18 +100,21 @@ test('checkBankItemCurrency fails closed when chat throws', async () => {
   assert.equal(shouldDemoteForCurrency(verdict), false)
 })
 
-test('only an explicit model rejection demotes an item', () => {
+test('demotion is off by default and needs an explicit model rejection', () => {
   const allowed = new Set<string>()
+  const on = { CURRENCY_DEMOTE: '1' }
   const rejected = parseCurrencyVerdict(
     JSON.stringify({ ok: false, reason: 'outdated key' }),
     'model',
     allowed,
   )
-  assert.equal(shouldDemoteForCurrency(rejected), true)
+  assert.equal(shouldDemoteForCurrency(rejected, {}), false)
+  assert.equal(shouldDemoteForCurrency(rejected, { CURRENCY_DEMOTE: '0' }), false)
+  assert.equal(shouldDemoteForCurrency(rejected, on), true)
 
   const garbled = parseCurrencyVerdict('not json', 'model', allowed)
   assert.equal(garbled.ok, false)
-  assert.equal(shouldDemoteForCurrency(garbled), false)
+  assert.equal(shouldDemoteForCurrency(garbled, on), false)
 
   const passNoCite = parseCurrencyVerdict(
     JSON.stringify({ ok: true, reason: 'matches' }),
@@ -119,7 +122,7 @@ test('only an explicit model rejection demotes an item', () => {
     allowed,
   )
   assert.equal(passNoCite.ok, false)
-  assert.equal(shouldDemoteForCurrency(passNoCite), false)
+  assert.equal(shouldDemoteForCurrency(passNoCite, on), false)
 })
 
 test('uncheckedTopUp skips picked, demoted, and non-valid rows', () => {

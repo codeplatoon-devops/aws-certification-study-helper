@@ -29,9 +29,19 @@ export type CurrencyVerdict = {
   model: string
 }
 
-/** Demote to needs_edit only on an explicit model rejection. */
-export function shouldDemoteForCurrency(verdict: CurrencyVerdict): boolean {
-  return !verdict.ok && verdict.rejected
+/**
+ * Demotion is opt-in (CURRENCY_DEMOTE=1). The low-cost model has rejected
+ * correct keys (Dedicated Hosts for BYOL; Storage Gateway + Direct Connect),
+ * so by default a rejection is logged for staff and the item stays valid.
+ * When enabled, only an explicit model rejection demotes.
+ */
+export function shouldDemoteForCurrency(
+  verdict: CurrencyVerdict,
+  env: NodeJS.ProcessEnv = process.env,
+): boolean {
+  const raw = (env.CURRENCY_DEMOTE ?? '0').trim().toLowerCase()
+  const enabled = raw === '1' || raw === 'true' || raw === 'yes'
+  return enabled && !verdict.ok && verdict.rejected
 }
 
 export type CurrencyChatFn = (

@@ -267,6 +267,17 @@ async function pickCurrencyReady(
   for (const { item, verdict } of verdicts) {
     if (picked.length >= need) break
     currencyChecked += 1
+    if (verdict.rejected) {
+      // Staff review signal. The item stays valid unless CURRENCY_DEMOTE=1.
+      console.warn(
+        JSON.stringify({
+          event: 'currency_rejected',
+          id: item.id,
+          reason: verdict.reason,
+          demoted: shouldDemoteForCurrency(verdict),
+        }),
+      )
+    }
     if (shouldDemoteForCurrency(verdict)) {
       await markCurrencyFailed(item, verdict.reason)
       used.add(item.id)
@@ -641,6 +652,18 @@ async function drawValidBankQuestions(
     currencyUnchecked = ready.currencyUnchecked
   }
   const questions = picked.map(studentQuestion)
+  console.info(
+    JSON.stringify({
+      event: 'bank_draw',
+      cert,
+      form,
+      available: valid.length,
+      drawn: questions.length,
+      currencyChecked,
+      currencyCached,
+      currencyUnchecked,
+    }),
+  )
   const drawToken =
     questions.length === 0
       ? ''
