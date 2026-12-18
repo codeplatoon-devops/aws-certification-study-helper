@@ -184,17 +184,25 @@ backend.xaiStudy.addEnvironment('RAG_BUCKET', studyBucket.bucketName)
 backend.xaiStudy.addEnvironment('RAG_INDEX_PREFIX', 'rag-index/')
 backend.xaiStudy.addEnvironment('DOC_SNAPSHOT_PREFIX', 'doc-snapshots/')
 
-// Bedrock invoke for the study Lambda. IAM rejects a policy ("legacy parsing")
-// when one statement mixes a wildcard with a colon in a model id, or puts two
-// wildcards in one ARN. Chat uses the tagged application profile. That profile
-// routes to xai.grok-4.7 in us-east-1, us-east-2, and us-west-2.
+// Bedrock invoke for the study Lambda and optional bank currency checks.
+// IAM rejects a policy ("legacy parsing") when one statement mixes a wildcard
+// with a colon in a model id, or puts two wildcards in one ARN. Chat uses the
+// tagged application profile. That profile routes to xai.grok-4.7 in us-east-1,
+// us-east-2, and us-west-2.
 const studyLambda = backend.xaiStudy.resources.lambda
+const bankReviewLambda = backend.bankReview.resources.lambda
 const studyStack = Stack.of(studyLambda)
 const bedrockActions = [
   'bedrock:InvokeModel',
   'bedrock:InvokeModelWithResponseStream',
   'bedrock:Converse',
   'bedrock:ConverseStream',
+]
+const grokResources = [
+  FOXTROT_GROK_PROFILE_ARN,
+  'arn:aws:bedrock:us-east-1::foundation-model/xai.grok-4.7',
+  'arn:aws:bedrock:us-east-2::foundation-model/xai.grok-4.7',
+  'arn:aws:bedrock:us-west-2::foundation-model/xai.grok-4.7',
 ]
 studyLambda.addToRolePolicy(
   new PolicyStatement({
@@ -207,31 +215,41 @@ studyLambda.addToRolePolicy(
 studyLambda.addToRolePolicy(
   new PolicyStatement({
     actions: bedrockActions,
+    resources: grokResources,
+  }),
+)
+bankReviewLambda.addToRolePolicy(
+  new PolicyStatement({
+    actions: bedrockActions,
+    resources: grokResources,
+  }),
+)
+// Lowest-cost currency checks: Nova Micro (not Grok). Separate from tutor chat.
+const currencyModelId = 'amazon.nova-micro-v1:0'
+bankReviewLambda.addToRolePolicy(
+  new PolicyStatement({
+    actions: bedrockActions,
     resources: [
-      FOXTROT_GROK_PROFILE_ARN,
-      'arn:aws:bedrock:us-east-1::foundation-model/xai.grok-4.7',
-      'arn:aws:bedrock:us-east-2::foundation-model/xai.grok-4.7',
-      'arn:aws:bedrock:us-west-2::foundation-model/xai.grok-4.7',
+      `arn:aws:bedrock:${studyStack.region}::foundation-model/${currencyModelId}`,
     ],
   }),
 )
+backend.bankReview.addEnvironment('CURRENCY_MODEL', currencyModelId)
+backend.bankReview.addEnvironment('CHAT_MODEL', currencyModelId)
+backend.bankReview.addEnvironment('BEDROCK_REGION', 'us-east-1')
 
-// A user in bank-reviewers or cohort-reports assumes that group role
-// instead of the authenticated role. Give those roles the same private
-// prefix the student role already has, plus write on their own
-// class-library prefix so staff can publish. Do not grant another
-// identity's files, and do not grant students write on class-library.
+// Group roles replace the authenticated role. bank-reviewers (Instructors
+// and TAs) get private uploads plus class-library publish. cohort-reports
+// keeps private uploads and class-library read only — students never write
+// class-library. Do not grant another identity's files.
 const materialsBucketArn = backend.storage.resources.bucket.bucketArn
 const identitySub = '${cognito-identity.amazonaws.com:sub}'
 
-function ownStorageStatements() {
+function privateAndClassReadStatements() {
   return [
     new PolicyStatement({
       actions: ['s3:GetObject', 's3:PutObject', 's3:DeleteObject'],
-      resources: [
-        `${materialsBucketArn}/private/materials/${identitySub}/*`,
-        `${materialsBucketArn}/class-library/${identitySub}/*`,
-      ],
+      resources: [`${materialsBucketArn}/private/materials/${identitySub}/*`],
     }),
     new PolicyStatement({
       actions: ['s3:GetObject'],
@@ -244,10 +262,28 @@ function ownStorageStatements() {
   ]
 }
 
-for (const name of ['bank-reviewers', 'cohort-reports'] as const) {
-  const role = backend.auth.resources.groups[name].role
-  const policy = new Policy(studyBucket, `${name}OwnMaterials`, {
-    statements: ownStorageStatements(),
+function bankReviewerStorageStatements() {
+  return [
+    ...privateAndClassReadStatements(),
+    new PolicyStatement({
+      actions: ['s3:GetObject', 's3:PutObject', 's3:DeleteObject'],
+      resources: [`${materialsBucketArn}/class-library/${identitySub}/*`],
+    }),
+  ]
+}
+
+{
+  const role = backend.auth.resources.groups['bank-reviewers'].role
+  const policy = new Policy(studyBucket, 'bank-reviewersOwnMaterials', {
+    statements: bankReviewerStorageStatements(),
+  })
+  policy.attachToRole(role)
+}
+
+{
+  const role = backend.auth.resources.groups['cohort-reports'].role
+  const policy = new Policy(studyBucket, 'cohort-reportsOwnMaterials', {
+    statements: privateAndClassReadStatements(),
   })
   policy.attachToRole(role)
 }

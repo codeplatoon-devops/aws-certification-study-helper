@@ -64,6 +64,17 @@ function enqueue(item: StoredError) {
   writePending(pending)
 }
 
+/** Record a caught student-flow failure. Fire-and-forget. */
+export function reportCaught(componentHint: string, err: unknown): void {
+  const message =
+    err instanceof Error ? err.message : String(err || 'Unknown error')
+  reportError({
+    message,
+    stack: err instanceof Error ? err.stack : undefined,
+    componentHint,
+  })
+}
+
 /** Persist a runtime error. Fire-and-forget; never throws into the UI. */
 export function reportError(input: ReportErrorInput): void {
   const message = scrubMessage(String(input.message || 'Unknown error'))

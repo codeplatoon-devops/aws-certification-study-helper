@@ -5,10 +5,15 @@ import {
   answerKeyMode,
   applyAnswerSelection,
   attemptOwner,
+  bankItemSourceUrl,
   buildBoundBankSaveQuestions,
+  CURRENCY_TTL_MS,
   gradeStoredBankAnswer,
   isBankReviewer,
+  isCurrencyFresh,
+  notesWithSource,
   optionsArePermutation,
+  preferCurrencyFresh,
   presentBankItem,
   repairAnswerKey,
   repairStoredChoices,
@@ -476,4 +481,45 @@ test('replacing a choice keeps the count and rejects a blank or a duplicate', ()
   const dropped = repairStoredChoices(stored, ['A', 'B', 'C'], [0], 'Which one?')
   assert.equal(dropped.ok, false)
   if (!dropped.ok) assert.match(dropped.reason, /same number/)
+})
+
+test('currency freshness needs an official cite and a recent pass', () => {
+  const now = Date.parse('2026-12-17T00:00:00.000Z')
+  const url = 'https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html'
+  assert.equal(isCurrencyFresh({ notes: '', currencyValidatedAt: new Date(now).toISOString() }, now), false)
+  assert.equal(
+    isCurrencyFresh(
+      {
+        sourceUrl: url,
+        currencyValidatedAt: new Date(now - CURRENCY_TTL_MS - 1).toISOString(),
+      },
+      now,
+    ),
+    false,
+  )
+  assert.equal(
+    isCurrencyFresh(
+      {
+        notes: `Spot-check. Source: ${url}`,
+        currencyValidatedAt: new Date(now - 1000).toISOString(),
+      },
+      now,
+    ),
+    true,
+  )
+  assert.equal(bankItemSourceUrl({ notes: `Source: ${url}` }), url.replace(/\/$/, '') || url)
+  assert.match(notesWithSource('Prior note.', url), /Prior note\. Source: https:\/\//)
+})
+
+test('preferCurrencyFresh fills from stale only after fresh is exhausted', () => {
+  const rows = [
+    { id: 'fresh-a', fresh: true },
+    { id: 'stale-a', fresh: false },
+    { id: 'fresh-b', fresh: true },
+    { id: 'stale-b', fresh: false },
+  ]
+  const picked = preferCurrencyFresh(rows, 3, (row) => row.fresh, () => 0)
+  assert.equal(picked.length, 3)
+  assert.equal(picked.filter((row) => row.fresh).length, 2)
+  assert.equal(picked.filter((row) => !row.fresh).length, 1)
 })

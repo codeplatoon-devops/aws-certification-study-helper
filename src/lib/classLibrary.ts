@@ -1,9 +1,7 @@
 import {
-  BANK_REVIEWER_GROUP,
-  identityGroups,
+  isBankReviewer,
   type BankIdentity,
 } from '../../shared/bankReview.ts'
-import { COHORT_REPORTS_GROUP } from '../../shared/cohortReport.ts'
 
 export const CLASS_LIBRARY_PREFIX = 'class-library/'
 export const PRIVATE_MATERIAL_PREFIX = 'private/materials/'
@@ -11,14 +9,14 @@ export const PRIVATE_MATERIAL_PREFIX = 'private/materials/'
 /** Student-facing empty state. Nothing has been published for the class. */
 export const CLASS_LIBRARY_EMPTY_MESSAGE = 'No shared class materials yet.'
 
-const CLASS_PUBLISHER_GROUPS = [BANK_REVIEWER_GROUP, COHORT_REPORTS_GROUP] as const
-
-/** Staff groups that may publish. Students are not in these groups. */
+/**
+ * Instructors and TAs (Cognito bank-reviewers) may publish. Students only
+ * read the class library and upload private materials.
+ */
 export function canPublishClassLibrary(
   identity: BankIdentity | null | undefined,
 ): boolean {
-  const groups = identityGroups(identity)
-  return CLASS_PUBLISHER_GROUPS.some((group) => groups.includes(group))
+  return isBankReviewer(identity)
 }
 
 export function isSharedClassKey(s3Key: string | null | undefined): boolean {

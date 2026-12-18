@@ -25,6 +25,7 @@ import { dataClient } from '@/lib/amplifyData'
 import { listAttempts } from '@/lib/attempts'
 import { SUMMARY_ATTEMPT_LIMIT } from '@/lib/personalization'
 import { listStudyMaterials } from '@/lib/listAll'
+import { reportCaught } from '@/lib/errorLog'
 import { track } from '@/lib/telemetry'
 import {
   consumeTutorExplainSeed,
@@ -441,6 +442,7 @@ export function TutorPage() {
         setMaterials(mats)
         await loadThreads()
       } catch (err) {
+        reportCaught('tutor.load', err)
         setError(err instanceof Error ? err.message : 'Failed to load tutor')
       } finally {
         contextLoadingRef.current = false
@@ -471,6 +473,7 @@ export function TutorPage() {
     setChatKey((key) => key + 1)
     void sendMessage(prompt, [], null, view)
       .catch((err) => {
+        reportCaught('tutor.chat', err)
         setError(err instanceof Error ? err.message : 'Tutor request failed')
       })
       .finally(() => endBusy(token))
@@ -641,6 +644,7 @@ export function TutorPage() {
     void sendRef
       .current(decision.text, messagesRef.current, activeIdRef.current, view)
       .catch((err) => {
+        reportCaught('tutor.chat', err)
         setError(err instanceof Error ? err.message : 'Tutor request failed')
       })
       .finally(() => endBusy(token))

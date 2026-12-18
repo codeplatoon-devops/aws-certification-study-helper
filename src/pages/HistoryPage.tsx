@@ -23,7 +23,9 @@ import {
   downloadText,
 } from '@/lib/exportAttempt'
 import { attemptDate } from '@/lib/attemptDate'
+import { reportCaught } from '@/lib/errorLog'
 import { track } from '@/lib/telemetry'
+import { isOfficialBankAttempt } from '../../shared/readiness.ts'
 
 type Row = {
   id: string
@@ -32,6 +34,7 @@ type Row = {
   scorePercent: number
   questionCount: number
   mcSummary: string
+  counted: string
 }
 
 function toRows(attempts: Attempt[]): Row[] {
@@ -42,6 +45,7 @@ function toRows(attempts: Attempt[]): Row[] {
     scorePercent: a.scorePercent,
     questionCount: a.questionCount,
     mcSummary: `${a.mcCorrect}/${a.mcTotal}`,
+    counted: isOfficialBankAttempt(a) ? 'Bank' : 'AI practice',
   }))
 }
 
@@ -65,6 +69,7 @@ export function HistoryPage() {
         }
       } catch (err) {
         if (!cancelled) {
+          reportCaught('history.load', err)
           setError(err instanceof Error ? err.message : 'Failed to load history')
         }
       } finally {
@@ -97,8 +102,9 @@ export function HistoryPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">History</h1>
           <p className="text-muted-foreground text-sm">
-            Full attempt grid for your account. Progress shows the recent list;
-            click a row here, or select it and press Enter, for detail.
+            Full attempt grid for your account. The Counts column marks
+            verified-bank scores. AI practice is saved here and left out of
+            readiness. Click a row, or select it and press Enter, for detail.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -185,6 +191,11 @@ export function HistoryPage() {
               width="90"
               textAlign="Center"
               allowFiltering={false}
+            />
+            <ColumnDirective
+              field="counted"
+              headerText="Counts"
+              width="120"
             />
           </ColumnsDirective>
           <Inject services={[Page, Sort, Filter]} />

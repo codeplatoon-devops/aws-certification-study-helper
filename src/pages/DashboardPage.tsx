@@ -11,6 +11,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { listAttempts, type Attempt } from '@/lib/attempts'
+import { reportCaught } from '@/lib/errorLog'
 import { buttonVariants } from '@/components/ui/button'
 import {
   COHORT_SCHEDULE_VISIBLE,
@@ -21,6 +22,7 @@ import {
 } from '@/lib/schedule'
 import { buildTopicBreakdown, weakTopicsScope } from '@/lib/topics'
 import { cn } from '@/lib/utils'
+import { isOfficialBankAttempt } from '../../shared/readiness.ts'
 
 export function DashboardPage() {
   const { preferredName } = useStudentProfile()
@@ -43,6 +45,7 @@ export function DashboardPage() {
         if (!cancelled) setAttempts(rows)
       } catch (err) {
         if (!cancelled) {
+          reportCaught('dashboard.attempts', err)
           setError(err instanceof Error ? err.message : 'Failed to load attempts')
         }
       } finally {
@@ -84,16 +87,11 @@ export function DashboardPage() {
   const practiceTo = focusScope
     ? `/practice?scope=${encodeURIComponent(focusScope)}&source=schedule`
     : '/practice'
-  const weakScope = weakTopicsScope(buildTopicBreakdown(attempts))
-  const weakPracticeTo = weakScope
-    ? `/practice?scope=${encodeURIComponent(weakScope)}&source=weakness`
-    : null
-  const recommendTo = weakPracticeTo ?? practiceTo
-  const recommendLabel = weakPracticeTo
-    ? 'Practice weak topics'
-    : focusScope
-      ? 'Practice this week’s focus'
-      : 'Start practice'
+  const weakScope = weakTopicsScope(
+    buildTopicBreakdown(attempts.filter(isOfficialBankAttempt)),
+  )
+  const recommendTo = practiceTo
+  const recommendLabel = focusScope ? 'Practice this week’s focus' : 'Start practice'
 
   const modes = [
     {
@@ -153,6 +151,13 @@ export function DashboardPage() {
         <p className="text-destructive text-sm">{error}</p>
       ) : null}
 
+      {weakScope ? (
+        <p className="text-muted-foreground text-sm">
+          Weak-topic drills are not domain-filtered yet. Start a verified-bank
+          drill or full exam. The set is a random sample of valid questions.
+        </p>
+      ) : null}
+
       {COHORT_SCHEDULE_VISIBLE && scheduleReady && studyNow?.focus ? (
         <p className="text-muted-foreground text-sm">
           <span className="text-foreground font-medium">This week: </span>
@@ -183,7 +188,7 @@ export function DashboardPage() {
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Sources</CardTitle>
           <CardDescription>
-            Upload and manage the materials Tutor and generated practice use.
+            Upload and manage the materials Tutor and optional AI practice use.
           </CardDescription>
         </CardHeader>
         <CardContent>

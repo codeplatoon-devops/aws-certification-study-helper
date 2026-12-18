@@ -13,12 +13,19 @@ import {
   fullExamQuotas,
 } from '../../../shared/domains.ts'
 import {
+  clampBankFlashcardCount,
+  draftsFromBankItems,
+  pickValidBankItemsForFlashcards,
+} from '../../../shared/bankFlashcards.ts'
+import {
   allocateFullExam,
   attemptOwner,
   buildBoundBankSaveQuestions,
   gradeStoredBankAnswer,
   isBankReviewer,
   isBankStatus,
+  isCurrencyFresh,
+  preferCurrencyFresh,
   repairAnswerKey,
   repairStoredChoices,
   reviewNoteUpdate,
@@ -31,6 +38,12 @@ import {
 } from '../../../shared/bankReview.ts'
 import { sanitizeStudentAnswer } from '../../../shared/bankText.ts'
 import { signDrawToken, verifyDrawToken } from '../../../shared/drawToken.ts'
+import {
+  checkBankItemCurrency,
+  currencyPassFields,
+  currencyValidateEnabled,
+  mapPool,
+} from './currencyValidate.ts'
 
 type AppSyncEvent = {
   fieldName?: string
@@ -40,10 +53,6 @@ type AppSyncEvent = {
 }
 
 const client = DynamoDBDocumentClient.from(new DynamoDBClient({}))
-
-function fieldName(event: AppSyncEvent): string {
-  return event.info?.fieldName ?? event.fieldName ?? ''
-}
 
 function requireString(value: unknown, name: string): string {
   if (typeof value !== 'string' || !value.trim()) {
@@ -136,7 +145,146 @@ function toStored(row: Record<string, unknown>): StoredBankItem | null {
     questionNumber:
       typeof row.questionNumber === 'number' ? row.questionNumber : undefined,
     notes: typeof row.notes === 'string' ? row.notes : '',
+    sourceUrl: typeof row.sourceUrl === 'string' ? row.sourceUrl : undefined,
+    currencyValidatedAt:
+      typeof row.currencyValidatedAt === 'string'
+        ? row.currencyValidatedAt
+        : undefined,
+    currencyModel:
+      typeof row.currencyModel === 'string' ? row.currencyModel : undefined,
   }
+}
+
+async function persistCurrencyPass(
+  item: StoredBankItem,
+  fields: NonNullable<ReturnType<typeof currencyPassFields>>,
+): Promise<StoredBankItem> {
+  await client.send(
+    new UpdateCommand({
+      TableName: tableName(),
+      Key: { id: item.id },
+      ConditionExpression: 'attribute_exists(id)',
+      UpdateExpression:
+        'SET sourceUrl = :sourceUrl, currencyValidatedAt = :currencyValidatedAt, currencyModel = :currencyModel, notes = :notes, updatedAt = :updatedAt',
+      ExpressionAttributeValues: {
+        ':sourceUrl': fields.sourceUrl,
+        ':currencyValidatedAt': fields.currencyValidatedAt,
+        ':currencyModel': fields.currencyModel,
+        ':notes': fields.notes,
+        ':updatedAt': fields.currencyValidatedAt,
+      },
+    }),
+  )
+  return {
+    ...item,
+    sourceUrl: fields.sourceUrl,
+    currencyValidatedAt: fields.currencyValidatedAt,
+    currencyModel: fields.currencyModel,
+    notes: fields.notes,
+  }
+}
+
+async function markCurrencyFailed(
+  item: StoredBankItem,
+  reason: string,
+): Promise<void> {
+  const note = `Currency check failed: ${reason.slice(0, 180)}`
+  const prior = (item.notes ?? '').trim()
+  const notes = prior.includes('Currency check failed:')
+    ? prior
+    : `${prior}${prior ? ' ' : ''}${note}`.slice(0, 1000)
+  await client.send(
+    new UpdateCommand({
+      TableName: tableName(),
+      Key: { id: item.id },
+      ConditionExpression: 'attribute_exists(id)',
+      UpdateExpression:
+        'SET #status = :status, notes = :notes, updatedAt = :updatedAt',
+      ExpressionAttributeNames: { '#status': 'status' },
+      ExpressionAttributeValues: {
+        ':status': 'needs_edit',
+        ':notes': notes,
+        ':updatedAt': new Date().toISOString(),
+      },
+    }),
+  )
+}
+
+/**
+ * Prefer fresh items. When currency validate is on, Bedrock-check stale
+ * candidates until the draw is full or the pool / budget is exhausted.
+ */
+async function pickCurrencyReady(
+  valid: StoredBankItem[],
+  need: number,
+  maxValidate: number,
+): Promise<{
+  picked: StoredBankItem[]
+  currencyChecked: number
+  currencyCached: number
+}> {
+  const now = Date.now()
+  const freshOf = (item: StoredBankItem) => isCurrencyFresh(item, now)
+  if (!currencyValidateEnabled()) {
+    const picked = sampleItems(valid, need)
+    return {
+      picked,
+      currencyChecked: 0,
+      currencyCached: picked.filter(freshOf).length,
+    }
+  }
+
+  const picked: StoredBankItem[] = []
+  const used = new Set<string>()
+  const takeFresh = preferCurrencyFresh(valid, need, freshOf).filter(freshOf)
+  for (const item of takeFresh) {
+    if (picked.length >= need) break
+    picked.push(item)
+    used.add(item.id)
+  }
+  let currencyCached = picked.length
+  let currencyChecked = 0
+
+  const stale = sampleItems(
+    valid.filter((item) => !used.has(item.id) && !freshOf(item)),
+    Math.max(need * 2, maxValidate),
+  )
+  const toValidate = stale.slice(0, maxValidate)
+  const verdicts = await mapPool(toValidate, 5, async (item) => {
+    const verdict = await checkBankItemCurrency(item)
+    return { item, verdict }
+  })
+
+  for (const { item, verdict } of verdicts) {
+    if (picked.length >= need) break
+    currencyChecked += 1
+    if (!verdict.ok) {
+      await markCurrencyFailed(item, verdict.reason)
+      continue
+    }
+    const fields = currencyPassFields(item, verdict, new Date().toISOString())
+    if (!fields) {
+      await markCurrencyFailed(item, 'missing source after pass')
+      continue
+    }
+    const saved = await persistCurrencyPass(item, fields)
+    picked.push(saved)
+    used.add(saved.id)
+  }
+
+  // If still short, pull any remaining already-fresh rows not yet used.
+  if (picked.length < need) {
+    for (const item of sampleItems(
+      valid.filter((row) => !used.has(row.id) && freshOf(row)),
+      need - picked.length,
+    )) {
+      picked.push(item)
+      used.add(item.id)
+      currencyCached += 1
+    }
+  }
+
+  return { picked: picked.slice(0, need), currencyChecked, currencyCached }
 }
 
 async function queryByStatus(
@@ -354,6 +502,7 @@ async function saveBankAttempt(input: {
           grades: [],
           gradingVersion: 2,
           mode: 'practice',
+          questionSource: 'bank',
           retrieval: 'bank',
           form: input.form,
         }),
@@ -365,6 +514,56 @@ async function saveBankAttempt(input: {
     }),
   )
   return id
+}
+
+/**
+ * Study flashcards from the validated bank only. Never returns distractors
+ * or correctIndexes — only draft front/back text for edit-before-save.
+ */
+async function drawFlashcardsFromBank(
+  args: Record<string, unknown>,
+  identity: BankIdentity | null | undefined,
+) {
+  requireOwner(identity)
+  const certRaw = requireString(args.cert, 'cert')
+  if (certRaw !== 'clf' && certRaw !== 'aif') {
+    throw new Error('cert must be clf or aif')
+  }
+  const cert = certRaw
+  const count = clampBankFlashcardCount(args.count)
+  const domainRaw = args.domainNumber
+  const domainNumber =
+    typeof domainRaw === 'number' && Number.isInteger(domainRaw) && domainRaw >= 1
+      ? domainRaw
+      : typeof domainRaw === 'string' && /^\d+$/.test(domainRaw.trim())
+        ? Number(domainRaw.trim())
+        : null
+  const topicHint =
+    typeof args.topicHint === 'string' && args.topicHint.trim()
+      ? args.topicHint.trim().slice(0, 120)
+      : undefined
+
+  const valid = await queryByStatus(cert, 'valid', 2000)
+  const picked = pickValidBankItemsForFlashcards(valid, {
+    cert,
+    count,
+    domainNumber,
+  })
+  const cards = draftsFromBankItems(picked, topicHint)
+  if (cards.length === 0) {
+    throw new Error(
+      domainNumber != null
+        ? 'No validated bank questions for that track and domain yet.'
+        : 'No validated bank questions for that track yet.',
+    )
+  }
+  return {
+    cert,
+    domainNumber: domainNumber ?? null,
+    available: valid.length,
+    requested: count,
+    cards,
+  }
 }
 
 async function drawValidBankQuestions(
@@ -381,11 +580,32 @@ async function drawValidBankQuestions(
   let picked: StoredBankItem[]
   let untagged = 0
   let counts: Array<{ number: number; count: number }> = []
+  let currencyChecked = 0
+  let currencyCached = 0
   if (form === 'full') {
+    // Prefer currency-fresh domain fills. Cap Bedrock calls so a cold
+    // 65-draw cannot blow the Lambda budget on day one.
     const allocated = allocateFullExam(valid, fullExamQuotas(cert))
-    picked = allocated.picked.slice(0, FULL_EXAM_QUESTIONS)
+    const candidates = allocated.picked.slice(0, FULL_EXAM_QUESTIONS)
     untagged = allocated.untagged
     counts = allocated.counts
+    const ready = await pickCurrencyReady(candidates, FULL_EXAM_QUESTIONS, 10)
+    // If currency dropped domain-tagged rows, top up from the broader valid pool.
+    if (ready.picked.length < FULL_EXAM_QUESTIONS) {
+      const used = new Set(ready.picked.map((item) => item.id))
+      const filler = await pickCurrencyReady(
+        valid.filter((item) => !used.has(item.id)),
+        FULL_EXAM_QUESTIONS - ready.picked.length,
+        5,
+      )
+      picked = [...ready.picked, ...filler.picked].slice(0, FULL_EXAM_QUESTIONS)
+      currencyChecked = ready.currencyChecked + filler.currencyChecked
+      currencyCached = ready.currencyCached + filler.currencyCached
+    } else {
+      picked = ready.picked
+      currencyChecked = ready.currencyChecked
+      currencyCached = ready.currencyCached
+    }
   } else {
     // Domain drills stay a random valid sample. This query accepts cert,
     // count, and form only, so the selected domain cannot filter the draw
@@ -393,7 +613,10 @@ async function drawValidBankQuestions(
     // toStored) reads an explicit domain already on the item. It does not
     // guess from the stem, and it does not change which drill rows are picked.
     const count = Math.min(15, Math.max(1, Number(args.count) || 5))
-    picked = sampleItems(valid, count)
+    const ready = await pickCurrencyReady(valid, count, count)
+    picked = ready.picked
+    currencyChecked = ready.currencyChecked
+    currencyCached = ready.currencyCached
   }
   const questions = picked.map(studentQuestion)
   const drawToken =
@@ -412,6 +635,9 @@ async function drawValidBankQuestions(
     complete: form === 'drill' ? questions.length > 0 : questions.length === FULL_EXAM_QUESTIONS,
     untagged,
     counts,
+    currencyChecked,
+    currencyCached,
+    currencyValidate: currencyValidateEnabled(),
     questions,
     drawToken,
   }
@@ -561,11 +787,14 @@ function asPublicError(error: unknown): Error {
 }
 
 export const handler = async (event: AppSyncEvent) => {
+  const name = event?.info?.fieldName ?? event?.fieldName ?? ''
   try {
-    const name = fieldName(event)
     const args = event.arguments ?? {}
     if (name === 'drawValidBankQuestions') {
       return await drawValidBankQuestions(args, event.identity)
+    }
+    if (name === 'drawFlashcardsFromBank') {
+      return await drawFlashcardsFromBank(args, event.identity)
     }
     if (name === 'gradeBankAttempt') {
       return await gradeBankAttempt(args, event.identity)
@@ -578,6 +807,15 @@ export const handler = async (event: AppSyncEvent) => {
     }
     throw new Error(`Unsupported field: ${name || 'unknown'}`)
   } catch (error) {
-    throw asPublicError(error)
+    const publicError = asPublicError(error)
+    console.error(
+      JSON.stringify({
+        source: 'bank-review',
+        level: 'error',
+        event: name || 'unknown',
+        message: publicError.message.slice(0, 300),
+      }),
+    )
+    throw publicError
   }
 }

@@ -23,10 +23,6 @@ type AppSyncEvent = {
   arguments?: Record<string, unknown>
 }
 
-function fieldName(event: AppSyncEvent): string {
-  return event.info?.fieldName ?? event.fieldName ?? ''
-}
-
 function requireString(value: unknown, name: string): string {
   if (typeof value !== 'string' || !value.trim()) {
     throw new Error(`${name} is required`)
@@ -36,6 +32,21 @@ function requireString(value: unknown, name: string): string {
 
 function redactKey(message: string): string {
   return message.replace(/xai-[A-Za-z0-9_-]+/g, 'xai-[REDACTED]')
+}
+
+function logStudy(
+  level: 'info' | 'error',
+  eventName: string,
+  fields: Record<string, unknown>,
+) {
+  const line = JSON.stringify({
+    source: 'xai-study',
+    level,
+    event: eventName,
+    ...fields,
+  })
+  if (level === 'error') console.error(line)
+  else console.info(line)
 }
 
 /** Exported for tests. Every call is bounded (AppSync gives up at ~30s). */
@@ -308,6 +319,13 @@ async function generatePracticeTest(args: Record<string, unknown>) {
     )
   }
 
+  logStudy('info', 'generatePracticeTest', {
+    requested: questionCount,
+    kept: final.length,
+    dropped: allDropped.length,
+    dropReasons: summarizeDrops(allDropped),
+    ms: Date.now() - started,
+  })
   return {
     questions: final,
     generation: {
@@ -399,7 +417,13 @@ Return JSON:
         })),
   )
   const verifiedCount = results.filter((r) => r.verified).length
-  return { results, verifiedCount, rejectedCount: results.length - verifiedCount }
+  const rejectedCount = results.length - verifiedCount
+  logStudy('info', 'verifyPracticeTest', {
+    verifiedCount,
+    rejectedCount,
+    ms: Date.now() - started,
+  })
+  return { results, verifiedCount, rejectedCount }
 }
 
 /* ------------------------------------------------------------------ */
@@ -769,8 +793,8 @@ async function generateClinicalScenario(_args: Record<string, unknown>) {
 }
 
 export const handler = async (event: AppSyncEvent) => {
+  const name = event?.info?.fieldName ?? event?.fieldName ?? ''
   try {
-    const name = fieldName(event)
     const args = event.arguments ?? {}
     if (name === 'generatePracticeTest') {
       return await generatePracticeTest(args)
@@ -800,6 +824,9 @@ export const handler = async (event: AppSyncEvent) => {
   } catch (error) {
     const message =
       error instanceof Error ? redactKey(error.message) : 'Unknown error'
+    logStudy('error', name || 'unknown', {
+      message: message.slice(0, 300),
+    })
     throw new Error(message)
   }
 }

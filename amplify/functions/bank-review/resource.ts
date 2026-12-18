@@ -11,9 +11,12 @@ export const bankReview = defineFunction({
   name: 'bank-review',
   entry: './handler.ts',
   resourceGroupName: 'data',
-  timeoutSeconds: 30,
+  // Currency checks on draw may call Bedrock for stale items (parallel).
+  timeoutSeconds: 120,
   memoryMB: 512,
   environment: {
     DRAW_TOKEN_SECRET: secret('DRAW_TOKEN_SECRET'),
+    // On-draw currency checks. Uses CURRENCY_MODEL (Nova Micro) for cost.
+    CURRENCY_VALIDATE: '1',
   },
 })

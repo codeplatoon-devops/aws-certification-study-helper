@@ -13,9 +13,11 @@ import {
 import { listAttempts } from '@/lib/attempts'
 import { dataClient } from '@/lib/amplifyData'
 import { applySm2, type Sm2Rating } from '@/lib/sm2'
+import { reportCaught } from '@/lib/errorLog'
 import { track } from '@/lib/telemetry'
 import { buildTopicBreakdown, weakTopicsScope } from '@/lib/topics'
 import { cn } from '@/lib/utils'
+import { isOfficialBankAttempt } from '../../shared/readiness.ts'
 import type { Schema } from '../../amplify/data/resource'
 
 type Flashcard = Schema['Flashcard']['type']
@@ -61,7 +63,12 @@ export function ReviewPage() {
       listAttempts(50),
     ])
     setCards(flashcards)
-    setWeakScope(weakTopicsScope(buildTopicBreakdown(attempts), 3))
+    setWeakScope(
+      weakTopicsScope(
+        buildTopicBreakdown(attempts.filter(isOfficialBankAttempt)),
+        3,
+      ),
+    )
   }
 
   useEffect(() => {
@@ -70,6 +77,7 @@ export function ReviewPage() {
       try {
         await reload()
       } catch (err) {
+        reportCaught('review.load', err)
         setError(err instanceof Error ? err.message : 'Failed to load review')
       } finally {
         setLoading(false)
@@ -107,6 +115,7 @@ export function ReviewPage() {
         return Math.min(i, remaining - 1)
       })
     } catch (err) {
+      reportCaught('review.rate', err)
       setError(err instanceof Error ? err.message : 'Could not update card')
     } finally {
       setBusy(false)
@@ -122,7 +131,7 @@ export function ReviewPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Review today</h1>
         <p className="text-muted-foreground text-sm">
-          Due flashcards plus a short weakness-scoped quiz.
+          Due flashcards, plus a short drill from the verified bank.
         </p>
       </div>
 
@@ -133,13 +142,13 @@ export function ReviewPage() {
           <CardTitle>Quick quiz</CardTitle>
           <CardDescription>
             {weakScope
-              ? 'A few questions focused on your weaker topics.'
-              : 'No weakness data yet — open a general practice test instead.'}
+              ? 'Short drill from the verified bank. Weak-topic links do not filter by domain yet, so this is a random sample of valid questions.'
+              : 'No bank history yet — open a verified-bank drill or full exam.'}
           </CardDescription>
         </CardHeader>
         <CardFooter>
           <Link to={quizHref} className={cn(buttonVariants())}>
-            {weakScope ? 'Start weakness quiz (3–5 Q)' : 'Open practice'}
+            {weakScope ? 'Start a short bank drill' : 'Open practice'}
           </Link>
         </CardFooter>
       </Card>

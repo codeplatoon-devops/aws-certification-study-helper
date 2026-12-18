@@ -340,9 +340,21 @@ async function fetchIndex(previous: RagIndex | null): Promise<RagIndex> {
   const { S3Client, GetObjectCommand } = await import('@aws-sdk/client-s3')
   const s3 = new S3Client({})
   const getText = async (Key: string) => {
-    const res = await s3.send(new GetObjectCommand({ Bucket: bucket, Key }))
-    if (!res.Body) throw new Error(`Empty S3 object ${Key}`)
-    return res.Body.transformToString('utf-8')
+    try {
+      const res = await s3.send(new GetObjectCommand({ Bucket: bucket, Key }))
+      if (!res.Body) throw new Error(`Empty S3 object ${Key}`)
+      return res.Body.transformToString('utf-8')
+    } catch (err) {
+      console.error(
+        JSON.stringify({
+          source: 'xai-study',
+          event: 'rag-index-read',
+          key: Key,
+          message: err instanceof Error ? err.message : 'read failed',
+        }),
+      )
+      throw err
+    }
   }
   const manifest = JSON.parse(await getText(`${prefix}manifest.json`)) as RagManifest
   if (previous && previous.manifest.generatedAt === manifest.generatedAt) {

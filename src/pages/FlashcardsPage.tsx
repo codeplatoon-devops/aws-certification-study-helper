@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -13,23 +13,34 @@ import {
 } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { dataClient } from '@/lib/amplifyData'
+import { listAttempts } from '@/lib/attempts'
+import { rowsForPersonalMaterials } from '@/lib/classLibrary'
 import {
-  listAttempts,
-  normalizeAttemptQuestions,
-  parseAttemptPayload,
-} from '@/lib/attempts'
-import { listStudyMaterials } from '@/lib/listAll'
+  CUSTOM_TOPIC_VALUE,
+  defaultDomainForTrack,
+  flashcardAttemptLabel,
+  flashcardMaterialLabel,
+  topicHintFromDomain,
+  usableMaterialsForFlashcards,
+  type FlashcardMaterialOption,
+} from '@/lib/flashcardGenerate'
+import { listAllMaterials, listClassMaterials } from '@/lib/listAll'
 import {
-  correctOptionText,
-  isObjectiveCorrect,
-  isObjectiveType,
-} from '../../shared/grading.ts'
+  draftsFromGradedBankQuestions,
+  isVerifiedBankAttemptPayload,
+} from '../../shared/bankFlashcards.ts'
+import {
+  CERT_TRACKS,
+  domainsForTrack,
+  findDomain,
+  type CertTrackId,
+} from '../../shared/domains.ts'
 import { selectMaterialContext } from '@/lib/materialContext'
 import { applySm2, initialSm2, type Sm2Rating } from '@/lib/sm2'
+import { reportCaught } from '@/lib/errorLog'
 import { track } from '@/lib/telemetry'
 import type { Schema } from '../../amplify/data/resource'
 
-type Material = Schema['Material']['type']
 type Attempt = Schema['Attempt']['type']
 type Flashcard = Schema['Flashcard']['type']
 
@@ -37,6 +48,8 @@ type DraftCard = {
   front: string
   back: string
   topic: string
+  /** Bank item id when drawn from the validated corpus. */
+  sourceId?: string
 }
 
 async function listFlashcards(): Promise<Flashcard[]> {
@@ -56,36 +69,79 @@ async function listFlashcards(): Promise<Flashcard[]> {
   return rows
 }
 
-function wrongAnswerContext(attempt: Attempt): string | null {
-  const payload = parseAttemptPayload(attempt)
-  const questions = normalizeAttemptQuestions(payload.questions)
-  const grades = new Map((payload.grades ?? []).map((g) => [g.id, g]))
-  const misses: string[] = []
-  for (const q of questions) {
-    const answer = (payload.answers?.[q.id] ?? '').trim()
-    if (isObjectiveType(q.type)) {
-      if (isObjectiveCorrect(answer, q) === false) {
-        misses.push(
-          `Q: ${q.stem}\nStudent: ${answer || '(blank)'}\nCorrect: ${correctOptionText(q)}\nExplain: ${q.explanation ?? ''}`,
-        )
-      }
-      continue
-    }
-    const grade = grades.get(q.id)
-    if (grade && grade.score < 70) {
-      misses.push(
-        `Q: ${q.stem}\nStudent: ${answer || '(blank)'}\nScore: ${grade.score}\nFeedback: ${grade.feedback}`,
-      )
-    }
+function draftsForBankAttempt(attempt: Attempt, missesOnly: boolean): DraftCard[] {
+  let raw: {
+    retrieval?: unknown
+    questionSource?: unknown
+    answers?: Record<string, string>
+    questions?: unknown
+  } = {}
+  try {
+    raw = JSON.parse(attempt.payloadJson || '{}') as typeof raw
+  } catch {
+    raw = {}
   }
-  if (misses.length === 0) return null
-  return `Practice attempt scope: ${attempt.scope}\nMissed items to turn into flashcards:\n\n${misses.slice(0, 12).join('\n\n')}`
+  if (!isVerifiedBankAttemptPayload(raw)) {
+    throw new Error(
+      'Cards from an attempt use only questions drawn from the verified bank. This attempt is AI practice.',
+    )
+  }
+  const questions = Array.isArray(raw.questions)
+    ? raw.questions.flatMap((row) =>
+        row && typeof row === 'object' ? [row as Record<string, unknown>] : [],
+      )
+    : []
+  const drafts = draftsFromGradedBankQuestions(
+    questions.map((question) => ({
+      id: typeof question.id === 'string' ? question.id : undefined,
+      stem: typeof question.stem === 'string' ? question.stem : undefined,
+      type: typeof question.type === 'string' ? question.type : undefined,
+      options: Array.isArray(question.options)
+        ? question.options.map((option) => String(option))
+        : undefined,
+      correctAnswers: Array.isArray(question.correctAnswers)
+        ? question.correctAnswers.map((option) => String(option))
+        : undefined,
+      correctAnswer:
+        typeof question.correctAnswer === 'string' ? question.correctAnswer : undefined,
+      correctIndex:
+        typeof question.correctIndex === 'number' ? question.correctIndex : undefined,
+      correctIndexes: Array.isArray(question.correctIndexes)
+        ? question.correctIndexes.map((index) => Number(index))
+        : undefined,
+      explanation:
+        typeof question.explanation === 'string' ? question.explanation : undefined,
+      domainNumber:
+        typeof question.domainNumber === 'number' ? question.domainNumber : undefined,
+      tags: Array.isArray(question.tags)
+        ? question.tags.map((tag) => String(tag))
+        : undefined,
+    })),
+    {
+      missesOnly,
+      answers: raw.answers,
+      topicHint: attempt.scope,
+    },
+  )
+  if (drafts.length === 0) {
+    throw new Error(
+      missesOnly
+        ? 'No missed verified-bank questions on that attempt.'
+        : 'No verified-bank questions with an answer key on that attempt.',
+    )
+  }
+  return drafts.map((card) => ({
+    front: card.front,
+    back: card.back,
+    topic: card.topic,
+    sourceId: card.sourceId,
+  }))
 }
 
 export function FlashcardsPage() {
   const [searchParams] = useSearchParams()
   const [cards, setCards] = useState<Flashcard[]>([])
-  const [materials, setMaterials] = useState<Material[]>([])
+  const [materials, setMaterials] = useState<FlashcardMaterialOption[]>([])
   const [attempts, setAttempts] = useState<Attempt[]>([])
   const [mode, setMode] = useState<'list' | 'review' | 'drafts'>('list')
   const [reviewIndex, setReviewIndex] = useState(0)
@@ -94,15 +150,23 @@ export function FlashcardsPage() {
   const [error, setError] = useState<string | null>(null)
   const [sourceMaterialId, setSourceMaterialId] = useState('')
   const [sourceAttemptId, setSourceAttemptId] = useState('')
+  const [certTrack, setCertTrack] = useState<CertTrackId>('clf')
+  const [domainNumber, setDomainNumber] = useState(1)
+  const tutorTopic = searchParams.get('topic')?.trim() || ''
+  const [topicMode, setTopicMode] = useState<'domain' | 'custom'>(() =>
+    tutorTopic ? 'custom' : 'domain',
+  )
   const [topicHint, setTopicHint] = useState(() => {
-    const fromTutor = searchParams.get('topic')?.trim()
-    return fromTutor || 'AWS certification topics'
+    if (tutorTopic) return tutorTopic
+    return topicHintFromDomain(defaultDomainForTrack('clf'))
   })
   const [drafts, setDrafts] = useState<DraftCard[]>([])
   const [pendingSource, setPendingSource] = useState<{
-    sourceType: 'material' | 'attempt'
+    sourceType: 'material' | 'attempt' | 'bank'
     sourceId?: string
   } | null>(null)
+  const [bankCount, setBankCount] = useState(8)
+  const [showAiNotes, setShowAiNotes] = useState(false)
 
   const dueCards = useMemo(() => {
     const now = Date.now()
@@ -112,18 +176,28 @@ export function FlashcardsPage() {
   }, [cards])
 
   const current = mode === 'review' ? dueCards[reviewIndex] : undefined
+  const domainOptions = domainsForTrack(certTrack)
 
   async function reload() {
-    const [c, m, a] = await Promise.all([
+    const [c, personalRaw, shared, a] = await Promise.all([
       listFlashcards(),
-      listStudyMaterials(),
+      listAllMaterials(),
+      listClassMaterials(),
       listAttempts(0),
     ])
+    const personal = rowsForPersonalMaterials(personalRaw)
+    const usable = usableMaterialsForFlashcards(personal, shared)
     setCards(c)
-    setMaterials(m)
+    setMaterials(usable)
     setAttempts(a)
-    if (!sourceMaterialId && m[0]?.id) setSourceMaterialId(m[0].id)
-    if (!sourceAttemptId && a[0]?.id) setSourceAttemptId(a[0].id)
+    setSourceMaterialId((prev) => {
+      if (prev && usable.some((m) => m.id === prev)) return prev
+      return usable[0]?.id ?? ''
+    })
+    setSourceAttemptId((prev) => {
+      if (prev && a.some((row) => row.id === prev)) return prev
+      return a[0]?.id ?? ''
+    })
   }
 
   useEffect(() => {
@@ -131,6 +205,7 @@ export function FlashcardsPage() {
       try {
         await reload()
       } catch (err) {
+        reportCaught('flashcards.load', err)
         setError(err instanceof Error ? err.message : 'Failed to load flashcards')
       }
     })()
@@ -138,58 +213,127 @@ export function FlashcardsPage() {
 
   useEffect(() => {
     const fromTutor = searchParams.get('topic')?.trim()
-    if (fromTutor) setTopicHint(fromTutor)
+    if (!fromTutor) return
+    setTopicMode('custom')
+    setTopicHint(fromTutor)
   }, [searchParams])
+
+  function applyDomainTopic(nextTrack: CertTrackId, nextNumber: number) {
+    const domain = findDomain(nextTrack, nextNumber) ?? defaultDomainForTrack(nextTrack)
+    setCertTrack(nextTrack)
+    setDomainNumber(domain.number)
+    setTopicMode('domain')
+    setTopicHint(topicHintFromDomain(domain))
+  }
+
+  async function generateFromBank() {
+    setBusy(true)
+    setError(null)
+    try {
+      const domainArg =
+        topicMode === 'domain' && Number.isInteger(domainNumber)
+          ? domainNumber
+          : undefined
+      const { data, errors } = await dataClient.mutations.drawFlashcardsFromBank({
+        cert: certTrack,
+        count: bankCount,
+        domainNumber: domainArg,
+        topicHint: topicHint.trim() || undefined,
+      })
+      if (errors?.length) throw new Error(errors.map((e) => e.message).join('; '))
+      const payload =
+        typeof data === 'string'
+          ? (JSON.parse(data) as {
+              cards?: Array<{
+                front: string
+                back: string
+                topic: string
+                sourceId?: string
+              }>
+            })
+          : ((data ?? {}) as {
+              cards?: Array<{
+                front: string
+                back: string
+                topic: string
+                sourceId?: string
+              }>
+            })
+      const generated = Array.isArray(payload.cards) ? payload.cards : []
+      if (generated.length === 0) {
+        throw new Error('No validated bank questions returned for that selection')
+      }
+      setDrafts(
+        generated.map((c) => ({
+          front: c.front,
+          back: c.back,
+          topic: c.topic || topicHint,
+          sourceId: c.sourceId,
+        })),
+      )
+      setPendingSource({ sourceType: 'bank' })
+      setMode('drafts')
+    } catch (err) {
+      reportCaught('flashcards.bank', err)
+      setError(err instanceof Error ? err.message : 'Bank flashcard draw failed')
+    } finally {
+      setBusy(false)
+    }
+  }
 
   async function generateFromMaterial() {
     setBusy(true)
     setError(null)
     try {
       const material = materials.find((m) => m.id === sourceMaterialId)
-      if (!material?.extractedText?.trim()) {
+      if (!material?.extractedText.trim()) {
         throw new Error('Select a material with extracted text')
       }
+      // Picker already requires extractStatus=ready + text (same as Practice).
+      // Shape a Material row for selectMaterialContext's type/filter.
+      const asReady = {
+        id: material.id,
+        filename: material.filename,
+        extractedText: material.extractedText,
+        extractStatus: 'ready' as const,
+        contentType: 'text/plain',
+        sizeBytes: material.extractedText.length,
+        s3Key: `flashcard/${material.id}`,
+        uploadedAt: new Date(0).toISOString(),
+        createdAt: new Date(0).toISOString(),
+        updatedAt: new Date(0).toISOString(),
+      }
       const selected = selectMaterialContext(
-        [material],
+        [asReady as Schema['Material']['type']],
         topicHint || material.filename,
         16000,
       )
-      await draftFromContext(selected.context, 'material', material.id ?? undefined)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Generation failed')
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  async function generateFromAttempt() {
-    setBusy(true)
-    setError(null)
-    try {
-      const attempt = attempts.find((a) => a.id === sourceAttemptId)
-      if (!attempt) throw new Error('Select an attempt')
-      const context = `Practice attempt scope: ${attempt.scope}\nScore: ${attempt.scorePercent}%\nPayload:\n${attempt.payloadJson.slice(0, 16000)}`
-      await draftFromContext(context, 'attempt', attempt.id ?? undefined)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Generation failed')
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  async function generateFromWrongAnswers() {
-    setBusy(true)
-    setError(null)
-    try {
-      const attempt = attempts.find((a) => a.id === sourceAttemptId)
-      if (!attempt) throw new Error('Select an attempt')
-      const context = wrongAnswerContext(attempt)
-      if (!context) {
-        throw new Error('No missed questions found on that attempt')
+      if (!selected.context.trim()) {
+        throw new Error(
+          'Could not build context from that file. Try another upload or a broader topic.',
+        )
       }
-      await draftFromContext(context, 'attempt', attempt.id ?? undefined)
+      await draftFromContext(selected.context, 'material', material.id)
     } catch (err) {
+      reportCaught('flashcards.generate', err)
       setError(err instanceof Error ? err.message : 'Generation failed')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function generateFromAttempt(missesOnly: boolean) {
+    setBusy(true)
+    setError(null)
+    try {
+      const attempt = attempts.find((a) => a.id === sourceAttemptId)
+      if (!attempt) throw new Error('Select an attempt')
+      setDrafts(draftsForBankAttempt(attempt, missesOnly))
+      setPendingSource({ sourceType: 'attempt', sourceId: attempt.id ?? undefined })
+      setMode('drafts')
+    } catch (err) {
+      reportCaught('flashcards.attempt', err)
+      setError(err instanceof Error ? err.message : 'Could not build cards')
     } finally {
       setBusy(false)
     }
@@ -197,7 +341,7 @@ export function FlashcardsPage() {
 
   async function draftFromContext(
     context: string,
-    sourceType: 'material' | 'attempt',
+    sourceType: 'material' | 'attempt' | 'bank',
     sourceId?: string,
   ) {
     const { data, errors } = await dataClient.mutations.generateFlashcards({
@@ -256,7 +400,7 @@ export function FlashcardsPage() {
           back: card.back.trim(),
           topic: card.topic.trim() || topicHint,
           sourceType: pendingSource.sourceType,
-          sourceId: pendingSource.sourceId,
+          sourceId: card.sourceId ?? pendingSource.sourceId,
           ease: sm.ease,
           intervalDays: sm.intervalDays,
           repetitions: sm.repetitions,
@@ -272,6 +416,7 @@ export function FlashcardsPage() {
       setMode('list')
       await reload()
     } catch (err) {
+      reportCaught('flashcards.save', err)
       setError(err instanceof Error ? err.message : 'Save failed')
     } finally {
       setBusy(false)
@@ -322,18 +467,24 @@ export function FlashcardsPage() {
         return Math.min(i, remaining - 1)
       })
     } catch (err) {
+      reportCaught('flashcards.rate', err)
       setError(err instanceof Error ? err.message : 'Could not update card')
     } finally {
       setBusy(false)
     }
   }
 
+  const topicSelectValue =
+    topicMode === 'custom' ? CUSTOM_TOPIC_VALUE : String(domainNumber)
+
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Flashcards</h1>
         <p className="text-muted-foreground text-sm">
-          Generate from materials or wrong answers; edit drafts before saving.
+          Default cards come from the verified bank, or from a bank practice
+          attempt’s stems, correct answers, and explanations. AI cards from
+          uploaded notes are optional and are not scored practice.
         </p>
       </div>
 
@@ -422,82 +573,223 @@ export function FlashcardsPage() {
             <CardHeader>
               <CardTitle>Generate</CardTitle>
               <CardDescription>
-                Cards are private to your Cognito account. Drafts appear for
-                edit-before-save.
+                Cards stay private to your Cognito account. Choose a source
+                below, then edit drafts before they join your deck.
               </CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-col gap-4">
+            <CardContent className="flex flex-col gap-5">
               <div className="flex flex-col gap-2">
-                <Label htmlFor="topic">Topic hint</Label>
-                <input
-                  id="topic"
-                  className="border-input bg-background focus-visible:ring-ring rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-2"
-                  value={topicHint}
-                  onChange={(e) => setTopicHint(e.target.value)}
-                />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="material">From material / chapter</Label>
+                <Label htmlFor="track">Cert track</Label>
                 <select
-                  id="material"
+                  id="track"
                   className="border-input bg-background rounded-md border px-3 py-2 text-sm"
-                  value={sourceMaterialId}
-                  onChange={(e) => setSourceMaterialId(e.target.value)}
+                  value={certTrack}
+                  onChange={(e) => {
+                    const next = e.target.value as CertTrackId
+                    const first = defaultDomainForTrack(next)
+                    if (topicMode === 'custom') {
+                      setCertTrack(next)
+                      setDomainNumber(first.number)
+                      return
+                    }
+                    applyDomainTopic(next, first.number)
+                  }}
                 >
-                  {materials.length === 0 ? (
-                    <option value="">No materials</option>
-                  ) : (
-                    materials.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.filename}
-                      </option>
-                    ))
-                  )}
+                  {CERT_TRACKS.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.code} — {item.name}
+                    </option>
+                  ))}
                 </select>
-                <Button
-                  type="button"
-                  disabled={busy || materials.length === 0}
-                  onClick={() => void generateFromMaterial()}
+                <Label htmlFor="topic-domain">Topic focus</Label>
+                <select
+                  id="topic-domain"
+                  className="border-input bg-background rounded-md border px-3 py-2 text-sm"
+                  value={topicSelectValue}
+                  onChange={(e) => {
+                    const value = e.target.value
+                    if (value === CUSTOM_TOPIC_VALUE) {
+                      setTopicMode('custom')
+                      setTopicHint('')
+                      return
+                    }
+                    applyDomainTopic(certTrack, Number(value))
+                  }}
                 >
-                  {busy ? 'Generating…' : 'Generate from material'}
-                </Button>
+                  {domainOptions.map((domain) => (
+                    <option key={domain.number} value={domain.number}>
+                      {domain.number}. {domain.title} ({domain.weight}%)
+                    </option>
+                  ))}
+                  <option value={CUSTOM_TOPIC_VALUE}>Custom topic…</option>
+                </select>
+                {topicMode === 'custom' ? (
+                  <>
+                    <Label htmlFor="topic">Custom topic hint</Label>
+                    <input
+                      id="topic"
+                      className="border-input bg-background focus-visible:ring-ring rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-2"
+                      value={topicHint}
+                      onChange={(e) => setTopicHint(e.target.value)}
+                      placeholder="e.g. IAM roles vs users"
+                    />
+                  </>
+                ) : (
+                  <p className="text-muted-foreground text-xs leading-relaxed">
+                    Bank cards use valid items for{' '}
+                    <span className="text-foreground font-medium">{topicHint}</span>.
+                    This is not a scored practice set.
+                  </p>
+                )}
               </div>
+
               <div className="flex flex-col gap-2">
-                <Label htmlFor="attempt">From attempt</Label>
+                <Label htmlFor="bank-count">From validated question bank</Label>
+                <p className="text-muted-foreground text-xs leading-relaxed">
+                  Pulls only <strong>status=valid</strong> items for the cert
+                  track above
+                  {topicMode === 'domain'
+                    ? ` and Domain ${domainNumber}`
+                    : ' (all domains when topic is custom)'}
+                  . Cards use the stem and correct answer text — not distractors.
+                  This is not a scored practice draw.
+                </p>
+                <div className="flex flex-wrap items-end gap-3">
+                  <div className="flex flex-col gap-1">
+                    <Label htmlFor="bank-count" className="text-xs">
+                      How many cards
+                    </Label>
+                    <select
+                      id="bank-count"
+                      className="border-input bg-background rounded-md border px-3 py-2 text-sm"
+                      value={bankCount}
+                      onChange={(e) => setBankCount(Number(e.target.value))}
+                    >
+                      {[3, 5, 8, 10, 12, 15].map((n) => (
+                        <option key={n} value={n}>
+                          {n}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <Button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void generateFromBank()}
+                  >
+                    {busy ? 'Drawing…' : 'Generate from bank'}
+                  </Button>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="attempt">From a verified-bank attempt</Label>
                 <select
                   id="attempt"
                   className="border-input bg-background rounded-md border px-3 py-2 text-sm"
                   value={sourceAttemptId}
                   onChange={(e) => setSourceAttemptId(e.target.value)}
+                  disabled={attempts.length === 0}
                 >
                   {attempts.length === 0 ? (
-                    <option value="">No attempts</option>
+                    <option value="">No attempts yet</option>
                   ) : (
                     attempts.map((a) => (
                       <option key={a.id} value={a.id}>
-                        {a.scope.slice(0, 60)} ({a.scorePercent}%)
+                        {flashcardAttemptLabel(a)}
                       </option>
                     ))
                   )}
                 </select>
+                {attempts.length === 0 ? (
+                  <p className="text-muted-foreground text-xs leading-relaxed">
+                    Complete a drill on{' '}
+                    <Link className="text-primary underline-offset-4 hover:underline" to="/practice">
+                      Practice
+                    </Link>{' '}
+                    first, then return here to turn misses into cards.
+                  </p>
+                ) : (
+                  <p className="text-muted-foreground text-xs leading-relaxed">
+                    Uses the stems, correct answers, and explanations already
+                    stored on that bank attempt. AI practice attempts are
+                    skipped. Nothing is rewritten by the model.
+                  </p>
+                )}
                 <div className="flex flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={busy || attempts.length === 0}
-                    onClick={() => void generateFromAttempt()}
-                  >
-                    Generate from attempt
-                  </Button>
                   <Button
                     type="button"
                     variant="secondary"
                     disabled={busy || attempts.length === 0}
-                    onClick={() => void generateFromWrongAnswers()}
+                    onClick={() => void generateFromAttempt(true)}
                   >
-                    From wrong answers
+                    Cards from misses
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={busy || attempts.length === 0}
+                    onClick={() => void generateFromAttempt(false)}
+                  >
+                    Cards from this attempt
                   </Button>
                 </div>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                {showAiNotes ? (
+                  <>
+                    <Label htmlFor="material">
+                      AI flashcards (not from the verified bank)
+                    </Label>
+                    <select
+                      id="material"
+                      className="border-input bg-background rounded-md border px-3 py-2 text-sm"
+                      value={sourceMaterialId}
+                      onChange={(e) => setSourceMaterialId(e.target.value)}
+                      disabled={materials.length === 0}
+                    >
+                      {materials.length === 0 ? (
+                        <option value="">No usable notes</option>
+                      ) : (
+                        materials.map((m) => (
+                          <option key={m.id} value={m.id}>
+                            {flashcardMaterialLabel(m)}
+                          </option>
+                        ))
+                      )}
+                    </select>
+                    <p className="text-muted-foreground text-xs leading-relaxed">
+                      The model writes cards from extracted notes. These are not
+                      verified-bank items.
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={busy || materials.length === 0}
+                        onClick={() => void generateFromMaterial()}
+                      >
+                        {busy ? 'Generating…' : 'Generate from notes'}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        onClick={() => setShowAiNotes(false)}
+                      >
+                        Hide
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setShowAiNotes(true)}
+                  >
+                    AI flashcards (not from the verified bank)
+                  </Button>
+                )}
               </div>
             </CardContent>
             <CardFooter className="flex flex-wrap gap-2">
@@ -516,7 +808,8 @@ export function FlashcardsPage() {
             <CardContent>
               {cards.length === 0 ? (
                 <p className="text-muted-foreground text-sm">
-                  No flashcards yet. Generate from a chapter or practice attempt.
+                  No flashcards yet. Generate from the verified bank or a bank
+                  attempt above.
                 </p>
               ) : (
                 <ul className="divide-border max-h-96 divide-y overflow-auto text-sm">

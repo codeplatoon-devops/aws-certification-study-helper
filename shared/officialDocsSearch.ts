@@ -13,7 +13,10 @@
 
 import { normalizeAnswerText } from './grading.ts'
 import { htmlToText } from './docSnapshots.ts'
+import { isAllowedOfficialDocUrl } from './officialDocUrl.ts'
 import index from './officialDocsIndex.json' with { type: 'json' }
+
+export { isAllowedOfficialDocUrl, OFFICIAL_DOC_HOSTS } from './officialDocUrl.ts'
 
 export type OfficialDocExcerpt = {
   fact: string
@@ -39,13 +42,6 @@ export type OfficialDocsSearchOptions = {
   /** Drop URLs already injected from the static bank catalog. */
   excludeUrls?: Iterable<string>
 }
-
-/** Hosts trusted for tutor grounding (docs + marketing official pages). */
-export const OFFICIAL_DOC_HOSTS = new Set([
-  'docs.aws.amazon.com',
-  'aws.amazon.com',
-  'www.aws.amazon.com',
-])
 
 export const MAX_LIVE_DOCS = 3
 /** ~800 tokens of English prose. */
@@ -98,20 +94,6 @@ function canonicalizeUrl(raw: string): string {
     return url.toString()
   } catch {
     return raw.trim()
-  }
-}
-
-/** True only for https URLs on the official AWS docs / aws.amazon.com allowlist. */
-export function isAllowedOfficialDocUrl(raw: string): boolean {
-  try {
-    const url = new URL(raw.trim())
-    if (url.protocol !== 'https:') return false
-    const host = url.hostname.toLowerCase().replace(/^www\./, '')
-    if (host === 'docs.aws.amazon.com') return true
-    if (host === 'aws.amazon.com') return true
-    return false
-  } catch {
-    return false
   }
 }
 

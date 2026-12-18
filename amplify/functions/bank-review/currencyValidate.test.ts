@@ -1,0 +1,122 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import type { StoredBankItem } from '../../../shared/bankReview.ts'
+import {
+  buildCurrencyUserPrompt,
+  checkBankItemCurrency,
+  currencyPassFields,
+  currencyValidateEnabled,
+  mapPool,
+  parseCurrencyVerdict,
+} from './currencyValidate.ts'
+
+const item: StoredBankItem = {
+  id: 'clf:file:1',
+  cert: 'clf',
+  stem: 'What is the AWS shared responsibility model?',
+  options: ['Customers own the cloud', 'AWS owns customer data', 'Shared controls', 'Out of scope'],
+  correctIndexes: [2],
+  multiSelect: false,
+  explanations: [],
+  tags: ['security'],
+  domainNumber: 2,
+  status: 'valid',
+}
+
+test('CURRENCY_VALIDATE defaults off', () => {
+  assert.equal(currencyValidateEnabled({}), false)
+  assert.equal(currencyValidateEnabled({ CURRENCY_VALIDATE: '0' }), false)
+  assert.equal(currencyValidateEnabled({ CURRENCY_VALIDATE: '1' }), true)
+  assert.equal(currencyValidateEnabled({ CURRENCY_VALIDATE: 'true' }), true)
+})
+
+test('parseCurrencyVerdict requires an allowlisted source on pass', () => {
+  const allowed = new Set([
+    'https://docs.aws.amazon.com/whitepapers/latest/aws-overview/shared-responsibility-model.html',
+  ])
+  const pass = parseCurrencyVerdict(
+    JSON.stringify({
+      ok: true,
+      sourceUrl:
+        'https://docs.aws.amazon.com/whitepapers/latest/aws-overview/shared-responsibility-model.html',
+      reason: 'matches',
+    }),
+    'model',
+    allowed,
+  )
+  assert.equal(pass.ok, true)
+  assert.ok(pass.sourceUrl?.includes('docs.aws.amazon.com'))
+
+  const badHost = parseCurrencyVerdict(
+    JSON.stringify({
+      ok: true,
+      sourceUrl: 'https://examdumps.example/aws',
+      reason: 'nope',
+    }),
+    'model',
+    allowed,
+  )
+  assert.equal(badHost.ok, false)
+
+  const reject = parseCurrencyVerdict(
+    JSON.stringify({ ok: false, reason: 'outdated key' }),
+    'model',
+    allowed,
+  )
+  assert.equal(reject.ok, false)
+  assert.match(reject.reason, /outdated/)
+})
+
+test('checkBankItemCurrency uses chat and persists fields on pass', async () => {
+  const url =
+    'https://docs.aws.amazon.com/whitepapers/latest/aws-overview/shared-responsibility-model.html'
+  const verdict = await checkBankItemCurrency(item, {
+    chat: async () =>
+      JSON.stringify({
+        ok: true,
+        sourceUrl: url,
+        reason: 'keyed answer matches excerpt',
+      }),
+  })
+  assert.equal(verdict.ok, true)
+  const fields = currencyPassFields(item, verdict, '2026-12-17T00:00:00.000Z')
+  assert.ok(fields)
+  assert.equal(fields?.sourceUrl, url)
+  assert.equal(fields?.currencyValidatedAt, '2026-12-17T00:00:00.000Z')
+  assert.match(fields?.notes ?? '', /Source: https:\/\/docs\.aws\.amazon\.com/)
+})
+
+test('checkBankItemCurrency fails closed when chat throws', async () => {
+  const verdict = await checkBankItemCurrency(item, {
+    chat: async () => {
+      throw new Error('bedrock currency check timed out')
+    },
+  })
+  assert.equal(verdict.ok, false)
+  assert.match(verdict.reason, /timed out/)
+  assert.equal(currencyPassFields(item, verdict, '2026-12-17T00:00:00.000Z'), null)
+})
+
+test('buildCurrencyUserPrompt includes stem and keyed answers', () => {
+  const prompt = buildCurrencyUserPrompt(item, [
+    {
+      fact: 'Shared responsibility.',
+      sourceUrl:
+        'https://docs.aws.amazon.com/whitepapers/latest/aws-overview/shared-responsibility-model.html',
+    },
+  ])
+  assert.match(prompt, /shared responsibility/i)
+  assert.match(prompt, /Shared controls/)
+  assert.match(prompt, /\[ex-1\]/)
+})
+
+test('mapPool respects concurrency and order', async () => {
+  const seen: number[] = []
+  const out = await mapPool([1, 2, 3, 4], 2, async (n) => {
+    seen.push(n)
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    return n * 10
+  })
+  assert.deepEqual(out, [10, 20, 30, 40])
+  assert.deepEqual(seen.sort(), [1, 2, 3, 4])
+})
