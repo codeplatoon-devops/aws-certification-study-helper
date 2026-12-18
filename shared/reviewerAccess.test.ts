@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { BANK_REVIEWER_GROUP } from './bankReview.ts'
+import { COHORT_REPORTS_GROUP } from './cohortReport.ts'
 import {
   identityCenterUsername,
   isStaffUserType,
@@ -16,8 +17,11 @@ test('only Instructor and TA user types are staff', () => {
   assert.equal(isStaffUserType(undefined), false)
 })
 
-test('instructors and teaching assistants get the same reviewer group', () => {
-  assert.deepEqual(reviewerTokenGroups('Instructor', []), [BANK_REVIEWER_GROUP])
+test('instructors and teaching assistants get both staff groups', () => {
+  assert.deepEqual(reviewerTokenGroups('Instructor', []), [
+    BANK_REVIEWER_GROUP,
+    COHORT_REPORTS_GROUP,
+  ])
   assert.deepEqual(reviewerTokenGroups('TA', ['cohort-reports']), [
     'cohort-reports',
     BANK_REVIEWER_GROUP,
@@ -29,9 +33,9 @@ test('students and a blank user type stay unchanged', () => {
   assert.equal(reviewerTokenGroups(undefined, ['cohort-reports']), null)
 })
 
-test('an existing reviewer group is left unchanged', () => {
+test('an existing full staff set is left unchanged', () => {
   assert.equal(
-    reviewerTokenGroups('TA', [BANK_REVIEWER_GROUP, 'cohort-reports']),
+    reviewerTokenGroups('TA', [BANK_REVIEWER_GROUP, COHORT_REPORTS_GROUP]),
     null,
   )
 })

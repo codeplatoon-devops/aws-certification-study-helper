@@ -62,6 +62,48 @@ async function listFlashcards(): Promise<Flashcard[]> {
   return rows
 }
 
+/** Plain-language note when recent scores beat earlier ones. */
+function improvementMessage(attempts: Attempt[]): string | null {
+  const scored = attempts
+    .filter((a) => typeof a.scorePercent === 'number' && a.completedAt)
+    .sort((a, b) => (b.completedAt ?? '').localeCompare(a.completedAt ?? ''))
+  if (scored.length < 4) return null
+  const recent = scored.slice(0, 3)
+  const earlier = scored.slice(3, 6)
+  if (earlier.length === 0) return null
+  const avg = (rows: Attempt[]) =>
+    rows.reduce((sum, a) => sum + (a.scorePercent ?? 0), 0) / rows.length
+  const delta = Math.round(avg(recent) - avg(earlier))
+  if (delta >= 5) {
+    return `Your recent practice scores are about ${delta} points higher than earlier attempts. That is real progress — keep the same study rhythm.`
+  }
+  if (delta <= -5) {
+    return `Recent scores are a bit lower than earlier ones. Use the weak topics below to focus the next practice set.`
+  }
+  return null
+}
+
+/** Beginner-friendly readiness sentence for a track. */
+function readinessLanguage(
+  code: string,
+  examCount: number,
+  estimate: number | null,
+): string {
+  if (examCount === 0) {
+    return `Take a full ${code} practice exam (65 questions) to start building a readiness picture.`
+  }
+  if (estimate == null) {
+    return `${examCount} of 10 full practice exams done. Finish more full exams so we can give a readiness estimate.`
+  }
+  if (estimate >= 80) {
+    return `${estimate}% average on your latest 10 full exams. You are looking prepared for the real ${code} exam — keep reviewing weak domains.`
+  }
+  if (estimate >= 70) {
+    return `${estimate}% average on your latest 10 full exams. You are close. Focus on the weak domains below before scheduling the real exam.`
+  }
+  return `${estimate}% average on your latest 10 full exams. Keep practicing full exams and the weak domains below before you book the real ${code} exam.`
+}
+
 export function ProgressPage() {
   const navigate = useNavigate()
   const { scheme } = useTheme()
@@ -122,6 +164,7 @@ export function ProgressPage() {
   const officialAttempts = attempts.filter(isOfficialBankAttempt)
   const stats = attemptStats(officialAttempts)
   const topicBreakdown = buildTopicBreakdown(officialAttempts)
+  const improvement = improvementMessage(officialAttempts)
   const weakestTopic = topicBreakdown[0]?.topic ?? ''
   const weakDomainSeed = useMemo(
     () =>
@@ -179,6 +222,12 @@ export function ProgressPage() {
 
       {error ? <p className="text-destructive text-sm">{error}</p> : null}
 
+      {!loading && improvement ? (
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-950 dark:border-emerald-500/30 dark:bg-emerald-950/30 dark:text-emerald-100">
+          {improvement}
+        </div>
+      ) : null}
+
       <div className="grid gap-4 sm:grid-cols-3">
         <Card>
           <CardHeader className="pb-2">
@@ -221,7 +270,7 @@ export function ProgressPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Readiness estimate</CardTitle>
+          <CardTitle>Exam readiness</CardTitle>
           <CardDescription>
             Verified-bank full exams only (65 questions). AI practice is not
             included. Not an official AWS score.
@@ -238,17 +287,13 @@ export function ProgressPage() {
                   <p className="text-sm font-medium">
                     {item.code} {item.name}
                   </p>
-                  {summary.estimate == null ? (
-                    <p className="text-sm">
-                      {summary.examCount} of 10 full practice exams on this
-                      track.
-                    </p>
-                  ) : (
-                    <p className="text-sm">
-                      {summary.estimate}% average raw percent of your latest 10
-                      full practice exams.
-                    </p>
-                  )}
+                  <p className="text-sm">
+                    {readinessLanguage(
+                      item.code,
+                      summary.examCount,
+                      summary.estimate,
+                    )}
+                  </p>
                   <DomainFeedback
                     weakDomains={summary.weakDomains}
                     taggedQuestionCount={summary.taggedQuestionCount}

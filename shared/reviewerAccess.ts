@@ -1,8 +1,9 @@
 import { BANK_REVIEWER_GROUP } from './bankReview.ts'
+import { COHORT_REPORTS_GROUP } from './cohortReport.ts'
 
 /**
  * Identity Center user type set when someone is added to foxtrot-students.
- * Instructor and TA see the certify screens. Student and a blank type do not.
+ * Instructor and TA see the certify screens and cohort reports. Student and a blank type do not.
  */
 const STAFF_USER_TYPES = new Set(['instructor', 'ta', 'teaching assistant'])
 
@@ -20,14 +21,16 @@ export function identityCenterUsername(cognitoUsername: string | null | undefine
 
 /**
  * Groups for the access token. Null leaves Cognito's groups unchanged.
- * A staff user type that is not yet a reviewer is appended, and an existing
- * group such as cohort-reports stays on the token.
+ * Staff (Instructor / TA) always receive both bank-reviewers and cohort-reports
+ * if either is missing, so they can open Validate bank and Cohort reports.
  */
 export function reviewerTokenGroups(
   userType: string | null | undefined,
   currentGroups: readonly string[],
 ): string[] | null {
   if (!isStaffUserType(userType)) return null
-  if (currentGroups.includes(BANK_REVIEWER_GROUP)) return null
-  return [...currentGroups, BANK_REVIEWER_GROUP]
+  const needed = [BANK_REVIEWER_GROUP, COHORT_REPORTS_GROUP]
+  const missing = needed.filter((g) => !currentGroups.includes(g))
+  if (missing.length === 0) return null
+  return [...new Set([...currentGroups, ...needed])]
 }
