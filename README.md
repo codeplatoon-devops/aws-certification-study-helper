@@ -95,6 +95,22 @@ No extra environment variables. These rows use the signed-in Cognito owner. They
 | `UsageEvent`     | `practice_test_generated` (bank and generated tests), `tutor_message_sent`, `flashcard_reviewed`, `scenario_completed`, `review_queue_opened`, `export_clicked`, `feature_request_submitted`. | Owner `UsageEvent.list` in the data API.                                                                                            |
 | Feature requests | Title and description at `/requests`, linked from the app shell.                                                                                                                              | The same page lists only that owner's submissions.                                                                                  |
 
+### Observability (backend)
+
+Defined in [`amplify/observability/monitoring.ts`](./amplify/observability/monitoring.ts) and deployed with the backend. `ALARM_EMAILS` (comma-separated) must be exported before `npm run sandbox:once`; synth refuses to build alarms with no recipient. Each address confirms the SNS subscription once.
+
+| Piece | Where |
+| --- | --- |
+| Alarms (12) | `aws-cert-study-foxtrot-*`: tutor error rate, chat p99 over 25 s, throttles, 3+ Bedrock timeouts in 5 min; bank error rate, p99 over 15 s, throttles; pre-token errors and p99 over 3 s; cohort report errors; Nova Pro throttles; `staff-group-on-student`. All email SNS topic `aws-cert-study-foxtrot-alarms` on ALARM and OK. |
+| Dashboard | CloudWatch dashboard `aws-cert-study-foxtrot` |
+| App metrics | Namespace `AwsCertStudy`, dimension `Function`, written as CloudWatch Embedded Metric Format by [`amplify/functions/shared/metrics.ts`](./amplify/functions/shared/metrics.ts): `TutorChatLatencyMs`, `TutorChatTimeout`, `BankDrawLatencyMs`, `CurrencyRejected`, `CurrencyPersistFailed`, `StaffGroupOnStudent`, `StaffGroupAddFailed`, `DirectoryLookupFailed`. No student identifiers. |
+| Logs | 30-day retention on the four Lambda log groups. Lambda console "View CloudWatch logs" opens the current group. |
+| Tracing | X-Ray on the tutor Lambda only; each Bedrock call is its own subsegment. |
+
+`staff-group-on-student` only detects. Group membership is not revoked on a user type change; remove the group in Cognito when it fires.
+
+To test the email path: `aws cloudwatch set-alarm-state --alarm-name aws-cert-study-foxtrot-tutor-throttles --state-value ALARM --state-reason test`, then set it back to `OK`.
+
 `VITE_SYNCFUSION_LICENSE` is required for Grid and Chart. `registerLicense` runs at startup from that variable. `scripts/deploy-web.sh` refuses to build when the value is empty, and can load it from `~/.cursor/secrets/syncfusion-license-35` on this machine. The hosted site inlines it at build time. Do not commit the key.
 
 ---
