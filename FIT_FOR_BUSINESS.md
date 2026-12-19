@@ -47,12 +47,12 @@ Students should treat verified-bank drills and full exams as the only scored pra
 3. **The tutor runs on Amazon Nova Pro, not Grok.** On 2026-12-17 Grok 4.7 on Bedrock took 19-40 seconds per reply (one word: about 21 seconds), and the tutor must answer within about 26 seconds, so every tutor message timed out. Nova Pro answers in 1-2 seconds. The change is `TUTOR_CHAT_MODEL` in `amplify/functions/xai-study/resource.ts`. Set it back to the Grok profile when Grok latency allows. The tutor logs `rag-index/manifest.json` as missing on each message: no class-materials search index exists yet. Replies fall back to official AWS docs and keyword search.
 ## Staff vs student login proof (2026-12-17)
 
-| Check                                                  | Result                                                                                                                                                                                       |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bank-reviewers` on 2026-12-19                         | `edison`, `errick`, `kim`, `jonathan`, `troy`, `steve`, `jamie`. `julius`, `robby`, and `ying` get it on first sign-in. `testy` is `TA` and gets it on its next sign-in.                    |
-| `cohort-reports` on 2026-12-19                         | `troy` only. The pre-token trigger deployed 2026-12-18 adds it for `Instructor` and `TA`; other staff get it on their next sign-in.                                                          |
-| Validate bank + class publish                          | Instructor/TA (`bank-reviewers`) only; students redirected from `/bank-review`                                                                                                               |
-| Currency Bedrock on draw                               | Enabled (`CURRENCY_VALIDATE=1`) with Nova Micro. Lazy on draw; 180-day TTL. Live backlog 2026-12-17: 1,277 valid items need a first pass (~$0.20–0.50 one-time if all are eventually drawn). |
+| Check                          | Result                                                                                                                                                                                       |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bank-reviewers` on 2026-12-19 | `edison`, `errick`, `kim`, `jonathan`, `troy`, `steve`, `jamie`. `julius`, `robby`, and `ying` get it on first sign-in. `testy` is `TA` and gets it on its next sign-in.                     |
+| `cohort-reports` on 2026-12-19 | `troy` only. The pre-token trigger deployed 2026-12-18 adds it for `Instructor` and `TA`; other staff get it on their next sign-in.                                                          |
+| Validate bank + class publish  | Instructor/TA (`bank-reviewers`) only; students redirected from `/bank-review`                                                                                                               |
+| Currency Bedrock on draw       | Enabled (`CURRENCY_VALIDATE=1`) with Nova Micro. Lazy on draw; 180-day TTL. Live backlog 2026-12-17: 1,277 valid items need a first pass (~$0.20–0.50 one-time if all are eventually drawn). |
 
 ## Isolation check (2026-12-13)
 
@@ -70,11 +70,11 @@ On that day Validate bank was absent. `testy` later has user type `TA`, so a new
 
 ## Decision
 
-| Decision                                        | Status                              |
-| ----------------------------------------------- | ----------------------------------- |
+| Decision                                        | Status                               |
+| ----------------------------------------------- | ------------------------------------ |
 | Invite `foxtrot-students`                       | Yes (instructor sign-off 2026-12-17) |
-| Hand the URL to instructors for this evaluation | Done                                |
-| Treat practice scores as grades                 | No                                  |
+| Hand the URL to instructors for this evaluation | Done                                 |
+| Treat practice scores as grades                 | No                                   |
 
 ## Rollout (2026-12-19)
 
