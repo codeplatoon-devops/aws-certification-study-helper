@@ -5,8 +5,9 @@ import {
 } from '../shared/functionDefaults'
 
 /**
- * Staff-only cohort score summary. Reads Attempt and StudentProfile
- * with a projection that omits question text and tutor notes.
+ * Staff-only cohort score summary and CloudWatch health snapshot.
+ * Attempt reads omit question text and tutor notes.
+ * Student display names come from Identity Center when no profile name exists.
  */
 export const cohortProgress = defineFunction({
   name: 'cohort-progress',

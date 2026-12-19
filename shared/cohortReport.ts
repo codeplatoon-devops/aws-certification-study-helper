@@ -131,9 +131,60 @@ export function projectProfileRow(row: Record<string, unknown>): ProfileFact | n
   return { owner, preferredName, updatedAt }
 }
 
-export function displayNameFor(owner: string, preferredName: string | null | undefined): string {
-  const name = (preferredName ?? '').trim().replace(/\s+/g, ' ')
-  if (name && !name.includes('@')) return name.slice(0, 80)
+/**
+ * Foxtrot students sign in with an email Identity Center username.
+ * Instructor, TA, and blank directory names do not contain @, so their
+ * practice rows stay off the cohort averages.
+ */
+export function isCohortStudentOwner(owner: string): boolean {
+  const raw = (owner.includes('::') ? (owner.split('::').pop() ?? owner) : owner).trim()
+  if (!raw) return false
+  const separator = raw.indexOf('_')
+  const username = (separator >= 0 ? raw.slice(separator + 1) : raw).trim()
+  return username.includes('@')
+}
+
+export function studentOnlyFacts(
+  attempts: AttemptFact[],
+  profiles: ProfileFact[],
+): { attempts: AttemptFact[]; profiles: ProfileFact[] } {
+  return {
+    attempts: attempts.filter((attempt) => isCohortStudentOwner(attempt.owner)),
+    profiles: profiles.filter((profile) => isCohortStudentOwner(profile.owner)),
+  }
+}
+
+function usableDisplayName(value: string | null | undefined): string {
+  const name = (value ?? '').trim().replace(/\s+/g, ' ')
+  if (!name || name.includes('@')) return ''
+  return name.slice(0, 80)
+}
+
+function nameFromEmailOwner(owner: string): string {
+  const raw = (owner.includes('::') ? (owner.split('::').pop() ?? owner) : owner).trim()
+  const separator = raw.indexOf('_')
+  const username = (separator >= 0 ? raw.slice(separator + 1) : raw).trim()
+  if (!username.includes('@')) return ''
+  const local = username.split('@')[0] ?? ''
+  const words = local
+    .split(/[._-]+/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+  return words.join(' ').slice(0, 80)
+}
+
+export function displayNameFor(
+  owner: string,
+  preferredName: string | null | undefined,
+  directoryName?: string | null,
+): string {
+  const preferred = usableDisplayName(preferredName)
+  if (preferred) return preferred
+  const directory = usableDisplayName(directoryName)
+  if (directory) return directory
+  const fromEmail = nameFromEmailOwner(owner)
+  if (fromEmail) return fromEmail
   const id = owner.includes('::') ? (owner.split('::').pop() ?? owner) : owner
   const suffix = id.slice(-4) || 'user'
   return `Student ${suffix}`
@@ -279,10 +330,17 @@ function inWindow(completedAt: string, startMs: number, endMs: number): boolean 
   return !Number.isNaN(at) && at >= startMs && at < endMs
 }
 
+export function usernameFromOwner(owner: string): string {
+  const raw = (owner.includes('::') ? (owner.split('::').pop() ?? owner) : owner).trim()
+  const separator = raw.indexOf('_')
+  return (separator >= 0 ? raw.slice(separator + 1) : raw).trim()
+}
+
 export function buildCohortReport(
   attempts: AttemptFact[],
   profiles: ProfileFact[],
   now: Date = new Date(),
+  directoryNames: Record<string, string> = {},
 ): CohortReport {
   const byOwner = new Map<string, AttemptFact[]>()
   for (const attempt of attempts) {
@@ -320,7 +378,11 @@ export function buildCohortReport(
     const support = supportFor(avgScore, lastActivity, nowMs)
     students.push({
       ownerKey: owner,
-      displayName: displayNameFor(owner, names.get(owner)?.name),
+      displayName: displayNameFor(
+        owner,
+        names.get(owner)?.name,
+        directoryNames[usernameFromOwner(owner).toLowerCase()],
+      ),
       attemptCount: rows.length,
       avgScore,
       latestScore: latest ? round1(latest.scorePercent) : null,

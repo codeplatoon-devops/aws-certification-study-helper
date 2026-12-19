@@ -180,17 +180,50 @@ backend.cohortProgress.addEnvironment(
   profileTable.tableName,
 )
 attemptTable.grantReadData(backend.cohortProgress.resources.lambda)
+profileTable.grantReadData(backend.cohortProgress.resources.lambda)
+// Physical names, not cross-stack refs. The data stack already feeds the
+// function and auth stacks; reading those Lambda names back creates a cycle.
 backend.cohortProgress.addEnvironment(
-  'ATTEMPT_SOURCE_INDEX_NAME',
-  'listAttemptsBySource',
+  'TUTOR_FUNCTION_NAME',
+  'amplify-awscertificationstu-xaistudylambda66591D38-o4UqUxcRD4ke',
+)
+backend.cohortProgress.addEnvironment(
+  'BANK_FUNCTION_NAME',
+  'amplify-awscertifications-bankreviewlambda4A93C09C-PwV4itJ7ag3p',
+)
+backend.cohortProgress.addEnvironment(
+  'PRETOKEN_FUNCTION_NAME',
+  'amplify-awscertifications-pretokengenerationlambda-zhri7Lppvd5t',
+)
+backend.cohortProgress.addEnvironment('TUTOR_CHAT_MODEL', TUTOR_CHAT_MODEL)
+backend.cohortProgress.addEnvironment(
+  'IDENTITY_STORE_ID',
+  studyEnv.identityStoreId,
 )
 backend.cohortProgress.resources.lambda.addToRolePolicy(
   new PolicyStatement({
-    actions: ['dynamodb:Query'],
-    resources: [`${attemptTable.tableArn}/index/*`],
+    // DescribeAlarms with a name prefix is authorized as alarm:*.
+    // GetMetricData does not support resource-level ARNs.
+    actions: ['cloudwatch:DescribeAlarms', 'cloudwatch:GetMetricData'],
+    resources: ['*'],
   }),
 )
-profileTable.grantReadData(backend.cohortProgress.resources.lambda)
+backend.cohortProgress.resources.lambda.addToRolePolicy(
+  new PolicyStatement({
+    actions: ['identitystore:ListUsers'],
+    resources: [
+      `arn:aws:identitystore::${studyEnv.accountId}:identitystore/${studyEnv.identityStoreId}`,
+      'arn:aws:identitystore:::user/*',
+    ],
+  }),
+)
+backend.cohortProgress.resources.lambda.addToRolePolicy(
+  new PolicyStatement({
+    // ListUsers also authorizes the matching Identity Center directory reads.
+    actions: ['sso-directory:ListUsers', 'sso-directory:SearchUsers'],
+    resources: ['*'],
+  }),
+)
 attemptTable.grantWriteData(backend.bankReview.resources.lambda)
 backend.bankReview.addEnvironment('ATTEMPT_TABLE_NAME', attemptTable.tableName)
 backend.bankReview.resources.lambda.addToRolePolicy(
@@ -216,7 +249,12 @@ studyBucket.addLifecycleRule({
   id: 'clean-expired-delete-markers',
   expiredObjectDeleteMarker: true,
 })
-backend.xaiStudy.addEnvironment('RAG_BUCKET', studyBucket.bucketName)
+// Physical bucket name. A storage-stack import here, plus storage reading the
+// tutor role, is a CloudFormation cycle between the function and storage stacks.
+backend.xaiStudy.addEnvironment(
+  'RAG_BUCKET',
+  'amplify-awscertifications-studymaterialsbuckete077-5cfmkdpn79pe',
+)
 backend.xaiStudy.addEnvironment('RAG_INDEX_PREFIX', 'rag-index/')
 backend.xaiStudy.addEnvironment('DOC_SNAPSHOT_PREFIX', 'doc-snapshots/')
 

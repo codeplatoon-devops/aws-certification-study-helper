@@ -31,12 +31,9 @@ const schema = a.schema({
       /** JSON array of topic/chapter tags for weakness analytics */
       topicsJson: a.string(),
       completedAt: a.datetime().required(),
-      /** official-bank or generated. Cohort reports query this index. */
+      /** official-bank or generated. Cohort reports still scan payloadJson until the GSI can be added in place. */
       source: a.string(),
     })
-    .secondaryIndexes((index) => [
-      index('source').sortKeys(['completedAt']).queryField('listAttemptsBySource'),
-    ])
     .authorization((allow) => [allow.owner()]),
 
   TutorThread: a
@@ -208,6 +205,16 @@ const schema = a.schema({
    * Attempt stays owner-private so question text is not readable here.
    */
   cohortProgressReport: a
+    .query()
+    .returns(a.json())
+    .authorization((allow) => [allow.group('cohort-reports')])
+    .handler(a.handler.function(cohortProgress)),
+
+  /**
+   * Staff CloudWatch snapshot: alarm states and 8-hour service metrics.
+   * No student identifiers. The group check is repeated in the Lambda.
+   */
+  cohortHealthReport: a
     .query()
     .returns(a.json())
     .authorization((allow) => [allow.group('cohort-reports')])

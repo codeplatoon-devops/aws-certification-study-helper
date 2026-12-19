@@ -4,9 +4,11 @@ import {
   buildCohortReport,
   displayNameFor,
   isCohortReporter,
+  isCohortStudentOwner,
   projectAttemptRow,
   projectProfileRow,
   studentReportKeys,
+  studentOnlyFacts,
   type AttemptFact,
 } from './cohortReport.ts'
 
@@ -91,6 +93,25 @@ test('display name falls back to an owner suffix', () => {
   assert.equal(displayNameFor('pool::abcd1234', ' '), 'Student 1234')
   assert.equal(displayNameFor('zzzz', null), 'Student zzzz')
   assert.equal(displayNameFor('pool::abcd1234', 'ada@school.edu'), 'Student 1234')
+})
+
+test('email owners show the directory name instead of Student .com', () => {
+  const owner = 'sub::codeplatoonidc_ada.lovelace@school.edu'
+  assert.equal(displayNameFor(owner, '', 'Ada Lovelace'), 'Ada Lovelace')
+  assert.equal(displayNameFor(owner, 'Ada', 'Directory Name'), 'Ada')
+  assert.equal(displayNameFor(owner, '', ''), 'Ada Lovelace')
+  assert.equal(displayNameFor(owner, '', '').includes('.com'), false)
+})
+
+test('directory names fill the cohort table when no profile exists', () => {
+  const owner = 'sub::codeplatoonidc_ada.lovelace@school.edu'
+  const report = buildCohortReport(
+    [attempt(owner, 90, '2026-12-11T00:00:00.000Z')],
+    [],
+    NOW,
+    { 'ada.lovelace@school.edu': 'Ada Lovelace' },
+  )
+  assert.equal(report.students[0]?.displayName, 'Ada Lovelace')
 })
 
 test('a recent high score is on track and a low score needs support', () => {
@@ -190,6 +211,38 @@ test('score and attempt trends compare the last seven days with the seven before
   assert.equal(report.attemptTrend, 1)
   assert.equal(report.scoreTrend, 25)
   assert.equal(report.cohortAvgScore, 76.7)
+})
+
+test('staff and test owners are not cohort students', () => {
+  assert.equal(
+    isCohortStudentOwner('sub-1::codeplatoonidc_ada.lovelace@school.edu'),
+    true,
+  )
+  assert.equal(isCohortStudentOwner('sub-2::codeplatoonidc_steve'), false)
+  assert.equal(isCohortStudentOwner('sub-3::codeplatoonidc_testy'), false)
+  assert.equal(isCohortStudentOwner('sub-4::codeplatoonidc_errick'), false)
+  assert.equal(isCohortStudentOwner('sub-5::codeplatoonidc_eden'), false)
+  assert.equal(isCohortStudentOwner(''), false)
+})
+
+test('student-only facts drop staff attempts and profiles before averages', () => {
+  const student = 'sub-a::codeplatoonidc_ada.lovelace@school.edu'
+  const staff = 'sub-b::codeplatoonidc_steve'
+  const filtered = studentOnlyFacts(
+    [
+      attempt(student, 90, '2026-12-11T00:00:00.000Z'),
+      attempt(staff, 10, '2026-12-11T00:00:00.000Z'),
+    ],
+    [
+      { owner: student, preferredName: 'Ada', updatedAt: '2026-12-01T00:00:00.000Z' },
+      { owner: staff, preferredName: 'Steve', updatedAt: '2026-12-01T00:00:00.000Z' },
+    ],
+  )
+  const report = buildCohortReport(filtered.attempts, filtered.profiles, NOW)
+  assert.equal(report.studentCount, 1)
+  assert.equal(report.students[0]?.displayName, 'Ada')
+  assert.equal(report.cohortAvgScore, 90)
+  assert.equal(report.attemptsLast7Days, 1)
 })
 
 test('report objects only expose aggregate fields', () => {

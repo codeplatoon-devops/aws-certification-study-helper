@@ -36,6 +36,7 @@ import {
   Users,
 } from 'lucide-react'
 import { useReports } from '@/components/layout/reports-context'
+import { CohortHealthPanel } from '@/components/reports/CohortHealthPanel'
 import { useTheme } from '@/components/theme-context'
 import { Button } from '@/components/ui/button'
 import {
@@ -553,6 +554,10 @@ export function CohortReportsPage() {
               answers stay with each student.
             </p>
           </Surface>
+        </div>
+
+        <div className="lg:col-span-12">
+          <CohortHealthPanel />
         </div>
       </div>
 
