@@ -140,7 +140,7 @@ async function clearDomain(id: string): Promise<void> {
   )
 }
 
-async function classify(row: BankRow): Promise<DomainTagVerdict> {
+async function classify(row: BankRow, modelId: string): Promise<DomainTagVerdict> {
   const prompt = buildDomainTagPrompt(row)
   const { ConverseCommand, BedrockRuntimeClient } = await import(
     '@aws-sdk/client-bedrock-runtime'
@@ -151,7 +151,7 @@ async function classify(row: BankRow): Promise<DomainTagVerdict> {
   try {
     const result = await bedrock.send(
       new ConverseCommand({
-        modelId: resolveDomainTagModel(),
+        modelId,
         system: [{ text: prompt.system }],
         messages: [{ role: 'user', content: [{ text: prompt.user }] }],
         inferenceConfig: { maxTokens: 256 },
@@ -192,6 +192,7 @@ function pickSpread(
   return picked
 }
 
+const domainTagModel = resolveDomainTagModel()
 const rows = await scanValid()
 let skipped = 0
 let written = 0
@@ -207,7 +208,9 @@ const taggedNow: Array<{
 for (const row of rows) {
   let verdict: DomainTagVerdict = { domainNumber: null, confidence: '', reason: '' }
   try {
-    if (!alreadyTagged(row.cert, row.domainNumber)) verdict = await classify(row)
+    if (!alreadyTagged(row.cert, row.domainNumber)) {
+      verdict = await classify(row, domainTagModel)
+    }
   } catch {
     failed += 1
     leftEmpty += 1
