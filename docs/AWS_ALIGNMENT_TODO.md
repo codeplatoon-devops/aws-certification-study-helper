@@ -127,7 +127,7 @@ Check one thing in the synthesized template. `allow.groups` on `class-library/{e
 **Problem.** The Amplify docs describe sandboxes as per-developer environments. Production is meant to be a branch deployment (Amplify Hosting, or `npx ampx pipeline-deploy` in CI). Ours:
 
 - The live stack is `amplify-awscertificationstudyhelper-foxtrot-sandbox-1b01be6813`, tagged `amplify:deployment-type=sandbox`. It is deployed with `npm run sandbox:once`.
-- Whoever runs that command deploys whatever is in their working tree, committed or not. On 2026-12-19 at 15:02 UTC the observability stack (12 alarms and an SNS topic) and X-Ray went live from uncommitted files.
+- Whoever runs that command deploys whatever is in their working tree, committed or not, from whatever branch they are on. There is no record of which commit is live. The observability stack (12 alarms and an SNS topic) went live this way at 15:02 UTC on 2026-12-19, a minute after it was committed.
 - `DRAW_TOKEN_SECRET` is a sandbox secret. The docs say branch secrets live in the Amplify console.
 - The materials bucket is tagged `aws-cdk:auto-delete-objects=true`. The `RETAIN` policy at [amplify/backend.ts:337-340](../amplify/backend.ts#L337-L340) keeps the bucket, but CDK's auto-delete custom resource empties a bucket when it is removed. Running `ampx sandbox delete` would most likely wipe student uploads.
 - `amplify.yml` exists, but it has no `backend` phase and nothing uses it.
@@ -155,7 +155,7 @@ Check one thing in the synthesized template. `allow.groups` on `class-library/{e
 | Where | Value |
 |---|---|
 | [amplify/backend.ts:72](../amplify/backend.ts#L72) | Cognito domain prefix `foxtrot-cert-study`. Prefixes are unique across AWS, so any other sandbox or branch fails to deploy. |
-| [amplify/backend.ts:89](../amplify/backend.ts#L89) | `overrideLogicalId` for the domain |
+| [amplify/backend.ts:88](../amplify/backend.ts#L88) | `overrideLogicalId` for the domain |
 | [amplify/backend.ts:75](../amplify/backend.ts#L75) | CloudFront redirect URL |
 | [amplify/backend.ts:78-79](../amplify/backend.ts#L78-L79), [:134-145](../amplify/backend.ts#L134-L145) | SAML metadata URL, Identity Store ID, account ID |
 | [amplify/backend.ts:148-155](../amplify/backend.ts#L148-L155) | User pool ARN `us-east-1_JPz2ebt56` |
@@ -179,7 +179,7 @@ Check one thing in the synthesized template. `allow.groups` on `class-library/{e
 - In `backend.ts`, create one tagged `AWS::Bedrock::ApplicationInferenceProfile` (CDK `CfnApplicationInferenceProfile`) per model: Nova Pro, Nova Micro, Titan embed v2. Use `copyFrom` the foundation model ARN.
 - Pass the profile ARNs to the Lambdas as env vars and scope IAM to the profile plus its underlying model, as the Grok statement does today.
 - Bring the Grok profile into code too, or leave it alone. Do not delete the live one without sign-off.
-- Update the `ModelId` dimension in [amplify/observability/monitoring.ts:187-200](../amplify/observability/monitoring.ts#L187-L200) to whatever Bedrock reports for profile calls. Check in CloudWatch after deploy.
+- Update the `ModelId` dimension in [amplify/observability/monitoring.ts:204-217](../amplify/observability/monitoring.ts#L204-L217) to whatever Bedrock reports for profile calls. Check in CloudWatch after deploy.
 
 **Done when.** `aws bedrock list-tags-for-resource` shows both tags on each profile, and after 48 hours Cost Explorer shows Bedrock spend grouped under `Project$aws-cert-study`.
 
@@ -250,7 +250,7 @@ Check one thing in the synthesized template. `allow.groups` on `class-library/{e
 - EMF lines written by hand ([amplify/functions/shared/metrics.ts](../amplify/functions/shared/metrics.ts)), with a workaround for the text log format.
 - Raw `aws-xray-sdk-core` ([bedrockClient.ts](../amplify/functions/xai-study/bedrockClient.ts)). The observability skill says the X-Ray SDK is in maintenance mode.
 
-This work is uncommitted, and it went live at 15:02 UTC on 2026-12-19. Fix it before it is committed.
+This work was committed in `0012d10` and went live at 15:02 UTC on 2026-12-19. It is new, so fix it before other code starts depending on it.
 
 **Do.**
 - Set `logging: { format: 'json', level: 'info', retention: '1 month' }` on each `defineFunction`.
