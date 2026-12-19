@@ -77,3 +77,16 @@ test('out-of-range domain writes nothing', () => {
 test('bad JSON writes nothing', () => {
   assert.equal(writableDomainNumber('clf', parseDomainTagVerdict('not json')), null)
 })
+
+test('non-integer domainNumber values write nothing', () => {
+  for (const payload of [
+    '{"domainNumber":true,"confidence":"high","reason":"coerced"}',
+    '{"domainNumber":null,"confidence":"high","reason":"missing"}',
+    '{"domainNumber":"2","confidence":"high","reason":"string"}',
+    '{"domainNumber":[2],"confidence":"high","reason":"array"}',
+  ]) {
+    const verdict = parseDomainTagVerdict(payload)
+    assert.equal(verdict.domainNumber, null)
+    assert.equal(writableDomainNumber('clf', verdict), null)
+  }
+})

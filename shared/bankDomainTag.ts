@@ -67,14 +67,17 @@ export function parseDomainTagVerdict(text: string): DomainTagVerdict {
       return { domainNumber: null, confidence: '', reason: '' }
     }
     const parsed = JSON.parse(body.slice(start, end + 1)) as Record<string, unknown>
-    const number = Number(parsed.domainNumber)
+    const domainNumber =
+      typeof parsed.domainNumber === 'number' && Number.isInteger(parsed.domainNumber)
+        ? parsed.domainNumber
+        : null
     const confidenceRaw = String(parsed.confidence ?? '').trim().toLowerCase()
     const confidence =
       confidenceRaw === 'high' || confidenceRaw === 'medium' || confidenceRaw === 'low'
         ? confidenceRaw
         : ''
     return {
-      domainNumber: Number.isInteger(number) ? number : null,
+      domainNumber,
       confidence,
       reason: typeof parsed.reason === 'string' ? parsed.reason : '',
     }
