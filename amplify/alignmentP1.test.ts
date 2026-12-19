@@ -41,3 +41,20 @@ test('study Lambda has no api.x.ai escape hatch', () => {
   assert.equal(chat.includes('XAI_API_KEY'), false)
   assert.equal(handler.includes('XAI_API_KEY'), false)
 })
+
+test('cohort Lambda can read bank domain tags and cannot write the bank', () => {
+  const backend = read('backend.ts')
+  const handler = read('functions/cohort-progress/handler.ts')
+  assert.match(backend, /BANK_ITEM_TABLE_NAME/)
+  assert.match(backend, /bankTable\.grantReadData\(backend\.cohortProgress\.resources\.lambda\)/)
+  assert.equal(
+    backend.includes('bankTable.grantReadWriteData(backend.cohortProgress.resources.lambda)'),
+    false,
+  )
+  assert.equal(
+    backend.includes('bankTable.grantWriteData(backend.cohortProgress.resources.lambda)'),
+    false,
+  )
+  assert.match(handler, /BANK_ITEM_TABLE_NAME/)
+  assert.match(handler, /domainNumber/)
+})

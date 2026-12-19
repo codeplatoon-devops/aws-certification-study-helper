@@ -181,6 +181,8 @@ backend.cohortProgress.addEnvironment(
 )
 attemptTable.grantReadData(backend.cohortProgress.resources.lambda)
 profileTable.grantReadData(backend.cohortProgress.resources.lambda)
+backend.cohortProgress.addEnvironment('BANK_ITEM_TABLE_NAME', bankTable.tableName)
+bankTable.grantReadData(backend.cohortProgress.resources.lambda)
 // Physical names, not cross-stack refs. The data stack already feeds the
 // function and auth stacks; reading those Lambda names back creates a cycle.
 backend.cohortProgress.addEnvironment(

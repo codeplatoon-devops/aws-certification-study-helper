@@ -132,6 +132,33 @@ async function scanProfiles(): Promise<Record<string, unknown>[]> {
   return items
 }
 
+async function scanBankDomainTags(): Promise<
+  Array<{ id: string; cert: string; domainNumber: number | null }>
+> {
+  const items: Array<{ id: string; cert: string; domainNumber: number | null }> = []
+  let startKey: Record<string, unknown> | undefined
+  do {
+    const page = await client.send(
+      new ScanCommand({
+        TableName: tableName('BANK_ITEM_TABLE_NAME'),
+        ProjectionExpression: 'id, cert, domainNumber',
+        ExclusiveStartKey: startKey,
+      }),
+    )
+    for (const item of page.Items ?? []) {
+      const id = typeof item.id === 'string' ? item.id.trim() : ''
+      const cert = typeof item.cert === 'string' ? item.cert.trim() : ''
+      if (!id || (cert !== 'clf' && cert !== 'aif')) continue
+      const raw = item.domainNumber
+      const domainNumber =
+        typeof raw === 'number' && Number.isInteger(raw) ? raw : null
+      items.push({ id, cert, domainNumber })
+    }
+    startKey = page.LastEvaluatedKey
+  } while (startKey)
+  return items
+}
+
 function asPublicError(error: unknown): Error {
   const message =
     error instanceof Error ? error.message : 'Cohort report failed'
@@ -258,10 +285,11 @@ export const handler = async (event: AppSyncEvent) => {
     if (name === 'cohortHealthReport') {
       return loadHealthReport()
     }
-    const [attemptRows, profileRows, directoryNames] = await Promise.all([
+    const [attemptRows, profileRows, directoryNames, bankTags] = await Promise.all([
       scanOfficialAttempts(),
       scanProfiles(),
       directoryNamesByUsername(),
+      scanBankDomainTags(),
     ])
     const attempts = attemptRows.flatMap((row) => {
       const fact = projectAttemptRow(row)
@@ -272,7 +300,13 @@ export const handler = async (event: AppSyncEvent) => {
       return fact ? [fact] : []
     })
     const students = studentOnlyFacts(attempts, profiles)
-    return buildCohortReport(students.attempts, students.profiles, new Date(), directoryNames)
+    return buildCohortReport(
+      students.attempts,
+      students.profiles,
+      new Date(),
+      directoryNames,
+      bankTags,
+    )
   } catch (error) {
     throw asPublicError(error)
   }
