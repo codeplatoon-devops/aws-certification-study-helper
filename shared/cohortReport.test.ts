@@ -20,8 +20,9 @@ function attempt(
   completedAt: string,
   scope = 'CLF-C02 Domain 1: Cloud Concepts (24% of scored content).',
   topicsJson: string | null = '["Domain 1: Cloud Concepts"]',
+  questionResults: AttemptFact['questionResults'] = [],
 ): AttemptFact {
-  return { owner, scorePercent: score, scope, topicsJson, completedAt }
+  return { owner, scorePercent: score, scope, topicsJson, completedAt, questionResults }
 }
 
 test('students are not cohort reporters', () => {
@@ -157,20 +158,145 @@ test('an old low score is both inactive and below 70', () => {
   assert.equal(report.needsSupportCount, 1)
 })
 
-test('missing topics fall back to the attempt scope', () => {
+test('projectAttemptRow keeps question ids and drops stems', () => {
+  const fact = projectAttemptRow({
+    owner: 'owner-1',
+    scorePercent: 50,
+    scope: 'CLF-C02 Domain 1: Cloud Concepts',
+    topicsJson: '["CLF-C02"]',
+    completedAt: '2026-12-10T00:00:00.000Z',
+    payloadJson: JSON.stringify({
+      questionSource: 'bank',
+      questions: [
+        { id: 'clf:a.csv:1', stem: 'SECRET_STEM', correct: true },
+        { id: 'clf:a.csv:2', stem: 'OTHER_STEM', correct: false },
+      ],
+    }),
+  })
+  assert.ok(fact)
+  assert.deepEqual(fact.questionResults, [
+    { id: 'clf:a.csv:1', correct: true },
+    { id: 'clf:a.csv:2', correct: false },
+  ])
+  assert.equal(JSON.stringify(fact).includes('SECRET_STEM'), false)
+  assert.equal('payloadJson' in fact, false)
+})
+
+test('mixed-domain attempts score each tagged question in its own domain', () => {
   const report = buildCohortReport(
     [
-      attempt('ada', 40, '2026-12-10T00:00:00.000Z', 'CLF-C02 Domain 2: Security and Compliance.', null),
-      attempt('ada', 90, '2026-12-11T00:00:00.000Z', 'CLF-C02 Domain 1: Cloud Concepts.', 'not-json'),
+      {
+        owner: 'ada',
+        scorePercent: 50,
+        scope: 'CLF-C02 Domain 1: Cloud Concepts (24% of scored content).',
+        topicsJson: '["CLF-C02"]',
+        completedAt: '2026-12-11T00:00:00.000Z',
+        questionResults: [
+          { id: 'clf:a.csv:1', correct: true },
+          { id: 'clf:a.csv:2', correct: false },
+        ],
+      },
     ],
-    [{ owner: 'ada', preferredName: 'Ada', updatedAt: '2026-12-02T00:00:00.000Z' }],
+    [],
     NOW,
+    {},
+    [
+      { id: 'clf:a.csv:1', cert: 'clf', domainNumber: 1 },
+      { id: 'clf:a.csv:2', cert: 'clf', domainNumber: 4 },
+    ],
   )
   const student = report.students[0]
-  assert.equal(student?.avgScore, 65)
-  assert.equal(student?.latestScore, 90)
-  assert.equal(student?.weakestDomain, 'CLF-C02 · 2. Security and Compliance')
+  assert.equal(student?.weakestDomain, 'CLF-C02 · 4. Billing, Pricing, and Support')
   assert.equal(student?.domainAverages.length, 2)
+  assert.equal(
+    student?.domainAverages.find((row) => row.key === 'clf:1')?.avgScore,
+    100,
+  )
+  assert.equal(
+    student?.domainAverages.find((row) => row.key === 'clf:4')?.avgScore,
+    0,
+  )
+})
+
+test('untagged questions affect overall score only', () => {
+  const report = buildCohortReport(
+    [
+      {
+        owner: 'ada',
+        scorePercent: 50,
+        scope: 'CLF-C02 Domain 1: Cloud Concepts (24% of scored content).',
+        topicsJson: '["CLF-C02"]',
+        completedAt: '2026-12-11T00:00:00.000Z',
+        questionResults: [
+          { id: 'clf:a.csv:1', correct: true },
+          { id: 'clf:a.csv:2', correct: false },
+        ],
+      },
+    ],
+    [],
+    NOW,
+    {},
+    [{ id: 'clf:a.csv:1', cert: 'clf', domainNumber: 2 }],
+  )
+  assert.equal(report.students[0]?.avgScore, 50)
+  assert.equal(report.students[0]?.weakestDomain, 'CLF-C02 · 2. Security and Compliance')
+  assert.equal(report.students[0]?.domainAverages.length, 1)
+})
+
+test('full exam with tagged questions produces domain averages', () => {
+  const report = buildCohortReport(
+    [
+      {
+        owner: 'ada',
+        scorePercent: 50,
+        scope: 'CLF-C02 full practice exam',
+        topicsJson: '["CLF-C02"]',
+        completedAt: '2026-12-11T00:00:00.000Z',
+        questionResults: [
+          { id: 'clf:a.csv:1', correct: false },
+          { id: 'clf:a.csv:2', correct: true },
+        ],
+      },
+    ],
+    [],
+    NOW,
+    {},
+    [
+      { id: 'clf:a.csv:1', cert: 'clf', domainNumber: 3 },
+      { id: 'clf:a.csv:2', cert: 'clf', domainNumber: 3 },
+    ],
+  )
+  assert.equal(
+    report.students[0]?.weakestDomain,
+    'CLF-C02 · 3. Cloud Technology and Services',
+  )
+})
+
+test('default Domain 1 scope with mixed question domains does not mark every question as Cloud Concepts', () => {
+  const report = buildCohortReport(
+    [
+      {
+        owner: 'ada',
+        scorePercent: 0,
+        scope: 'CLF-C02 Domain 1: Cloud Concepts (24% of scored content).',
+        topicsJson: '["CLF-C02"]',
+        completedAt: '2026-12-11T00:00:00.000Z',
+        questionResults: [{ id: 'clf:a.csv:9', correct: false }],
+      },
+    ],
+    [],
+    NOW,
+    {},
+    [{ id: 'clf:a.csv:9', cert: 'clf', domainNumber: 2 }],
+  )
+  assert.equal(
+    report.students[0]?.weakestDomain,
+    'CLF-C02 · 2. Security and Compliance',
+  )
+  assert.equal(
+    report.domainAverages.some((row) => row.label.includes('Cloud Concepts')),
+    false,
+  )
 })
 
 test('the newer profile name wins', () => {
@@ -258,4 +384,6 @@ test('report objects only expose aggregate fields', () => {
   assert.equal(encoded.includes('payloadJson'), false)
   assert.equal(encoded.includes('notesForTutor'), false)
   assert.equal(encoded.includes('SECRET'), false)
+  assert.equal(encoded.includes('SECRET_STEM'), false)
+  assert.equal(encoded.includes('questionResults'), false)
 })

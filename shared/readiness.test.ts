@@ -5,6 +5,7 @@ import {
   isOfficialBankAttempt,
   OFFICIAL_BANK_SOURCE,
   readinessSummary,
+  scoredQuestionResults,
   weakDomains,
   type ReadinessAttempt,
   type ScoredDomainQuestion,
@@ -212,4 +213,24 @@ test('saved answer keys score domain accuracy without a precomputed correct flag
   )
   assert.equal(summary.taggedQuestionCount, 1)
   assert.equal(summary.weakDomains.length, 0)
+})
+
+test('scoredQuestionResults keeps ids and correctness without stems', () => {
+  const payload = JSON.stringify({
+    questionSource: 'bank',
+    answers: { 'clf:a.csv:1': 'Amazon S3' },
+    questions: [
+      {
+        id: 'clf:a.csv:1',
+        stem: 'SECRET_STEM',
+        options: ['Amazon S3', 'Amazon EC2'],
+        correctIndex: 0,
+        correct: true,
+      },
+    ],
+  })
+  assert.deepEqual(scoredQuestionResults(payload), [
+    { id: 'clf:a.csv:1', correct: true },
+  ])
+  assert.equal(JSON.stringify(scoredQuestionResults(payload)).includes('SECRET_STEM'), false)
 })

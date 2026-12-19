@@ -4,7 +4,8 @@
  */
 
 import { identityGroups, type BankIdentity } from './bankReview.ts'
-import { CERT_DOMAINS, CERT_TRACKS, domainFromScope, type CertDomain } from './domains.ts'
+import { CERT_DOMAINS, CERT_TRACKS, findDomain, type CertDomain, type CertTrackId } from './domains.ts'
+import { certTrackForAttempt, scoredQuestionResults } from './readiness.ts'
 
 export const COHORT_REPORTS_GROUP = 'cohort-reports'
 
@@ -24,7 +25,10 @@ export type AttemptFact = {
   scope: string
   topicsJson: string | null
   completedAt: string
+  questionResults: Array<{ id: string; correct: boolean }>
 }
+
+export type BankDomainTag = { id: string; cert: string; domainNumber: number | null }
 
 export type ProfileFact = {
   owner: string
@@ -120,6 +124,9 @@ export function projectAttemptRow(row: Record<string, unknown>): AttemptFact | n
     scope: typeof row.scope === 'string' ? row.scope : '',
     topicsJson: typeof row.topicsJson === 'string' ? row.topicsJson : null,
     completedAt,
+    questionResults: scoredQuestionResults(
+      typeof row.payloadJson === 'string' ? row.payloadJson : null,
+    ),
   }
 }
 
@@ -215,56 +222,29 @@ function domainShort(domain: CertDomain): string {
   return `${code} ${domain.number}`
 }
 
-function parseTopics(topicsJson: string | null): string[] {
-  if (!topicsJson) return []
-  try {
-    const parsed = JSON.parse(topicsJson) as unknown
-    if (!Array.isArray(parsed)) return []
-    return parsed.map((item) => String(item))
-  } catch {
-    return []
-  }
+type DomainBucket = { correct: number; total: number }
+
+function isCertTrack(value: string): value is CertTrackId {
+  return value === 'clf' || value === 'aif'
 }
 
-function domainFromTopic(topic: string): CertDomain | null {
-  const match = topic.match(/^Domain\s+(\d+)\s*:\s*(.+)$/i)
-  if (match) {
-    const number = Number(match[1])
-    const title = match[2].trim().toLowerCase()
-    const found = CERT_DOMAINS.find(
-      (domain) => domain.number === number && domain.title.toLowerCase() === title,
-    )
-    if (found) return found
-  }
-  const lowered = topic.toLowerCase()
-  return (
-    CERT_DOMAINS.find((domain) => lowered.includes(domain.title.toLowerCase())) ?? null
-  )
-}
-
-function domainsForAttempt(attempt: AttemptFact): CertDomain[] {
-  const seen = new Set<string>()
-  const domains: CertDomain[] = []
-  const add = (domain: CertDomain | null) => {
-    if (!domain) return
+function addDomainScore(
+  buckets: Map<string, DomainBucket>,
+  attempt: AttemptFact,
+  tagsById: Map<string, BankDomainTag>,
+) {
+  const track = certTrackForAttempt(attempt)
+  if (!track) return
+  for (const result of attempt.questionResults) {
+    const tag = tagsById.get(result.id)
+    if (!tag || tag.domainNumber == null || !isCertTrack(tag.cert)) continue
+    if (tag.cert !== track) continue
+    const domain = findDomain(tag.cert, tag.domainNumber)
+    if (!domain) continue
     const key = domainKey(domain)
-    if (seen.has(key)) return
-    seen.add(key)
-    domains.push(domain)
-  }
-  add(domainFromScope(attempt.scope))
-  for (const topic of parseTopics(attempt.topicsJson)) add(domainFromTopic(topic))
-  return domains
-}
-
-type DomainBucket = { sum: number; attempts: number }
-
-function addDomainScore(buckets: Map<string, DomainBucket>, attempt: AttemptFact) {
-  for (const domain of domainsForAttempt(attempt)) {
-    const key = domainKey(domain)
-    const bucket = buckets.get(key) ?? { sum: 0, attempts: 0 }
-    bucket.sum += attempt.scorePercent
-    bucket.attempts += 1
+    const bucket = buckets.get(key) ?? { correct: 0, total: 0 }
+    bucket.total += 1
+    if (result.correct) bucket.correct += 1
     buckets.set(key, bucket)
   }
 }
@@ -273,13 +253,13 @@ function averagesFrom(buckets: Map<string, DomainBucket>): DomainAverage[] {
   const rows: DomainAverage[] = []
   for (const domain of CERT_DOMAINS) {
     const bucket = buckets.get(domainKey(domain))
-    if (!bucket || bucket.attempts === 0) continue
+    if (!bucket || bucket.total === 0) continue
     rows.push({
       key: domainKey(domain),
       label: domainLabel(domain),
       shortLabel: domainShort(domain),
-      attempts: bucket.attempts,
-      avgScore: round1(bucket.sum / bucket.attempts),
+      attempts: bucket.total,
+      avgScore: round1((bucket.correct / bucket.total) * 100),
     })
   }
   return rows
@@ -341,7 +321,10 @@ export function buildCohortReport(
   profiles: ProfileFact[],
   now: Date = new Date(),
   directoryNames: Record<string, string> = {},
+  bankTags: BankDomainTag[] = [],
 ): CohortReport {
+  const tagsById = new Map<string, BankDomainTag>()
+  for (const tag of bankTags) tagsById.set(tag.id, tag)
   const byOwner = new Map<string, AttemptFact[]>()
   for (const attempt of attempts) {
     const list = byOwner.get(attempt.owner) ?? []
@@ -371,7 +354,7 @@ export function buildCohortReport(
     const scores = rows.map((row) => row.scorePercent)
     const latest = rows.at(-1) ?? null
     const buckets = new Map<string, DomainBucket>()
-    for (const row of rows) addDomainScore(buckets, row)
+    for (const row of rows) addDomainScore(buckets, row, tagsById)
     const domainAverages = averagesFrom(buckets)
     const avgScore = mean(scores)
     const lastActivity = latest?.completedAt ?? null
@@ -404,7 +387,7 @@ export function buildCohortReport(
   })
 
   const cohortBuckets = new Map<string, DomainBucket>()
-  for (const attempt of attempts) addDomainScore(cohortBuckets, attempt)
+  for (const attempt of attempts) addDomainScore(cohortBuckets, attempt, tagsById)
 
   const recentStart = nowMs - WEEK_MS
   const priorStart = nowMs - 2 * WEEK_MS

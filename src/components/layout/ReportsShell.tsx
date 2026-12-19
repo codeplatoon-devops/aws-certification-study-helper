@@ -67,6 +67,7 @@ function sampleReport(): CohortReport {
         scope: 'CLF-C02 Domain 1: Cloud Concepts.',
         topicsJson: null,
         completedAt: iso(1),
+        questionResults: [],
       },
       {
         owner: 'ada',
@@ -74,6 +75,7 @@ function sampleReport(): CohortReport {
         scope: 'CLF-C02 Domain 2: Security and Compliance.',
         topicsJson: null,
         completedAt: iso(8),
+        questionResults: [],
       },
       {
         owner: 'grace',
@@ -81,6 +83,7 @@ function sampleReport(): CohortReport {
         scope: 'AIF-C01 Domain 3: Applications of Foundation Models.',
         topicsJson: null,
         completedAt: iso(2),
+        questionResults: [],
       },
       {
         owner: 'linus',
@@ -88,6 +91,7 @@ function sampleReport(): CohortReport {
         scope: 'CLF-C02 Domain 4: Billing, Pricing, and Support.',
         topicsJson: null,
         completedAt: iso(20),
+        questionResults: [],
       },
     ],
     [

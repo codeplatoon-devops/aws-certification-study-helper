@@ -94,6 +94,32 @@ function readPayload(raw: string | null | undefined): AttemptPayload {
   }
 }
 
+export function scoredQuestionResults(
+  payloadJson: string | null,
+): Array<{ id: string; correct: boolean }> {
+  const payload = readPayload(payloadJson)
+  const answers = payload.answers ?? {}
+  const rows: Array<{ id: string; correct: boolean }> = []
+  for (const question of payload.questions ?? []) {
+    const id = question.id?.trim() ?? ''
+    if (!id) continue
+    if (typeof question.correct === 'boolean') {
+      rows.push({ id, correct: question.correct })
+      continue
+    }
+    const graded = isObjectiveCorrect(answers[id] ?? '', {
+      id,
+      type: question.type ?? 'multiple_choice',
+      options: question.options,
+      correctIndex: question.correctIndex,
+      correctIndexes: question.correctIndexes,
+    })
+    if (graded === null) continue
+    rows.push({ id, correct: graded })
+  }
+  return rows
+}
+
 export function isFullExamAttempt(attempt: ReadinessAttempt): boolean {
   if (attempt.questionCount === 65) return true
   return readPayload(attempt.payloadJson).form === 'full'
