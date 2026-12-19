@@ -25,7 +25,8 @@
     "docs:refresh": "node --experimental-strip-types scripts/refresh-doc-snapshots.ts",
     "deploy": "bash scripts/deploy-web.sh",
     "deploy:web": "bash scripts/deploy-web.sh",
-    "parse:schedule": "node scripts/parse-cycle-schedule.mjs"
+    "parse:schedule": "node scripts/parse-cycle-schedule.mjs",
+    "tag:domains": "node --experimental-strip-types scripts/tag-bank-domains.ts"
   },
   "dependencies": {
     "@aws-lambda-powertools/logger": "^2.37.0",

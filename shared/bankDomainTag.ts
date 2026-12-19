@@ -93,3 +93,23 @@ export function writableDomainNumber(
   if (verdict.confidence !== 'high' || verdict.domainNumber == null) return null
   return findDomain(cert, verdict.domainNumber)?.number ?? null
 }
+
+export function alreadyTagged(cert: CertTrackId, domainNumber: unknown): boolean {
+  const value = typeof domainNumber === 'number' ? domainNumber : Number(domainNumber)
+  return Number.isInteger(value) && findDomain(cert, value) != null
+}
+
+export function tagDecision(input: {
+  cert: CertTrackId
+  currentDomain: unknown
+  verdict: DomainTagVerdict
+  dryRun: boolean
+}): { action: 'skip' | 'write' | 'leave'; domainNumber: number | null } {
+  if (alreadyTagged(input.cert, input.currentDomain)) {
+    return { action: 'skip', domainNumber: Number(input.currentDomain) }
+  }
+  const next = writableDomainNumber(input.cert, input.verdict)
+  if (next == null) return { action: 'leave', domainNumber: null }
+  if (input.dryRun) return { action: 'leave', domainNumber: next }
+  return { action: 'write', domainNumber: next }
+}

@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  alreadyTagged,
   buildDomainTagPrompt,
   parseDomainTagVerdict,
   resolveDomainTagModel,
+  tagDecision,
   writableDomainNumber,
 } from './bankDomainTag.ts'
 
@@ -89,4 +91,37 @@ test('non-integer domainNumber values write nothing', () => {
     assert.equal(verdict.domainNumber, null)
     assert.equal(writableDomainNumber('clf', verdict), null)
   }
+})
+
+test('already tagged rows are skipped', () => {
+  assert.equal(alreadyTagged('clf', 2), true)
+  assert.equal(alreadyTagged('clf', 5), false)
+  assert.equal(alreadyTagged('clf', null), false)
+  const decision = tagDecision({
+    cert: 'clf',
+    currentDomain: 2,
+    verdict: { domainNumber: 3, confidence: 'high', reason: 'new' },
+    dryRun: false,
+  })
+  assert.deepEqual(decision, { action: 'skip', domainNumber: 2 })
+})
+
+test('dry-run does not write a high-confidence domain', () => {
+  const decision = tagDecision({
+    cert: 'clf',
+    currentDomain: null,
+    verdict: { domainNumber: 4, confidence: 'high', reason: 'billing' },
+    dryRun: true,
+  })
+  assert.deepEqual(decision, { action: 'leave', domainNumber: 4 })
+})
+
+test('live high-confidence result writes', () => {
+  const decision = tagDecision({
+    cert: 'aif',
+    currentDomain: null,
+    verdict: { domainNumber: 4, confidence: 'high', reason: 'bias' },
+    dryRun: false,
+  })
+  assert.deepEqual(decision, { action: 'write', domainNumber: 4 })
 })
