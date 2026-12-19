@@ -16,6 +16,7 @@ import {
 } from 'aws-amplify/auth'
 import { Hub } from 'aws-amplify/utils'
 import { flushPendingErrors } from '@/lib/errorLog'
+import { clearSignInStarted, markSignedOut } from '@/lib/signInFlow'
 
 async function loadUser(): Promise<AuthUser | null> {
   try {
@@ -93,6 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!user?.userId) return
+    clearSignInStarted()
     flushPendingErrors()
   }, [user?.userId])
 
@@ -144,6 +146,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [refreshUser])
 
   const signOut = useCallback(async () => {
+    markSignedOut()
+    clearSignInStarted()
     await amplifySignOut()
     setUser(null)
   }, [])

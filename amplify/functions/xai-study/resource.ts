@@ -1,4 +1,8 @@
 import { defineFunction } from '@aws-amplify/backend'
+import {
+  powertoolsEnv,
+  studyFunctionDefaults,
+} from '../shared/functionDefaults'
 
 /**
  * Tutor chat model. Grok 4.7 on Bedrock took 19-40 seconds per reply on
@@ -11,21 +15,24 @@ export const TUTOR_CHAT_MODEL = 'amazon.nova-pro-v1:0'
 
 /**
  * Study AI Lambda — Bedrock chat (default) + Titan embeddings.
- * No XAI_API_KEY in Code Platoon / Foxtrot deployments.
+ * Chat uses the Lambda role. No personal API key.
  */
 export const xaiStudy = defineFunction({
   name: 'xai-study',
   entry: './handler.ts',
-  // Verified exam scenarios: generate + verify (+ retries) per scenario.
-  timeoutSeconds: 180,
+  // AppSync stops waiting at about 30 s. Scenario generation now fails closed.
+  timeoutSeconds: 30,
   // Holds the RAG index in memory when AI mode is used.
   memoryMB: 1536,
-  logging: { retention: '1 month' },
+  runtime: studyFunctionDefaults.runtime,
+  architecture: studyFunctionDefaults.architecture,
+  logging: studyFunctionDefaults.logging,
   environment: {
     CHAT_PROVIDER: 'bedrock',
     CHAT_MODEL: TUTOR_CHAT_MODEL,
     EMBEDDING_PROVIDER: 'bedrock',
     EMBEDDING_MODEL: 'amazon.titan-embed-text-v2:0',
     BEDROCK_REGION: 'us-east-1',
+    ...powertoolsEnv('xai-study'),
   },
 })

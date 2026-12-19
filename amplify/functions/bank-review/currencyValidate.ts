@@ -6,11 +6,10 @@
  * Does not import officialDocsSearch (JSON import attributes break Amplify
  * Lambda typecheck). Excerpts come from the item's existing notes/cite.
  */
-import { FOXTROT_GROK_PROFILE_ARN } from '../xai-study/chatProfile.ts'
+import { getBedrockClient } from '../shared/bedrockClient.ts'
 import {
   bankItemSourceUrl,
   correctAnswerTexts,
-  notesWithSource,
   sampleItems,
   type StoredBankItem,
 } from '../../../shared/bankReview.ts'
@@ -79,20 +78,16 @@ export function currencyValidateEnabled(
   return raw === '1' || raw === 'true' || raw === 'yes'
 }
 
-/** Prefer Nova Micro for currency; fall back to chat model / Grok profile. */
+/** Currency checks use CURRENCY_MODEL only. Missing config fails closed. */
 export function resolveCurrencyModel(
   env: NodeJS.ProcessEnv = process.env,
 ): string {
-  return (
-    env.CURRENCY_MODEL?.trim() ||
-    env.CHAT_MODEL?.trim() ||
-    FOXTROT_GROK_PROFILE_ARN
-  )
+  const model = env.CURRENCY_MODEL?.trim()
+  if (!model) {
+    throw new Error('CURRENCY_MODEL is not configured on the bank-review function')
+  }
+  return model
 }
-
-let bedrockClient:
-  import('@aws-sdk/client-bedrock-runtime').BedrockRuntimeClient | null = null
-let bedrockClientRegion = ''
 
 export async function defaultCurrencyChat(
   system: string,
@@ -102,13 +97,8 @@ export async function defaultCurrencyChat(
   const model = resolveCurrencyModel()
   const region =
     process.env.BEDROCK_REGION || process.env.AWS_REGION || 'us-east-1'
-  const { BedrockRuntimeClient, ConverseCommand } =
-    await import('@aws-sdk/client-bedrock-runtime')
-  if (!bedrockClient || bedrockClientRegion !== region) {
-    bedrockClient = new BedrockRuntimeClient({ region })
-    bedrockClientRegion = region
-  }
-  const client = bedrockClient
+  const { ConverseCommand } = await import('@aws-sdk/client-bedrock-runtime')
+  const client = await getBedrockClient(region)
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), Math.max(1000, timeoutMs))
   try {

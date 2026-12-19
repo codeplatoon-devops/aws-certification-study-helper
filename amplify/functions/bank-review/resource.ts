@@ -1,4 +1,8 @@
 import { defineFunction, secret } from '@aws-amplify/backend'
+import {
+  powertoolsEnv,
+  studyFunctionDefaults,
+} from '../shared/functionDefaults'
 
 /**
  * Reads the question bank for two callers:
@@ -11,13 +15,16 @@ export const bankReview = defineFunction({
   name: 'bank-review',
   entry: './handler.ts',
   resourceGroupName: 'data',
-  // Draws cap currency checks at a 12s deadline; the rest is headroom.
-  timeoutSeconds: 60,
+  // Draws cap currency checks at a 12s deadline. AppSync will not wait past ~30 s.
+  timeoutSeconds: 30,
   memoryMB: 512,
-  logging: { retention: '1 month' },
+  runtime: studyFunctionDefaults.runtime,
+  architecture: studyFunctionDefaults.architecture,
+  logging: studyFunctionDefaults.logging,
   environment: {
     DRAW_TOKEN_SECRET: secret('DRAW_TOKEN_SECRET'),
     // On-draw currency checks. Uses CURRENCY_MODEL (Nova Micro) for cost.
     CURRENCY_VALIDATE: '1',
+    ...powertoolsEnv('bank-review'),
   },
 })

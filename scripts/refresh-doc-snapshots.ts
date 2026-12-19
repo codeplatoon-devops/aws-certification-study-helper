@@ -28,9 +28,19 @@ import {
 
 const ROOT = resolve(import.meta.dirname, '..')
 const REGISTRY = resolve(ROOT, 'question-banks/doc-sources.json')
-const BUCKET = 'amplify-awscertifications-studymaterialsbuckete077-5cfmkdpn79pe'
 const MAX_CHARS = 500_000
 const ACCOUNT = '388691194728'
+
+function studyBucketName(): string {
+  const outputs = JSON.parse(
+    readFileSync(resolve(ROOT, 'amplify_outputs.json'), 'utf8'),
+  ) as { storage?: { bucket_name?: string } }
+  const bucket = outputs.storage?.bucket_name?.trim()
+  if (!bucket) {
+    throw new Error('amplify_outputs.json missing storage.bucket_name')
+  }
+  return bucket
+}
 
 type Registry = {
   ttlDays: number
@@ -158,11 +168,12 @@ async function main() {
   }
   if (uploads.length === 0) return
   await assertAccount()
+  const bucket = studyBucketName()
   const s3 = new S3Client({ region: 'us-east-1' })
   for (const upload of uploads) {
     await s3.send(
       new PutObjectCommand({
-        Bucket: BUCKET,
+        Bucket: bucket,
         Key: upload.key,
         Body: upload.body,
         ContentType: 'text/plain; charset=utf-8',
@@ -173,7 +184,7 @@ async function main() {
         },
       }),
     )
-    console.log(`uploaded s3://${BUCKET}/${upload.key} (${upload.body.length} chars)`)
+    console.log(`uploaded s3://${bucket}/${upload.key} (${upload.body.length} chars)`)
   }
 }
 

@@ -25,6 +25,6 @@ terraform init
 terraform plan
 ```
 
-`terraform.tfvars` is gitignored. State stays local and is gitignored.
+`terraform.tfvars` is gitignored. State is still local until the instructor runs [docs/runbooks/terraform-remote-state.md](../docs/runbooks/terraform-remote-state.md). Do not copy `backend.tf.example` to `backend.tf` until that migrate is approved.
 
 Phase 2 copies the SAML metadata URL and issuer into `saml_metadata_url` and `saml_issuer_url` after the console application exists. Those outputs stay empty until then.

@@ -1,6 +1,12 @@
-# Amplify Hosting build spec (optional CI path).
-# Prefer local `npm run build` + `npm run deploy:web` to avoid always-on builders.
+# Amplify Hosting build spec. The backend phase is the documented branch deploy.
+# Do not run `npm run sandbox` against production; that identifier is the live cohort stack.
 version: 1
+backend:
+  phases:
+    build:
+      commands:
+        - npm ci --cache .npm --prefer-offline
+        - npx ampx pipeline-deploy --branch $AWS_BRANCH --app-id $AWS_APP_ID
 frontend:
   phases:
     preBuild:
@@ -12,7 +18,8 @@ frontend:
   artifacts:
     baseDirectory: dist
     files:
-      - '**/*'
+      - "**/*"
   cache:
     paths:
+      - .npm/**/*
       - node_modules/**/*

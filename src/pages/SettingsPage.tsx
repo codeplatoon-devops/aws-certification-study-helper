@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '@/auth/auth-context'
 import { useStudentProfile } from '@/auth/student-profile-context'
 import { ThemeToggle } from '@/components/ThemeToggle'
-import { WalkthroughVideo } from '@/components/WalkthroughVideo'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
 import {
@@ -175,18 +174,6 @@ export function SettingsPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>How to use this app</CardTitle>
-          <CardDescription>
-            Short walkthrough. You can watch it again any time.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <WalkthroughVideo className="w-full rounded-md border" />
-        </CardContent>
-      </Card>
-
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
         <p className="text-muted-foreground mt-1 text-sm">

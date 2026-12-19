@@ -1,4 +1,8 @@
 import { defineFunction } from '@aws-amplify/backend'
+import {
+  powertoolsEnv,
+  studyFunctionDefaults,
+} from '../../functions/shared/functionDefaults'
 
 /**
  * Adds bank-reviewers to instructor and teaching-assistant tokens.
@@ -10,5 +14,8 @@ export const preTokenGeneration = defineFunction({
   resourceGroupName: 'auth',
   timeoutSeconds: 10,
   memoryMB: 256,
-  logging: { retention: '1 month' },
+  runtime: studyFunctionDefaults.runtime,
+  architecture: studyFunctionDefaults.architecture,
+  logging: studyFunctionDefaults.logging,
+  environment: powertoolsEnv('pre-token-generation'),
 })

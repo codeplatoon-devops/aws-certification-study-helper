@@ -62,6 +62,16 @@ type AttemptPayload = {
   questions?: PayloadQuestion[]
 }
 
+export const OFFICIAL_BANK_SOURCE = 'official-bank'
+export const GENERATED_ATTEMPT_SOURCE = 'generated'
+
+/** Stored on Attempt.source so cohort reports can query instead of scanning payloadJson. */
+export function attemptSource(payloadJson: string | null | undefined): string {
+  return isOfficialBankAttempt({ payloadJson })
+    ? OFFICIAL_BANK_SOURCE
+    : GENERATED_ATTEMPT_SOURCE
+}
+
 /** Readiness and official averages use verified-bank attempts only. */
 export function isOfficialBankAttempt(attempt: ReadinessAttempt): boolean {
   const payload = readPayload(attempt.payloadJson)

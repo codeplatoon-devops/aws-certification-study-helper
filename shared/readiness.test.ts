@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  attemptSource,
   isOfficialBankAttempt,
+  OFFICIAL_BANK_SOURCE,
   readinessSummary,
   weakDomains,
   type ReadinessAttempt,
@@ -58,6 +60,8 @@ test('AI practice exams do not count toward readiness', () => {
   const summary = readinessSummary([bank, generated], 'clf')
   assert.equal(isOfficialBankAttempt(bank), true)
   assert.equal(isOfficialBankAttempt(generated), false)
+  assert.equal(attemptSource(bank.payloadJson), OFFICIAL_BANK_SOURCE)
+  assert.equal(attemptSource(generated.payloadJson), 'generated')
   assert.equal(summary.examCount, 1)
 })
 

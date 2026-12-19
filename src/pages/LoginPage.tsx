@@ -1,9 +1,17 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '@/auth/auth-context'
+import {
+  clearSignedOut,
+  clearSignInStarted,
+  hasRedirectIssuedThisLoad,
+  hasSignedOut,
+  hasSignInStarted,
+  markSignInStarted,
+  shouldAutoStartSignIn,
+} from '@/lib/signInFlow'
 import { safeReturnPath } from '@/lib/returnPath'
 import { ThemeToggle } from '@/components/ThemeToggle'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -13,10 +21,12 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 
+const REDIRECT_TIMEOUT_MS = 8000
+
 /**
- * Student path is IAM Identity Center (SAML). This page must make it
- * obvious that the credentials for this study app are not the AWS Console
- * IAM user/password students use for labs and resources.
+ * Student path is IAM Identity Center (SAML). A signed-out visit starts that
+ * redirect immediately. This page is the fallback if the redirect fails,
+ * the student cancels, hits Back, or signs out.
  */
 export function LoginPage() {
   const { signInWithCodePlatoon, isAuthenticated, isLoading } = useAuth()
@@ -27,21 +37,99 @@ export function LoginPage() {
 
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const errorCode = new URLSearchParams(location.search).get('error')
+  const signedOut = hasSignedOut()
+  const started = hasSignInStarted()
+  const fallback =
+    failed || Boolean(errorCode) || signedOut || (started && !hasRedirectIssuedThisLoad())
+  const returnError =
+    errorCode === 'access_denied'
+      ? 'Sign-in was cancelled. Continue with Code Platoon when you are ready.'
+      : errorCode
+        ? 'Sign-in did not finish. Continue with Code Platoon to try again.'
+        : signedOut
+          ? 'You are signed out. Continue with Code Platoon when you are ready.'
+          : started && !hasRedirectIssuedThisLoad()
+            ? 'Sign-in did not finish. Continue with Code Platoon to try again.'
+            : null
 
-  if (!isLoading && isAuthenticated) {
+  useEffect(() => {
+    if (isAuthenticated) {
+      clearSignInStarted()
+      clearSignedOut()
+    }
+  }, [isAuthenticated])
+
+  useEffect(() => {
+    if (
+      !shouldAutoStartSignIn({
+        isLoading,
+        isAuthenticated,
+        search: location.search,
+        fallback,
+        started,
+        signedOut,
+        redirectIssuedThisLoad: hasRedirectIssuedThisLoad(),
+      })
+    ) {
+      return
+    }
+    markSignInStarted()
+    setSubmitting(true)
+    void signInWithCodePlatoon().catch((err: unknown) => {
+      setError(err instanceof Error ? err.message : 'Sign-in failed')
+      setFailed(true)
+      setSubmitting(false)
+    })
+  }, [
+    fallback,
+    isAuthenticated,
+    isLoading,
+    location.search,
+    signedOut,
+    signInWithCodePlatoon,
+    started,
+  ])
+
+  useEffect(() => {
+    if (!submitting || fallback) return
+    const timer = window.setTimeout(() => {
+      setError('Sign-in did not finish. Continue with Code Platoon to try again.')
+      setFailed(true)
+      setSubmitting(false)
+    }, REDIRECT_TIMEOUT_MS)
+    return () => window.clearTimeout(timer)
+  }, [fallback, submitting])
+
+  if (isLoading) {
+    return (
+      <div className="text-muted-foreground flex min-h-svh items-center justify-center text-sm">
+        Checking session…
+      </div>
+    )
+  }
+
+  if (isAuthenticated) {
     return <Navigate to={from} replace />
   }
 
   async function onCodePlatoon() {
     setError(null)
     setSubmitting(true)
+    setFailed(false)
+    clearSignedOut()
+    markSignInStarted()
     try {
       await signInWithCodePlatoon()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Sign-in failed')
+      setFailed(true)
       setSubmitting(false)
     }
   }
+
+  const showFallback = fallback && !submitting
 
   return (
     <div className="relative flex min-h-svh items-center justify-center p-6">
@@ -50,63 +138,44 @@ export function LoginPage() {
       </div>
 
       <div className="w-full max-w-md space-y-4">
-        {/* Hard-to-miss warning — students keep pasting Console credentials. */}
-        <Alert className="border-amber-500/70 bg-amber-50 text-amber-950 dark:border-amber-400/50 dark:bg-amber-950/40 dark:text-amber-50">
-          <AlertTitle className="text-base font-semibold">
-            Do not enter your AWS Console login here
-          </AlertTitle>
-          <AlertDescription className="text-sm leading-relaxed text-amber-900 dark:text-amber-100/90">
-            This is the <strong>study app only</strong>. Your Code Platoon AWS
-            username and password for the console, labs, and resources stay
-            exactly as they are. Do not type them on this page.
-          </AlertDescription>
-        </Alert>
-
         <Card>
           <CardHeader>
             <CardTitle>AWS Cert Study Helper</CardTitle>
             <CardDescription>
-              Separate app login for practice, AI tutor, and progress. Your
-              attempts stay private to this account.
+              {showFallback
+                ? 'Sign in with your Code Platoon access portal account. There is no separate Study Helper password.'
+                : 'Taking you to Code Platoon sign-in…'}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            <div className="text-muted-foreground space-y-2 text-sm">
-              <p className="text-foreground font-medium">What happens next</p>
-              <ol className="list-decimal space-y-1 pl-4">
-                <li>
-                  Click the button below. You leave this page and go to the
-                  Code Platoon Identity Center portal.
-                </li>
-                <li>
-                  Sign in there with the credentials you already use for the
-                  Code Platoon portal tile (not your AWS Console IAM user).
-                </li>
-                <li>You return here signed in to the study app.</li>
-              </ol>
-            </div>
+            <ol className="text-muted-foreground list-decimal space-y-1 pl-4 text-sm">
+              <li>
+                Use the username and password for the Code Platoon access
+                portal. That username is usually your email.
+              </li>
+              <li>Do not use the AWS Console IAM login from labs.</li>
+              <li>You return here signed in to the study app.</li>
+            </ol>
 
-            <Button
-              type="button"
-              size="lg"
-              disabled={submitting || isLoading}
-              onClick={() => void onCodePlatoon()}
-            >
-              {submitting
-                ? 'Redirecting to Code Platoon…'
-                : 'Continue with Code Platoon (study app)'}
-            </Button>
+            {showFallback ? (
+              <Button
+                type="button"
+                size="lg"
+                disabled={submitting || isLoading}
+                onClick={() => void onCodePlatoon()}
+              >
+                Continue with Code Platoon
+              </Button>
+            ) : (
+              <p className="text-muted-foreground text-sm">
+                Use your Code Platoon access portal username and password when
+                asked. There is no Study Helper password to create.
+              </p>
+            )}
 
-            <p className="text-muted-foreground text-xs leading-relaxed">
-              Public sign-up is closed. Only Code Platoon Foxtrot accounts can
-              enter. If the portal asks for a different login than you expect,
-              stop and ask your instructor — do not try your AWS Console
-              password.
-            </p>
-
-            {error ? (
+            {error || returnError ? (
               <p className="text-destructive text-sm" role="alert">
-                {error}
+                {error || returnError}
               </p>
             ) : null}
           </CardContent>

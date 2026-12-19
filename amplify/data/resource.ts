@@ -31,7 +31,12 @@ const schema = a.schema({
       /** JSON array of topic/chapter tags for weakness analytics */
       topicsJson: a.string(),
       completedAt: a.datetime().required(),
+      /** official-bank or generated. Cohort reports query this index. */
+      source: a.string(),
     })
+    .secondaryIndexes((index) => [
+      index('source').sortKeys(['completedAt']).queryField('listAttemptsBySource'),
+    ])
     .authorization((allow) => [allow.owner()]),
 
   TutorThread: a
@@ -401,5 +406,10 @@ export const data = defineData({
   schema,
   authorizationModes: {
     defaultAuthorizationMode: 'userPool',
+  },
+  logging: {
+    fieldLogLevel: 'error',
+    excludeVerboseContent: true,
+    retention: '1 month',
   },
 })

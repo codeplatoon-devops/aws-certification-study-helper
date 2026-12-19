@@ -1,5 +1,9 @@
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb'
-import { DynamoDBDocumentClient, ScanCommand } from '@aws-sdk/lib-dynamodb'
+import {
+  DynamoDBDocumentClient,
+  QueryCommand,
+  ScanCommand,
+} from '@aws-sdk/lib-dynamodb'
 import type { BankIdentity } from '../../../shared/bankReview.ts'
 import {
   buildCohortReport,
@@ -7,7 +11,7 @@ import {
   projectAttemptRow,
   projectProfileRow,
 } from '../../../shared/cohortReport.ts'
-import { isOfficialBankAttempt } from '../../../shared/readiness.ts'
+import { OFFICIAL_BANK_SOURCE } from '../../../shared/readiness.ts'
 
 type AppSyncEvent = {
   fieldName?: string
@@ -27,19 +31,41 @@ function tableName(envName: string): string {
   return name
 }
 
-async function scanAll(
-  table: string,
-  projection: string,
-  names: Record<string, string>,
-): Promise<Record<string, unknown>[]> {
+async function queryOfficialAttempts(): Promise<Record<string, unknown>[]> {
+  const items: Record<string, unknown>[] = []
+  let startKey: Record<string, unknown> | undefined
+  do {
+    const page = await client.send(
+      new QueryCommand({
+        TableName: tableName('ATTEMPT_TABLE_NAME'),
+        IndexName: tableName('ATTEMPT_SOURCE_INDEX_NAME'),
+        KeyConditionExpression: '#source = :source',
+        ProjectionExpression:
+          '#owner, scorePercent, #scope, topicsJson, completedAt, #source',
+        ExpressionAttributeNames: {
+          '#owner': 'owner',
+          '#scope': 'scope',
+          '#source': 'source',
+        },
+        ExpressionAttributeValues: { ':source': OFFICIAL_BANK_SOURCE },
+        ExclusiveStartKey: startKey,
+      }),
+    )
+    for (const item of page.Items ?? []) items.push(item)
+    startKey = page.LastEvaluatedKey
+  } while (startKey)
+  return items
+}
+
+async function scanProfiles(): Promise<Record<string, unknown>[]> {
   const items: Record<string, unknown>[] = []
   let startKey: Record<string, unknown> | undefined
   do {
     const page = await client.send(
       new ScanCommand({
-        TableName: table,
-        ProjectionExpression: projection,
-        ExpressionAttributeNames: names,
+        TableName: tableName('STUDENT_PROFILE_TABLE_NAME'),
+        ProjectionExpression: '#owner, preferredName, updatedAt',
+        ExpressionAttributeNames: { '#owner': 'owner' },
         ExclusiveStartKey: startKey,
       }),
     )
@@ -72,25 +98,11 @@ export const handler = async (event: AppSyncEvent) => {
     if (!isCohortReporter(event.identity)) {
       throw new Error('Only cohort reporters can view this report.')
     }
-    const names = { '#owner': 'owner', '#scope': 'scope' }
     const [attemptRows, profileRows] = await Promise.all([
-      scanAll(
-        tableName('ATTEMPT_TABLE_NAME'),
-        '#owner, scorePercent, #scope, topicsJson, completedAt, payloadJson',
-        names,
-      ),
-      scanAll(
-        tableName('STUDENT_PROFILE_TABLE_NAME'),
-        '#owner, preferredName, updatedAt',
-        { '#owner': 'owner' },
-      ),
+      queryOfficialAttempts(),
+      scanProfiles(),
     ])
-    // Same rule as Progress: only verified-bank attempts count. The payload is
-    // read only to decide that and is dropped before projection.
     const attempts = attemptRows.flatMap((row) => {
-      const payloadJson =
-        typeof row.payloadJson === 'string' ? row.payloadJson : null
-      if (!isOfficialBankAttempt({ payloadJson })) return []
       const fact = projectAttemptRow(row)
       return fact ? [fact] : []
     })

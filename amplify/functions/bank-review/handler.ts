@@ -572,6 +572,7 @@ async function saveBankAttempt(input: {
           form: input.form,
         }),
         topicsJson: input.topicsJson.slice(0, 4000),
+        source: 'official-bank',
         completedAt: now,
         createdAt: now,
         updatedAt: now,

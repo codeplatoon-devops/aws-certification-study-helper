@@ -8,6 +8,7 @@ import {
   currencyValidateEnabled,
   mapPool,
   parseCurrencyVerdict,
+  resolveCurrencyModel,
   shouldDemoteForCurrency,
   uncheckedTopUp,
 } from './currencyValidate.ts'
@@ -29,6 +30,18 @@ const item: StoredBankItem = {
   domainNumber: 2,
   status: 'valid',
 }
+
+test('resolveCurrencyModel requires CURRENCY_MODEL and ignores Grok fallbacks', () => {
+  assert.throws(() => resolveCurrencyModel({}), /CURRENCY_MODEL/)
+  assert.throws(
+    () => resolveCurrencyModel({ CHAT_MODEL: 'amazon.nova-micro-v1:0' }),
+    /CURRENCY_MODEL/,
+  )
+  assert.equal(
+    resolveCurrencyModel({ CURRENCY_MODEL: 'amazon.nova-micro-v1:0' }),
+    'amazon.nova-micro-v1:0',
+  )
+})
 
 test('CURRENCY_VALIDATE defaults off', () => {
   assert.equal(currencyValidateEnabled({}), false)
@@ -75,6 +88,7 @@ test('parseCurrencyVerdict requires an allowlisted source on pass', () => {
 })
 
 test('checkBankItemCurrency uses chat and persists fields on pass', async () => {
+  process.env.CURRENCY_MODEL = 'amazon.nova-micro-v1:0'
   const url =
     'https://docs.aws.amazon.com/whitepapers/latest/aws-overview/shared-responsibility-model.html'
   const verdict = await checkBankItemCurrency(item, {
@@ -140,6 +154,7 @@ test('parseCurrencyVerdict rejects a URL that is not a reviewer cite', () => {
 })
 
 test('checkBankItemCurrency fails closed when chat throws', async () => {
+  process.env.CURRENCY_MODEL = 'amazon.nova-micro-v1:0'
   const verdict = await checkBankItemCurrency(item, {
     chat: async () => {
       throw new Error('bedrock currency check timed out')

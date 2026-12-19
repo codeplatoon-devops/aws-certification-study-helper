@@ -8,6 +8,7 @@ import { AppShell } from '@/components/layout/AppShell'
 import { ReportsShell } from '@/components/layout/ReportsShell'
 import { RequireBankReviewer } from '@/auth/RequireBankReviewer'
 import { RequireCohortReporter } from '@/auth/RequireCohortReporter'
+import { oauthReturnPath } from '@/lib/signInFlow'
 import { AboutPage } from '@/pages/AboutPage'
 import { BankReviewPage } from '@/pages/BankReviewPage'
 import { AttemptDetailPage } from '@/pages/AttemptDetailPage'
@@ -34,6 +35,7 @@ function OAuthReturn() {
   const params = new URLSearchParams(location.search)
   const returning =
     params.has('code') || params.has('state') || params.has('error')
+  const errorReturn = oauthReturnPath(location.search)
   const [gaveUp, setGaveUp] = useState(false)
 
   useEffect(() => {
@@ -42,8 +44,12 @@ function OAuthReturn() {
     return () => window.clearTimeout(timer)
   }, [returning])
 
+  if (errorReturn && !isLoading && !isAuthenticated) {
+    return <Navigate to={errorReturn} replace />
+  }
+
   if (gaveUp && !isAuthenticated) {
-    return <Navigate to="/login" replace />
+    return <Navigate to="/login?error=signin_timeout" replace />
   }
 
   if (isLoading || (returning && !isAuthenticated)) {

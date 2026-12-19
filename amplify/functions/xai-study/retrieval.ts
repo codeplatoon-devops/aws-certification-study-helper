@@ -8,7 +8,10 @@
  *   <stamp>/chunks.json   [{ k, c, s, t, a, b }]  (chunkKey, chapter, source, text, charStart, charEnd)
  *   <stamp>/vectors.f32   Float32 little-endian, count * dims (Titan v2, normalized)
  */
+import { S3Client, GetObjectCommand } from '@aws-sdk/client-s3'
 import { chaptersFromScope } from '../../../shared/chapters.ts'
+
+const s3 = new S3Client({})
 
 export type IndexChunk = {
   k: string
@@ -346,8 +349,6 @@ async function fetchIndex(previous: RagIndex | null): Promise<RagIndex> {
   const prefix = process.env.RAG_INDEX_PREFIX || 'rag-index/'
   if (!bucket) throw new Error('RAG_BUCKET is not configured on the server')
 
-  const { S3Client, GetObjectCommand } = await import('@aws-sdk/client-s3')
-  const s3 = new S3Client({})
   const getText = async (Key: string) => {
     try {
       const res = await s3.send(new GetObjectCommand({ Bucket: bucket, Key }))

@@ -26,7 +26,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { ThemeToggle } from '@/components/ThemeToggle'
-import { FirstLoginWalkthrough } from '@/components/WalkthroughVideo'
 import { Separator } from '@/components/ui/separator'
 import {
   Sheet,
@@ -284,7 +283,6 @@ export function AppShell() {
         >
           <Outlet />
         </main>
-        <FirstLoginWalkthrough />
         <footer className="border-border text-muted-foreground border-t px-4 py-3 text-xs">
           Study aid only — not a substitute for official AWS training or
           certification exams.{' '}

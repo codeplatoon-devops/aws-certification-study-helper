@@ -6,11 +6,11 @@
  *
  * Requires:
  *   - amplify_outputs.json (from the Foxtrot Amplify backend)
- *   - INGEST_EMAIL / INGEST_PASSWORD for a bank-reviewers or cohort-reports user
- *     (students cannot write class-library or ClassMaterial)
+ *   - AWS_PROFILE=codeplatoon (IAM). CLASS_LIBRARY_OWNER_ID is the identity-id
+ *     folder under class-library/.
  *
  * Usage:
- *   INGEST_EMAIL=... INGEST_PASSWORD=... node scripts/upload-course-context.mjs
+ *   AWS_PROFILE=codeplatoon CLASS_LIBRARY_OWNER_ID=... node scripts/upload-course-context.mjs
  *   node scripts/upload-course-context.mjs --dry-run
  *   node scripts/upload-course-context.mjs --chapters-only
  *   node scripts/upload-course-context.mjs --sync-class-chunks   # legacy DynamoDB ClassChunk copy (opt-in)
@@ -24,11 +24,13 @@
  */
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3'
-import { Amplify } from 'aws-amplify'
-import { signIn, fetchAuthSession, signOut } from 'aws-amplify/auth'
-import { uploadData } from 'aws-amplify/storage'
-import { generateClient } from 'aws-amplify/data'
+import {
+  deleteItem,
+  putItem,
+  putObject,
+  resolveTable,
+  scanAll,
+} from './awsAdmin.mjs'
 
 const ROOT = process.cwd()
 const OUT_DIR = path.join(ROOT, 'course-context')
@@ -81,39 +83,42 @@ function libraryRoot(personal, identityId) {
 }
 
 async function listAllModel(client, modelName) {
-  const out = []
-  let nextToken
-  do {
-    const { data, nextToken: token, errors } = await client.models[modelName].list({
-      limit: 200,
-      nextToken,
-    })
-    if (errors?.length) throw new Error(errors.map((e) => e.message).join('; '))
-    out.push(...(data ?? []))
-    nextToken = token
-  } while (nextToken)
-  return out
+  return client.models[modelName].list()
 }
 
-async function putEmbeddingsBackup(outputs, session, s3Key, raw) {
+async function putEmbeddingsBackup(outputs, _session, s3Key, raw) {
   const bucket = outputs?.storage?.bucket_name
-  const region = outputs?.storage?.aws_region || 'us-east-1'
   if (!bucket) throw new Error('amplify_outputs.json missing storage.bucket_name')
-  if (!session.credentials) throw new Error('Missing Cognito credentials for S3 put')
-
-  const s3 = new S3Client({
-    region,
-    credentials: session.credentials,
-  })
-  await s3.send(
-    new PutObjectCommand({
-      Bucket: bucket,
-      Key: s3Key,
-      Body: Buffer.from(raw, 'utf8'),
-      ContentType: 'application/x-ndjson; charset=utf-8',
-    }),
-  )
+  await putObject(bucket, s3Key, Buffer.from(raw, 'utf8'), 'application/x-ndjson; charset=utf-8')
   return s3Key
+}
+
+async function iamClient() {
+  const models = ['Material', 'ClassMaterial', 'CourseChunk', 'ClassChunk']
+  const tables = {}
+  for (const name of models) tables[name] = await resolveTable(name)
+  return {
+    models: Object.fromEntries(
+      models.map((name) => [
+        name,
+        {
+          list: async () => scanAll(tables[name]),
+          create: async (item) => {
+            await putItem(tables[name], { __typename: name, ...item })
+            return {}
+          },
+          update: async (item) => {
+            await putItem(tables[name], { __typename: name, ...item })
+            return {}
+          },
+          delete: async ({ id }) => {
+            await deleteItem(tables[name], id)
+            return {}
+          },
+        },
+      ]),
+    ),
+  }
 }
 
 async function upsertScheduleMaterial(client, root, args) {
@@ -131,11 +136,13 @@ async function upsertScheduleMaterial(client, root, args) {
     return { uploaded: 1, indexed: 1 }
   }
 
-  await uploadData({
-    path: s3Key,
-    data: raw,
-    options: { contentType: 'application/json; charset=utf-8' },
-  }).result
+  const outputs = await loadOutputs()
+  await putObject(
+    outputs.storage.bucket_name,
+    s3Key,
+    raw,
+    'application/json; charset=utf-8',
+  )
 
   const existing = await listAllModel(client, args.personal ? 'Material' : 'ClassMaterial')
   const materialModel = args.personal ? 'Material' : 'ClassMaterial'
@@ -258,28 +265,31 @@ async function syncCourseChunks(client, outputs, session, identityId, args) {
 
 async function main() {
   const args = parseArgs(process.argv)
-  const email = process.env.INGEST_EMAIL
-  const password = process.env.INGEST_PASSWORD
-  if (!args.dryRun && (!email || !password)) {
-    console.error(
-      'Set INGEST_EMAIL and INGEST_PASSWORD for the Cognito user that owns the class library upload.',
-    )
-    process.exit(1)
+  const identityId = args.dryRun
+    ? 'dry-run-identity'
+    : process.env.CLASS_LIBRARY_OWNER_ID?.trim()
+  if (!identityId) {
+    throw new Error('Set CLASS_LIBRARY_OWNER_ID to the class-library identity folder')
   }
 
   const outputs = await loadOutputs()
-  Amplify.configure(outputs)
-  const client = generateClient()
-
-  if (!args.dryRun) {
-    await signIn({ username: email, password })
-  }
-
-  const session = args.dryRun
-    ? { identityId: 'dry-run-identity' }
-    : await fetchAuthSession()
-  const identityId = session.identityId
-  if (!identityId) throw new Error('Missing identityId')
+  const dryModels = ['Material', 'ClassMaterial', 'CourseChunk', 'ClassChunk']
+  const client = args.dryRun
+    ? {
+        models: Object.fromEntries(
+          dryModels.map((name) => [
+            name,
+            {
+              list: async () => [],
+              create: async () => ({}),
+              update: async () => ({}),
+              delete: async () => ({}),
+            },
+          ]),
+        ),
+      }
+    : await iamClient()
+  const session = { identityId }
 
   const root = libraryRoot(args.personal, identityId)
   const materialModel = args.personal ? 'Material' : 'ClassMaterial'
@@ -291,7 +301,6 @@ async function main() {
 
   if (args.scheduleOnly) {
     const sched = await upsertScheduleMaterial(client, root, args)
-    if (!args.dryRun) await signOut()
     console.log(
       `Done (schedule-only). Uploaded ${sched.uploaded}, indexed ${sched.indexed}.`,
     )
@@ -352,11 +361,7 @@ async function main() {
       continue
     }
 
-    await uploadData({
-      path: item.s3Key,
-      data: body,
-      options: { contentType: item.contentType },
-    }).result
+    await putObject(outputs.storage.bucket_name, item.s3Key, body, item.contentType)
     uploaded += 1
 
     if (item.indexMaterial) {
@@ -393,20 +398,12 @@ async function main() {
   uploaded += sched.uploaded
   indexed += sched.indexed
 
-  if (!args.dryRun) {
-    await signOut()
-  }
   console.log(
     `Done. Uploaded ${uploaded} to S3, indexed ${indexed} ${materialModel} rows.`,
   )
 }
 
-main().catch(async (err) => {
+main().catch((err) => {
   console.error(err)
-  try {
-    await signOut()
-  } catch {
-    // ignore
-  }
   process.exit(1)
 })

@@ -10,18 +10,30 @@ import {
   UserPoolOperation,
 } from 'aws-cdk-lib/aws-cognito'
 import { CfnTable } from 'aws-cdk-lib/aws-dynamodb'
-import { Policy, PolicyStatement } from 'aws-cdk-lib/aws-iam'
+import { ManagedPolicy, Policy, PolicyStatement } from 'aws-cdk-lib/aws-iam'
 import type { CfnFunction } from 'aws-cdk-lib/aws-lambda'
 import { Bucket, CfnBucket } from 'aws-cdk-lib/aws-s3'
 import { preTokenGeneration } from './auth/pre-token-generation/resource'
 import { auth } from './auth/resource'
 import { data } from './data/resource'
 import { FOXTROT_GROK_PROFILE_ARN } from './functions/xai-study/chatProfile'
+import {
+  addTaggedApplicationProfile,
+  foundationModelArn,
+} from './bedrockProfiles'
+import { bedrockInvokeStatement } from './iam/bedrockPolicy'
 import { bankReview } from './functions/bank-review/resource'
 import { cohortProgress } from './functions/cohort-progress/resource'
 import { TUTOR_CHAT_MODEL, xaiStudy } from './functions/xai-study/resource'
 import { addStudyMonitoring, parseAlarmEmails } from './observability/monitoring'
+import { loadStudyEnv } from './envConfig'
 import { storage } from './storage/resource'
+import {
+  staffClassLibraryReadStatement,
+  staffClassLibraryWriteStatement,
+  staffListBucketStatement,
+  staffPrivateMaterialsStatement,
+} from './storage/staffAccess'
 
 const backend = defineBackend({
   auth,
@@ -67,16 +79,12 @@ const { cfnIdentityPool, cfnUserPool, cfnUserPoolClient } =
 cfnIdentityPool.allowUnauthenticatedIdentities = false
 
 // Hosted-UI domain for the Phase 2 SAML ACS URL. Cognito rejects prefixes
-// that contain aws, amazon, or cognito. The prefix must stay foxtrot-cert-study:
-// Identity Center already has that ACS URL.
-const cognitoDomainPrefix = 'foxtrot-cert-study'
+// that contain aws, amazon, or cognito. Foxtrot defaults keep the live ACS URL.
+const studyEnv = loadStudyEnv()
+const cognitoDomainPrefix = studyEnv.cognitoDomainPrefix
 const cognitoIdpName = 'CodePlatoonIDC'
-const localRedirect = 'http://localhost:5173/'
-const hostedRedirect = 'https://dlevq3gifcrp9.cloudfront.net/'
-const redirectUrls = [localRedirect, hostedRedirect]
-// Same URL as infra/terraform.tfvars saml_metadata_url.
-const samlMetadataUrl =
-  'https://portal.sso.us-east-1.amazonaws.com/saml/metadata/Mzg4NjkxMTk0NzI4X2lucy03MjIzYTkxOGRjOTMzYzlh'
+const redirectUrls = studyEnv.redirectUrls
+const samlMetadataUrl = studyEnv.samlMetadataUrl
 
 const domain = backend.auth.resources.userPool.addDomain('UserPoolDomain', {
   cognitoDomain: { domainPrefix: cognitoDomainPrefix },
@@ -85,7 +93,9 @@ const domain = backend.auth.resources.userPool.addDomain('UserPoolDomain', {
 // (the auth construct name is empty, so the lookup is not amplifyAuthUserPoolDomain).
 // Keep the deployed logical id so CloudFormation updates the existing domain.
 const cfnDomain = domain.node.defaultChild as CfnUserPoolDomain
-cfnDomain.overrideLogicalId('amplifyAuthUserPoolStudyHelperDomain91C62658')
+if (studyEnv.keepFoxtrotDomainLogicalId) {
+  cfnDomain.overrideLogicalId('amplifyAuthUserPoolStudyHelperDomain91C62658')
+}
 
 const samlProvider = new UserPoolIdentityProviderSaml(
   backend.auth.resources.userPool,
@@ -113,6 +123,7 @@ cfnUserPoolClient.logoutUrLs = redirectUrls
 cfnUserPoolClient.allowedOAuthFlows = ['code']
 cfnUserPoolClient.allowedOAuthScopes = ['openid', 'email', 'profile']
 cfnUserPoolClient.allowedOAuthFlowsUserPoolClient = true
+cfnUserPoolClient.explicitAuthFlows = ['ALLOW_REFRESH_TOKEN_AUTH']
 cfnUserPoolClient.node.addDependency(samlProvider)
 
 // Blocks the public SignUp API. Federated first login can still create a user.
@@ -131,28 +142,24 @@ userPool.addTrigger(
   LambdaVersion.V2_0,
 )
 const preTokenLambda = backend.preTokenGeneration.resources.lambda
-backend.preTokenGeneration.addEnvironment('IDENTITY_STORE_ID', 'd-9066346963')
+backend.preTokenGeneration.addEnvironment(
+  'IDENTITY_STORE_ID',
+  studyEnv.identityStoreId,
+)
 preTokenLambda.addToRolePolicy(
   new PolicyStatement({
     actions: ['identitystore:GetUserId', 'identitystore:DescribeUser'],
     resources: [
-      'arn:aws:identitystore::388691194728:identitystore/d-9066346963',
-      'arn:aws:identitystore::388691194728:identitystore/d-9066346963/*',
+      `arn:aws:identitystore::${studyEnv.accountId}:identitystore/${studyEnv.identityStoreId}`,
+      `arn:aws:identitystore::${studyEnv.accountId}:identitystore/${studyEnv.identityStoreId}/*`,
       // DescribeUser authorizes against the user ARN, not only the store.
       'arn:aws:identitystore:::user/*',
     ],
   }),
 )
-// Hard-coded pool ARN avoids a circular dependency with the pre-token
-// trigger attachment on the same user pool.
-preTokenLambda.addToRolePolicy(
-  new PolicyStatement({
-    actions: ['cognito-idp:AdminAddUserToGroup'],
-    resources: [
-      'arn:aws:cognito-idp:us-east-1:388691194728:userpool/us-east-1_JPz2ebt56',
-    ],
-  }),
-)
+// AdminAddUserToGroup comes from defineAuth access:
+// allow.resource(preTokenGeneration).to(['addUserToGroup']).
+// defineAuth triggers have no event-version option, so V2_0 stays on addTrigger.
 
 // Full-course RAG index (scripts/build-rag-index.mjs → rag-index/). Written
 // only with the developer's AWS profile; no Cognito identity can read or
@@ -173,6 +180,16 @@ backend.cohortProgress.addEnvironment(
   profileTable.tableName,
 )
 attemptTable.grantReadData(backend.cohortProgress.resources.lambda)
+backend.cohortProgress.addEnvironment(
+  'ATTEMPT_SOURCE_INDEX_NAME',
+  'listAttemptsBySource',
+)
+backend.cohortProgress.resources.lambda.addToRolePolicy(
+  new PolicyStatement({
+    actions: ['dynamodb:Query'],
+    resources: [`${attemptTable.tableArn}/index/*`],
+  }),
+)
 profileTable.grantReadData(backend.cohortProgress.resources.lambda)
 attemptTable.grantWriteData(backend.bankReview.resources.lambda)
 backend.bankReview.addEnvironment('ATTEMPT_TABLE_NAME', attemptTable.tableName)
@@ -184,14 +201,20 @@ backend.bankReview.resources.lambda.addToRolePolicy(
 )
 
 const studyBucket = backend.storage.resources.bucket as Bucket
-studyBucket.grantRead(backend.xaiStudy.resources.lambda, 'rag-index/*')
-studyBucket.grantRead(backend.xaiStudy.resources.lambda, 'doc-snapshots/*')
 // Official-doc page text for a cohort. Re-uploading resets the 21-day clock.
 // Student uploads and the class library are not under this prefix.
 studyBucket.addLifecycleRule({
   id: 'expire-doc-snapshots-21-days',
   prefix: 'doc-snapshots/',
   expiration: Duration.days(21),
+})
+studyBucket.addLifecycleRule({
+  id: 'expire-noncurrent-versions-30-days',
+  noncurrentVersionExpiration: Duration.days(30),
+})
+studyBucket.addLifecycleRule({
+  id: 'clean-expired-delete-markers',
+  expiredObjectDeleteMarker: true,
 })
 backend.xaiStudy.addEnvironment('RAG_BUCKET', studyBucket.bucketName)
 backend.xaiStudy.addEnvironment('RAG_INDEX_PREFIX', 'rag-index/')
@@ -205,12 +228,30 @@ backend.xaiStudy.addEnvironment('DOC_SNAPSHOT_PREFIX', 'doc-snapshots/')
 const studyLambda = backend.xaiStudy.resources.lambda
 const bankReviewLambda = backend.bankReview.resources.lambda
 const studyStack = Stack.of(studyLambda)
-const bedrockActions = [
-  'bedrock:InvokeModel',
-  'bedrock:InvokeModelWithResponseStream',
-  'bedrock:Converse',
-  'bedrock:ConverseStream',
-]
+const novaProProfile = addTaggedApplicationProfile(studyStack, 'NovaProProfile', {
+  profileName: 'aws-cert-study-foxtrot-nova-pro',
+  foundationModelId: TUTOR_CHAT_MODEL,
+  region: studyStack.region,
+})
+const titanEmbedProfile = addTaggedApplicationProfile(
+  studyStack,
+  'TitanEmbedProfile',
+  {
+    profileName: 'aws-cert-study-foxtrot-titan-embed-v2',
+    foundationModelId: 'amazon.titan-embed-text-v2:0',
+    region: studyStack.region,
+  },
+)
+const novaMicroProfile = addTaggedApplicationProfile(
+  Stack.of(bankReviewLambda),
+  'NovaMicroProfile',
+  {
+    profileName: 'aws-cert-study-foxtrot-nova-micro',
+    foundationModelId: 'amazon.nova-micro-v1:0',
+    region: studyStack.region,
+  },
+)
+// Live Grok profile stays imported by ARN. Do not recreate or delete it here.
 const grokResources = [
   FOXTROT_GROK_PROFILE_ARN,
   'arn:aws:bedrock:us-east-1::foundation-model/xai.grok-4.7',
@@ -218,55 +259,43 @@ const grokResources = [
   'arn:aws:bedrock:us-west-2::foundation-model/xai.grok-4.7',
 ]
 studyLambda.addToRolePolicy(
-  new PolicyStatement({
-    actions: bedrockActions,
-    resources: [
-      `arn:aws:bedrock:${studyStack.region}::foundation-model/amazon.titan-embed-text-v2:0`,
-    ],
-  }),
+  bedrockInvokeStatement([
+    titanEmbedProfile.attrInferenceProfileArn,
+    foundationModelArn(studyStack.region, 'amazon.titan-embed-text-v2:0'),
+  ]),
 )
-studyLambda.addToRolePolicy(
-  new PolicyStatement({
-    actions: bedrockActions,
-    resources: grokResources,
-  }),
-)
+studyLambda.addToRolePolicy(bedrockInvokeStatement(grokResources))
 // X-Ray on the tutor only, so slow Bedrock replies show up per call.
 // X-Ray write actions do not support resource-level permissions.
 ;(studyLambda.node.defaultChild as CfnFunction).tracingConfig = { mode: 'Active' }
-studyLambda.addToRolePolicy(
-  new PolicyStatement({
-    actions: ['xray:PutTraceSegments', 'xray:PutTelemetryRecords'],
-    resources: ['*'],
-  }),
+studyLambda.role?.addManagedPolicy(
+  ManagedPolicy.fromAwsManagedPolicyName('AWSXRayDaemonWriteAccess'),
 )
-// Tutor chat model (see TUTOR_CHAT_MODEL). One foundation model, invoke only.
+// Tutor chat uses the tagged Nova Pro profile so spend carries Project tags.
 studyLambda.addToRolePolicy(
-  new PolicyStatement({
-    actions: bedrockActions,
-    resources: [
-      `arn:aws:bedrock:${studyStack.region}::foundation-model/${TUTOR_CHAT_MODEL}`,
-    ],
-  }),
+  bedrockInvokeStatement([
+    novaProProfile.attrInferenceProfileArn,
+    foundationModelArn(studyStack.region, TUTOR_CHAT_MODEL),
+  ]),
 )
-bankReviewLambda.addToRolePolicy(
-  new PolicyStatement({
-    actions: bedrockActions,
-    resources: grokResources,
-  }),
+backend.xaiStudy.addEnvironment('CHAT_MODEL', novaProProfile.attrInferenceProfileArn)
+// Keep EMBEDDING_MODEL as the Titan foundation id so the RAG index model check
+// still matches. Invoke through the tagged profile.
+backend.xaiStudy.addEnvironment(
+  'EMBEDDING_INVOKE_MODEL',
+  titanEmbedProfile.attrInferenceProfileArn,
 )
 // Lowest-cost currency checks: Nova Micro (not Grok). Separate from tutor chat.
-const currencyModelId = 'amazon.nova-micro-v1:0'
 bankReviewLambda.addToRolePolicy(
-  new PolicyStatement({
-    actions: bedrockActions,
-    resources: [
-      `arn:aws:bedrock:${studyStack.region}::foundation-model/${currencyModelId}`,
-    ],
-  }),
+  bedrockInvokeStatement([
+    novaMicroProfile.attrInferenceProfileArn,
+    foundationModelArn(studyStack.region, 'amazon.nova-micro-v1:0'),
+  ]),
 )
-backend.bankReview.addEnvironment('CURRENCY_MODEL', currencyModelId)
-backend.bankReview.addEnvironment('CHAT_MODEL', currencyModelId)
+backend.bankReview.addEnvironment(
+  'CURRENCY_MODEL',
+  novaMicroProfile.attrInferenceProfileArn,
+)
 backend.bankReview.addEnvironment('BEDROCK_REGION', 'us-east-1')
 
 // Group roles replace the authenticated role. bank-reviewers (Instructors
@@ -274,39 +303,20 @@ backend.bankReview.addEnvironment('BEDROCK_REGION', 'us-east-1')
 // keeps private uploads and class-library read only — students never write
 // class-library. Do not grant another identity's files.
 const materialsBucketArn = backend.storage.resources.bucket.bucketArn
-const identitySub = '${cognito-identity.amazonaws.com:sub}'
-
-function privateAndClassReadStatements() {
-  return [
-    new PolicyStatement({
-      actions: ['s3:GetObject', 's3:PutObject', 's3:DeleteObject'],
-      resources: [`${materialsBucketArn}/private/materials/${identitySub}/*`],
-    }),
-    new PolicyStatement({
-      actions: ['s3:GetObject'],
-      resources: [`${materialsBucketArn}/class-library/*`],
-    }),
-    new PolicyStatement({
-      actions: ['s3:ListBucket'],
-      resources: [materialsBucketArn],
-    }),
-  ]
-}
-
-function bankReviewerStorageStatements() {
-  return [
-    ...privateAndClassReadStatements(),
-    new PolicyStatement({
-      actions: ['s3:GetObject', 's3:PutObject', 's3:DeleteObject'],
-      resources: [`${materialsBucketArn}/class-library/${identitySub}/*`],
-    }),
-  ]
-}
 
 {
   const role = backend.auth.resources.groups['bank-reviewers'].role
   const policy = new Policy(studyBucket, 'bank-reviewersOwnMaterials', {
-    statements: bankReviewerStorageStatements(),
+    statements: [
+      staffPrivateMaterialsStatement(materialsBucketArn),
+      staffClassLibraryReadStatement(materialsBucketArn),
+      staffClassLibraryWriteStatement(materialsBucketArn),
+      staffListBucketStatement(materialsBucketArn, [
+        'private',
+        'class-library',
+        'own-class-library',
+      ]),
+    ],
   })
   policy.attachToRole(role)
 }
@@ -314,7 +324,11 @@ function bankReviewerStorageStatements() {
 {
   const role = backend.auth.resources.groups['cohort-reports'].role
   const policy = new Policy(studyBucket, 'cohort-reportsOwnMaterials', {
-    statements: privateAndClassReadStatements(),
+    statements: [
+      staffPrivateMaterialsStatement(materialsBucketArn),
+      staffClassLibraryReadStatement(materialsBucketArn),
+      staffListBucketStatement(materialsBucketArn, ['private', 'class-library']),
+    ],
   })
   policy.attachToRole(role)
 }

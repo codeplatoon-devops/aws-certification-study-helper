@@ -1,4 +1,8 @@
 import { defineFunction } from '@aws-amplify/backend'
+import {
+  powertoolsEnv,
+  studyFunctionDefaults,
+} from '../shared/functionDefaults'
 
 /**
  * Staff-only cohort score summary. Reads Attempt and StudentProfile
@@ -10,5 +14,8 @@ export const cohortProgress = defineFunction({
   resourceGroupName: 'data',
   timeoutSeconds: 30,
   memoryMB: 512,
-  logging: { retention: '1 month' },
+  runtime: studyFunctionDefaults.runtime,
+  architecture: studyFunctionDefaults.architecture,
+  logging: studyFunctionDefaults.logging,
+  environment: powertoolsEnv('cohort-progress'),
 })

@@ -125,7 +125,7 @@ export function addStudyMonitoring(stack: Stack, props: StudyMonitoringProps) {
     comparisonOperator: ComparisonOperator.GREATER_THAN_THRESHOLD,
     ...sustained,
   })
-  // Tutor chat only: the same Lambda also runs scenario generation (up to 180 s).
+  // Tutor chat only. AppSync cuts the request at about 26 s; Lambda timeout is 30 s.
   add('tutor-chat-latency-p99', {
     alarmDescription: 'Tutor chat p99 above 25 s. AppSync cuts the request at about 26 s.',
     metric: appMetric('xai-study', 'TutorChatLatencyMs', 'p99', Duration.minutes(1)),
@@ -201,6 +201,8 @@ export function addStudyMonitoring(stack: Stack, props: StudyMonitoringProps) {
     ...immediate,
   })
 
+  // After the Nova Pro application profile is deployed, confirm in CloudWatch
+  // whether AWS/Bedrock ModelId is the foundation model or the profile id.
   const bedrockThrottles = new Metric({
     namespace: 'AWS/Bedrock',
     metricName: 'InvocationThrottles',

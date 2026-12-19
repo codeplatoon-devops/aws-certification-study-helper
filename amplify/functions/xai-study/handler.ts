@@ -2,6 +2,7 @@ import {
   TUTOR_BANK_RULE,
   TUTOR_OFFICIAL_DOCS_RULE,
 } from '../../../shared/tutorBankNotice.ts'
+import { studyLogger } from '../shared/logger.ts'
 import { emitMetric } from '../shared/metrics.ts'
 import { getBedrockClient } from './bedrockClient.ts'
 import { isRagIndexMissing, loadRagIndex, retrieveFromIndex } from './retrieval.ts'
@@ -36,19 +37,15 @@ function redactKey(message: string): string {
   return message.replace(/xai-[A-Za-z0-9_-]+/g, 'xai-[REDACTED]')
 }
 
+const logger = studyLogger('xai-study')
+
 function logStudy(
   level: 'info' | 'error',
   eventName: string,
   fields: Record<string, unknown>,
 ) {
-  const line = JSON.stringify({
-    source: 'xai-study',
-    level,
-    event: eventName,
-    ...fields,
-  })
-  if (level === 'error') console.error(line)
-  else console.info(line)
+  if (level === 'error') logger.error(eventName, fields)
+  else logger.info(eventName, fields)
 }
 
 /** Exported for tests. Every call is bounded (AppSync gives up at ~30s). */
@@ -708,7 +705,9 @@ Return JSON:
 async function embedQuery(args: Record<string, unknown>) {
   const query = requireString(args.query, 'query')
   const model =
-    process.env.EMBEDDING_MODEL || 'amazon.titan-embed-text-v2:0'
+    process.env.EMBEDDING_INVOKE_MODEL ||
+    process.env.EMBEDDING_MODEL ||
+    'amazon.titan-embed-text-v2:0'
   const region =
     process.env.BEDROCK_REGION || process.env.AWS_REGION || 'us-east-1'
 
