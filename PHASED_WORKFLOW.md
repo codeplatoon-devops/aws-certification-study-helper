@@ -57,7 +57,7 @@ Already true: Cognito domain `foxtrot-cert-study`, SAML provider `CodePlatoonIDC
 
 Order:
 
-1. `npx ampx sandbox --once --identifier foxtrot` with `AWS_PROFILE=codeplatoon` and `AWS_REGION=us-east-1`. Confirm the caller is `388691194728` first. The identifier must be `foxtrot`. Omitting it creates a second Amplify backend stack. This updates the Cognito user pool and domain in Code Platoon.
+1. `npx ampx sandbox --once --identifier foxtrot` with `AWS_PROFILE=codeplatoon`, `AWS_REGION=us-east-1`, and `ALARM_EMAILS` (comma-separated alarm recipients; synth refuses to run without it). Confirm the caller is `388691194728` first. The identifier must be `foxtrot`. Omitting it creates a second Amplify backend stack. This updates the Cognito user pool and domain in Code Platoon.
 2. In the Identity Center console, create the custom SAML application using [`infra/SAML_APPLICATION.md`](./infra/SAML_APPLICATION.md). ACS URL is `https://<prefix>.auth.us-east-1.amazoncognito.com/saml2/idpresponse`. Do not assign `foxtrot-students` in the console.
 3. Put the application ARN, metadata URL, and issuer into `infra/terraform.tfvars`. `terraform plan` must show only the group assignment. The ARN check rejects any other application.
 4. In [`amplify/auth/resource.ts`](./amplify/auth/resource.ts), add the Identity Center SAML provider from that metadata URL, turn on hosted UI, and turn off public self-signup for students.

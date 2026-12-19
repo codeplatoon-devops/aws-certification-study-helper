@@ -14,6 +14,7 @@ export const bankReview = defineFunction({
   // Draws cap currency checks at a 12s deadline; the rest is headroom.
   timeoutSeconds: 60,
   memoryMB: 512,
+  logging: { retention: '1 month' },
   environment: {
     DRAW_TOKEN_SECRET: secret('DRAW_TOKEN_SECRET'),
     // On-draw currency checks. Uses CURRENCY_MODEL (Nova Micro) for cost.

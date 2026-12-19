@@ -38,6 +38,7 @@ import {
 } from '../../../shared/bankReview.ts'
 import { sanitizeStudentAnswer } from '../../../shared/bankText.ts'
 import { signDrawToken, verifyDrawToken } from '../../../shared/drawToken.ts'
+import { emitMetric } from '../shared/metrics.ts'
 import {
   checkBankItemCurrency,
   currencyPassFields,
@@ -282,6 +283,7 @@ async function pickCurrencyReady(
     currencyChecked += 1
     if (verdict.rejected) {
       // Staff review signal. The item stays valid unless CURRENCY_DEMOTE=1.
+      emitMetric('bank-review', 'CurrencyRejected', 1)
       console.warn(
         JSON.stringify({
           event: 'currency_rejected',
@@ -303,6 +305,7 @@ async function pickCurrencyReady(
       picked.push(await persistCurrencyPass(item, fields))
     } catch (err) {
       // A failed save must not cost the student their question.
+      emitMetric('bank-review', 'CurrencyPersistFailed', 1)
       console.error(
         JSON.stringify({
           event: 'currency_persist_failed',
@@ -907,7 +910,12 @@ export const handler = async (event: AppSyncEvent) => {
   try {
     const args = event.arguments ?? {}
     if (name === 'drawValidBankQuestions') {
-      return await drawValidBankQuestions(args, event.identity)
+      const started = Date.now()
+      try {
+        return await drawValidBankQuestions(args, event.identity)
+      } finally {
+        emitMetric('bank-review', 'BankDrawLatencyMs', Date.now() - started, 'Milliseconds')
+      }
     }
     if (name === 'drawFlashcardsFromBank') {
       return await drawFlashcardsFromBank(args, event.identity)

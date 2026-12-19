@@ -20,6 +20,7 @@ export const xaiStudy = defineFunction({
   timeoutSeconds: 180,
   // Holds the RAG index in memory when AI mode is used.
   memoryMB: 1536,
+  logging: { retention: '1 month' },
   environment: {
     CHAT_PROVIDER: 'bedrock',
     CHAT_MODEL: TUTOR_CHAT_MODEL,

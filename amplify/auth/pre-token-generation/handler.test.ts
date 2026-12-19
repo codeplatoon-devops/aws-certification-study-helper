@@ -15,11 +15,31 @@ function eventFor(email: string | undefined, username: string, groups: string[] 
   }
 }
 
+function recordMetrics() {
+  const emitted: Array<[string, number]> = []
+  return { emitted, metric: (name: string, value: number) => emitted.push([name, value]) }
+}
+
 test('a Student user type does not change the token', async () => {
   const event = eventFor('student@example.com', 'CodePlatoonIDC_student', ['cohort-reports'])
-  const result = await applyReviewerGroups(event, async () => 'Student')
+  const { metric } = recordMetrics()
+  const result = await applyReviewerGroups(event, async () => 'Student', metric)
   assert.equal(result.response.claimsAndScopeOverrideDetails, undefined)
   assert.deepEqual(result.request.groupConfiguration?.groupsToOverride, ['cohort-reports'])
+})
+
+test('a Student still holding a staff group emits the StaffGroupOnStudent canary', async () => {
+  const event = eventFor('student@example.com', 'CodePlatoonIDC_student', [BANK_REVIEWER_GROUP])
+  const { emitted, metric } = recordMetrics()
+  await applyReviewerGroups(event, async () => 'Student', metric)
+  assert.deepEqual(emitted, [['StaffGroupOnStudent', 1]])
+})
+
+test('a Student with no staff group emits nothing', async () => {
+  const event = eventFor('student@example.com', 'CodePlatoonIDC_student')
+  const { emitted, metric } = recordMetrics()
+  await applyReviewerGroups(event, async () => 'Student', metric)
+  assert.deepEqual(emitted, [])
 })
 
 test('a TA user type adds bank-reviewers on the access token and the ID token', async () => {
@@ -46,10 +66,16 @@ test('an Instructor user type gets both staff groups, same as a TA', async () =>
 
 test('a directory failure leaves the token unchanged', async () => {
   const event = eventFor('kimberlynbranch@gmail.com', 'CodePlatoonIDC_kim')
-  const result = await applyReviewerGroups(event, async () => {
-    throw new Error('identity store unavailable')
-  })
+  const { emitted, metric } = recordMetrics()
+  const result = await applyReviewerGroups(
+    event,
+    async () => {
+      throw new Error('identity store unavailable')
+    },
+    metric,
+  )
   assert.equal(result.response.claimsAndScopeOverrideDetails, undefined)
+  assert.deepEqual(emitted, [['DirectoryLookupFailed', 1]])
 })
 
 test('handler ignores a Lambda context second argument', async () => {

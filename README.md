@@ -50,6 +50,7 @@ AWS (Code Platoon only):
 export AWS_PROFILE=codeplatoon
 export AWS_REGION=us-east-1
 aws sts get-caller-identity   # must show 388691194728
+export ALARM_EMAILS=you@example.com   # required: alarm recipients (see Observability)
 npm run sandbox:once
 ```
 

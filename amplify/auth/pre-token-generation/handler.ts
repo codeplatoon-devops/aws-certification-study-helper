@@ -8,7 +8,9 @@ import {
   identityCenterUsername,
   isStaffUserType,
   reviewerTokenGroups,
+  studentHoldsStaffGroup,
 } from '../../../shared/reviewerAccess.ts'
+import { emitMetric } from '../../functions/shared/metrics.ts'
 import { directoryUserType, type DirectoryLookup } from './directoryUserType.ts'
 
 const cognito = new CognitoIdentityProviderClient({})
@@ -43,6 +45,11 @@ export type DirectoryLookupFn = (
   input: DirectoryLookup,
 ) => Promise<string | null>
 
+export type MetricFn = (name: string, value: number) => void
+
+const emitPreTokenMetric: MetricFn = (name, value) =>
+  emitMetric('pre-token-generation', name, value)
+
 /**
  * Applies Instructor/TA → bank-reviewers. Tests call this with a fake
  * lookup. Cognito only ever calls `handler(event, context)`.
@@ -50,6 +57,7 @@ export type DirectoryLookupFn = (
 export async function applyReviewerGroups(
   event: PreTokenEvent,
   lookup: DirectoryLookupFn,
+  metric: MetricFn = emitPreTokenMetric,
 ): Promise<PreTokenEvent> {
   const email = event.request.userAttributes?.email
   const current = event.request.groupConfiguration?.groupsToOverride ?? []
@@ -61,6 +69,7 @@ export async function applyReviewerGroups(
     })
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
+    metric('DirectoryLookupFailed', 1)
     console.error('pre-token directory lookup failed', {
       username: identityCenterUsername(event.userName),
       message,
@@ -68,6 +77,9 @@ export async function applyReviewerGroups(
     userType = null
   }
   const groups = reviewerTokenGroups(userType, current)
+  if (studentHoldsStaffGroup(userType, current)) {
+    metric('StaffGroupOnStudent', 1)
+  }
   console.info('pre-token reviewer lookup', {
     username: identityCenterUsername(event.userName),
     userType,
@@ -89,6 +101,7 @@ export async function applyReviewerGroups(
         )
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error)
+        metric('StaffGroupAddFailed', 1)
         console.error('admin-add staff group failed', {
           username: event.userName,
           groupName,

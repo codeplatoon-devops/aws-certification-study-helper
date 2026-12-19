@@ -10,6 +10,7 @@
  * JSON in the system prompt; callers still run parseJsonObject.
  */
 
+import { getBedrockClient } from './bedrockClient.ts'
 import { FOXTROT_GROK_PROFILE_ARN } from './chatProfile.ts'
 
 export type ChatProvider = 'bedrock' | 'xai'
@@ -51,10 +52,8 @@ async function callBedrockConverse(
   _temperature: number,
   signal: AbortSignal,
 ): Promise<string> {
-  const { BedrockRuntimeClient, ConverseCommand } = await import(
-    '@aws-sdk/client-bedrock-runtime'
-  )
-  const client = new BedrockRuntimeClient({ region })
+  const { ConverseCommand } = await import('@aws-sdk/client-bedrock-runtime')
+  const client = await getBedrockClient(region)
 
   // Abort via race — SDK client does not take AbortSignal on all versions.
   const invoke = client.send(

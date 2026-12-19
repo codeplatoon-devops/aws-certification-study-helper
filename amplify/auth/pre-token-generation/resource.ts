@@ -10,4 +10,5 @@ export const preTokenGeneration = defineFunction({
   resourceGroupName: 'auth',
   timeoutSeconds: 10,
   memoryMB: 256,
+  logging: { retention: '1 month' },
 })

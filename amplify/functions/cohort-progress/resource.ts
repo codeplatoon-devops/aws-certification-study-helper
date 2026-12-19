@@ -10,4 +10,5 @@ export const cohortProgress = defineFunction({
   resourceGroupName: 'data',
   timeoutSeconds: 30,
   memoryMB: 512,
+  logging: { retention: '1 month' },
 })

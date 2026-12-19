@@ -2,6 +2,8 @@ import {
   TUTOR_BANK_RULE,
   TUTOR_OFFICIAL_DOCS_RULE,
 } from '../../../shared/tutorBankNotice.ts'
+import { emitMetric } from '../shared/metrics.ts'
+import { getBedrockClient } from './bedrockClient.ts'
 import { isRagIndexMissing, loadRagIndex, retrieveFromIndex } from './retrieval.ts'
 import {
   blankGrade,
@@ -710,10 +712,8 @@ async function embedQuery(args: Record<string, unknown>) {
   const region =
     process.env.BEDROCK_REGION || process.env.AWS_REGION || 'us-east-1'
 
-  const { BedrockRuntimeClient, InvokeModelCommand } = await import(
-    '@aws-sdk/client-bedrock-runtime'
-  )
-  const client = new BedrockRuntimeClient({ region })
+  const { InvokeModelCommand } = await import('@aws-sdk/client-bedrock-runtime')
+  const client = await getBedrockClient(region)
   const body = JSON.stringify({
     inputText: query.slice(0, 8000),
     dimensions: 1024,
@@ -810,7 +810,12 @@ export const handler = async (event: AppSyncEvent) => {
       return await gradeWrittenAnswers(args)
     }
     if (name === 'tutorChat') {
-      return await tutorChat(args)
+      const started = Date.now()
+      try {
+        return await tutorChat(args)
+      } finally {
+        emitMetric('xai-study', 'TutorChatLatencyMs', Date.now() - started, 'Milliseconds')
+      }
     }
     if (name === 'generateFlashcards') {
       return await generateFlashcards(args)
@@ -831,6 +836,9 @@ export const handler = async (event: AppSyncEvent) => {
   } catch (error) {
     const message =
       error instanceof Error ? redactKey(error.message) : 'Unknown error'
+    if (name === 'tutorChat' && message.includes('chat timed out')) {
+      emitMetric('xai-study', 'TutorChatTimeout', 1)
+    }
     logStudy('error', name || 'unknown', {
       message: message.slice(0, 300),
     })

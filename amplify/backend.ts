@@ -11,6 +11,7 @@ import {
 } from 'aws-cdk-lib/aws-cognito'
 import { CfnTable } from 'aws-cdk-lib/aws-dynamodb'
 import { Policy, PolicyStatement } from 'aws-cdk-lib/aws-iam'
+import type { CfnFunction } from 'aws-cdk-lib/aws-lambda'
 import { Bucket, CfnBucket } from 'aws-cdk-lib/aws-s3'
 import { preTokenGeneration } from './auth/pre-token-generation/resource'
 import { auth } from './auth/resource'
@@ -19,6 +20,7 @@ import { FOXTROT_GROK_PROFILE_ARN } from './functions/xai-study/chatProfile'
 import { bankReview } from './functions/bank-review/resource'
 import { cohortProgress } from './functions/cohort-progress/resource'
 import { TUTOR_CHAT_MODEL, xaiStudy } from './functions/xai-study/resource'
+import { addStudyMonitoring, parseAlarmEmails } from './observability/monitoring'
 import { storage } from './storage/resource'
 
 const backend = defineBackend({
@@ -29,6 +31,17 @@ const backend = defineBackend({
   bankReview,
   cohortProgress,
   preTokenGeneration,
+})
+
+// Alarms, SNS email, and the operations dashboard. Created before the tag loop
+// so the observability stack carries Project and Cohort.
+addStudyMonitoring(backend.createStack('observability'), {
+  alarmEmails: parseAlarmEmails(process.env.ALARM_EMAILS),
+  tutor: backend.xaiStudy.resources.lambda,
+  bankReview: backend.bankReview.resources.lambda,
+  preToken: backend.preTokenGeneration.resources.lambda,
+  cohortProgress: backend.cohortProgress.resources.lambda,
+  tutorChatModel: TUTOR_CHAT_MODEL,
 })
 
 // Cost allocation tags for the Phase 1 budget filter (user:Project$aws-cert-study).
@@ -216,6 +229,15 @@ studyLambda.addToRolePolicy(
   new PolicyStatement({
     actions: bedrockActions,
     resources: grokResources,
+  }),
+)
+// X-Ray on the tutor only, so slow Bedrock replies show up per call.
+// X-Ray write actions do not support resource-level permissions.
+;(studyLambda.node.defaultChild as CfnFunction).tracingConfig = { mode: 'Active' }
+studyLambda.addToRolePolicy(
+  new PolicyStatement({
+    actions: ['xray:PutTraceSegments', 'xray:PutTelemetryRecords'],
+    resources: ['*'],
   }),
 )
 // Tutor chat model (see TUTOR_CHAT_MODEL). One foundation model, invoke only.

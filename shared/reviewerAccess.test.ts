@@ -6,7 +6,16 @@ import {
   identityCenterUsername,
   isStaffUserType,
   reviewerTokenGroups,
+  studentHoldsStaffGroup,
 } from './reviewerAccess.ts'
+
+test('a Student holding either staff group is flagged; staff and plain students are not', () => {
+  assert.equal(studentHoldsStaffGroup('Student', [BANK_REVIEWER_GROUP]), true)
+  assert.equal(studentHoldsStaffGroup(' student ', [COHORT_REPORTS_GROUP]), true)
+  assert.equal(studentHoldsStaffGroup('Student', ['us-east-1_x_CodePlatoonIDC']), false)
+  assert.equal(studentHoldsStaffGroup('TA', [BANK_REVIEWER_GROUP]), false)
+  assert.equal(studentHoldsStaffGroup(null, [BANK_REVIEWER_GROUP]), false)
+})
 
 test('only Instructor and TA user types are staff', () => {
   assert.equal(isStaffUserType('Instructor'), true)

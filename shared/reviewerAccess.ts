@@ -12,6 +12,19 @@ export function isStaffUserType(userType: string | null | undefined): boolean {
   return Boolean(value && STAFF_USER_TYPES.has(value))
 }
 
+/**
+ * True when the directory says Student but Cognito still holds a staff group.
+ * Group membership is never revoked on a user type change, so this is the
+ * case to alarm on.
+ */
+export function studentHoldsStaffGroup(
+  userType: string | null | undefined,
+  currentGroups: readonly string[],
+): boolean {
+  if (userType?.trim().toLowerCase() !== 'student') return false
+  return currentGroups.some((g) => g === BANK_REVIEWER_GROUP || g === COHORT_REPORTS_GROUP)
+}
+
 /** Cognito stores the Identity Center username after the provider prefix. */
 export function identityCenterUsername(cognitoUsername: string | null | undefined): string {
   if (!cognitoUsername) return ''
