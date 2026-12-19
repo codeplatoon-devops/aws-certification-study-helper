@@ -8,11 +8,11 @@
 
 ## Verdict
 
-**Fit for an instructor evaluation. Not fit to invite the cohort yet.**
+**Fit to invite the cohort.** Instructors accepted this evaluation and the limits below on 2026-12-17. Follow [Rollout](#rollout-2026-12-19).
 
-The hosted app can sign a Foxtrot user in, serve only validated bank questions, score a practice set, and keep AI answers inside uploaded materials. A second account signed in on 2026-12-13 and did not see the first user’s attempts, materials, tutor threads, flashcards, or feature requests. Students should stay out until instructors accept the limits below.
+The hosted app can sign a Foxtrot user in, serve only validated bank questions, score a practice set, and keep AI answers inside uploaded materials. A second account signed in on 2026-12-13 and did not see the first user’s attempts, materials, tutor threads, flashcards, or feature requests.
 
-`foxtrot-students` has 42 members and is the only assignment on the Identity Center app. Do not send the cohort the URL until this evaluation is accepted.
+`foxtrot-students` has 42 members (31 `Student`, 7 `TA`, 4 `Instructor`) and is the only assignment on the Identity Center app. Assignment is required, so nobody outside that group can open the tile.
 
 ## What holds
 
@@ -49,9 +49,8 @@ Students should treat verified-bank drills and full exams as the only scored pra
 
 | Check                                                  | Result                                                                                                                                                                                       |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cognito user `codeplatoonidc_kim` in `bank-reviewers`  | Yes (live `admin-list-groups-for-user`)                                                                                                                                                      |
-| Cognito user `codeplatoonidc_troy` in `bank-reviewers` | No — IdC federation group only (student-shaped access)                                                                                                                                       |
-| Other live reviewers                                   | `testy`, `edison`, `errick`, `jonathan`, `steve`, `jamie`                                                                                                                                    |
+| `bank-reviewers` on 2026-12-19                         | `edison`, `errick`, `kim`, `jonathan`, `troy`, `steve`, `jamie`. `julius`, `robby`, and `ying` get it on first sign-in. `testy` is `TA` and gets it on its next sign-in.                    |
+| `cohort-reports` on 2026-12-19                         | `troy` only. The pre-token trigger deployed 2026-12-18 adds it for `Instructor` and `TA`; other staff get it on their next sign-in.                                                          |
 | Validate bank + class publish                          | Instructor/TA (`bank-reviewers`) only; students redirected from `/bank-review`                                                                                                               |
 | Currency Bedrock on draw                               | Enabled (`CURRENCY_VALIDATE=1`) with Nova Micro. Lazy on draw; 180-day TTL. Live backlog 2026-12-17: 1,277 valid items need a first pass (~$0.20–0.50 one-time if all are eventually drawn). |
 
@@ -63,15 +62,32 @@ On that day Validate bank was absent. `testy` later has user type `TA`, so a new
 
 ## Operational notes
 
-- The live cohort API is `amplify-awscertificationstudyhelper-foxtrot-sandbox-1b01be6813` (`UPDATE_COMPLETE`, last update 2026-12-14). CloudFront is the static site only. `scripts/deploy-web.sh` publishes the frontend and requires `VITE_SYNCFUSION_LICENSE` (or `~/.cursor/secrets/syncfusion-license-35` on this machine).
+- The live cohort API is `amplify-awscertificationstudyhelper-foxtrot-sandbox-1b01be6813` (`UPDATE_COMPLETE`, last update 2026-12-18 from `main` at `78bda3f`, release `v1.0.0`). CloudFront is the static site only. `scripts/deploy-web.sh` publishes the frontend and requires `VITE_SYNCFUSION_LICENSE` (or `~/.cursor/secrets/syncfusion-license-35` on this machine).
 - Update the API with `npx ampx sandbox --once --identifier foxtrot` after `aws sts get-caller-identity` shows `388691194728`. The identifier must stay `foxtrot`.
 - Re-running question-bank ingest with `--write` sets every item back to `pending_review` unless `--reset-reviews` is also passed. Do not run that during the evaluation.
 - Official documentation snapshots are in [`docs/DOC_SNAPSHOTS.md`](./docs/DOC_SNAPSHOTS.md). Page text under `doc-snapshots/` expires after 21 days.
 
 ## Decision
 
-| Decision                                        | Status |
-| ----------------------------------------------- | ------ |
-| Invite `foxtrot-students`                       | No     |
-| Hand the URL to instructors for this evaluation | Yes    |
-| Treat practice scores as grades                 | No     |
+| Decision                                        | Status                              |
+| ----------------------------------------------- | ----------------------------------- |
+| Invite `foxtrot-students`                       | Yes (instructor sign-off 2026-12-17) |
+| Hand the URL to instructors for this evaluation | Done                                |
+| Treat practice scores as grades                 | No                                  |
+
+## Rollout (2026-12-19)
+
+Access is already in place: the Identity Center app requires assignment and `foxtrot-students` is its only assignment. Going live is an announcement, not an access change.
+
+**Readiness read on 2026-12-19:** stack `UPDATE_COMPLETE`; tutor errors on 2026-12-17 (missing course index, Grok timeouts) stopped after the Nova Pro and index-missing fixes, and post-fix calls returned in 0.2-1.2 s; Nova Pro quota is 250 requests/min on demand; budget `aws-cert-study-foxtrot` is $0.74 of $100 with email alerts at 80% and 100%; no CloudWatch alarms on the Lambdas.
+
+1. **Go/no-go (about 15 min, before the announcement).**
+   - Sign in fresh as a `Student` account: run a short drill and confirm the score saves on Progress. Confirm the first-login walkthrough plays and closes, and that Validate bank and Cohort reports are absent.
+   - Sign in fresh as a `TA`: confirm Validate bank and Cohort reports appear.
+   - Watch `public/walkthrough.mp4` once end to end.
+2. **Announce.** Send the portal tile link and the student note below in the class channel. Students open the app from the Identity Center portal, not by typing the CloudFront URL into a new account.
+3. **First hour.** Watch Lambda errors for `xai-study` and `bank-review`, and the pre-token log for any `Student` receiving a staff group. Answer sign-in questions in the class thread.
+4. **Day 1 to 3.** Check daily: errors, spend against the $100 budget, `currency_rejected` items for staff review, and student feedback requests.
+5. **Pause if needed.** Remove the `foxtrot-students` assignment from the Identity Center app (reversible; data is kept), or roll the frontend back by redeploying the previous commit with `scripts/deploy-web.sh`.
+
+**Student note (draft).** This is a study aid, not official AWS exam content, and practice scores are not grades. Scored practice comes from the instructor-verified question bank; AI practice and AI flashcards are labeled and do not count toward Exam readiness. Weak-topic drills draw from the whole track because the bank is not yet tagged by domain. The tutor answers from your uploaded files and AWS documentation; there is no shared class library yet.
