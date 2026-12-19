@@ -215,6 +215,50 @@ test('saved answer keys score domain accuracy without a precomputed correct flag
   assert.equal(summary.weakDomains.length, 0)
 })
 
+test('a Lambda-shaped official payload extracts id and correctness without stems', () => {
+  const payload = JSON.stringify({
+    questions: [
+      {
+        id: 'clf:file:1',
+        type: 'multiple_choice',
+        stem: 'SECRET_STEM',
+        options: ['Amazon S3', 'Amazon EC2'],
+        correctIndexes: [0],
+        correctIndex: 0,
+        domainNumber: null,
+      },
+      {
+        id: 'clf:file:2',
+        type: 'multi_select',
+        stem: 'OTHER_STEM',
+        options: ['W', 'X', 'Y'],
+        correctIndexes: [0, 1],
+        domainNumber: null,
+      },
+    ],
+    answers: {
+      'clf:file:1': 'Amazon S3',
+      'clf:file:2': JSON.stringify(['W', 'X']),
+    },
+    grades: [],
+    gradingVersion: 2,
+    mode: 'practice',
+    questionSource: 'bank',
+    retrieval: 'bank',
+    form: 'drill',
+  })
+  const results = scoredQuestionResults(payload)
+  assert.deepEqual(results, [
+    { id: 'clf:file:1', correct: true },
+    { id: 'clf:file:2', correct: true },
+  ])
+  const encoded = JSON.stringify(results)
+  assert.equal(encoded.includes('SECRET_STEM'), false)
+  assert.equal(encoded.includes('OTHER_STEM'), false)
+  assert.equal(encoded.includes('Amazon S3'), false)
+  assert.equal(encoded.includes('correctIndexes'), false)
+})
+
 test('scoredQuestionResults keeps ids and correctness without stems', () => {
   const payload = JSON.stringify({
     questionSource: 'bank',

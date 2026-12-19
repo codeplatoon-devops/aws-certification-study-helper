@@ -15,6 +15,8 @@ export type ReadinessAttempt = {
   scorePercent?: number | null
   scope?: string | null
   payloadJson?: string | null
+  topicsJson?: string | null
+  questionResults?: Array<{ id?: string; correct?: boolean }>
 }
 
 export type ScoredDomainQuestion = {
@@ -125,15 +127,31 @@ export function isFullExamAttempt(attempt: ReadinessAttempt): boolean {
   return readPayload(attempt.payloadJson).form === 'full'
 }
 
+function trackFromCertToken(value: string): CertTrackId | null {
+  if (/\bAIF(?:-C01)?\b/i.test(value)) return 'aif'
+  if (/\bCLF(?:-C02)?\b/i.test(value)) return 'clf'
+  return null
+}
+
+function trackFromQuestionId(id: string): CertTrackId | null {
+  if (id.startsWith('aif:')) return 'aif'
+  if (id.startsWith('clf:')) return 'clf'
+  return null
+}
+
 export function certTrackForAttempt(attempt: ReadinessAttempt): CertTrackId | null {
-  const scope = attempt.scope ?? ''
-  if (/\bAIF(?:-C01)?\b/i.test(scope)) return 'aif'
-  if (/\bCLF(?:-C02)?\b/i.test(scope)) return 'clf'
+  const fromScope = trackFromCertToken(attempt.scope ?? '')
+  if (fromScope) return fromScope
+  const fromTopics = trackFromCertToken(attempt.topicsJson ?? '')
+  if (fromTopics) return fromTopics
   const payload = readPayload(attempt.payloadJson)
   for (const question of payload.questions ?? []) {
-    const id = question.id ?? ''
-    if (id.startsWith('aif:')) return 'aif'
-    if (id.startsWith('clf:')) return 'clf'
+    const fromId = trackFromQuestionId(question.id ?? '')
+    if (fromId) return fromId
+  }
+  for (const result of attempt.questionResults ?? []) {
+    const fromId = trackFromQuestionId(result.id ?? '')
+    if (fromId) return fromId
   }
   return null
 }
