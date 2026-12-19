@@ -71,7 +71,8 @@ export function parseDomainTagVerdict(text: string): DomainTagVerdict {
       typeof parsed.domainNumber === 'number' && Number.isInteger(parsed.domainNumber)
         ? parsed.domainNumber
         : null
-    const confidenceRaw = String(parsed.confidence ?? '').trim().toLowerCase()
+    const confidenceRaw =
+      typeof parsed.confidence === 'string' ? parsed.confidence.trim() : ''
     const confidence =
       confidenceRaw === 'high' || confidenceRaw === 'medium' || confidenceRaw === 'low'
         ? confidenceRaw
@@ -95,8 +96,11 @@ export function writableDomainNumber(
 }
 
 export function alreadyTagged(cert: CertTrackId, domainNumber: unknown): boolean {
-  const value = typeof domainNumber === 'number' ? domainNumber : Number(domainNumber)
-  return Number.isInteger(value) && findDomain(cert, value) != null
+  return (
+    typeof domainNumber === 'number' &&
+    Number.isInteger(domainNumber) &&
+    findDomain(cert, domainNumber) != null
+  )
 }
 
 export function tagDecision(input: {
@@ -106,7 +110,7 @@ export function tagDecision(input: {
   dryRun: boolean
 }): { action: 'skip' | 'write' | 'leave'; domainNumber: number | null } {
   if (alreadyTagged(input.cert, input.currentDomain)) {
-    return { action: 'skip', domainNumber: Number(input.currentDomain) }
+    return { action: 'skip', domainNumber: input.currentDomain as number }
   }
   const next = writableDomainNumber(input.cert, input.verdict)
   if (next == null) return { action: 'leave', domainNumber: null }

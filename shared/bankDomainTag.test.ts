@@ -93,10 +93,24 @@ test('non-integer domainNumber values write nothing', () => {
   }
 })
 
+test('non-string or non-canonical confidence writes nothing', () => {
+  for (const payload of [
+    '{"domainNumber":2,"confidence":["high"],"reason":"array"}',
+    '{"domainNumber":2,"confidence":"High","reason":"case"}',
+    '{"domainNumber":2,"confidence":true,"reason":"bool"}',
+  ]) {
+    const verdict = parseDomainTagVerdict(payload)
+    assert.equal(verdict.confidence, '')
+    assert.equal(writableDomainNumber('clf', verdict), null)
+  }
+})
+
 test('already tagged rows are skipped', () => {
   assert.equal(alreadyTagged('clf', 2), true)
   assert.equal(alreadyTagged('clf', 5), false)
   assert.equal(alreadyTagged('clf', null), false)
+  assert.equal(alreadyTagged('clf', '2'), false)
+  assert.equal(alreadyTagged('clf', true), false)
   const decision = tagDecision({
     cert: 'clf',
     currentDomain: 2,

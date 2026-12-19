@@ -65,33 +65,45 @@ function sampleReport(): CohortReport {
         owner: 'ada',
         scorePercent: 92,
         scope: 'CLF-C02 Domain 1: Cloud Concepts.',
-        topicsJson: null,
+        topicsJson: '["CLF-C02"]',
         completedAt: iso(1),
-        questionResults: [],
+        questionResults: [
+          { id: 'clf:sample:1', correct: true },
+          { id: 'clf:sample:2', correct: true },
+        ],
       },
       {
         owner: 'ada',
         scorePercent: 80,
         scope: 'CLF-C02 Domain 2: Security and Compliance.',
-        topicsJson: null,
+        topicsJson: '["CLF-C02"]',
         completedAt: iso(8),
-        questionResults: [],
+        questionResults: [
+          { id: 'clf:sample:3', correct: true },
+          { id: 'clf:sample:4', correct: false },
+        ],
       },
       {
         owner: 'grace',
         scorePercent: 55,
         scope: 'AIF-C01 Domain 3: Applications of Foundation Models.',
-        topicsJson: null,
+        topicsJson: '["AIF-C01"]',
         completedAt: iso(2),
-        questionResults: [],
+        questionResults: [
+          { id: 'aif:sample:1', correct: false },
+          { id: 'aif:sample:2', correct: true },
+        ],
       },
       {
         owner: 'linus',
         scorePercent: 88,
         scope: 'CLF-C02 Domain 4: Billing, Pricing, and Support.',
-        topicsJson: null,
+        topicsJson: '["CLF-C02"]',
         completedAt: iso(20),
-        questionResults: [],
+        questionResults: [
+          { id: 'clf:sample:5', correct: true },
+          { id: 'clf:sample:6', correct: false },
+        ],
       },
     ],
     [
@@ -101,6 +113,17 @@ function sampleReport(): CohortReport {
       { owner: 'quiet', preferredName: 'Quiet Student', updatedAt: iso(1) },
     ],
     now,
+    {},
+    [
+      { id: 'clf:sample:1', cert: 'clf', domainNumber: 1 },
+      { id: 'clf:sample:2', cert: 'clf', domainNumber: 1 },
+      { id: 'clf:sample:3', cert: 'clf', domainNumber: 2 },
+      { id: 'clf:sample:4', cert: 'clf', domainNumber: 2 },
+      { id: 'aif:sample:1', cert: 'aif', domainNumber: 3 },
+      { id: 'aif:sample:2', cert: 'aif', domainNumber: 3 },
+      { id: 'clf:sample:5', cert: 'clf', domainNumber: 4 },
+      { id: 'clf:sample:6', cert: 'clf', domainNumber: 4 },
+    ],
   )
 }
 

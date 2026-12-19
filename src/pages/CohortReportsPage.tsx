@@ -419,7 +419,7 @@ export function CohortReportsPage() {
         <div className="lg:col-span-12">
           <Surface
             title="Domains"
-            description="Average score for each exam domain that has attempts."
+            description="Average score for each exam domain that has tagged questions."
           >
             {report.domainAverages.length === 0 ? (
               <p className="text-sm text-slate-600 dark:text-slate-300">

@@ -87,7 +87,11 @@ async function scanValid(): Promise<BankRow[]> {
         tags: parseJsonArray(item.tagsJson),
         explanation: explanations[0] ?? '',
         domainNumber:
-          typeof item.domainNumber === 'number' ? item.domainNumber : null,
+          item.domainNumber == null
+            ? null
+            : typeof item.domainNumber === 'number' && Number.isInteger(item.domainNumber)
+              ? item.domainNumber
+              : Number.NaN,
       })
     }
     startKey = page.LastEvaluatedKey
@@ -140,12 +144,13 @@ async function clearDomain(id: string): Promise<void> {
   )
 }
 
+const { ConverseCommand, BedrockRuntimeClient } = await import(
+  '@aws-sdk/client-bedrock-runtime'
+)
+const bedrock = new BedrockRuntimeClient({ region: 'us-east-1' })
+
 async function classify(row: BankRow, modelId: string): Promise<DomainTagVerdict> {
   const prompt = buildDomainTagPrompt(row)
-  const { ConverseCommand, BedrockRuntimeClient } = await import(
-    '@aws-sdk/client-bedrock-runtime'
-  )
-  const bedrock = new BedrockRuntimeClient({ region: 'us-east-1' })
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 20000)
   try {
@@ -196,6 +201,7 @@ const domainTagModel = resolveDomainTagModel()
 const rows = await scanValid()
 let skipped = 0
 let written = 0
+let proposedWrites = 0
 let leftEmpty = 0
 let failed = 0
 const taggedNow: Array<{
@@ -268,6 +274,11 @@ for (const row of rows) {
       continue
     }
   }
+  if (dryRun && decision.domainNumber != null) {
+    proposedWrites += 1
+    taggedNow.push({ ...row, domainNumber: decision.domainNumber })
+    continue
+  }
   leftEmpty += 1
   taggedNow.push({
     ...row,
@@ -280,6 +291,7 @@ console.log(
     scanned: rows.length,
     skipped,
     written,
+    proposedWrites,
     leftEmpty,
     failed,
     dryRun,
