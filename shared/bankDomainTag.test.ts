@@ -106,6 +106,25 @@ test('already tagged rows are skipped', () => {
   assert.deepEqual(decision, { action: 'skip', domainNumber: 2 })
 })
 
+test('invalid stored domains are not treated as tagged', () => {
+  assert.equal(alreadyTagged('clf', 5), false)
+  assert.equal(alreadyTagged('aif', 5), true)
+  const unsure = tagDecision({
+    cert: 'clf',
+    currentDomain: 5,
+    verdict: { domainNumber: null, confidence: 'low', reason: 'unsure' },
+    dryRun: false,
+  })
+  assert.deepEqual(unsure, { action: 'leave', domainNumber: null })
+  const retag = tagDecision({
+    cert: 'clf',
+    currentDomain: 5,
+    verdict: { domainNumber: 2, confidence: 'high', reason: 'IAM' },
+    dryRun: false,
+  })
+  assert.deepEqual(retag, { action: 'write', domainNumber: 2 })
+})
+
 test('dry-run does not write a high-confidence domain', () => {
   const decision = tagDecision({
     cert: 'clf',

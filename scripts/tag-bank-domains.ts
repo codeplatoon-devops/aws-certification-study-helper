@@ -13,6 +13,7 @@ import {
   UpdateCommand,
 } from '@aws-sdk/lib-dynamodb'
 import {
+  alreadyTagged,
   buildDomainTagPrompt,
   parseDomainTagVerdict,
   resolveDomainTagModel,
@@ -22,13 +23,13 @@ import {
 import type { CertTrackId } from '../shared/domains.ts'
 
 const dryRun = process.argv.includes('--dry-run')
-process.env.AWS_PROFILE ||= 'codeplatoon'
-process.env.AWS_REGION ||= 'us-east-1'
+process.env.AWS_PROFILE = 'codeplatoon'
+process.env.AWS_REGION = 'us-east-1'
 
 const account = execFileSync(
   'aws',
-  ['sts', 'get-caller-identity', '--profile', 'codeplatoon', '--query', 'Account', '--output', 'text'],
-  { encoding: 'utf8' },
+  ['sts', 'get-caller-identity', '--query', 'Account', '--output', 'text'],
+  { encoding: 'utf8', env: process.env },
 ).trim()
 if (account !== '388691194728') {
   throw new Error(`Refusing to tag domains in account ${account}`)
@@ -92,6 +93,51 @@ async function scanValid(): Promise<BankRow[]> {
     startKey = page.LastEvaluatedKey
   } while (startKey)
   return rows
+}
+
+const validItemCondition = {
+  ConditionExpression: 'attribute_exists(id) AND #st = :valid',
+  ExpressionAttributeNames: { '#st': 'status' },
+} as const
+
+function isConditionalCheckFailed(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error != null &&
+    'name' in error &&
+    error.name === 'ConditionalCheckFailedException'
+  )
+}
+
+async function writeDomain(id: string, domainNumber: number): Promise<void> {
+  await client.send(
+    new UpdateCommand({
+      TableName: table,
+      Key: { id },
+      ...validItemCondition,
+      UpdateExpression: 'SET domainNumber = :domain, updatedAt = :updatedAt',
+      ExpressionAttributeValues: {
+        ':domain': domainNumber,
+        ':updatedAt': new Date().toISOString(),
+        ':valid': 'valid',
+      },
+    }),
+  )
+}
+
+async function clearDomain(id: string): Promise<void> {
+  await client.send(
+    new UpdateCommand({
+      TableName: table,
+      Key: { id },
+      ...validItemCondition,
+      UpdateExpression: 'REMOVE domainNumber SET updatedAt = :updatedAt',
+      ExpressionAttributeValues: {
+        ':updatedAt': new Date().toISOString(),
+        ':valid': 'valid',
+      },
+    }),
+  )
 }
 
 async function classify(row: BankRow): Promise<DomainTagVerdict> {
@@ -161,10 +207,21 @@ const taggedNow: Array<{
 for (const row of rows) {
   let verdict: DomainTagVerdict = { domainNumber: null, confidence: '', reason: '' }
   try {
-    if (row.domainNumber == null) verdict = await classify(row)
+    if (!alreadyTagged(row.cert, row.domainNumber)) verdict = await classify(row)
   } catch {
     failed += 1
     leftEmpty += 1
+    if (
+      !dryRun &&
+      row.domainNumber != null &&
+      !alreadyTagged(row.cert, row.domainNumber)
+    ) {
+      try {
+        await clearDomain(row.id)
+      } catch (error) {
+        if (!isConditionalCheckFailed(error)) throw error
+      }
+    }
     taggedNow.push({ ...row, domainNumber: null })
     continue
   }
@@ -180,20 +237,33 @@ for (const row of rows) {
     continue
   }
   if (decision.action === 'write' && decision.domainNumber != null) {
-    await client.send(
-      new UpdateCommand({
-        TableName: table,
-        Key: { id: row.id },
-        UpdateExpression: 'SET domainNumber = :domain, updatedAt = :updatedAt',
-        ExpressionAttributeValues: {
-          ':domain': decision.domainNumber,
-          ':updatedAt': new Date().toISOString(),
-        },
-      }),
-    )
+    try {
+      await writeDomain(row.id, decision.domainNumber)
+    } catch (error) {
+      if (!isConditionalCheckFailed(error)) throw error
+      failed += 1
+      leftEmpty += 1
+      taggedNow.push({ ...row, domainNumber: row.domainNumber })
+      continue
+    }
     written += 1
     taggedNow.push({ ...row, domainNumber: decision.domainNumber })
     continue
+  }
+  if (
+    !dryRun &&
+    row.domainNumber != null &&
+    !alreadyTagged(row.cert, row.domainNumber)
+  ) {
+    try {
+      await clearDomain(row.id)
+    } catch (error) {
+      if (!isConditionalCheckFailed(error)) throw error
+      failed += 1
+      leftEmpty += 1
+      taggedNow.push({ ...row, domainNumber: row.domainNumber })
+      continue
+    }
   }
   leftEmpty += 1
   taggedNow.push({
