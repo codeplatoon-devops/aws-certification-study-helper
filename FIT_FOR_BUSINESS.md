@@ -85,7 +85,8 @@ Access is already in place: the Identity Center app requires assignment and `fox
    - Sign in fresh as a `Student` account: run a short drill and confirm the score saves on Progress. Confirm the first-login walkthrough plays and closes, and that Validate bank and Cohort reports are absent.
    - Sign in fresh as a `TA`: confirm Validate bank and Cohort reports appear.
    - Watch `public/walkthrough.mp4` once end to end.
-2. **Announce.** Send the portal tile link and the student note below in the class channel. Students open the app from the Identity Center portal, not by typing the CloudFront URL into a new account.
+   - 2026-12-19: skipped by decision; staff spot-check after the announcement instead. The last Student-account smoke ran on the build before `78bda3f`, so the walkthrough, Settings nav, and Progress copy have not been seen from a Student account.
+2. **Announce.** Draft saved in `#aico-foxtrot-ew_classroom` on 2026-12-19. Send the portal tile link and the student note below in the class channel. Students open the app from the Identity Center portal, not by typing the CloudFront URL into a new account.
 3. **First hour.** Watch Lambda errors for `xai-study` and `bank-review`, and the pre-token log for any `Student` receiving a staff group. Answer sign-in questions in the class thread.
 4. **Day 1 to 3.** Check daily: errors, spend against the $100 budget, `currency_rejected` items for staff review, and student feedback requests.
 5. **Pause if needed.** Remove the `foxtrot-students` assignment from the Identity Center app (reversible; data is kept), or roll the frontend back by redeploying the previous commit with `scripts/deploy-web.sh`.
