@@ -12,6 +12,7 @@ import {
   type IMetric,
 } from 'aws-cdk-lib/aws-cloudwatch'
 import { SnsAction } from 'aws-cdk-lib/aws-cloudwatch-actions'
+import { PolicyStatement, ServicePrincipal } from 'aws-cdk-lib/aws-iam'
 import type { IFunction } from 'aws-cdk-lib/aws-lambda'
 import { Topic } from 'aws-cdk-lib/aws-sns'
 import { EmailSubscription } from 'aws-cdk-lib/aws-sns-subscriptions'
@@ -72,6 +73,22 @@ export function addStudyMonitoring(stack: Stack, props: StudyMonitoringProps) {
     displayName: 'AWS Cert Study Foxtrot alarms',
     enforceSSL: true,
   })
+  // enforceSSL writes a topic policy with only a Deny, which drops the SNS
+  // default allow. CloudWatch alarms need an explicit publish grant.
+  topic.addToResourcePolicy(
+    new PolicyStatement({
+      sid: 'AllowStudyAlarmsPublish',
+      principals: [new ServicePrincipal('cloudwatch.amazonaws.com')],
+      actions: ['sns:Publish'],
+      resources: [topic.topicArn],
+      conditions: {
+        StringEquals: { 'aws:SourceAccount': stack.account },
+        ArnLike: {
+          'aws:SourceArn': `arn:${stack.partition}:cloudwatch:${stack.region}:${stack.account}:alarm:${PREFIX}-*`,
+        },
+      },
+    }),
+  )
   for (const email of props.alarmEmails) {
     topic.addSubscription(new EmailSubscription(email))
   }

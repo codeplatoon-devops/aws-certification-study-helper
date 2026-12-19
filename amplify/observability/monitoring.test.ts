@@ -50,6 +50,22 @@ test('monitoring creates 12 alarms that all notify the topic', () => {
   }
 })
 
+test('the topic policy lets only this cohort\'s CloudWatch alarms publish, over TLS', () => {
+  synth().hasResourceProperties('AWS::SNS::TopicPolicy', {
+    PolicyDocument: {
+      Statement: Match.arrayWith([
+        Match.objectLike({ Effect: 'Deny', Condition: { Bool: { 'aws:SecureTransport': 'false' } } }),
+        Match.objectLike({
+          Effect: 'Allow',
+          Principal: { Service: 'cloudwatch.amazonaws.com' },
+          Action: 'sns:Publish',
+          Condition: Match.objectLike({ ArnLike: Match.anyValue(), StringEquals: Match.anyValue() }),
+        }),
+      ]),
+    },
+  })
+})
+
 test('the Student staff-group canary alarms on a single sign-in', () => {
   synth().hasResourceProperties('AWS::CloudWatch::Alarm', {
     AlarmName: 'aws-cert-study-foxtrot-staff-group-on-student',
