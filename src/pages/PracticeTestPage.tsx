@@ -16,6 +16,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { DomainFeedback } from '@/components/DomainFeedback'
+import { ExamBreakdown } from '@/components/ExamBreakdown'
 import { dataClient } from '@/lib/amplifyData'
 import { listStudyMaterials } from '@/lib/listAll'
 import { selectRagContext } from '@/lib/ragContext'
@@ -1007,7 +1008,15 @@ export function PracticeTestPage() {
                   </select>
                   {practiceLength === 'full' ? (
                     <p className="text-muted-foreground text-xs">
-                      Raw practice percent only — not an official AWS score.
+                      Raw practice percent only. This is not an official AWS
+                      scaled score.{' '}
+                      <a
+                        href="#official-exam-breakdown"
+                        className="text-foreground underline underline-offset-2"
+                      >
+                        See how the official exam is weighted and scored
+                      </a>
+                      .
                     </p>
                   ) : null}
                 </div>
@@ -1144,6 +1153,8 @@ export function PracticeTestPage() {
             </CardFooter>
           </form>
         </Card>
+
+        <ExamBreakdown track={track} />
 
         <Card>
           <CardHeader>

@@ -107,7 +107,7 @@ Isolation key is Cognito `sub`. Client filters are not enough. Attempts, tutor t
 | `scripts/` | Bank ingest, docs refresh, RAG index, web deploy |
 | `docs/` | Snapshots, runbooks, alignment to-do |
 
-Instructor review checklist: [INSTRUCTOR_REVIEW.md](INSTRUCTOR_REVIEW.md). Official-docs refresh: [docs/DOC_SNAPSHOTS.md](docs/DOC_SNAPSHOTS.md). Open AWS teaching gaps: [docs/AWS_ALIGNMENT_TODO.md](docs/AWS_ALIGNMENT_TODO.md). That list was written on 2026-12-19. Re-check each item against current code and the live account before you start it. Several code fixes landed after that review and still need a live read-back.
+Instructor review checklist: [INSTRUCTOR_REVIEW.md](INSTRUCTOR_REVIEW.md). Official-docs refresh: [docs/DOC_SNAPSHOTS.md](docs/DOC_SNAPSHOTS.md). Official exam-guide and scoring facts: [docs/EXAM_FACTS.md](docs/EXAM_FACTS.md). Open AWS teaching gaps: [docs/AWS_ALIGNMENT_TODO.md](docs/AWS_ALIGNMENT_TODO.md). That list was written on 2026-12-19. Re-check each item against current code and the live account before you start it. Several code fixes landed after that review and still need a live read-back.
 
 ## Student and staff routes
 
@@ -127,7 +127,7 @@ Upstream CCP and AIP CSVs stay quarantined until they pass the currency and curr
 
 Do not re-run ingest with `--write` during a live cohort unless you intend to send every item back to `pending_review`.
 
-At the start of a cohort, refresh official documentation snapshots. Page text under `doc-snapshots/` expires after 21 days. Procedure: [docs/DOC_SNAPSHOTS.md](docs/DOC_SNAPSHOTS.md).
+At the start of a cohort, refresh official documentation snapshots. Page text under `doc-snapshots/` expires after 21 days. Procedure: [docs/DOC_SNAPSHOTS.md](docs/DOC_SNAPSHOTS.md). Re-check the CLF-C02 and AIF-C01 exam guides and scoring pages, then update `shared/examFacts.ts`. Procedure: [docs/EXAM_FACTS.md](docs/EXAM_FACTS.md).
 
 ## Deploy
 

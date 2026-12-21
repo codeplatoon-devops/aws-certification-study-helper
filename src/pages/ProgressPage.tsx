@@ -273,7 +273,13 @@ export function ProgressPage() {
           <CardTitle>Exam readiness</CardTitle>
           <CardDescription>
             Verified-bank full exams only (65 questions). AI practice is not
-            included. Not an official AWS score.
+            included. Not an official AWS score.{' '}
+            <Link
+              to="/practice#official-exam-breakdown"
+              className="text-foreground underline underline-offset-2"
+            >
+              How the official exam is weighted and scored
+            </Link>
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">

@@ -16,6 +16,7 @@ import { CohortReportsPage } from '@/pages/CohortReportsPage'
 import { ConfirmSignUpPage } from '@/pages/ConfirmSignUpPage'
 import { ContactDeveloperPage } from '@/pages/ContactDeveloperPage'
 import { DashboardPage } from '@/pages/DashboardPage'
+import { ExamBreakdownPreviewPage } from '@/pages/ExamBreakdownPreviewPage'
 import { FeatureRequestsPage } from '@/pages/FeatureRequestsPage'
 import { FlashcardsPage } from '@/pages/FlashcardsPage'
 import { HistoryPage } from '@/pages/HistoryPage'
@@ -72,9 +73,15 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             {import.meta.env.DEV ? (
-              <Route element={<ReportsShell />}>
-                <Route path="/reports/preview/:mode" element={<CohortReportsPage />} />
-              </Route>
+              <>
+                <Route element={<ReportsShell />}>
+                  <Route path="/reports/preview/:mode" element={<CohortReportsPage />} />
+                </Route>
+                <Route
+                  path="/exam-breakdown/preview"
+                  element={<ExamBreakdownPreviewPage />}
+                />
+              </>
             ) : null}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignUpPage />} />

@@ -28,6 +28,17 @@ test('short track names still match', () => {
   assert.equal(domainFromScope('AIF domain 5')?.number, 5)
 })
 
+test('CLF and AIF domain weights each total 100', () => {
+  assert.equal(
+    domainsForTrack('clf').reduce((sum, domain) => sum + domain.weight, 0),
+    100,
+  )
+  assert.equal(
+    domainsForTrack('aif').reduce((sum, domain) => sum + domain.weight, 0),
+    100,
+  )
+})
+
 test('a full exam is 65 questions in the public domain weights', () => {
   assert.equal(FULL_EXAM_QUESTIONS, 65)
   const clf = fullExamQuotas('clf')
