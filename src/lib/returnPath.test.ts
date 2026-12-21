@@ -1,10 +1,22 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { safeReturnPath, sameOriginSignInUrl } from './returnPath.ts'
+import { readFileSync } from 'node:fs'
+import {
+  clearReturnPath,
+  peekReturnPath,
+  rememberReturnPath,
+  safeReturnPath,
+  sameOriginSignInUrl,
+  takeReturnPath,
+} from './returnPath.ts'
 
 test('safeReturnPath keeps an in-app path', () => {
   assert.equal(safeReturnPath('/practice'), '/practice')
   assert.equal(safeReturnPath('/history/abc'), '/history/abc')
+  assert.equal(
+    safeReturnPath('/practice#official-exam-breakdown'),
+    '/practice#official-exam-breakdown',
+  )
 })
 
 const redirects = [
@@ -32,4 +44,77 @@ test('safeReturnPath rejects an external or protocol-relative target', () => {
   assert.equal(safeReturnPath('//example.com'), '/dashboard')
   assert.equal(safeReturnPath('/\\example.com'), '/dashboard')
   assert.equal(safeReturnPath(null), '/dashboard')
+})
+
+test('takeReturnPath restores a stored hash link once', () => {
+  const store = new Map<string, string>()
+  const original = globalThis.sessionStorage
+  Object.defineProperty(globalThis, 'sessionStorage', {
+    configurable: true,
+    value: {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        store.set(key, value)
+      },
+      removeItem: (key: string) => {
+        store.delete(key)
+      },
+    },
+  })
+  try {
+    rememberReturnPath('/practice#official-exam-breakdown')
+    assert.equal(takeReturnPath('/dashboard'), '/practice#official-exam-breakdown')
+    assert.equal(takeReturnPath('/dashboard'), '/dashboard')
+  } finally {
+    Object.defineProperty(globalThis, 'sessionStorage', {
+      configurable: true,
+      value: original,
+    })
+  }
+})
+
+test('peekReturnPath can be read twice without consuming the stored path', () => {
+  const store = new Map<string, string>()
+  const original = globalThis.sessionStorage
+  Object.defineProperty(globalThis, 'sessionStorage', {
+    configurable: true,
+    value: {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        store.set(key, value)
+      },
+      removeItem: (key: string) => {
+        store.delete(key)
+      },
+    },
+  })
+  try {
+    rememberReturnPath('/practice#official-exam-breakdown')
+    assert.equal(
+      peekReturnPath('/dashboard'),
+      '/practice#official-exam-breakdown',
+    )
+    assert.equal(
+      peekReturnPath('/dashboard'),
+      '/practice#official-exam-breakdown',
+    )
+    clearReturnPath()
+    assert.equal(peekReturnPath('/dashboard'), '/dashboard')
+  } finally {
+    Object.defineProperty(globalThis, 'sessionStorage', {
+      configurable: true,
+      value: original,
+    })
+  }
+})
+
+test('sign-in return reads the stored path without deleting it during render', () => {
+  const app = readFileSync(new URL('../App.tsx', import.meta.url), 'utf8')
+  const login = readFileSync(new URL('../pages/LoginPage.tsx', import.meta.url), 'utf8')
+  const auth = readFileSync(new URL('../auth/RequireAuth.tsx', import.meta.url), 'utf8')
+  assert.match(app, /peekReturnPath\('\/dashboard'\)/)
+  assert.doesNotMatch(app, /takeReturnPath\(/)
+  assert.match(login, /peekReturnPath\(fromState\)/)
+  assert.doesNotMatch(login, /takeReturnPath\(/)
+  assert.match(auth, /clearReturnPath\(/)
 })

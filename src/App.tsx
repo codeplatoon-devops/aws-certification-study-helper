@@ -8,6 +8,7 @@ import { AppShell } from '@/components/layout/AppShell'
 import { ReportsShell } from '@/components/layout/ReportsShell'
 import { RequireBankReviewer } from '@/auth/RequireBankReviewer'
 import { RequireCohortReporter } from '@/auth/RequireCohortReporter'
+import { peekReturnPath } from '@/lib/returnPath'
 import { oauthReturnPath } from '@/lib/signInFlow'
 import { AboutPage } from '@/pages/AboutPage'
 import { BankReviewPage } from '@/pages/BankReviewPage'
@@ -16,6 +17,7 @@ import { CohortReportsPage } from '@/pages/CohortReportsPage'
 import { ConfirmSignUpPage } from '@/pages/ConfirmSignUpPage'
 import { ContactDeveloperPage } from '@/pages/ContactDeveloperPage'
 import { DashboardPage } from '@/pages/DashboardPage'
+import { ExamBreakdownPreviewPage } from '@/pages/ExamBreakdownPreviewPage'
 import { FeatureRequestsPage } from '@/pages/FeatureRequestsPage'
 import { FlashcardsPage } from '@/pages/FlashcardsPage'
 import { HistoryPage } from '@/pages/HistoryPage'
@@ -62,7 +64,7 @@ function OAuthReturn() {
     )
   }
 
-  return <Navigate to="/dashboard" replace />
+  return <Navigate to={peekReturnPath('/dashboard')} replace />
 }
 
 export default function App() {
@@ -72,9 +74,15 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             {import.meta.env.DEV ? (
-              <Route element={<ReportsShell />}>
-                <Route path="/reports/preview/:mode" element={<CohortReportsPage />} />
-              </Route>
+              <>
+                <Route element={<ReportsShell />}>
+                  <Route path="/reports/preview/:mode" element={<CohortReportsPage />} />
+                </Route>
+                <Route
+                  path="/exam-breakdown/preview"
+                  element={<ExamBreakdownPreviewPage />}
+                />
+              </>
             ) : null}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignUpPage />} />

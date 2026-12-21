@@ -10,7 +10,7 @@ import {
   markSignInStarted,
   shouldAutoStartSignIn,
 } from '@/lib/signInFlow'
-import { safeReturnPath } from '@/lib/returnPath'
+import { peekReturnPath } from '@/lib/returnPath'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Button } from '@/components/ui/button'
 import {
@@ -31,9 +31,7 @@ const REDIRECT_TIMEOUT_MS = 8000
 export function LoginPage() {
   const { signInWithCodePlatoon, isAuthenticated, isLoading } = useAuth()
   const location = useLocation()
-  const from = safeReturnPath(
-    (location.state as { from?: string } | null)?.from,
-  )
+  const fromState = (location.state as { from?: string } | null)?.from
 
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -111,7 +109,7 @@ export function LoginPage() {
   }
 
   if (isAuthenticated) {
-    return <Navigate to={from} replace />
+    return <Navigate to={peekReturnPath(fromState)} replace />
   }
 
   async function onCodePlatoon() {
