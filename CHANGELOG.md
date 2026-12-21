@@ -2,9 +2,9 @@
 
 Tags on `codeplatoon-devops/aws-certification-study-helper` are the cohort releases.
 
-## Unreleased — v1.1.0
+## v1.1.0 — 2026-12-21
 
-Planned tag after this handoff is on `main` and the cohort copy matches that commit. This is not a live deploy.
+Tag `v1.1.0` is the cohort handoff and Jeopardy release. A tag is not a live deploy. Jeopardy create, join, and play need the Foxtrot backend and hosted frontend publishes after this tag.
 
 - Jeopardy Mode: staff host a classroom game from validated bank items. Students join with a code. Answers lock before discussion. Scoring, tiebreakers, and missed review stay on the server.
 - Domain scores on the cohort report, from tagged bank questions.
