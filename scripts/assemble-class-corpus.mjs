@@ -17,10 +17,15 @@ import path from 'node:path'
 import { promisify } from 'node:util'
 import { GetObjectCommand, ListObjectsV2Command, S3Client } from '@aws-sdk/client-s3'
 import { isExcludedPath, matchesAllowlist } from './lib/coursePackAllowlist.mjs'
+import {
+  expectedSnapshotFileNames,
+  selectCompleteSnapshotPrefix,
+} from './lib/classCorpusGuards.mjs'
 
 const execFileAsync = promisify(execFile)
 const ROOT = process.cwd()
 const OUT = path.join(ROOT, 'study-materials')
+const STAGING = path.join(ROOT, 'study-materials.assembling')
 const DEFAULT_AICO = '/Users/stephenmckitrick/AICO Foxtrot/aico'
 const WEEK_PREFIXES = [
   {
@@ -83,7 +88,26 @@ async function writeFileEnsured(filePath, body) {
   await fs.writeFile(filePath, body)
 }
 
-async function downloadSnapshots(bucket) {
+async function listPrefixTxt(s3, bucket, prefix) {
+  const objects = []
+  let token
+  do {
+    const page = await s3.send(
+      new ListObjectsV2Command({
+        Bucket: bucket,
+        Prefix: prefix,
+        ContinuationToken: token,
+      }),
+    )
+    for (const obj of page.Contents || []) {
+      if (obj.Key && obj.Key.endsWith('.txt')) objects.push(obj)
+    }
+    token = page.IsTruncated ? page.NextContinuationToken : undefined
+  } while (token)
+  return objects
+}
+
+async function downloadSnapshots(bucket, destRoot) {
   const s3 = new S3Client({ region: process.env.AWS_REGION || 'us-east-1' })
   const listed = await s3.send(
     new ListObjectsV2Command({
@@ -99,24 +123,35 @@ async function downloadSnapshots(bucket) {
   if (prefixes.length === 0) {
     throw new Error('No doc-snapshots/<date>/ prefix found. Run npm run docs:refresh first.')
   }
-  const latest = prefixes[prefixes.length - 1]
-  const objects = []
-  let token
-  do {
-    const page = await s3.send(
-      new ListObjectsV2Command({
-        Bucket: bucket,
-        Prefix: latest,
-        ContinuationToken: token,
-      }),
-    )
-    for (const obj of page.Contents || []) {
-      if (obj.Key && obj.Key.endsWith('.txt')) objects.push(obj)
-    }
-    token = page.IsTruncated ? page.NextContinuationToken : undefined
-  } while (token)
 
-  const destDir = path.join(OUT, 'official-docs')
+  const registry = JSON.parse(
+    await fs.readFile(path.join(ROOT, 'question-banks/doc-sources.json'), 'utf8'),
+  )
+  const expected = expectedSnapshotFileNames(registry.sources)
+  const filesByPrefix = new Map()
+  const objectsByPrefix = new Map()
+  for (const prefix of prefixes) {
+    const objects = await listPrefixTxt(s3, bucket, prefix)
+    objectsByPrefix.set(prefix, objects)
+    filesByPrefix.set(
+      prefix,
+      objects.map((obj) => path.posix.basename(obj.Key)),
+    )
+  }
+  const chosen = selectCompleteSnapshotPrefix(prefixes, filesByPrefix, expected)
+  if (!chosen) {
+    throw new Error(
+      `No complete doc-snapshots/<date>/ folder contains all ${expected.length} active sources. Run npm run docs:refresh first.`,
+    )
+  }
+  if (chosen !== prefixes[prefixes.length - 1]) {
+    console.warn(
+      `Skipping incomplete snapshot prefix ${prefixes[prefixes.length - 1]}; using ${chosen}`,
+    )
+  }
+
+  const objects = objectsByPrefix.get(chosen) || []
+  const destDir = path.join(destRoot, 'official-docs')
   await fs.mkdir(destDir, { recursive: true })
   for (const obj of objects) {
     const got = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: obj.Key }))
@@ -124,10 +159,10 @@ async function downloadSnapshots(bucket) {
     const name = path.posix.basename(obj.Key)
     await fs.writeFile(path.join(destDir, name), body)
   }
-  return { prefix: latest, count: objects.length }
+  return { prefix: chosen, count: objects.length }
 }
 
-async function writeOfficialKnowledge() {
+async function writeOfficialKnowledge(destRoot) {
   const facts = JSON.parse(
     await fs.readFile(path.join(ROOT, 'shared/officialKnowledge.json'), 'utf8'),
   )
@@ -145,11 +180,11 @@ async function writeOfficialKnowledge() {
     if (fact.sourceUrl) lines.push(`Source: ${fact.sourceUrl}`)
     lines.push('')
   }
-  await fs.writeFile(path.join(OUT, 'official-knowledge.md'), lines.join('\n'))
+  await fs.writeFile(path.join(destRoot, 'official-knowledge.md'), lines.join('\n'))
   return facts.length
 }
 
-async function extractWeekLessons(aicoRoot, sha, allowlist) {
+async function extractWeekLessons(aicoRoot, sha, allowlist, destRoot) {
   const names = (await git(aicoRoot, ['ls-tree', '-r', '--name-only', sha]))
     .split('\n')
     .map((s) => s.trim())
@@ -169,7 +204,7 @@ async function extractWeekLessons(aicoRoot, sha, allowlist) {
         continue
       }
       const body = await git(aicoRoot, ['show', `${sha}:${gitPath}`])
-      await writeFileEnsured(path.join(OUT, rel), body)
+      await writeFileEnsured(path.join(destRoot, rel), body)
       copied += 1
     }
   }
@@ -184,24 +219,34 @@ async function main() {
   const bucket = outputs?.storage?.bucket_name
   if (!bucket) throw new Error('amplify_outputs.json missing storage.bucket_name')
 
-  await fs.rm(OUT, { recursive: true, force: true })
-  await fs.mkdir(OUT, { recursive: true })
+  await fs.rm(STAGING, { recursive: true, force: true })
+  await fs.mkdir(STAGING, { recursive: true })
 
-  const snapshots = await downloadSnapshots(bucket)
-  const factCount = await writeOfficialKnowledge()
-  const weeks = await extractWeekLessons(args.aicoRoot, sha, allowlist)
+  try {
+    const snapshots = await downloadSnapshots(bucket, STAGING)
+    const factCount = await writeOfficialKnowledge(STAGING)
+    const weeks = await extractWeekLessons(args.aicoRoot, sha, allowlist, STAGING)
 
-  const manifest = {
-    assembledAt: new Date().toISOString(),
-    aicoSha: sha,
-    aicoRoot: args.aicoRoot,
-    snapshots,
-    officialKnowledgeFacts: factCount,
-    weekLessonFiles: weeks.copied,
-    skippedWeekFiles: weeks.skipped,
+    const manifest = {
+      assembledAt: new Date().toISOString(),
+      aicoSha: sha,
+      aicoRoot: args.aicoRoot,
+      snapshots,
+      officialKnowledgeFacts: factCount,
+      weekLessonFiles: weeks.copied,
+      skippedWeekFiles: weeks.skipped,
+    }
+    await fs.writeFile(
+      path.join(STAGING, 'corpus-manifest.json'),
+      `${JSON.stringify(manifest, null, 2)}\n`,
+    )
+    await fs.rm(OUT, { recursive: true, force: true })
+    await fs.rename(STAGING, OUT)
+    console.log(JSON.stringify(manifest, null, 2))
+  } catch (err) {
+    await fs.rm(STAGING, { recursive: true, force: true })
+    throw err
   }
-  await fs.writeFile(path.join(OUT, 'corpus-manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`)
-  console.log(JSON.stringify(manifest, null, 2))
 }
 
 main().catch((err) => {

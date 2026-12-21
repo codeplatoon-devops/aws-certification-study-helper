@@ -34,6 +34,11 @@ import {
   parseSourceArg,
   resolveSourceDir,
 } from './lib/coursePackAllowlist.mjs'
+import {
+  assertClassCorpusReady,
+  chapterBundleFilesToDelete,
+  retainListedManifestRows,
+} from './lib/classCorpusGuards.mjs'
 
 const execFileAsync = promisify(execFile)
 
@@ -380,13 +385,13 @@ async function rebuildChapterBundles(manifestRows) {
     byChapter.get(row.chapter).push(row)
   }
 
-  // Drop prior chapter-00-* extras so renames / removals do not leave orphans.
+  // Drop every prior chapter bundle so a smaller corpus cannot leave stale RAG files.
   try {
     const existing = await fs.readdir(BY_CHAPTER)
     await Promise.all(
-      existing
-        .filter((n) => /^chapter-00/i.test(n))
-        .map((n) => fs.unlink(path.join(BY_CHAPTER, n))),
+      chapterBundleFilesToDelete(existing).map((n) =>
+        fs.unlink(path.join(BY_CHAPTER, n)),
+      ),
     )
   } catch {
     // by-chapter may not exist yet
@@ -472,6 +477,9 @@ async function main() {
     envSource: args.envSource,
   })
   const sourceBase = path.basename(sourceDir)
+  if (sourceBase === 'study-materials') {
+    await assertClassCorpusReady(sourceDir)
+  }
   const allowlistPath =
     args.allowlist === 'none'
       ? ''
@@ -482,6 +490,7 @@ async function main() {
   if (allowlistPath) console.log(`Allowlist ${allowlistPath}`)
 
   const listed = await listCoursePackFiles(sourceDir, { allowlist })
+  const listedSources = new Set(listed.map((file) => file.relPath))
 
   const existing = await loadExistingManifest()
   const rows = []
@@ -607,13 +616,18 @@ async function main() {
     }
   }
 
-  // Keep skipped tiers from previous manifest
-  for (const [source, row] of existing) {
-    if (!rows.find((r) => r.source === source)) rows.push(row)
-  }
+  // Keep unprocessed rows only when the source is still in the current listing.
+  const processedSources = new Set(rows.map((row) => row.source))
+  rows.push(
+    ...retainListedManifestRows({
+      existing,
+      processedSources,
+      listedSources,
+    }),
+  )
   rows.sort((a, b) => a.source.localeCompare(b.source))
   await writeManifest(rows)
-  await rebuildChapterBundles(rows.filter((r) => args.tiers.has(r.tier) || existing.has(r.source)))
+  await rebuildChapterBundles(rows)
 
   const needsOcr = rows.filter((r) => r.needsOcr)
   const report = {
