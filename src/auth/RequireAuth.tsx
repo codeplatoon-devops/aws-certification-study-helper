@@ -1,10 +1,18 @@
+import { useEffect } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '@/auth/auth-context'
-import { rememberReturnPath } from '@/lib/returnPath'
+import { clearReturnPath, peekReturnPath, rememberReturnPath } from '@/lib/returnPath'
 
 export function RequireAuth() {
   const { isAuthenticated, isLoading } = useAuth()
   const location = useLocation()
+  const here = `${location.pathname}${location.search}${location.hash}`
+
+  useEffect(() => {
+    if (!isAuthenticated || isLoading) return
+    const stored = peekReturnPath('')
+    if (stored && stored === here) clearReturnPath()
+  }, [here, isAuthenticated, isLoading])
 
   if (isLoading) {
     return (
@@ -15,9 +23,8 @@ export function RequireAuth() {
   }
 
   if (!isAuthenticated) {
-    const from = `${location.pathname}${location.search}${location.hash}`
-    rememberReturnPath(from)
-    return <Navigate to="/login" replace state={{ from }} />
+    rememberReturnPath(here)
+    return <Navigate to="/login" replace state={{ from: here }} />
   }
 
   return <Outlet />

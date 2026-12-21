@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { readFileSync } from 'node:fs'
 import {
+  clearReturnPath,
+  peekReturnPath,
   rememberReturnPath,
   safeReturnPath,
   sameOriginSignInUrl,
@@ -68,4 +71,50 @@ test('takeReturnPath restores a stored hash link once', () => {
       value: original,
     })
   }
+})
+
+test('peekReturnPath can be read twice without consuming the stored path', () => {
+  const store = new Map<string, string>()
+  const original = globalThis.sessionStorage
+  Object.defineProperty(globalThis, 'sessionStorage', {
+    configurable: true,
+    value: {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        store.set(key, value)
+      },
+      removeItem: (key: string) => {
+        store.delete(key)
+      },
+    },
+  })
+  try {
+    rememberReturnPath('/practice#official-exam-breakdown')
+    assert.equal(
+      peekReturnPath('/dashboard'),
+      '/practice#official-exam-breakdown',
+    )
+    assert.equal(
+      peekReturnPath('/dashboard'),
+      '/practice#official-exam-breakdown',
+    )
+    clearReturnPath()
+    assert.equal(peekReturnPath('/dashboard'), '/dashboard')
+  } finally {
+    Object.defineProperty(globalThis, 'sessionStorage', {
+      configurable: true,
+      value: original,
+    })
+  }
+})
+
+test('sign-in return reads the stored path without deleting it during render', () => {
+  const app = readFileSync(new URL('../App.tsx', import.meta.url), 'utf8')
+  const login = readFileSync(new URL('../pages/LoginPage.tsx', import.meta.url), 'utf8')
+  const auth = readFileSync(new URL('../auth/RequireAuth.tsx', import.meta.url), 'utf8')
+  assert.match(app, /peekReturnPath\('\/dashboard'\)/)
+  assert.doesNotMatch(app, /takeReturnPath\(/)
+  assert.match(login, /peekReturnPath\(fromState\)/)
+  assert.doesNotMatch(login, /takeReturnPath\(/)
+  assert.match(auth, /clearReturnPath\(/)
 })

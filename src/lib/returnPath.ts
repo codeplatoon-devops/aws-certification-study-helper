@@ -47,15 +47,34 @@ export function rememberReturnPath(value: unknown): void {
   }
 }
 
-/** Read and clear the stored return path. Falls back to `/dashboard`. */
-export function takeReturnPath(fallback: unknown = '/dashboard'): string {
-  let stored: string | null = null
+function readStoredReturnPath(): string | null {
   try {
-    stored = sessionStorage.getItem(RETURN_PATH_KEY)
+    return sessionStorage.getItem(RETURN_PATH_KEY)
+  } catch {
+    return null
+  }
+}
+
+/** Read the stored return path without deleting it. Safe during render. */
+export function peekReturnPath(fallback: unknown = '/dashboard'): string {
+  const stored = readStoredReturnPath()
+  if (stored) return safeReturnPath(stored)
+  return safeReturnPath(fallback)
+}
+
+/** Drop the stored return path after the destination page has mounted. */
+export function clearReturnPath(): void {
+  try {
     sessionStorage.removeItem(RETURN_PATH_KEY)
   } catch {
-    stored = null
+    // Ignore storage failures.
   }
+}
+
+/** Read and clear the stored return path. Falls back to `/dashboard`. */
+export function takeReturnPath(fallback: unknown = '/dashboard'): string {
+  const stored = readStoredReturnPath()
+  clearReturnPath()
   if (stored) return safeReturnPath(stored)
   return safeReturnPath(fallback)
 }

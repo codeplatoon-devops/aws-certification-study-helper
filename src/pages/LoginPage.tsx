@@ -10,7 +10,7 @@ import {
   markSignInStarted,
   shouldAutoStartSignIn,
 } from '@/lib/signInFlow'
-import { takeReturnPath } from '@/lib/returnPath'
+import { peekReturnPath } from '@/lib/returnPath'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Button } from '@/components/ui/button'
 import {
@@ -109,7 +109,7 @@ export function LoginPage() {
   }
 
   if (isAuthenticated) {
-    return <Navigate to={takeReturnPath(fromState)} replace />
+    return <Navigate to={peekReturnPath(fromState)} replace />
   }
 
   async function onCodePlatoon() {
