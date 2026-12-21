@@ -10,7 +10,7 @@ export type AlarmState = 'OK' | 'ALARM' | 'INSUFFICIENT_DATA'
 export type HealthAlarmDef = {
   id: string
   label: string
-  area: 'Tutor' | 'Question bank' | 'Sign-in' | 'Cohort reports' | 'Bedrock'
+  area: 'Tutor' | 'Question bank' | 'Sign-in' | 'Cohort reports' | 'Jeopardy' | 'Bedrock'
 }
 
 export const HEALTH_ALARMS: readonly HealthAlarmDef[] = [
@@ -25,6 +25,11 @@ export const HEALTH_ALARMS: readonly HealthAlarmDef[] = [
   { id: 'pretoken-duration-p99', label: 'Sign-in trigger p99', area: 'Sign-in' },
   { id: 'staff-group-on-student', label: 'Student holding a staff group', area: 'Sign-in' },
   { id: 'cohort-report-errors', label: 'Cohort report errors', area: 'Cohort reports' },
+  { id: 'jeopardy-error-rate', label: 'Jeopardy error rate', area: 'Jeopardy' },
+  { id: 'jeopardy-throttles', label: 'Jeopardy throttles', area: 'Jeopardy' },
+  { id: 'jeopardy-auth-denied', label: 'Jeopardy auth denied', area: 'Jeopardy' },
+  { id: 'jeopardy-join-failed', label: 'Jeopardy join failed', area: 'Jeopardy' },
+  { id: 'jeopardy-midgame-void', label: 'Jeopardy mid-game void', area: 'Jeopardy' },
   { id: 'bedrock-tutor-throttles', label: 'Bedrock tutor throttles', area: 'Bedrock' },
 ]
 
