@@ -50,7 +50,8 @@ if (args.length === 0) {
 const child = spawn(args[0], args.slice(1), {
   stdio: 'inherit',
   env: process.env,
-  shell: false,
+  // Windows npm/vite shims are .cmd files and need a shell to start.
+  shell: process.platform === 'win32',
 })
 child.on('exit', (code, signal) => {
   if (signal) process.exit(1)

@@ -21,6 +21,25 @@ test('readEnvFileLicense ignores comments and empty assignments', () => {
   )
 })
 
+test('readEnvFileLicense accepts export, spaces around equals, and inline comments', () => {
+  assert.equal(
+    readEnvFileLicense('export VITE_SYNCFUSION_LICENSE=from-export\n'),
+    'from-export',
+  )
+  assert.equal(
+    readEnvFileLicense('VITE_SYNCFUSION_LICENSE = spaced-key\n'),
+    'spaced-key',
+  )
+  assert.equal(
+    readEnvFileLicense('VITE_SYNCFUSION_LICENSE=real-key # local note\n'),
+    'real-key',
+  )
+  assert.equal(
+    readEnvFileLicense('VITE_SYNCFUSION_LICENSE="quoted-key" # local note\n'),
+    'quoted-key',
+  )
+})
+
 test('resolveSyncfusionLicense prefers process env, then .env.local, then the secrets file', () => {
   assert.deepEqual(
     resolveSyncfusionLicense({

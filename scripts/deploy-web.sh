@@ -19,6 +19,11 @@ STATE_DIR=".amplify-hosting"
 
 mkdir -p "$STATE_DIR"
 
+# Hosted deploys must never inherit the GitHub Actions missing-license bypass.
+unset CI
+unset GITHUB_ACTIONS
+unset ALLOW_MISSING_SYNCFUSION_LICENSE
+
 # npm run build loads the key from the environment, .env.local, or the local secrets file.
 # It refuses an empty key so the hosted app cannot ship the Syncfusion trial banner.
 npm run build

@@ -16,13 +16,18 @@ export function readEnvFileLicense(contents) {
   for (const line of contents.split(/\r?\n/)) {
     const trimmed = line.trim()
     if (!trimmed || trimmed.startsWith('#')) continue
-    if (!trimmed.startsWith('VITE_SYNCFUSION_LICENSE=')) continue
-    let value = trimmed.slice('VITE_SYNCFUSION_LICENSE='.length).trim()
-    if (
-      (value.startsWith('"') && value.endsWith('"')) ||
-      (value.startsWith("'") && value.endsWith("'"))
-    ) {
-      value = value.slice(1, -1)
+    const match = trimmed.match(
+      /^(?:export\s+)?VITE_SYNCFUSION_LICENSE\s*=\s*(.*)$/,
+    )
+    if (!match) continue
+    let value = match[1].trim()
+    const quote = value[0]
+    if (quote === '"' || quote === "'") {
+      const end = value.indexOf(quote, 1)
+      value = end === -1 ? value.slice(1) : value.slice(1, end)
+    } else {
+      const comment = value.search(/\s+#/)
+      if (comment !== -1) value = value.slice(0, comment)
     }
     return stripLicense(value)
   }
