@@ -1,10 +1,19 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { safeReturnPath, sameOriginSignInUrl } from './returnPath.ts'
+import {
+  rememberReturnPath,
+  safeReturnPath,
+  sameOriginSignInUrl,
+  takeReturnPath,
+} from './returnPath.ts'
 
 test('safeReturnPath keeps an in-app path', () => {
   assert.equal(safeReturnPath('/practice'), '/practice')
   assert.equal(safeReturnPath('/history/abc'), '/history/abc')
+  assert.equal(
+    safeReturnPath('/practice#official-exam-breakdown'),
+    '/practice#official-exam-breakdown',
+  )
 })
 
 const redirects = [
@@ -32,4 +41,31 @@ test('safeReturnPath rejects an external or protocol-relative target', () => {
   assert.equal(safeReturnPath('//example.com'), '/dashboard')
   assert.equal(safeReturnPath('/\\example.com'), '/dashboard')
   assert.equal(safeReturnPath(null), '/dashboard')
+})
+
+test('takeReturnPath restores a stored hash link once', () => {
+  const store = new Map<string, string>()
+  const original = globalThis.sessionStorage
+  Object.defineProperty(globalThis, 'sessionStorage', {
+    configurable: true,
+    value: {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        store.set(key, value)
+      },
+      removeItem: (key: string) => {
+        store.delete(key)
+      },
+    },
+  })
+  try {
+    rememberReturnPath('/practice#official-exam-breakdown')
+    assert.equal(takeReturnPath('/dashboard'), '/practice#official-exam-breakdown')
+    assert.equal(takeReturnPath('/dashboard'), '/dashboard')
+  } finally {
+    Object.defineProperty(globalThis, 'sessionStorage', {
+      configurable: true,
+      value: original,
+    })
+  }
 })

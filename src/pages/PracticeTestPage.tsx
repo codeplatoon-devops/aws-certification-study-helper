@@ -309,6 +309,9 @@ export function PracticeTestPage() {
     return questions.filter((q) => q.id.startsWith(prefix))
   }, [practiceMode, scenarioPack.length, scenarioIndex, questions])
 
+  // Scroll on first mount and hash navigation only. Practice mounts after the
+  // auth check, and retry-until-mounted waits for the breakdown card. Do not
+  // re-run when `phase` returns to setup; that would jump away from the form.
   useEffect(() => {
     let stop = scrollToLocationHash(location.hash || window.location.hash)
     const onHashChange = () => {
@@ -320,7 +323,7 @@ export function PracticeTestPage() {
       stop()
       window.removeEventListener('hashchange', onHashChange)
     }
-  }, [location.hash, phase])
+  }, [location.hash])
 
   useEffect(() => {
     const scopeParam = searchParams.get('scope')

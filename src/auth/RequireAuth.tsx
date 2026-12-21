@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '@/auth/auth-context'
+import { rememberReturnPath } from '@/lib/returnPath'
 
 export function RequireAuth() {
   const { isAuthenticated, isLoading } = useAuth()
@@ -14,7 +15,9 @@ export function RequireAuth() {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />
+    const from = `${location.pathname}${location.search}${location.hash}`
+    rememberReturnPath(from)
+    return <Navigate to="/login" replace state={{ from }} />
   }
 
   return <Outlet />

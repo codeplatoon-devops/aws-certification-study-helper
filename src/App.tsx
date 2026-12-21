@@ -8,6 +8,7 @@ import { AppShell } from '@/components/layout/AppShell'
 import { ReportsShell } from '@/components/layout/ReportsShell'
 import { RequireBankReviewer } from '@/auth/RequireBankReviewer'
 import { RequireCohortReporter } from '@/auth/RequireCohortReporter'
+import { takeReturnPath } from '@/lib/returnPath'
 import { oauthReturnPath } from '@/lib/signInFlow'
 import { AboutPage } from '@/pages/AboutPage'
 import { BankReviewPage } from '@/pages/BankReviewPage'
@@ -63,7 +64,7 @@ function OAuthReturn() {
     )
   }
 
-  return <Navigate to="/dashboard" replace />
+  return <Navigate to={takeReturnPath('/dashboard')} replace />
 }
 
 export default function App() {

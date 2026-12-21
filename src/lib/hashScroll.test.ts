@@ -56,4 +56,12 @@ test('Practice scrolls to the official exam breakdown hash after mount', () => {
   )
   assert.match(practice, /scrollToLocationHash\(location\.hash/)
   assert.match(practice, /<ExamBreakdown track=\{track\} \/>/)
+  assert.match(
+    practice,
+    /useEffect\(\(\) => \{\s*let stop = scrollToLocationHash\(location\.hash[\s\S]*?\}, \[location\.hash\]\)/,
+  )
+  assert.doesNotMatch(
+    practice,
+    /scrollToLocationHash\(location\.hash[\s\S]*?\}, \[location\.hash, phase\]\)/,
+  )
 })
