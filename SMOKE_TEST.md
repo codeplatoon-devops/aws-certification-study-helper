@@ -2,7 +2,11 @@
 
 Foxtrot smoke uses `AWS_PROFILE=codeplatoon` and account `388691194728` in `us-east-1`. Do not use `AWS_PROFILE=steve` or account `570912405222`.
 
-Current cohort gate and isolation evidence: [`FIT_FOR_BUSINESS.md`](./FIT_FOR_BUSINESS.md).
+Current cohort gate and isolation evidence: [`FIT_FOR_BUSINESS.md`](./FIT_FOR_BUSINESS.md). Next cohort pickup: [`HANDOFF.md`](./HANDOFF.md).
+
+## Jeopardy, 2026-12-21
+
+Jeopardy Mode merged to `main` in pull request 13. The hosted sign-in and signed-in passes below were recorded before that merge. They do not prove Jeopardy create, join, lock, reveal, or scoring. Those checks need the Foxtrot backend deploy that adds the Jeopardy operations, then a staff host and a student join on the published site.
 
 ## Hosted Syncfusion license, 2026-12-14
 

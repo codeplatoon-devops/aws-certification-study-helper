@@ -62,7 +62,7 @@ On that day Validate bank was absent. `testy` later has user type `TA`, so a new
 
 ## Operational notes
 
-- The live cohort API is `amplify-awscertificationstudyhelper-foxtrot-sandbox-1b01be6813` (`UPDATE_COMPLETE`, last update 2026-12-18 from `main` at `78bda3f`, release `v1.0.0`). CloudFront is the static site only. `scripts/deploy-web.sh` publishes the frontend and requires `VITE_SYNCFUSION_LICENSE` (or `~/.cursor/secrets/syncfusion-license-35` on this machine).
+- The live cohort API is `amplify-awscertificationstudyhelper-foxtrot-sandbox-1b01be6813`. The 2026-12-18 note recorded `UPDATE_COMPLETE` from `main` at `78bda3f`, release `v1.0.0`. Later `main` commits, including Jeopardy, are not live until a senior updates that stack. CloudFront is the static site only. `scripts/deploy-web.sh` publishes the frontend and requires `VITE_SYNCFUSION_LICENSE` (or `~/.cursor/secrets/syncfusion-license-35` on this machine). Next cohort pickup: [`HANDOFF.md`](./HANDOFF.md).
 - Update the API with `npx ampx sandbox --once --identifier foxtrot` after `aws sts get-caller-identity` shows `388691194728`. The identifier must stay `foxtrot`.
 - Observability (2026-12-19): 12 alarms, dashboard `aws-cert-study-foxtrot`, and SNS topic `aws-cert-study-foxtrot-alarms` live in the `observability` nested stack. Lambda logs keep 30 days. The tutor Lambda has X-Ray tracing, so each Bedrock call is its own trace segment. Deploys require `ALARM_EMAILS`.
 - Re-running question-bank ingest with `--write` sets every item back to `pending_review` unless `--reset-reviews` is also passed. Do not run that during the evaluation.

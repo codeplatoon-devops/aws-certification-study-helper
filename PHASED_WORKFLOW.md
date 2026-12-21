@@ -5,6 +5,7 @@
 **Account:** `388691194728` only, profile `codeplatoon`, region `us-east-1`
 **Stack:** React + Vite + TypeScript + shadcn/ui + Tailwind + selective Syncfusion + Amplify Gen 2 + Bedrock (Grok chat, Titan embeddings) + Terraform glue
 **Source of tasks:** [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md)
+**Next cohort pickup:** [`HANDOFF.md`](./HANDOFF.md)
 
 Paramedic Study Buddy stays a separate repo and a separate AWS account. Do not deploy this app to `570912405222`, and do not reuse its Cognito pool or xAI key.
 
@@ -95,7 +96,9 @@ The live cohort API is stack `amplify-awscertificationstudyhelper-foxtrot-sandbo
 
 The Cognito app client accepts `https://dlevq3gifcrp9.cloudfront.net/` and `http://localhost:5173/`. Its only provider is `CodePlatoonIDC`. Bank review calls require `bank-reviewers`. A signed-in pass is in [`SMOKE_TEST.md`](./SMOKE_TEST.md). The cross-read and cohort gate are in [`FIT_FOR_BUSINESS.md`](./FIT_FOR_BUSINESS.md).
 
-Still required: instructors accept [`FIT_FOR_BUSINESS.md`](./FIT_FOR_BUSINESS.md) before anyone invites the cohort. The live study Lambda has `CHAT_PROVIDER=bedrock` and uses the application inference profile in this account. It is not set to call `api.x.ai`. A 65-question full exam is planned in `docs/superpowers/plans/2026-12-13-full-exam-lambda.md` and is not in the deployed function.
+Instructors accepted [`FIT_FOR_BUSINESS.md`](./FIT_FOR_BUSINESS.md) on 2026-12-17. The live study Lambda has `CHAT_PROVIDER=bedrock`. Tutor chat uses Nova Pro. It does not call `api.x.ai`.
+
+Jeopardy Mode is on `main`. Create, join, and play stay unavailable until the Foxtrot backend is updated with the Jeopardy Lambda, tables, and AppSync operations, and the hosted frontend is republished.
 
 ---
 

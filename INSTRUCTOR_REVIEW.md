@@ -9,6 +9,7 @@ This app is built for AICO / Foxtrot scrutiny. Use this checklist when ripping i
 - Practice has two modes:
   1. **Validated question banks** (deterministic scoring, including multi-select).
   2. **AI generate / tutor** via Amazon Bedrock (optional; grounded in approved materials).
+- Staff with `bank-reviewers` can host **Jeopardy** from validated bank items. Students join at `/jeopardy`.
 
 ## What this is not
 
@@ -94,7 +95,7 @@ Feature / defect reports: in-app `/requests` and `/contact` on `https://dlevq3gi
 
 ## Checks already run
 
-The instructor evaluation is [`FIT_FOR_BUSINESS.md`](FIT_FOR_BUSINESS.md). Students are not invited until instructors accept it.
+The instructor evaluation is [`FIT_FOR_BUSINESS.md`](FIT_FOR_BUSINESS.md). Instructors accepted that evaluation on 2026-12-17. A later cohort still needs a fresh signed-in pass. Pickup steps are in [`HANDOFF.md`](HANDOFF.md).
 
 - `npm run ci` covers lint, unit tests, `validate:banks`, and production build.
 - A row with an empty stem and invalid JSON is rejected by `parseBankRow`.

@@ -10,31 +10,33 @@ todos:
     status: completed
   - id: phase-2-sso
     content: Amplify Cognito + Identity Center federation; AuthProvider redirect login
-    status: pending
+    status: completed
   - id: phase-3-bedrock
     content: Replace callXai with Bedrock Grok Chat Completions + IAM; remove XAI secret
-    status: pending
+    status: completed
   - id: phase-4-domain
     content: Retarget prompts, scenarios, CLF/AIF scope UX, Foxtrot schedule
-    status: pending
+    status: completed
   - id: phase-5-banks
     content: Audit aico-instructor-resources CCP/AIP CSVs; validated bank + Practice bank mode
-    status: pending
+    status: completed
   - id: phase-5b-csv
     content: Document contributor CSV schema; import/merge pipeline with validation status
-    status: pending
+    status: completed
   - id: phase-5c-rag
     content: Ingest approved CLF/AIF study corpus; shared ClassMaterial + rag-index for AI mode
     status: pending
   - id: phase-6-ship
     content: Hosting callbacks, smoke SSO+bank+AI practice, code-review auth/IAM/chat adapter
-    status: pending
+    status: completed
 isProject: false
 ---
 
 # AWS Certification Study Helper — Implementation Plan
 
 > **For agentic workers:** Implement task-by-task after plan approval. Keep Paramedic Study Buddy untouched; all work happens in a new fork/repo.
+
+**Current pickup guide:** [`HANDOFF.md`](../HANDOFF.md). Phase status below is historical. Several front-matter todos stayed `pending` after the work landed. [`PHASED_WORKFLOW.md`](../PHASED_WORKFLOW.md) is the status record used during the build.
 
 **Goal:** Ship a multi-tenant AWS Certification practice SPA (Cloud Practitioner + AI Practitioner) for Code Platoon / Foxtrot students who sign in with their existing IAM Identity Center credentials.
 
