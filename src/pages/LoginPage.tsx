@@ -10,7 +10,7 @@ import {
   markSignInStarted,
   shouldAutoStartSignIn,
 } from '@/lib/signInFlow'
-import { peekReturnPath } from '@/lib/returnPath'
+import { clearSkipRememberingReturnPath, peekReturnPath } from '@/lib/returnPath'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Button } from '@/components/ui/button'
 import {
@@ -51,6 +51,10 @@ export function LoginPage() {
           : started && !hasRedirectIssuedThisLoad()
             ? 'Sign-in did not finish. Continue with Code Platoon to try again.'
             : null
+
+  useEffect(() => {
+    clearSkipRememberingReturnPath()
+  }, [])
 
   useEffect(() => {
     if (isAuthenticated) {

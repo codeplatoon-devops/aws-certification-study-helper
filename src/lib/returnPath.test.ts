@@ -3,10 +3,13 @@ import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import {
   clearReturnPath,
+  clearSkipRememberingReturnPath,
   peekReturnPath,
   rememberReturnPath,
   safeReturnPath,
   sameOriginSignInUrl,
+  shouldSkipRememberingReturnPath,
+  skipRememberingCurrentPath,
   takeReturnPath,
 } from './returnPath.ts'
 
@@ -117,4 +120,55 @@ test('sign-in return reads the stored path without deleting it during render', (
   assert.match(login, /peekReturnPath\(fromState\)/)
   assert.doesNotMatch(login, /takeReturnPath\(/)
   assert.match(auth, /clearReturnPath\(/)
+})
+
+test('sign-out skips remembering the page the student just left', () => {
+  const store = new Map<string, string>()
+  const original = globalThis.sessionStorage
+  Object.defineProperty(globalThis, 'sessionStorage', {
+    configurable: true,
+    value: {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        store.set(key, value)
+      },
+      removeItem: (key: string) => {
+        store.delete(key)
+      },
+    },
+  })
+  try {
+    rememberReturnPath('/practice#official-exam-breakdown')
+    skipRememberingCurrentPath('/practice#official-exam-breakdown')
+    clearReturnPath()
+    assert.equal(
+      shouldSkipRememberingReturnPath('/practice#official-exam-breakdown'),
+      true,
+    )
+    assert.equal(shouldSkipRememberingReturnPath('/tutor'), false)
+    assert.equal(peekReturnPath('/dashboard'), '/dashboard')
+    clearSkipRememberingReturnPath()
+    assert.equal(
+      shouldSkipRememberingReturnPath('/practice#official-exam-breakdown'),
+      false,
+    )
+  } finally {
+    Object.defineProperty(globalThis, 'sessionStorage', {
+      configurable: true,
+      value: original,
+    })
+  }
+})
+
+test('sign-out clears the return path and RequireAuth does not restash it', () => {
+  const authProvider = readFileSync(
+    new URL('../auth/AuthProvider.tsx', import.meta.url),
+    'utf8',
+  )
+  const auth = readFileSync(new URL('../auth/RequireAuth.tsx', import.meta.url), 'utf8')
+  const login = readFileSync(new URL('../pages/LoginPage.tsx', import.meta.url), 'utf8')
+  assert.match(authProvider, /clearReturnPath\(/)
+  assert.match(authProvider, /skipRememberingCurrentPath\(/)
+  assert.match(auth, /shouldSkipRememberingReturnPath\(/)
+  assert.match(login, /clearSkipRememberingReturnPath\(/)
 })
