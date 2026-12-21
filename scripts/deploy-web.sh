@@ -19,18 +19,13 @@ STATE_DIR=".amplify-hosting"
 
 mkdir -p "$STATE_DIR"
 
-if [[ -z ${VITE_SYNCFUSION_LICENSE:-} ]]; then
-	LICENSE_FILE="${SYNCFUSION_LICENSE_FILE:-$HOME/.cursor/secrets/syncfusion-license-35}"
-	if [[ -f $LICENSE_FILE ]]; then
-		VITE_SYNCFUSION_LICENSE="$(tr -d '[:space:]' <"$LICENSE_FILE")"
-		export VITE_SYNCFUSION_LICENSE
-	fi
-fi
-if [[ -z ${VITE_SYNCFUSION_LICENSE:-} ]]; then
-	echo "Refusing to build. VITE_SYNCFUSION_LICENSE is empty, so the hosted app would show the Syncfusion trial banner." >&2
-	exit 1
-fi
-echo "Building with a Syncfusion license key (${#VITE_SYNCFUSION_LICENSE} characters)…"
+# Hosted deploys must never inherit the GitHub Actions missing-license bypass.
+unset CI
+unset GITHUB_ACTIONS
+unset ALLOW_MISSING_SYNCFUSION_LICENSE
+
+# npm run build loads the key from the environment, .env.local, or the local secrets file.
+# It refuses an empty key so the hosted app cannot ship the Syncfusion trial banner.
 npm run build
 
 if ! aws s3api head-bucket --bucket "$BUCKET" --profile "$PROFILE" 2>/dev/null; then

@@ -43,7 +43,7 @@ Signed-in session on `http://localhost:5173` against the Vite app. This is not a
 
 | Surface                                                          | Result  | Notes                                                                                                                                  |
 | ---------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Dashboard                                                        | PASS    | Signed-in dashboard rendered. Stats empty. A local session without `VITE_SYNCFUSION_LICENSE` can still show a Syncfusion trial banner. |
+| Dashboard                                                        | PASS    | Signed-in dashboard rendered. Stats empty. Local `npm run dev` now refuses to start without `VITE_SYNCFUSION_LICENSE`. |
 | Practice `?mode=scenario`                                        | PASS    | Question source is Generate from materials. Exam scenario is selected.                                                                 |
 | Feature requests                                                 | PASS    | `/requests` shows title, description, and an empty owner list.                                                                         |
 | Attempt detail, tutor, flashcards, materials, history, bank draw | Not run | No saved attempt in this session.                                                                                                      |

@@ -10,7 +10,7 @@ Current pickup guide: [`HANDOFF.md`](./HANDOFF.md). Current phase status: [`PHAS
 2. Lightweight feature-usage events are recorded for key actions (practice test generated, tutor message sent, flashcard reviewed, scenario completed, review queue used, export clicked, feature request submitted). Events are user-scoped and queryable.
 3. A Feature Request page exists (`/requests`), reachable from the app shell. Users can submit a title and description. Submissions are stored and visible to the owner.
 4. Primary study surfaces have a recorded smoke pass in [`SMOKE_TEST.md`](./SMOKE_TEST.md). Jeopardy host checks passed on 2026-12-21. A `Student` join-and-submit pass is still open.
-5. Syncfusion components (Grid, Chart, Chat UI) are registered correctly (`registerLicense` from `@syncfusion/ej2-base` at startup via `VITE_SYNCFUSION_LICENSE`). `deploy-web.sh` refuses an empty key so the hosted site does not ship a trial banner.
+5. Syncfusion components (Grid, Chart, Chat UI) are registered correctly (`registerLicense` from `@syncfusion/ej2-base` at startup via `VITE_SYNCFUSION_LICENSE`). Local `dev` / `build` / `preview` and `deploy-web.sh` refuse an empty key so a trial banner cannot ship or hide in local smoke.
 6. Build succeeds, lint is clean or warnings-only, no hardcoded secrets, and README notes the logging and request surfaces and any new env vars.
 7. Existing study flows still work after a production-readiness change.
 
