@@ -17,7 +17,7 @@ The live site is `https://dlevq3gifcrp9.cloudfront.net`. Students open it from t
 | `origin` | `Bigessfour/aws-certification-study-helper` | Day-to-day pull requests and CI |
 | `codeplatoon` | `codeplatoon-devops/aws-certification-study-helper` | Cohort copy. Tagged releases live here |
 
-A release is a git tag on the cohort copy. `v1.0.0` points at `78bda3f`. The next tag is `v1.1.0`, after this handoff lands on `main` and the cohort copy is fast-forwarded to that commit.
+A release is a git tag on the cohort copy. `v1.0.0` points at `78bda3f`. `v1.1.0` is the handoff and Jeopardy release. Keep `rollback/pre-docs-merge-2026-12-21` at `8ebcc5b` if `main` must return to the pre-handoff Jeopardy merge.
 
 Do not treat a merge to `origin/main` as a live deploy. The frontend and the backend are separate publishes. See [Deploy](#deploy).
 
