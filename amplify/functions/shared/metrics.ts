@@ -1,9 +1,7 @@
 /**
  * CloudWatch metrics for the study Lambdas. Namespace AwsCertStudy, dimension
- * Function. Powertools writes EMF; JSON log format keeps the metric line parseable.
+ * Function. JSON log format keeps the metric line parseable.
  */
-import { Metrics, MetricUnit as PowertoolsUnit } from '@aws-lambda-powertools/metrics'
-
 export const METRIC_NAMESPACE = 'AwsCertStudy'
 
 export type MetricUnit = 'Milliseconds' | 'Count'
@@ -58,21 +56,7 @@ export function emitMetric(
 ): void {
   if (!Number.isFinite(value)) return
   try {
-    if (write !== stdoutWriter) {
-      write(`${JSON.stringify(buildEmfRecord(functionName, metricName, value, unit))}\n`)
-      return
-    }
-    const metrics = new Metrics({
-      namespace: METRIC_NAMESPACE,
-      serviceName: functionName,
-    })
-    metrics.addDimension('Function', functionName)
-    metrics.addMetric(
-      metricName,
-      unit === 'Milliseconds' ? PowertoolsUnit.Milliseconds : PowertoolsUnit.Count,
-      value,
-    )
-    metrics.publishStoredMetrics()
+    write(`${JSON.stringify(buildEmfRecord(functionName, metricName, value, unit))}\n`)
   } catch {
     // Metrics must never fail a request.
   }

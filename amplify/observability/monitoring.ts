@@ -26,6 +26,7 @@ export type StudyMonitoringProps = {
   bankReview: IFunction
   preToken: IFunction
   cohortProgress: IFunction
+  jeopardy: IFunction
   tutorChatModel: string
 }
 
@@ -116,7 +117,7 @@ export function addStudyMonitoring(stack: Stack, props: StudyMonitoringProps) {
     return created
   }
 
-  const { tutor, bankReview, preToken, cohortProgress } = props
+  const { tutor, bankReview, preToken, cohortProgress, jeopardy } = props
 
   add('tutor-error-rate', {
     alarmDescription: 'Tutor Lambda error rate above 5 percent.',
@@ -201,6 +202,42 @@ export function addStudyMonitoring(stack: Stack, props: StudyMonitoringProps) {
     ...immediate,
   })
 
+  add('jeopardy-error-rate', {
+    alarmDescription: 'Jeopardy Lambda error rate above 5 percent.',
+    metric: errorRate(jeopardy),
+    threshold: 5,
+    comparisonOperator: ComparisonOperator.GREATER_THAN_THRESHOLD,
+    ...sustained,
+  })
+  add('jeopardy-throttles', {
+    alarmDescription: 'Jeopardy Lambda throttled.',
+    metric: jeopardy.metricThrottles({ period: Duration.minutes(1) }),
+    threshold: 1,
+    comparisonOperator: ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+    ...sustained,
+  })
+  add('jeopardy-auth-denied', {
+    alarmDescription: 'Jeopardy authorization or roster denial.',
+    metric: appMetric('jeopardy', 'AuthDenied', 'Sum', fiveMin),
+    threshold: 5,
+    comparisonOperator: ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+    ...immediate,
+  })
+  add('jeopardy-join-failed', {
+    alarmDescription: 'Repeated invalid Jeopardy join attempts.',
+    metric: appMetric('jeopardy', 'JoinFailed', 'Sum', fiveMin),
+    threshold: 10,
+    comparisonOperator: ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+    ...immediate,
+  })
+  add('jeopardy-midgame-void', {
+    alarmDescription: 'Jeopardy round voided because a bank item retired mid-game.',
+    metric: appMetric('jeopardy', 'MidGameVoid', 'Sum', fiveMin),
+    threshold: 1,
+    comparisonOperator: ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+    ...immediate,
+  })
+
   // After the Nova Pro application profile is deployed, confirm in CloudWatch
   // whether AWS/Bedrock ModelId is the foundation model or the profile id.
   const bedrockThrottles = new Metric({
@@ -227,6 +264,7 @@ export function addStudyMonitoring(stack: Stack, props: StudyMonitoringProps) {
     ['Question bank', bankReview],
     ['Pre-token', preToken],
     ['Cohort reports', cohortProgress],
+    ['Jeopardy', jeopardy],
   ]
   dashboard.addWidgets(
     new TextWidget({
@@ -283,6 +321,17 @@ export function addStudyMonitoring(stack: Stack, props: StudyMonitoringProps) {
     }),
   )
   dashboard.addWidgets(
+    new GraphWidget({
+      width: 12,
+      height: 6,
+      title: 'Jeopardy denials, joins, voids',
+      left: [
+        appMetric('jeopardy', 'AuthDenied', 'Sum', fiveMin),
+        appMetric('jeopardy', 'JoinFailed', 'Sum', fiveMin),
+        appMetric('jeopardy', 'JoinRateLimited', 'Sum', fiveMin),
+      ],
+      right: [appMetric('jeopardy', 'MidGameVoid', 'Sum', fiveMin)],
+    }),
     new GraphWidget({
       width: 12,
       height: 6,

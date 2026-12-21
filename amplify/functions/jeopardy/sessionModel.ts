@@ -1,0 +1,114 @@
+import type { SessionPhase, SessionStatus } from '../../../shared/jeopardy/constants.ts'
+import type { StudentBankQuestion } from '../../../shared/bankReview.ts'
+import type { RoundKeyJson } from '../../../shared/jeopardy/graderBridge.ts'
+import { parseSubList } from '../../../shared/jeopardy/auth.ts'
+
+export type SessionRow = {
+  id: string
+  joinCode?: string
+  hostSub: string
+  coHostSubsJson?: string
+  cert: 'clf' | 'aif'
+  status: SessionStatus
+  phase: SessionPhase
+  rosterLockedAt?: string
+  currentRound?: number
+  usedBankItemIdsJson?: string
+  pendingDomainNumber?: number
+  pendingPointValue?: number
+  tiebreakSubsJson?: string
+  tiebreakChoicePending?: boolean
+  winnerSubsJson?: string
+  stateVersion: number
+  rosterCount?: number
+  pendingRoundSetupAt?: string
+  createdAt: string
+  finishedAt?: string
+}
+
+export type ParticipantRow = {
+  sessionId: string
+  studentSub: string
+  displayName: string
+  hidden?: boolean
+  score: number
+  currentStreak: number
+  bestStreak: number
+  lastGradedRound?: number
+  lastRoundDelta?: number
+  joinedAt: string
+  lastSeenAt?: string
+}
+
+export type RoundRow = {
+  sessionId: string
+  roundNumber: number
+  domainNumber?: number
+  pointValue: number
+  isTiebreaker: boolean
+  eligibleSubsJson?: string
+  bankItemId?: string
+  questionJson?: string
+  keyJson?: string
+  phase?: 'open' | 'discuss' | 'reveal'
+  voteCountsJson?: string
+  voided?: boolean
+  openedAt?: string
+  lockedAt?: string
+  revealedAt?: string
+}
+
+export type SubmissionRow = {
+  sessionId: string
+  roundStudent: string
+  studentRound: string
+  answerJson?: string
+  submittedAt?: string
+  correct?: boolean
+  pointsAwarded?: number
+  credited?: boolean
+}
+
+export function usedBankIds(session: SessionRow): string[] {
+  if (!session.usedBankItemIdsJson) return []
+  try {
+    const parsed = JSON.parse(session.usedBankItemIdsJson) as unknown
+    return Array.isArray(parsed) ? parsed.map(String) : []
+  } catch {
+    return []
+  }
+}
+
+export function coHosts(session: SessionRow): string[] {
+  return parseSubList(session.coHostSubsJson)
+}
+
+export function tiebreakSubs(session: SessionRow): string[] {
+  return parseSubList(session.tiebreakSubsJson)
+}
+
+export function winnerSubs(session: SessionRow): string[] {
+  return parseSubList(session.winnerSubsJson)
+}
+
+export function parseQuestionJson(raw?: string): StudentBankQuestion | null {
+  if (!raw) return null
+  try {
+    return JSON.parse(raw) as StudentBankQuestion
+  } catch {
+    return null
+  }
+}
+
+export function parseKeyJson(raw?: string): RoundKeyJson | null {
+  if (!raw) return null
+  try {
+    return JSON.parse(raw) as RoundKeyJson
+  } catch {
+    return null
+  }
+}
+
+export function joinRateId(studentSub: string): string {
+  return `join-rate:${studentSub}`
+}

@@ -1,0 +1,89 @@
+import type { BankIdentity } from '../../../shared/bankReview.ts'
+import { JeopardyError } from '../../../shared/jeopardy/errors.ts'
+import { createJeopardySession, joinJeopardySession } from './createJoin.ts'
+import {
+  advanceJeopardySession,
+  getJeopardyDomainBoard,
+  getJeopardyMissedReview,
+  getJeopardyState,
+  renameJeopardyParticipant,
+  setJeopardyRoundSetup,
+  submitJeopardyAnswer,
+} from './gameplay.ts'
+import { fieldName, requireString, type AppSyncEvent } from './identity.ts'
+import {
+  logJeopardyEvent,
+  metricAuthDenied,
+} from './observability.ts'
+
+const AUTH_DENIAL_CODES = new Set([
+  'FORBIDDEN',
+  'NOT_ON_ROSTER',
+  'STAFF_CANNOT_PLAY',
+])
+
+function sessionIdFromArgs(args: Record<string, unknown>): string | undefined {
+  const raw = args.sessionId
+  return typeof raw === 'string' && raw.trim() ? raw.trim() : undefined
+}
+
+function fail(
+  error: unknown,
+  action: string,
+  args: Record<string, unknown>,
+): never {
+  if (error instanceof JeopardyError) {
+    if (AUTH_DENIAL_CODES.has(error.code)) {
+      metricAuthDenied()
+      logJeopardyEvent({
+        action,
+        outcome: error.code,
+        sessionId: sessionIdFromArgs(args),
+      })
+    }
+    throw new Error(
+      error.message && error.message !== error.code
+        ? `${error.code}:${error.message}`
+        : error.code,
+    )
+  }
+  throw error
+}
+
+export const handler = async (event: AppSyncEvent) => {
+  const name = fieldName(event)
+  const args = event.arguments ?? {}
+  const identity = event.identity as BankIdentity | null | undefined
+  try {
+    switch (name) {
+      case 'createJeopardySession':
+        return await createJeopardySession(identity, requireString(args, 'cert'))
+      case 'joinJeopardySession':
+        return await joinJeopardySession(identity, requireString(args, 'joinCode'))
+      case 'getJeopardyDomainBoard':
+        return await getJeopardyDomainBoard(
+          identity,
+          requireString(args, 'sessionId'),
+        )
+      case 'setJeopardyRoundSetup':
+        return await setJeopardyRoundSetup(identity, args)
+      case 'advanceJeopardySession':
+        return await advanceJeopardySession(identity, args)
+      case 'submitJeopardyAnswer':
+        return await submitJeopardyAnswer(identity, args)
+      case 'getJeopardyState':
+        return await getJeopardyState(identity, requireString(args, 'sessionId'))
+      case 'getJeopardyMissedReview':
+        return await getJeopardyMissedReview(
+          identity,
+          requireString(args, 'sessionId'),
+        )
+      case 'renameJeopardyParticipant':
+        return await renameJeopardyParticipant(identity, args)
+      default:
+        throw new Error(`Unknown field ${name}`)
+    }
+  } catch (error) {
+    fail(error, name, args)
+  }
+}

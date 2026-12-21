@@ -29,6 +29,7 @@ test('emitMetric writes one newline-terminated JSON line', () => {
   assert.equal(parsed.StaffGroupOnStudent, 1)
   assert.equal(parsed.Function, 'pre-token-generation')
   assert.equal(parsed._aws.CloudWatchMetrics[0].Metrics[0].Unit, 'Count')
+  assert.deepEqual(parsed._aws.CloudWatchMetrics[0].Dimensions, [['Function']])
 })
 
 test('emitMetric skips non-finite values and never throws', () => {

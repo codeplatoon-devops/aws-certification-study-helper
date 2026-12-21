@@ -1,0 +1,78 @@
+import type { SessionPhase } from '../../../shared/jeopardy/constants.ts'
+import type { StudentBankQuestion } from '../../../shared/bankReview.ts'
+import type { RoundKeyJson } from '../../../shared/jeopardy/graderBridge.ts'
+
+export type JeopardyStanding = {
+  displayName: string
+  score: number
+  currentStreak: number
+  bestStreak: number
+  lastRoundDelta: number
+  isYou: boolean
+  openStatus?: 'submitted' | 'waiting' | 'watching'
+  renameSub?: string
+  isWinner?: boolean
+  hidden?: boolean
+}
+
+export type JeopardyRoundState = {
+  roundNumber: number
+  domainNumber?: number
+  pointValue: number
+  isTiebreaker: boolean
+  voided: boolean
+  question: StudentBankQuestion | null
+  reveal: RoundKeyJson | null
+  voteCounts: number[] | null
+}
+
+export type JeopardyViewerState = {
+  sessionId: string
+  cert: 'clf' | 'aif'
+  status: string
+  phase: SessionPhase | string
+  stateVersion: number
+  joinCode?: string
+  rosterLocked: boolean
+  tiebreakChoicePending: boolean
+  tiebreakNames?: string[]
+  crownWinnerSubs?: string[]
+  currentRound: number
+  isHost: boolean
+  pendingDomainNumber?: number
+  pendingPointValue?: number
+  pendingRoundSetup?: boolean
+  roundProgress?: { submitted: number; eligible: number }
+  submittedCount?: number
+  eligibleCount?: number
+  winners: string[]
+  round: JeopardyRoundState | null
+  myAnswer: number[] | null
+  mySubmissionStatus: 'submitted' | 'waiting' | 'watching'
+  standings: JeopardyStanding[]
+}
+
+export type JeopardyEventPing = {
+  sessionId: string
+  stateVersion: number
+  phase: string
+  eventType: string
+}
+
+export type DomainBoardEntry = {
+  domainNumber: number | null
+  label: string
+  remaining: number
+}
+
+export type MissedReviewItem = {
+  roundNumber: number
+  isTiebreaker: boolean
+  stem: string
+  options: string[]
+  yourAnswerIndexes: number[]
+  yourAnswerTexts?: string[]
+  correctAnswerTexts: string[]
+  explanation: string
+  sourceUrl?: string
+}

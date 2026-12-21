@@ -24,6 +24,7 @@ import {
 import { bedrockInvokeStatement } from './iam/bedrockPolicy'
 import { bankReview } from './functions/bank-review/resource'
 import { cohortProgress } from './functions/cohort-progress/resource'
+import { jeopardy } from './functions/jeopardy/resource'
 import { TUTOR_CHAT_MODEL, xaiStudy } from './functions/xai-study/resource'
 import { addStudyMonitoring, parseAlarmEmails } from './observability/monitoring'
 import { loadStudyEnv } from './envConfig'
@@ -42,6 +43,7 @@ const backend = defineBackend({
   xaiStudy,
   bankReview,
   cohortProgress,
+  jeopardy,
   preTokenGeneration,
 })
 
@@ -53,6 +55,7 @@ addStudyMonitoring(backend.createStack('observability'), {
   bankReview: backend.bankReview.resources.lambda,
   preToken: backend.preTokenGeneration.resources.lambda,
   cohortProgress: backend.cohortProgress.resources.lambda,
+  jeopardy: backend.jeopardy.resources.lambda,
   tutorChatModel: TUTOR_CHAT_MODEL,
 })
 
@@ -171,6 +174,60 @@ backend.bankReview.addEnvironment(
   'bankItemsByCertAndStatus',
 )
 bankTable.grantReadWriteData(backend.bankReview.resources.lambda)
+
+const jeopardySessionTable = backend.data.resources.tables['JeopardySession']
+const jeopardyJoinCodeTable = backend.data.resources.tables['JeopardyJoinCode']
+const jeopardyParticipantTable = backend.data.resources.tables['JeopardyParticipant']
+const jeopardyRoundTable = backend.data.resources.tables['JeopardyRound']
+const jeopardySubmissionTable = backend.data.resources.tables['JeopardySubmission']
+const jeopardyLambda = backend.jeopardy.resources.lambda
+backend.jeopardy.addEnvironment(
+  'JEOPARDY_SESSION_TABLE_NAME',
+  jeopardySessionTable.tableName,
+)
+backend.jeopardy.addEnvironment(
+  'JEOPARDY_JOIN_CODE_TABLE_NAME',
+  jeopardyJoinCodeTable.tableName,
+)
+backend.jeopardy.addEnvironment(
+  'JEOPARDY_PARTICIPANT_TABLE_NAME',
+  jeopardyParticipantTable.tableName,
+)
+backend.jeopardy.addEnvironment(
+  'JEOPARDY_ROUND_TABLE_NAME',
+  jeopardyRoundTable.tableName,
+)
+backend.jeopardy.addEnvironment(
+  'JEOPARDY_SUBMISSION_TABLE_NAME',
+  jeopardySubmissionTable.tableName,
+)
+backend.jeopardy.addEnvironment(
+  'JEOPARDY_SUBMISSION_INDEX_NAME',
+  'jeopardySubmissionsBySessionIdAndStudentRound',
+)
+backend.jeopardy.addEnvironment('BANK_ITEM_TABLE_NAME', bankTable.tableName)
+backend.jeopardy.addEnvironment(
+  'BANK_ITEM_INDEX_NAME',
+  'bankItemsByCertAndStatus',
+)
+jeopardySessionTable.grantReadWriteData(jeopardyLambda)
+jeopardyJoinCodeTable.grantReadWriteData(jeopardyLambda)
+jeopardyParticipantTable.grantReadWriteData(jeopardyLambda)
+jeopardyRoundTable.grantReadWriteData(jeopardyLambda)
+jeopardySubmissionTable.grantReadWriteData(jeopardyLambda)
+bankTable.grantReadData(jeopardyLambda)
+jeopardyLambda.addToRolePolicy(
+  new PolicyStatement({
+    actions: ['dynamodb:Query'],
+    resources: [`${bankTable.tableArn}/index/*`],
+  }),
+)
+jeopardyLambda.addToRolePolicy(
+  new PolicyStatement({
+    actions: ['dynamodb:Query'],
+    resources: [`${jeopardySubmissionTable.tableArn}/index/*`],
+  }),
+)
 
 const attemptTable = backend.data.resources.tables['Attempt']
 const profileTable = backend.data.resources.tables['StudentProfile']

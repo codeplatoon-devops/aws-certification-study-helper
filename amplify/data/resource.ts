@@ -1,6 +1,7 @@
 import { type ClientSchema, a, defineData } from '@aws-amplify/backend'
 import { bankReview } from '../functions/bank-review/resource'
 import { cohortProgress } from '../functions/cohort-progress/resource'
+import { jeopardy } from '../functions/jeopardy/resource'
 import { xaiStudy } from '../functions/xai-study/resource'
 
 const schema = a.schema({
@@ -405,6 +406,201 @@ const schema = a.schema({
     .returns(a.json())
     .authorization((allow) => [allow.authenticated()])
     .handler(a.handler.function(xaiStudy)),
+
+  JeopardyEvent: a.customType({
+    sessionId: a.string().required(),
+    stateVersion: a.integer().required(),
+    phase: a.string().required(),
+    eventType: a.string().required(),
+  }),
+
+  JeopardySession: a
+    .model({
+      joinCode: a.string(),
+      hostSub: a.string().required(),
+      coHostSubsJson: a.string(),
+      cert: a.string().required(),
+      status: a.enum(['lobby', 'active', 'tiebreak', 'finished']),
+      phase: a.enum(['lobby', 'setup', 'open', 'discuss', 'reveal', 'finished']),
+      rosterLockedAt: a.datetime(),
+      currentRound: a.integer(),
+      usedBankItemIdsJson: a.string(),
+      pendingDomainNumber: a.integer(),
+      pendingPointValue: a.integer(),
+      tiebreakSubsJson: a.string(),
+      tiebreakChoicePending: a.boolean(),
+      winnerSubsJson: a.string(),
+      stateVersion: a.integer().required(),
+      rosterCount: a.integer(),
+      pendingRoundSetupAt: a.datetime(),
+      createdAt: a.datetime().required(),
+      finishedAt: a.datetime(),
+    })
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .disableOperations(['queries', 'mutations', 'subscriptions']),
+
+  JeopardyJoinCode: a
+    .model({
+      joinCode: a.string().required(),
+      sessionId: a.string().required(),
+      createdAt: a.datetime().required(),
+    })
+    .identifier(['joinCode'] as const)
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .disableOperations(['queries', 'mutations', 'subscriptions']),
+
+  JeopardyParticipant: a
+    .model({
+      sessionId: a.string().required(),
+      studentSub: a.string().required(),
+      displayName: a.string().required(),
+      hidden: a.boolean(),
+      score: a.integer().required(),
+      currentStreak: a.integer().required(),
+      bestStreak: a.integer().required(),
+      lastGradedRound: a.integer(),
+      lastRoundDelta: a.integer(),
+      joinedAt: a.datetime().required(),
+      lastSeenAt: a.datetime(),
+    })
+    .identifier(['sessionId', 'studentSub'])
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .disableOperations(['queries', 'mutations', 'subscriptions']),
+
+  JeopardyRound: a
+    .model({
+      sessionId: a.string().required(),
+      roundNumber: a.integer().required(),
+      domainNumber: a.integer(),
+      pointValue: a.integer().required(),
+      isTiebreaker: a.boolean().required(),
+      eligibleSubsJson: a.string(),
+      bankItemId: a.string(),
+      questionJson: a.string(),
+      keyJson: a.string(),
+      phase: a.enum(['open', 'discuss', 'reveal']),
+      voteCountsJson: a.string(),
+      voided: a.boolean(),
+      openedAt: a.datetime(),
+      lockedAt: a.datetime(),
+      revealedAt: a.datetime(),
+    })
+    .identifier(['sessionId', 'roundNumber'])
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .disableOperations(['queries', 'mutations', 'subscriptions']),
+
+  JeopardySubmission: a
+    .model({
+      sessionId: a.string().required(),
+      roundStudent: a.string().required(),
+      studentRound: a.string().required(),
+      answerJson: a.string(),
+      submittedAt: a.datetime(),
+      correct: a.boolean(),
+      pointsAwarded: a.integer(),
+      credited: a.boolean(),
+    })
+    .identifier(['sessionId', 'roundStudent'])
+    .secondaryIndexes((index) => [
+      index('sessionId').sortKeys(['studentRound']),
+    ])
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .disableOperations(['queries', 'mutations', 'subscriptions']),
+
+  createJeopardySession: a
+    .mutation()
+    .arguments({ cert: a.string().required() })
+    .returns(a.ref('JeopardyEvent'))
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(jeopardy)),
+
+  joinJeopardySession: a
+    .mutation()
+    .arguments({ joinCode: a.string().required() })
+    .returns(a.ref('JeopardyEvent'))
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(jeopardy)),
+
+  getJeopardyDomainBoard: a
+    .query()
+    .arguments({ sessionId: a.string().required() })
+    .returns(a.json())
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(jeopardy)),
+
+  setJeopardyRoundSetup: a
+    .mutation()
+    .arguments({
+      sessionId: a.string().required(),
+      domainNumber: a.integer().required(),
+      pointValue: a.integer(),
+      expectedStateVersion: a.integer().required(),
+    })
+    .returns(a.ref('JeopardyEvent'))
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(jeopardy)),
+
+  advanceJeopardySession: a
+    .mutation()
+    .arguments({
+      sessionId: a.string().required(),
+      action: a.string().required(),
+      expectedStateVersion: a.integer().required(),
+    })
+    .returns(a.ref('JeopardyEvent'))
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(jeopardy)),
+
+  submitJeopardyAnswer: a
+    .mutation()
+    .arguments({
+      sessionId: a.string().required(),
+      answerIndexesJson: a.string().required(),
+    })
+    .returns(a.ref('JeopardyEvent'))
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(jeopardy)),
+
+  getJeopardyState: a
+    .query()
+    .arguments({ sessionId: a.string().required() })
+    .returns(a.json())
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(jeopardy)),
+
+  getJeopardyMissedReview: a
+    .query()
+    .arguments({ sessionId: a.string().required() })
+    .returns(a.json())
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(jeopardy)),
+
+  renameJeopardyParticipant: a
+    .mutation()
+    .arguments({
+      sessionId: a.string().required(),
+      studentSub: a.string().required(),
+      displayName: a.string(),
+      hidden: a.boolean(),
+      expectedStateVersion: a.integer().required(),
+    })
+    .returns(a.ref('JeopardyEvent'))
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(jeopardy)),
+
+  onJeopardySessionEvent: a
+    .subscription()
+    .for([
+      a.ref('createJeopardySession'),
+      a.ref('joinJeopardySession'),
+      a.ref('setJeopardyRoundSetup'),
+      a.ref('advanceJeopardySession'),
+      a.ref('submitJeopardyAnswer'),
+      a.ref('renameJeopardyParticipant'),
+    ])
+    .arguments({ sessionId: a.string().required() })
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.custom({ entry: './jeopardy-subscription.js' })),
 })
 
 export type Schema = ClientSchema<typeof schema>

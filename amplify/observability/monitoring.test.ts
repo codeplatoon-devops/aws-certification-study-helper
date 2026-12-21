@@ -21,6 +21,7 @@ function synth() {
     bankReview: fakeFn(stack, 'Bank'),
     preToken: fakeFn(stack, 'PreToken'),
     cohortProgress: fakeFn(stack, 'Cohort'),
+    jeopardy: fakeFn(stack, 'Jeopardy'),
     tutorChatModel: 'amazon.nova-pro-v1:0',
   })
   return Template.fromStack(stack)
@@ -36,9 +37,9 @@ test('parseAlarmEmails refuses an empty or malformed list', () => {
   ])
 })
 
-test('monitoring creates 12 alarms that all notify the topic', () => {
+test('monitoring creates 17 alarms that all notify the topic', () => {
   const template = synth()
-  template.resourceCountIs('AWS::CloudWatch::Alarm', 12)
+  template.resourceCountIs('AWS::CloudWatch::Alarm', 17)
   template.resourceCountIs('AWS::SNS::Subscription', 2)
   template.hasResourceProperties('AWS::SNS::Topic', { TopicName: 'aws-cert-study-foxtrot-alarms' })
   const alarms = template.findResources('AWS::CloudWatch::Alarm')
@@ -75,6 +76,25 @@ test('the Student staff-group canary alarms on a single sign-in', () => {
     Threshold: 1,
     EvaluationPeriods: 1,
     TreatMissingData: 'notBreaching',
+  })
+})
+
+test('Jeopardy Lambda has error, throttle, and custom metric alarms', () => {
+  const template = synth()
+  for (const id of [
+    'aws-cert-study-foxtrot-jeopardy-error-rate',
+    'aws-cert-study-foxtrot-jeopardy-throttles',
+    'aws-cert-study-foxtrot-jeopardy-auth-denied',
+    'aws-cert-study-foxtrot-jeopardy-join-failed',
+    'aws-cert-study-foxtrot-jeopardy-midgame-void',
+  ]) {
+    template.hasResourceProperties('AWS::CloudWatch::Alarm', { AlarmName: id })
+  }
+  template.hasResourceProperties('AWS::CloudWatch::Alarm', {
+    AlarmName: 'aws-cert-study-foxtrot-jeopardy-auth-denied',
+    Namespace: 'AwsCertStudy',
+    MetricName: 'AuthDenied',
+    Dimensions: [{ Name: 'Function', Value: 'jeopardy' }],
   })
 })
 

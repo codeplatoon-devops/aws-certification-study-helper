@@ -12,6 +12,7 @@ import {
   MessagesSquare,
   Presentation,
   Settings,
+  Gamepad2,
 } from 'lucide-react'
 import { useAuth } from '@/auth/auth-context'
 import { useStudentProfile } from '@/auth/student-profile-context'
@@ -41,6 +42,7 @@ import { cn } from '@/lib/utils'
 
 const primaryNav = [
   { to: '/dashboard', label: 'Study', icon: Compass },
+  { to: '/jeopardy', label: 'Jeopardy', icon: Gamepad2 },
   { to: '/tutor', label: 'AI Tutor', icon: MessagesSquare },
   { to: '/progress', label: 'Progress', icon: ChartColumn },
   { to: '/settings', label: 'Settings', icon: Settings },
@@ -60,6 +62,8 @@ const pathLabels: Array<{ to: string; label: string }> = [
   { to: '/settings', label: 'Settings' },
   { to: '/contact', label: 'Contact' },
   { to: '/about', label: 'About' },
+  { to: '/jeopardy', label: 'Jeopardy Mode' },
+  { to: '/jeopardy/host', label: 'Host Jeopardy' },
 ]
 
 const studySectionPaths = [
@@ -81,6 +85,12 @@ function pathMatchesSection(
 }
 
 function navItemIsActive(pathname: string, to: string): boolean {
+  if (to === '/jeopardy') {
+    return pathname === '/jeopardy' || /^\/jeopardy\/(?!host(?:\/|$))/.test(pathname)
+  }
+  if (to === '/jeopardy/host') {
+    return pathname === '/jeopardy/host' || pathname.startsWith('/jeopardy/host/')
+  }
   if (to === '/dashboard') return pathMatchesSection(pathname, studySectionPaths)
   if (to === '/progress')
     return pathMatchesSection(pathname, progressSectionPaths)
@@ -91,10 +101,12 @@ function NavItems({
   onNavigate,
   showBankReview,
   showCohortReports,
+  compact,
 }: {
   onNavigate?: () => void
   showBankReview?: boolean
   showCohortReports?: boolean
+  compact?: boolean
 }) {
   const location = useLocation()
   const items = [
@@ -105,8 +117,12 @@ function NavItems({
     ...(showBankReview
       ? [{ to: '/bank-review', label: 'Validate bank', icon: ClipboardCheck }]
       : []),
+    ...(showBankReview
+      ? [{ to: '/jeopardy/host', label: 'Host Jeopardy', icon: Gamepad2 }]
+      : []),
     primaryNav[1],
     primaryNav[2],
+    primaryNav[3],
   ]
   return (
     <nav className="flex flex-col gap-1">
@@ -119,15 +135,17 @@ function NavItems({
             end={to === '/dashboard' || to === '/progress'}
             onClick={onNavigate}
             className={cn(
-              'flex items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors',
+              'flex items-center gap-2 rounded-md py-2 text-sm transition-colors',
+              compact ? 'justify-center px-2' : 'px-3',
               active
                 ? 'bg-muted text-foreground font-medium'
                 : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
             )}
             aria-current={active ? 'page' : undefined}
+            title={compact ? label : undefined}
           >
             <Icon className="size-4" />
-            {label}
+            {compact ? <span className="sr-only">{label}</span> : label}
           </NavLink>
         )
       })}
@@ -149,6 +167,9 @@ export function AppShell() {
     void currentUserIsCohortReporter().then(setShowCohortReports)
   }, [user?.userId])
   const initials = (preferredName?.[0] ?? user?.email?.[0] ?? 'U').toUpperCase()
+  const jeopardyRoom =
+    /^\/jeopardy\/(?!host$)[^/]+$/.test(location.pathname) ||
+    /^\/jeopardy\/host\/[^/]+$/.test(location.pathname)
 
   useEffect(() => {
     const match = [...pathLabels]
@@ -164,18 +185,30 @@ export function AppShell() {
 
   return (
     <div className="bg-background flex min-h-svh">
-      <aside className="border-border hidden w-56 shrink-0 border-r md:flex md:flex-col">
-        <div className="px-4 py-5">
-          <p className="text-sm font-semibold tracking-tight">
-            AWS Cert Study Helper
-          </p>
-          <p className="text-muted-foreground text-xs">Study · Tutor · Progress</p>
+      <aside
+        className={cn(
+          'border-border hidden shrink-0 border-r md:flex md:flex-col',
+          jeopardyRoom ? 'w-14' : 'w-56',
+        )}
+      >
+        <div className={cn('px-4 py-5', jeopardyRoom && 'px-2 text-center')}>
+          {!jeopardyRoom ? (
+            <>
+              <p className="text-sm font-semibold tracking-tight">
+                AWS Cert Study Helper
+              </p>
+              <p className="text-muted-foreground text-xs">Study · Tutor · Progress</p>
+            </>
+          ) : (
+            <p className="text-[10px] font-semibold tracking-tight">Study</p>
+          )}
         </div>
         <Separator />
         <div className="flex-1 p-3">
           <NavItems
             showBankReview={showBankReview}
             showCohortReports={showCohortReports}
+            compact={jeopardyRoom}
           />
         </div>
       </aside>
@@ -277,7 +310,8 @@ export function AppShell() {
 
         <main
           className={cn(
-            'flex-1 overflow-auto p-4 md:p-6',
+            'flex-1 overflow-x-hidden overflow-y-auto p-4 md:p-6',
+            jeopardyRoom && 'p-2 md:p-3',
             textScaleClass(textScale),
           )}
         >
