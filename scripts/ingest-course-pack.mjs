@@ -5,12 +5,18 @@
  * Does not inject outside supplements.
  *
  * Usage:
- *   node scripts/ingest-course-pack.mjs              # all tiers A→G
+ *   node scripts/ingest-course-pack.mjs --source study-materials
+ *   COURSE_PACK_SOURCE=study-materials node scripts/ingest-course-pack.mjs
  *   node scripts/ingest-course-pack.mjs --tiers A,B,C
  *   node scripts/ingest-course-pack.mjs --ocr         # OCR sparse PDFs after native
  *   node scripts/ingest-course-pack.mjs --force       # re-extract even if hash matches
  *   node scripts/ingest-course-pack.mjs --limit 5
  *   node scripts/ingest-course-pack.mjs --rebuild-only  # rebuild by-chapter (+ extras) from manifest
+ *   node scripts/ingest-course-pack.mjs --allowlist scripts/class-corpus-allowlist.json
+ *
+ * Default source is study-materials/ when that directory exists. The
+ * Paramedic Book/ path is unused unless --source names it. Markdown and
+ * text files are walked recursively. CSV and answer-key files stay out.
  */
 import crypto from 'node:crypto'
 import fs from 'node:fs/promises'
@@ -20,11 +26,24 @@ import { promisify } from 'node:util'
 import mammoth from 'mammoth'
 import JSZip from 'jszip'
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist/legacy/build/pdf.mjs'
+import {
+  chapterOfSource,
+  contentLooksKeyed,
+  listCoursePackFiles,
+  loadAllowlist,
+  parseSourceArg,
+  resolveSourceDir,
+} from './lib/coursePackAllowlist.mjs'
+import {
+  assertClassCorpusReady,
+  chapterBundleFilesToDelete,
+  retainListedManifestRows,
+} from './lib/classCorpusGuards.mjs'
 
 const execFileAsync = promisify(execFile)
 
 const ROOT = process.cwd()
-const SOURCE_DIR = path.join(ROOT, 'Paramedic Book')
+const DEFAULT_ALLOWLIST = path.join(ROOT, 'scripts/class-corpus-allowlist.json')
 const OUT_DIR = path.join(ROOT, 'course-context')
 const BY_FILE = path.join(OUT_DIR, 'by-file')
 const BY_CHAPTER = path.join(OUT_DIR, 'by-chapter')
@@ -56,8 +75,7 @@ function classify(filename) {
 }
 
 function chapterOf(filename) {
-  const m = filename.match(/Chapter\s+(\d+)/i)
-  return m ? Number(m[1]) : null
+  return chapterOfSource(filename)
 }
 
 function slugify(name) {
@@ -69,12 +87,16 @@ function slugify(name) {
 }
 
 function parseArgs(argv) {
+  const source = parseSourceArg(argv)
   const args = {
     tiers: new Set(TIER_ORDER),
     ocr: false,
     force: false,
     rebuildOnly: false,
     limit: Infinity,
+    source: source.argvSource,
+    envSource: source.envSource,
+    allowlist: '',
   }
   for (let i = 2; i < argv.length; i += 1) {
     const a = argv[i]
@@ -86,6 +108,8 @@ function parseArgs(argv) {
         argv[++i].split(',').map((t) => t.trim().toUpperCase()),
       )
     } else if (a === '--limit') args.limit = Number(argv[++i])
+    else if (a === '--source') i += 1
+    else if (a === '--allowlist') args.allowlist = String(argv[++i] || '').trim()
   }
   return args
 }
@@ -204,6 +228,11 @@ async function extractPdfNative(filePath) {
     needsOcr: charsPerPage < PDF_CHARS_PER_PAGE_MIN,
     pageTexts,
   }
+}
+
+async function extractPlain(filePath) {
+  const text = cleanText(await fs.readFile(filePath, 'utf8'))
+  return { text, method: 'plain-text', pages: null }
 }
 
 async function extractPptx(filePath) {
@@ -356,13 +385,13 @@ async function rebuildChapterBundles(manifestRows) {
     byChapter.get(row.chapter).push(row)
   }
 
-  // Drop prior chapter-00-* extras so renames / removals do not leave orphans.
+  // Drop every prior chapter bundle so a smaller corpus cannot leave stale RAG files.
   try {
     const existing = await fs.readdir(BY_CHAPTER)
     await Promise.all(
-      existing
-        .filter((n) => /^chapter-00/i.test(n))
-        .map((n) => fs.unlink(path.join(BY_CHAPTER, n))),
+      chapterBundleFilesToDelete(existing).map((n) =>
+        fs.unlink(path.join(BY_CHAPTER, n)),
+      ),
     )
   } catch {
     // by-chapter may not exist yet
@@ -442,21 +471,38 @@ async function main() {
     return
   }
 
-  const entries = (await fs.readdir(SOURCE_DIR))
-    .filter((n) => !n.startsWith('.'))
-    .filter((n) => /\.(pdf|docx|pptx)$/i.test(n))
-    .sort()
+  const sourceDir = await resolveSourceDir({
+    cwd: ROOT,
+    argvSource: args.source,
+    envSource: args.envSource,
+  })
+  const sourceBase = path.basename(sourceDir)
+  if (sourceBase === 'study-materials') {
+    await assertClassCorpusReady(sourceDir)
+  }
+  const allowlistPath =
+    args.allowlist === 'none'
+      ? ''
+      : args.allowlist ||
+        (sourceBase === 'study-materials' ? DEFAULT_ALLOWLIST : '')
+  const allowlist = allowlistPath ? await loadAllowlist(path.resolve(ROOT, allowlistPath)) : null
+  console.log(`Source ${sourceDir}`)
+  if (allowlistPath) console.log(`Allowlist ${allowlistPath}`)
+
+  const listed = await listCoursePackFiles(sourceDir, { allowlist })
+  const listedSources = new Set(listed.map((file) => file.relPath))
 
   const existing = await loadExistingManifest()
   const rows = []
   let processed = 0
 
-  for (const name of entries) {
+  for (const file of listed) {
+    const name = file.relPath
     const tier = classify(name)
     if (!args.tiers.has(tier)) continue
     if (processed >= args.limit) break
 
-    const filePath = path.join(SOURCE_DIR, name)
+    const filePath = file.fullPath
     const st = await fs.stat(filePath)
     if (!st.isFile()) continue
 
@@ -495,7 +541,22 @@ async function main() {
       if (ext === '.docx') result = await extractDocx(filePath)
       else if (ext === '.pdf') result = await extractPdfNative(filePath)
       else if (ext === '.pptx') result = await extractPptx(filePath)
+      else if (ext === '.md' || ext === '.txt') result = await extractPlain(filePath)
       else continue
+
+      if (contentLooksKeyed(result.text)) {
+        console.warn(`  SKIP keyed content ${name}`)
+        rows.push({
+          source: name,
+          chapter,
+          tier,
+          sha256: hash,
+          sizeBytes: st.size,
+          status: 'excluded-keyed',
+          updatedAt: new Date().toISOString(),
+        })
+        continue
+      }
 
       if (args.ocr && result.needsOcr && ext === '.pdf') {
         console.log(`  OCR sparse PDF pages…`)
@@ -555,13 +616,18 @@ async function main() {
     }
   }
 
-  // Keep skipped tiers from previous manifest
-  for (const [source, row] of existing) {
-    if (!rows.find((r) => r.source === source)) rows.push(row)
-  }
+  // Keep unprocessed rows only when the source is still in the current listing.
+  const processedSources = new Set(rows.map((row) => row.source))
+  rows.push(
+    ...retainListedManifestRows({
+      existing,
+      processedSources,
+      listedSources,
+    }),
+  )
   rows.sort((a, b) => a.source.localeCompare(b.source))
   await writeManifest(rows)
-  await rebuildChapterBundles(rows.filter((r) => args.tiers.has(r.tier) || existing.has(r.source)))
+  await rebuildChapterBundles(rows)
 
   const needsOcr = rows.filter((r) => r.needsOcr)
   const report = {

@@ -10,6 +10,13 @@
       "title": "Responsible AI – Building AI Responsibly – AWS"
     },
     {
+      "id": "aws-blogs-aws-cloud-financial-management-la-time-to-say-goodbye-to-the-simple-mo",
+      "url": "https://aws.amazon.com/blogs/aws-cloud-financial-management/la-time-to-say-goodbye-to-the-simple-monthly-calculator",
+      "previousUrls": [],
+      "status": "active",
+      "title": "Time to say goodbye to the Simple Monthly Calculator | AWS Cloud Financial Management"
+    },
+    {
       "id": "aws-compliance-shared-responsibility-model",
       "url": "https://aws.amazon.com/compliance/shared-responsibility-model",
       "previousUrls": [],
@@ -29,6 +36,13 @@
       "previousUrls": [],
       "status": "active",
       "title": "What is Amazon Relational Database Service (Amazon RDS)? - Amazon Relational Database Service"
+    },
+    {
+      "id": "docs-aws-amazons3-userguide-storage-class-intro-html",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html",
+      "previousUrls": [],
+      "status": "active",
+      "title": "Understanding and managing Amazon S3 storage classes - Amazon Simple Storage Service"
     },
     {
       "id": "docs-aws-amazons3-userguide-welcome-html",

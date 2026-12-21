@@ -85,6 +85,8 @@ Upstream mapping: `ccp-questions` → CLF, `aip-questions` → AIF.
 
 See [`COPYRIGHT.md`](./COPYRIGHT.md). Do not ingest commercial exam dumps without permission. Prefer instructor-authored and Code Platoon–approved materials.
 
+Class-materials RAG uses a gitignored corpus under `study-materials/` and `course-context/`. Rebuild with `npm run assemble:corpus`, `npm run ingest:course`, `AWS_PROFILE=codeplatoon npm run embed:course`, then `npm run rag:upload`. Keep answer keys and practice-exam labs out. Details: [`HANDOFF.md`](./HANDOFF.md).
+
 ---
 
 ## Logging, usage, and feature requests

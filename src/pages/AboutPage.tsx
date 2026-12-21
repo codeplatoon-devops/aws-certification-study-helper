@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Card,
@@ -7,9 +8,12 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { buttonVariants } from '@/components/ui/button'
+import { ExamBreakdown } from '@/components/ExamBreakdown'
 import { cn } from '@/lib/utils'
+import type { CertTrackId } from '../../shared/domains.ts'
 
 export function AboutPage() {
+  const [track, setTrack] = useState<CertTrackId>('clf')
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <div>
@@ -84,8 +88,25 @@ export function AboutPage() {
             <li>CLF-C02 — AWS Certified Cloud Practitioner (CCP bank)</li>
             <li>AIF-C01 — AWS Certified AI Practitioner (AIP bank)</li>
           </ul>
+          <p className="mt-3">
+            The official domain weights and scoring rules are below. You can
+            also open them on{' '}
+            <Link
+              className={cn(buttonVariants({ variant: 'link' }), 'h-auto p-0')}
+              to="/practice#official-exam-breakdown"
+            >
+              Practice
+            </Link>
+            .
+          </p>
         </CardContent>
       </Card>
+
+      <ExamBreakdown
+        track={track}
+        onTrackChange={setTrack}
+        headingId="about-official-exam-breakdown"
+      />
     </div>
   )
 }

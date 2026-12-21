@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Loader2 } from 'lucide-react'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { useStudentProfile } from '@/auth/student-profile-context'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -16,6 +16,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { DomainFeedback } from '@/components/DomainFeedback'
+import { ExamBreakdown } from '@/components/ExamBreakdown'
 import { dataClient } from '@/lib/amplifyData'
 import { listStudyMaterials } from '@/lib/listAll'
 import { selectRagContext } from '@/lib/ragContext'
@@ -28,6 +29,7 @@ import {
 } from '@/lib/practiceLaunch'
 import { clampQuestionCount } from '@/lib/studentProfile'
 import { reportError } from '@/lib/errorLog'
+import { scrollToLocationHash } from '@/lib/hashScroll'
 import { track as trackEvent } from '@/lib/telemetry'
 import { inferTopicsFromScope } from '@/lib/topics'
 import {
@@ -244,6 +246,7 @@ type PracticeMode = 'practice' | 'scenario'
 
 export function PracticeTestPage() {
   const [searchParams] = useSearchParams()
+  const location = useLocation()
   const { profile } = useStudentProfile()
   const [materials, setMaterials] = useState<Material[]>([])
   const [track, setTrack] = useState<CertTrackId>('clf')
@@ -305,6 +308,22 @@ export function PracticeTestPage() {
     const prefix = `v${scenarioIndex + 1}_`
     return questions.filter((q) => q.id.startsWith(prefix))
   }, [practiceMode, scenarioPack.length, scenarioIndex, questions])
+
+  // Scroll on first mount and hash navigation only. Practice mounts after the
+  // auth check, and retry-until-mounted waits for the breakdown card. Do not
+  // re-run when `phase` returns to setup; that would jump away from the form.
+  useEffect(() => {
+    let stop = scrollToLocationHash(location.hash || window.location.hash)
+    const onHashChange = () => {
+      stop()
+      stop = scrollToLocationHash(window.location.hash)
+    }
+    window.addEventListener('hashchange', onHashChange)
+    return () => {
+      stop()
+      window.removeEventListener('hashchange', onHashChange)
+    }
+  }, [location.hash])
 
   useEffect(() => {
     const scopeParam = searchParams.get('scope')
@@ -1007,7 +1026,15 @@ export function PracticeTestPage() {
                   </select>
                   {practiceLength === 'full' ? (
                     <p className="text-muted-foreground text-xs">
-                      Raw practice percent only — not an official AWS score.
+                      Raw practice percent only. This is not an official AWS
+                      scaled score.{' '}
+                      <a
+                        href="#official-exam-breakdown"
+                        className="text-foreground underline underline-offset-2"
+                      >
+                        See how the official exam is weighted and scored
+                      </a>
+                      .
                     </p>
                   ) : null}
                 </div>
@@ -1144,6 +1171,8 @@ export function PracticeTestPage() {
             </CardFooter>
           </form>
         </Card>
+
+        <ExamBreakdown track={track} />
 
         <Card>
           <CardHeader>

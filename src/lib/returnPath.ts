@@ -26,10 +26,55 @@ export function sameOriginSignInUrl(
   return next.href
 }
 
+const RETURN_PATH_KEY = 'study-return-path'
+
 /** Only an in-app path may be used after sign-in. */
 export function safeReturnPath(value: unknown): string {
   if (typeof value !== 'string') return '/dashboard'
   if (!value.startsWith('/') || value.startsWith('//')) return '/dashboard'
   if (value.includes('://') || value.includes('\\')) return '/dashboard'
   return value
+}
+
+/** Keep the signed-out deep link across the Identity Center redirect. */
+export function rememberReturnPath(value: unknown): void {
+  const path = safeReturnPath(value)
+  if (path === '/dashboard' && value !== '/dashboard') return
+  try {
+    sessionStorage.setItem(RETURN_PATH_KEY, path)
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
+function readStoredReturnPath(): string | null {
+  try {
+    return sessionStorage.getItem(RETURN_PATH_KEY)
+  } catch {
+    return null
+  }
+}
+
+/** Read the stored return path without deleting it. Safe during render. */
+export function peekReturnPath(fallback: unknown = '/dashboard'): string {
+  const stored = readStoredReturnPath()
+  if (stored) return safeReturnPath(stored)
+  return safeReturnPath(fallback)
+}
+
+/** Drop the stored return path after the destination page has mounted. */
+export function clearReturnPath(): void {
+  try {
+    sessionStorage.removeItem(RETURN_PATH_KEY)
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
+/** Read and clear the stored return path. Falls back to `/dashboard`. */
+export function takeReturnPath(fallback: unknown = '/dashboard'): string {
+  const stored = readStoredReturnPath()
+  clearReturnPath()
+  if (stored) return safeReturnPath(stored)
+  return safeReturnPath(fallback)
 }
