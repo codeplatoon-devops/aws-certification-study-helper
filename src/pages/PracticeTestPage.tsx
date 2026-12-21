@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Loader2 } from 'lucide-react'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { useStudentProfile } from '@/auth/student-profile-context'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -29,6 +29,7 @@ import {
 } from '@/lib/practiceLaunch'
 import { clampQuestionCount } from '@/lib/studentProfile'
 import { reportError } from '@/lib/errorLog'
+import { scrollToLocationHash } from '@/lib/hashScroll'
 import { track as trackEvent } from '@/lib/telemetry'
 import { inferTopicsFromScope } from '@/lib/topics'
 import {
@@ -245,6 +246,7 @@ type PracticeMode = 'practice' | 'scenario'
 
 export function PracticeTestPage() {
   const [searchParams] = useSearchParams()
+  const location = useLocation()
   const { profile } = useStudentProfile()
   const [materials, setMaterials] = useState<Material[]>([])
   const [track, setTrack] = useState<CertTrackId>('clf')
@@ -306,6 +308,19 @@ export function PracticeTestPage() {
     const prefix = `v${scenarioIndex + 1}_`
     return questions.filter((q) => q.id.startsWith(prefix))
   }, [practiceMode, scenarioPack.length, scenarioIndex, questions])
+
+  useEffect(() => {
+    let stop = scrollToLocationHash(location.hash || window.location.hash)
+    const onHashChange = () => {
+      stop()
+      stop = scrollToLocationHash(window.location.hash)
+    }
+    window.addEventListener('hashchange', onHashChange)
+    return () => {
+      stop()
+      window.removeEventListener('hashchange', onHashChange)
+    }
+  }, [location.hash, phase])
 
   useEffect(() => {
     const scopeParam = searchParams.get('scope')
