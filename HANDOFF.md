@@ -166,7 +166,7 @@ npx ampx sandbox --once --identifier foxtrot
 
 Then read the stack back: status, physical id, and tags `Project=aws-cert-study` and `Cohort=foxtrot`. A process exit code of 0 is not success if CloudFormation shows `CREATE_FAILED` or `ROLLBACK_COMPLETE`.
 
-Jeopardy create, join, and play stay unavailable until that backend deploy includes the Jeopardy Lambda, tables, and AppSync operations. A frontend publish alone is not enough.
+Jeopardy create, join, and play need the Jeopardy Lambda, tables, and AppSync operations on the live stack. A frontend publish alone is not enough.
 
 On 2026-12-21 that backend and the hosted frontend were published from `v1.1.0`. Host create, lock, reveal, and staff join refusal passed. A `Student` join-and-submit pass is still open. See [SMOKE_TEST.md](SMOKE_TEST.md).
 
@@ -176,9 +176,9 @@ If a later publish breaks the live site, restore the frontend from `s3://aws-cer
 
 Dashboard: `aws-cert-study-foxtrot`. Alarm topic: `aws-cert-study-foxtrot-alarms`. Alarm names use the prefix `aws-cert-study-foxtrot-`.
 
-After the Jeopardy backend is deployed, the stack defines 17 alarms: the original tutor, bank, pre-token, staff-group, cohort-report, and Bedrock alarms, plus Jeopardy error rate, throttles, auth denied, join failed, and mid-game void.
+The live stack defines 17 alarms: tutor, bank, pre-token, staff-group, cohort-report, and Bedrock, plus Jeopardy error rate, throttles, auth denied, join failed, and mid-game void.
 
-`/reports` lists the original 12 alarms. The five Jeopardy alarms are CloudWatch-only until the staff panel is updated. Logs and traces stay in CloudWatch.
+Git lists those 17 alarms on `/reports`. The hosted staff panel still shows the original 12 until the cohort-progress Lambda and the frontend are republished with that catalog. Logs and traces stay in CloudWatch.
 
 ## Start of a later cohort
 
@@ -187,7 +187,7 @@ After the Jeopardy backend is deployed, the stack defines 17 alarms: the origina
 3. Run `npm run ci`.
 4. Refresh doc snapshots and rebuild the class-materials RAG index.
 5. Sign in as a `Student` and as a `TA`. Confirm isolation, bank draw, tutor semantic retrieval, and staff screens.
-6. After the Jeopardy backend and frontend are published, run the Jeopardy checks in [SMOKE_TEST.md](SMOKE_TEST.md). Those rows are still not run.
+6. Run the Jeopardy checks in [SMOKE_TEST.md](SMOKE_TEST.md). Host create, lock, reveal, and staff join refusal passed on 2026-12-21. A `Student` join-and-submit pass is still open.
 7. Read [FIT_FOR_BUSINESS.md](FIT_FOR_BUSINESS.md) and [SMOKE_TEST.md](SMOKE_TEST.md). Those files are dated evidence, not a substitute for a fresh pass.
 8. Do not invite students until an instructor accepts the current evaluation.
 
@@ -195,7 +195,8 @@ After the Jeopardy backend is deployed, the stack defines 17 alarms: the origina
 
 - Production still runs on the `foxtrot` Amplify sandbox.
 - Terraform state still lives on one laptop until the remote-state runbook is approved.
-- Jeopardy is on `main` in git. It is not live until the Foxtrot backend and the hosted frontend are both published.
+- Jeopardy is live on the Foxtrot backend and hosted frontend. A `Student` join-and-submit smoke pass is still open.
+- `/reports` lists 17 alarms in git. The hosted panel still shows 12 until that catalog is published.
 - The class-materials RAG index was uploaded on 2026-12-21. A signed-in Student/staff browser smoke of tutor retrieval is still open. Snapshot page text under `doc-snapshots/` still expires after 21 days; the RAG index keeps the frozen 2026-12-21 copy until the next rebuild. Week 05/06 lesson wording can lag current AWS product names; official snapshots and `officialKnowledge.json` stay the authority when they disagree.
 - [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) is the original fork plan. Use this file and [PHASED_WORKFLOW.md](PHASED_WORKFLOW.md) for current status.
 

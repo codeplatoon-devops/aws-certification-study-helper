@@ -92,13 +92,13 @@ Upstream mirrors stay in gitignored `question-banks/upstream/`. Contributor CSVs
 
 The static site is `https://dlevq3gifcrp9.cloudfront.net` (distribution `E122ZDHYHNKFE3`, bucket `aws-cert-study-foxtrot-web-388691194728`). `scripts/deploy-web.sh` publishes that frontend only and refuses a build without `VITE_SYNCFUSION_LICENSE`. CloudFront does not update Cognito, AppSync, or Lambda.
 
-The live cohort API is stack `amplify-awscertificationstudyhelper-foxtrot-sandbox-1b01be6813`. Checked 2026-12-14: `UPDATE_COMPLETE`. That stack is Cognito, AppSync, the study and bank Lambdas, and DynamoDB. It is the backend students already use, not a disposable copy. Update it with `npx ampx sandbox --once --identifier foxtrot` after `aws sts get-caller-identity` shows `388691194728`. The identifier must stay `foxtrot`.
+The live cohort API is stack `amplify-awscertificationstudyhelper-foxtrot-sandbox-1b01be6813`. Checked 2026-12-21: `UPDATE_COMPLETE` after the Jeopardy publish. That stack is Cognito, AppSync, the study, bank, cohort, and Jeopardy Lambdas, and DynamoDB. It is the backend students already use, not a disposable copy. Update it with `npx ampx sandbox --once --identifier foxtrot` after `aws sts get-caller-identity` shows `388691194728`. The identifier must stay `foxtrot`.
 
 The Cognito app client accepts `https://dlevq3gifcrp9.cloudfront.net/` and `http://localhost:5173/`. Its only provider is `CodePlatoonIDC`. Bank review calls require `bank-reviewers`. A signed-in pass is in [`SMOKE_TEST.md`](./SMOKE_TEST.md). The cross-read and cohort gate are in [`FIT_FOR_BUSINESS.md`](./FIT_FOR_BUSINESS.md).
 
 Instructors accepted [`FIT_FOR_BUSINESS.md`](./FIT_FOR_BUSINESS.md) on 2026-12-17. The live study Lambda has `CHAT_PROVIDER=bedrock`. Tutor chat uses Nova Pro. It does not call `api.x.ai`.
 
-Jeopardy Mode is on `main`. Create, join, and play stay unavailable until the Foxtrot backend is updated with the Jeopardy Lambda, tables, and AppSync operations, and the hosted frontend is republished.
+Jeopardy Mode is live on the Foxtrot backend and hosted frontend as of 2026-12-21. Host create, lock, reveal, and staff join refusal passed. A `Student` join-and-submit pass is still open. See [`SMOKE_TEST.md`](./SMOKE_TEST.md).
 
 ---
 

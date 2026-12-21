@@ -104,7 +104,7 @@ export function CohortHealthPanel() {
         <div>
           <h2 className="text-base font-semibold tracking-tight">App health</h2>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-            Last 8 hours of tutor, question bank, sign-in, and Bedrock. Instructors and TAs only.
+            Last 8 hours of tutor, question bank, sign-in, Jeopardy, and Bedrock. Instructors and TAs only.
           </p>
         </div>
         {report ? (

@@ -9,7 +9,7 @@ import {
 } from './cohortHealth.ts'
 
 test('the staff catalog covers every Foxtrot alarm and no student identifiers', () => {
-  assert.equal(HEALTH_ALARMS.length, 12)
+  assert.equal(HEALTH_ALARMS.length, 17)
   const encoded = JSON.stringify(HEALTH_ALARMS)
   assert.equal(encoded.includes('email'), false)
   assert.equal(encoded.includes('owner'), false)
@@ -21,6 +21,11 @@ test('the staff catalog covers every Foxtrot alarm and no student identifiers', 
       'bank-throttles',
       'bedrock-tutor-throttles',
       'cohort-report-errors',
+      'jeopardy-auth-denied',
+      'jeopardy-error-rate',
+      'jeopardy-join-failed',
+      'jeopardy-midgame-void',
+      'jeopardy-throttles',
       'pretoken-duration-p99',
       'pretoken-errors',
       'staff-group-on-student',
@@ -114,6 +119,6 @@ test('all known alarms OK is healthy even when a metric has no datapoints yet', 
     },
   })
   assert.equal(report.healthy, true)
-  assert.equal(report.okCount, 12)
+  assert.equal(report.okCount, 17)
   assert.equal(report.tutor.chatP99Ms, null)
 })

@@ -110,13 +110,13 @@ Defined in [`amplify/observability/monitoring.ts`](./amplify/observability/monit
 | App metrics | Namespace `AwsCertStudy`, dimension `Function`, written as CloudWatch Embedded Metric Format by [`amplify/functions/shared/metrics.ts`](./amplify/functions/shared/metrics.ts): `TutorChatLatencyMs`, `TutorChatTimeout`, `BankDrawLatencyMs`, `CurrencyRejected`, `CurrencyPersistFailed`, `StaffGroupOnStudent`, `StaffGroupAddFailed`, `DirectoryLookupFailed`. No student identifiers. |
 | Logs        | 30-day retention on the five Lambda log groups: `xai-study`, `bank-review`, `cohort-progress`, `pre-token-generation`, and `jeopardy`. Lambda console "View CloudWatch logs" opens the current group. Jeopardy logs exist after that function is deployed.                                                                                                                                     |
 | Tracing     | X-Ray on the tutor Lambda only; each Bedrock call is its own subsegment.                                                                                                                                                                                                                                                                                                                   |
-| Staff panel | `/reports` lists the original 12 alarms and the last 8 hours of tutor, bank, sign-in, and Bedrock metrics. The five Jeopardy alarms are in CloudWatch after the Jeopardy backend deploy; they are not on that panel yet. The `cohortHealthReport` query is limited to `cohort-reports`. Logs and traces stay in CloudWatch.                                                               |
+| Staff panel | `/reports` lists 17 alarms in git, including the five Jeopardy alarms, and the last 8 hours of tutor, bank, sign-in, and Bedrock metrics. The hosted panel still shows the original 12 until the cohort-progress Lambda and frontend are republished with that catalog. The `cohortHealthReport` query is limited to `cohort-reports`. Logs and traces stay in CloudWatch. |
 
 `staff-group-on-student` only detects. Group membership is not revoked on a user type change; remove the group in Cognito when it fires.
 
 To test the email path: `aws cloudwatch set-alarm-state --alarm-name aws-cert-study-foxtrot-tutor-throttles --state-value ALARM --state-reason test`, then set it back to `OK`.
 
-`VITE_SYNCFUSION_LICENSE` is required for Grid and Chart. `registerLicense` runs at startup from that variable. `scripts/deploy-web.sh` refuses to build when the value is empty, and can load it from `~/.cursor/secrets/syncfusion-license-35` on this machine. The hosted site inlines it at build time. Do not commit the key.
+`VITE_SYNCFUSION_LICENSE` is required for Grid, Chart, and Chat UI. `registerLicense` runs at startup from that variable. `scripts/deploy-web.sh` refuses to build when the value is empty, and can load it from `~/.cursor/secrets/syncfusion-license-35` on this machine. The hosted site inlines it at build time. Do not commit the key.
 
 ---
 
