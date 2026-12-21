@@ -143,8 +143,17 @@
   pointer-events: none;
 }
 
+.history-grid.e-grid .e-row,
 .cohort-grid.e-grid .e-row {
   cursor: pointer;
+}
+
+.history-grid.e-grid .e-row:hover .e-rowcell {
+  background-color: color-mix(in oklch, var(--aico-orange) 12%, white);
+}
+
+.dark .history-grid.e-grid .e-row:hover .e-rowcell {
+  background-color: color-mix(in oklch, var(--aico-orange) 28%, transparent);
 }
 
 .cohort-grid.e-grid .e-row:hover .e-rowcell {
