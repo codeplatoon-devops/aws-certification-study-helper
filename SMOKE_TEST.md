@@ -6,17 +6,17 @@ Current cohort gate and isolation evidence: [`FIT_FOR_BUSINESS.md`](./FIT_FOR_BU
 
 ## Jeopardy, 2026-12-21
 
-Jeopardy Mode merged to `main` in pull request 13. The hosted sign-in and signed-in passes below were recorded before that merge. They do not prove Jeopardy create, join, lock, reveal, or scoring.
-
-These checks stay **not run** until the Foxtrot backend includes the Jeopardy operations and the hosted frontend is republished:
+Foxtrot backend stack `amplify-awscertificationstudyhelper-foxtrot-sandbox-1b01be6813` reached `UPDATE_COMPLETE` at 10:25 AM MT. The hosted frontend at `https://dlevq3gifcrp9.cloudfront.net` was republished at 10:30 AM MT. Signed-in checks used the existing `steve` staff session after a hard refresh.
 
 | Check | Result |
 | --- | --- |
-| Signed-out `/jeopardy` and `/jeopardy/host` redirect to `/login` | Not run |
-| Staff host creates a session and shows a join code | Not run |
-| Student joins, submits, and cannot change the answer after lock | Not run |
-| Host lock, discuss vote counts, reveal, and score | Not run |
-| `bank-reviewers` identity cannot join as a player | Not run |
+| Signed-out `/jeopardy` and `/jeopardy/host` redirect to `/login` | PASS. Both routes left the study app for `/login`. |
+| Staff host creates a session and shows a join code | PASS. CLF-C02 lobby showed a 6-character join code. |
+| Student joins, submits, and cannot change the answer after lock | Not run. This pass had no `Student` Identity Center session. `steve` and `testy` are staff. |
+| Host lock, discuss vote counts, reveal, and score | PASS for the host path with 0 players. Cloud Concepts opened from the live valid bank, lock showed four choices at 0 votes, reveal showed the validated answer and official reference, and End game finished the session. Student scoring was not run. |
+| `bank-reviewers` identity cannot join as a player | PASS. Join with the host code returned “Staff cannot join as players.” |
+
+The existing Study dashboard still rendered after the publish. Rollback copies remain at git tags `v1.0.0` and `rollback/pre-docs-merge-2026-12-21`, and at `s3://aws-cert-study-foxtrot-web-388691194728-rollback-20261221/`.
 
 ## Hosted Syncfusion license, 2026-12-14
 
@@ -29,7 +29,7 @@ Checked on `https://dlevq3gifcrp9.cloudfront.net` with no session.
 | Path                                                                                                                                    | Result                                                                  |
 | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | `/dashboard`, `/materials`, `/practice`, `/tutor`, `/flashcards`, `/review`, `/requests`, `/history`, `/settings`, `/about`, `/reports` | Redirect to `/login`. No study data on screen.                          |
-| `/jeopardy`, `/jeopardy/host` | Not rechecked after Jeopardy merged. Expect redirect to `/login`. |
+| `/jeopardy`, `/jeopardy/host` | Rechecked 2026-12-21 after the Jeopardy publish. Both redirected to `/login`. |
 | `/reports/preview/sample`                                                                                                               | Redirect to `/login`. The preview route is not in the production build. |
 | `/signup`                                                                                                                               | Shows “Sign-up is closed” and does not create an account.               |
 

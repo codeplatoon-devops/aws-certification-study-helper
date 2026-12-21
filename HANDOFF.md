@@ -153,6 +153,10 @@ Then read the stack back: status, physical id, and tags `Project=aws-cert-study`
 
 Jeopardy create, join, and play stay unavailable until that backend deploy includes the Jeopardy Lambda, tables, and AppSync operations. A frontend publish alone is not enough.
 
+On 2026-12-21 that backend and the hosted frontend were published from `v1.1.0`. Host create, lock, reveal, and staff join refusal passed. A `Student` join-and-submit pass is still open. See [SMOKE_TEST.md](SMOKE_TEST.md).
+
+If a later publish breaks the live site, restore the frontend from `s3://aws-cert-study-foxtrot-web-388691194728-rollback-20261221/`. Git rollback points are `v1.0.0` and `rollback/pre-docs-merge-2026-12-21`. Backend rollback is a new `sandbox:once` from the chosen git tag, not an automatic CloudFormation undo.
+
 ## Observability
 
 Dashboard: `aws-cert-study-foxtrot`. Alarm topic: `aws-cert-study-foxtrot-alarms`. Alarm names use the prefix `aws-cert-study-foxtrot-`.
