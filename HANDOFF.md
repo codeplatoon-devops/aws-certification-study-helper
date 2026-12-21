@@ -127,7 +127,22 @@ Upstream CCP and AIP CSVs stay quarantined until they pass the currency and curr
 
 Do not re-run ingest with `--write` during a live cohort unless you intend to send every item back to `pending_review`.
 
-At the start of a cohort, refresh official documentation snapshots. Page text under `doc-snapshots/` expires after 21 days. Procedure: [docs/DOC_SNAPSHOTS.md](docs/DOC_SNAPSHOTS.md). Re-check the CLF-C02 and AIF-C01 exam guides and scoring pages, then update `shared/examFacts.ts`. Procedure: [docs/EXAM_FACTS.md](docs/EXAM_FACTS.md).
+At the start of a cohort, refresh official documentation snapshots. Page text under `doc-snapshots/` expires after 21 days. Procedure: [docs/DOC_SNAPSHOTS.md](docs/DOC_SNAPSHOTS.md). Re-check the CLF-C02 and AIF-C01 exam guides and scoring pages, then update `shared/examFacts.ts`. Procedure: [docs/EXAM_FACTS.md](docs/EXAM_FACTS.md). Then rebuild the class-materials RAG index from the gitignored corpus (`study-materials/` → `course-context/`). Do not commit lesson bodies.
+
+```bash
+export AWS_PROFILE=codeplatoon
+export AWS_REGION=us-east-1
+aws sts get-caller-identity   # 388691194728
+npm run docs:refresh
+npm run assemble:corpus
+npm run ingest:course
+npm run embed:course
+npm run verify:embedding
+npm run rag:index
+npm run rag:upload
+```
+
+On 2026-12-21 the live index was published to `s3://amplify-awscertifications-studymaterialsbuckete077-5cfmkdpn79pe/rag-index/manifest.json` (708 chunks, Titan Embed Text v2, 100% coverage). The corpus is official AWS snapshot text from that day, `shared/officialKnowledge.json` facts, and Week 05/06 lesson markdown from `CodePlatoon/aico` `main` at `fddacbe31eb81409addc1304714c802f8a224c83`. Answer keys, practice-exam labs, and CSVs stayed out. Rollback is delete or replace the `rag-index/` objects. If the manifest is absent, the tutor falls back to official AWS docs and keyword search.
 
 ## Deploy
 
@@ -170,8 +185,8 @@ Git lists those 17 alarms on `/reports`. The hosted staff panel still shows the 
 1. Get the access list above.
 2. Confirm the AWS caller and both remotes.
 3. Run `npm run ci`.
-4. Refresh doc snapshots.
-5. Sign in as a `Student` and as a `TA`. Confirm isolation, bank draw, and staff screens.
+4. Refresh doc snapshots and rebuild the class-materials RAG index.
+5. Sign in as a `Student` and as a `TA`. Confirm isolation, bank draw, tutor semantic retrieval, and staff screens.
 6. Run the Jeopardy checks in [SMOKE_TEST.md](SMOKE_TEST.md). Host create, lock, reveal, and staff join refusal passed on 2026-12-21. A `Student` join-and-submit pass is still open.
 7. Read [FIT_FOR_BUSINESS.md](FIT_FOR_BUSINESS.md) and [SMOKE_TEST.md](SMOKE_TEST.md). Those files are dated evidence, not a substitute for a fresh pass.
 8. Do not invite students until an instructor accepts the current evaluation.
@@ -182,7 +197,7 @@ Git lists those 17 alarms on `/reports`. The hosted staff panel still shows the 
 - Terraform state still lives on one laptop until the remote-state runbook is approved.
 - Jeopardy is live on the Foxtrot backend and hosted frontend. A `Student` join-and-submit smoke pass is still open.
 - `/reports` lists 17 alarms in git. The hosted panel still shows 12 until that catalog is published.
-- The class-materials RAG index may still be missing. When `rag-index/manifest.json` is absent, the tutor falls back to official AWS docs and keyword search.
+- The class-materials RAG index was uploaded on 2026-12-21. A signed-in Student/staff browser smoke of tutor retrieval is still open. Snapshot page text under `doc-snapshots/` still expires after 21 days; the RAG index keeps the frozen 2026-12-21 copy until the next rebuild. Week 05/06 lesson wording can lag current AWS product names; official snapshots and `officialKnowledge.json` stay the authority when they disagree.
 - [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) is the original fork plan. Use this file and [PHASED_WORKFLOW.md](PHASED_WORKFLOW.md) for current status.
 
 ## Release notes

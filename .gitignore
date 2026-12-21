@@ -39,6 +39,7 @@ aws-exports.js
 Paramedic Book/
 course-context/
 study-materials/
+study-materials.assembling/
 
 # Quarantine / contributor drops may contain unpublished content
 question-banks/upstream/**

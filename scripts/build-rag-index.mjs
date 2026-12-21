@@ -9,7 +9,7 @@
  *
  * Usage:
  *   npm run rag:index                       # verify + build locally
- *   AWS_PROFILE=steve npm run rag:upload    # verify + build + upload
+ *   AWS_PROFILE=codeplatoon npm run rag:upload    # verify + build + upload
  *   node scripts/build-rag-index.mjs --upload --keep 2
  *
  * Upload uses your AWS CLI credentials (AWS_PROFILE), not a Cognito user:

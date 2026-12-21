@@ -15,6 +15,16 @@ AWS Certification Study Helper is a **Code Platoon / AICO cohort study aid**. It
 - Sharing another cohort’s private materials outside authorized students.
 - Committing secrets, Syncfusion keys, or Amplify outputs with credentials.
 
+## Foxtrot class RAG corpus (2026-12-21)
+
+The product owner asked to finish class-materials retrieval for the Foxtrot class tonight. This study aid may index:
+
+- Official AWS documentation snapshots used under AWS terms for educational study.
+- Facts in [`shared/officialKnowledge.json`](./shared/officialKnowledge.json).
+- Student lesson markdown from [`CodePlatoon/aico`](https://github.com/CodePlatoon/aico) Week 05 (CLF-C02) and Week 06 (AIF-C01), pinned to a `main` SHA, as instructor-authored AICO notes the contributor is authorized to share with this cohort.
+
+Keep these out of the corpus: answer keys, keyed quizzes and CSVs, practice-exam labs, Skill Builder labs, instructor labs, challenge solutions, and the rest of the AICO engineering modules. Lesson bodies stay in gitignored `study-materials/` and `course-context/`. Do not commit copyrighted lesson text.
+
 ## Provenance
 
 Upstream bank candidates:
