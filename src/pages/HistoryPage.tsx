@@ -142,6 +142,7 @@ export function HistoryPage() {
         </p>
       ) : (
         <GridComponent
+          cssClass="history-grid"
           dataSource={rows}
           allowPaging
           allowSorting
