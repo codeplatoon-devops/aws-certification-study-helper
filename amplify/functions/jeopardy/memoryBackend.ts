@@ -172,6 +172,10 @@ function applySessionUpdate(
   return next as SessionRow
 }
 
+function expressionText(value: unknown): string | undefined {
+  return typeof value === 'string' ? value : undefined
+}
+
 function usedExpressionTokens(...expressions: Array<string | undefined>): Set<string> {
   const used = new Set<string>()
   for (const expression of expressions) {
@@ -217,8 +221,10 @@ export async function memoryTransact(
     assertNoUnusedExpressionFields(
       op.ExpressionAttributeValues as Record<string, unknown> | undefined,
       op.ExpressionAttributeNames,
-      op.ConditionExpression,
-      'UpdateExpression' in op ? op.UpdateExpression : undefined,
+      expressionText(op.ConditionExpression),
+      expressionText(
+        'UpdateExpression' in op ? op.UpdateExpression : undefined,
+      ),
     )
   }
   const snapshots = items.map((item) => {
