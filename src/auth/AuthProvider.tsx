@@ -16,7 +16,11 @@ import {
 } from 'aws-amplify/auth'
 import { Hub } from 'aws-amplify/utils'
 import { flushPendingErrors } from '@/lib/errorLog'
-import { clearReturnPath, skipRememberingCurrentPath } from '@/lib/returnPath'
+import {
+  clearReturnPath,
+  clearSkipRememberingReturnPath,
+  skipRememberingCurrentPath,
+} from '@/lib/returnPath'
 import { clearSignInStarted, markSignedOut } from '@/lib/signInFlow'
 
 async function loadUser(): Promise<AuthUser | null> {
@@ -150,13 +154,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     markSignedOut()
     clearSignInStarted()
     clearReturnPath()
-    if (typeof window !== 'undefined') {
-      skipRememberingCurrentPath(
-        `${window.location.pathname}${window.location.search}${window.location.hash}`,
-      )
+    skipRememberingCurrentPath()
+    try {
+      await amplifySignOut()
+      setUser(null)
+    } catch (err) {
+      clearSkipRememberingReturnPath()
+      throw err
     }
-    await amplifySignOut()
-    setUser(null)
   }, [])
 
   const value = useMemo<AuthContextValue>(

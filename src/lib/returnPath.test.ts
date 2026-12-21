@@ -139,19 +139,12 @@ test('sign-out skips remembering the page the student just left', () => {
   })
   try {
     rememberReturnPath('/practice#official-exam-breakdown')
-    skipRememberingCurrentPath('/practice#official-exam-breakdown')
+    skipRememberingCurrentPath()
     clearReturnPath()
-    assert.equal(
-      shouldSkipRememberingReturnPath('/practice#official-exam-breakdown'),
-      true,
-    )
-    assert.equal(shouldSkipRememberingReturnPath('/tutor'), false)
+    assert.equal(shouldSkipRememberingReturnPath(), true)
     assert.equal(peekReturnPath('/dashboard'), '/dashboard')
     clearSkipRememberingReturnPath()
-    assert.equal(
-      shouldSkipRememberingReturnPath('/practice#official-exam-breakdown'),
-      false,
-    )
+    assert.equal(shouldSkipRememberingReturnPath(), false)
   } finally {
     Object.defineProperty(globalThis, 'sessionStorage', {
       configurable: true,
@@ -169,6 +162,8 @@ test('sign-out clears the return path and RequireAuth does not restash it', () =
   const login = readFileSync(new URL('../pages/LoginPage.tsx', import.meta.url), 'utf8')
   assert.match(authProvider, /clearReturnPath\(/)
   assert.match(authProvider, /skipRememberingCurrentPath\(/)
-  assert.match(auth, /shouldSkipRememberingReturnPath\(/)
+  assert.match(authProvider, /clearSkipRememberingReturnPath\(/)
+  assert.match(auth, /shouldSkipRememberingReturnPath\(\)/)
+  assert.doesNotMatch(auth, /shouldSkipRememberingReturnPath\(here\)/)
   assert.match(login, /clearSkipRememberingReturnPath\(/)
 })

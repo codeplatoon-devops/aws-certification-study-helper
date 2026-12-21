@@ -28,7 +28,7 @@ export function RequireAuth() {
   }
 
   if (!isAuthenticated) {
-    if (shouldSkipRememberingReturnPath(here)) {
+    if (shouldSkipRememberingReturnPath()) {
       return <Navigate to="/login" replace />
     }
     rememberReturnPath(here)

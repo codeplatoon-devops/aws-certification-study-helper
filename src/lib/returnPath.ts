@@ -73,22 +73,21 @@ export function clearReturnPath(): void {
 }
 
 /**
- * After an explicit sign-out, RequireAuth still sees the page the student
- * just left. Skip restashing that URL so the next sign-in starts at dashboard.
+ * After an explicit sign-out, RequireAuth still sees a protected page.
+ * Skip restashing any URL until the login fallback mounts, so the next
+ * sign-in starts at dashboard even if the route changed during sign-out.
  */
-export function skipRememberingCurrentPath(value: unknown): void {
-  const path = safeReturnPath(value)
+export function skipRememberingCurrentPath(): void {
   try {
-    sessionStorage.setItem(SKIP_REMEMBER_KEY, path)
+    sessionStorage.setItem(SKIP_REMEMBER_KEY, '1')
   } catch {
     // Ignore storage failures.
   }
 }
 
-export function shouldSkipRememberingReturnPath(here: unknown): boolean {
+export function shouldSkipRememberingReturnPath(): boolean {
   try {
-    const skip = sessionStorage.getItem(SKIP_REMEMBER_KEY)
-    return Boolean(skip && skip === safeReturnPath(here))
+    return sessionStorage.getItem(SKIP_REMEMBER_KEY) === '1'
   } catch {
     return false
   }
