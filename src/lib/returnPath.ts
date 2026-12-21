@@ -27,6 +27,7 @@ export function sameOriginSignInUrl(
 }
 
 const RETURN_PATH_KEY = 'study-return-path'
+const SKIP_REMEMBER_KEY = 'study-return-path-skip'
 
 /** Only an in-app path may be used after sign-in. */
 export function safeReturnPath(value: unknown): string {
@@ -66,6 +67,36 @@ export function peekReturnPath(fallback: unknown = '/dashboard'): string {
 export function clearReturnPath(): void {
   try {
     sessionStorage.removeItem(RETURN_PATH_KEY)
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
+/**
+ * After an explicit sign-out, RequireAuth still sees the page the student
+ * just left. Skip restashing that URL so the next sign-in starts at dashboard.
+ */
+export function skipRememberingCurrentPath(value: unknown): void {
+  const path = safeReturnPath(value)
+  try {
+    sessionStorage.setItem(SKIP_REMEMBER_KEY, path)
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
+export function shouldSkipRememberingReturnPath(here: unknown): boolean {
+  try {
+    const skip = sessionStorage.getItem(SKIP_REMEMBER_KEY)
+    return Boolean(skip && skip === safeReturnPath(here))
+  } catch {
+    return false
+  }
+}
+
+export function clearSkipRememberingReturnPath(): void {
+  try {
+    sessionStorage.removeItem(SKIP_REMEMBER_KEY)
   } catch {
     // Ignore storage failures.
   }
