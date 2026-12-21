@@ -114,7 +114,7 @@ Defined in [`amplify/observability/monitoring.ts`](./amplify/observability/monit
 
 To test the email path: `aws cloudwatch set-alarm-state --alarm-name aws-cert-study-foxtrot-tutor-throttles --state-value ALARM --state-reason test`, then set it back to `OK`.
 
-`VITE_SYNCFUSION_LICENSE` is required for Grid, Chart, and Chat UI. `registerLicense` runs at startup from that variable. `scripts/deploy-web.sh` refuses to build when the value is empty, and can load it from `~/.cursor/secrets/syncfusion-license-35` on this machine. The hosted site inlines it at build time. Do not commit the key.
+`VITE_SYNCFUSION_LICENSE` is required for Grid, Chart, and Chat UI. `registerLicense` runs at startup from that variable. Vite, `npm run dev`, `npm run build`, `npm run preview`, and `scripts/deploy-web.sh` load the key from the environment, `.env.local`, or `~/.cursor/secrets/syncfusion-license-35`. Local Vite refuses to start without it, and a production bundle without the key fails at boot instead of showing a dismissible trial banner. GitHub Actions may still compile without the key. The hosted site inlines it at build time. Do not commit the key.
 
 ---
 

@@ -15,11 +15,10 @@ export function registerSyncfusionLicense() {
   const message =
     'VITE_SYNCFUSION_LICENSE is not set: Syncfusion components will show a trial banner. ' +
     'Set it before npm run build. The hosted site inlines the key at build time.'
-  if (import.meta.env.DEV) {
-    console.warn(message)
-  } else {
-    console.error(message)
+  if (import.meta.env.PROD) {
+    throw new Error(message)
   }
+  console.warn(message)
   return false
 }
 

@@ -42,7 +42,7 @@ You cannot pick this project up from git alone. Someone who already has these mu
 
 1. Membership that can assume the `codeplatoon` AWS profile in account `388691194728`.
 2. Write access to `codeplatoon-devops/aws-certification-study-helper`.
-3. The Syncfusion Community license for the `35.x` packages. Put it in `.env.local` as `VITE_SYNCFUSION_LICENSE`, or keep it in a local secrets file. Do not commit it.
+3. The Syncfusion Community license for the `35.x` packages. Put it in `.env.local` as `VITE_SYNCFUSION_LICENSE`, or keep it in `~/.cursor/secrets/syncfusion-license-35`. Vite loads either source and refuses to start without a key. Do not commit it.
 4. A copy of `amplify_outputs.json` from the live Foxtrot backend. That file is gitignored. CI uses `amplify_outputs.stub.json` instead.
 5. The current `ALARM_EMAILS` list. Backend synth refuses to run without at least one recipient. Each address must confirm the SNS subscription once.
 6. The gitignored `infra/terraform.tfvars` inbox, or a new Code Platoon budget inbox. Terraform state is still local until [docs/runbooks/terraform-remote-state.md](docs/runbooks/terraform-remote-state.md) is approved.
@@ -57,7 +57,7 @@ Node 22 is what CI uses.
 ```bash
 npm install
 cp .env.example .env.local
-# Fill VITE_SYNCFUSION_LICENSE.
+# Fill VITE_SYNCFUSION_LICENSE, or keep the key in ~/.cursor/secrets/syncfusion-license-35.
 # Place the live amplify_outputs.json in the repo root.
 npm run ci
 npm run dev
