@@ -159,7 +159,7 @@ Dashboard: `aws-cert-study-foxtrot`. Alarm topic: `aws-cert-study-foxtrot-alarms
 
 After the Jeopardy backend is deployed, the stack defines 17 alarms: the original tutor, bank, pre-token, staff-group, cohort-report, and Bedrock alarms, plus Jeopardy error rate, throttles, auth denied, join failed, and mid-game void.
 
-`/reports` shows the staff health panel. Logs and traces stay in CloudWatch.
+`/reports` lists the original 12 alarms. The five Jeopardy alarms are CloudWatch-only until the staff panel is updated. Logs and traces stay in CloudWatch.
 
 ## Start of a later cohort
 
@@ -168,8 +168,9 @@ After the Jeopardy backend is deployed, the stack defines 17 alarms: the origina
 3. Run `npm run ci`.
 4. Refresh doc snapshots.
 5. Sign in as a `Student` and as a `TA`. Confirm isolation, bank draw, and staff screens.
-6. Read [FIT_FOR_BUSINESS.md](FIT_FOR_BUSINESS.md) and [SMOKE_TEST.md](SMOKE_TEST.md). Those files are dated evidence, not a substitute for a fresh pass.
-7. Do not invite students until an instructor accepts the current evaluation.
+6. After the Jeopardy backend and frontend are published, run the Jeopardy checks in [SMOKE_TEST.md](SMOKE_TEST.md). Those rows are still not run.
+7. Read [FIT_FOR_BUSINESS.md](FIT_FOR_BUSINESS.md) and [SMOKE_TEST.md](SMOKE_TEST.md). Those files are dated evidence, not a substitute for a fresh pass.
+8. Do not invite students until an instructor accepts the current evaluation.
 
 ## What is not finished
 

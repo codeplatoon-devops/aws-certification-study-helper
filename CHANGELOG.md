@@ -10,6 +10,7 @@ Planned tag after this handoff is on `main` and the cohort copy matches that com
 - Domain scores on the cohort report, from tagged bank questions.
 - CloudWatch dashboard, SNS alarm email, 30-day Lambda logs, and tutor X-Ray.
 - Cohort handoff guide for the next AICO class: [HANDOFF.md](HANDOFF.md).
+- Documentation refresh: alarm counts, tutor model, smoke-test Jeopardy checklist, and production-readiness notes match current git.
 
 ## v1.0.0 — 2026-12-17
 

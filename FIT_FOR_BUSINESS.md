@@ -64,7 +64,7 @@ On that day Validate bank was absent. `testy` later has user type `TA`, so a new
 
 - The live cohort API is `amplify-awscertificationstudyhelper-foxtrot-sandbox-1b01be6813`. The 2026-12-18 note recorded `UPDATE_COMPLETE` from `main` at `78bda3f`, release `v1.0.0`. Later `main` commits, including Jeopardy, are not live until a senior updates that stack. CloudFront is the static site only. `scripts/deploy-web.sh` publishes the frontend and requires `VITE_SYNCFUSION_LICENSE` (or `~/.cursor/secrets/syncfusion-license-35` on this machine). Next cohort pickup: [`HANDOFF.md`](./HANDOFF.md).
 - Update the API with `npx ampx sandbox --once --identifier foxtrot` after `aws sts get-caller-identity` shows `388691194728`. The identifier must stay `foxtrot`.
-- Observability (2026-12-19): 12 alarms, dashboard `aws-cert-study-foxtrot`, and SNS topic `aws-cert-study-foxtrot-alarms` live in the `observability` nested stack. Lambda logs keep 30 days. The tutor Lambda has X-Ray tracing, so each Bedrock call is its own trace segment. Deploys require `ALARM_EMAILS`.
+- Observability (2026-12-19): 12 alarms, dashboard `aws-cert-study-foxtrot`, and SNS topic `aws-cert-study-foxtrot-alarms` live in the `observability` nested stack. Lambda logs keep 30 days. The tutor Lambda has X-Ray tracing, so each Bedrock call is its own trace segment. Deploys require `ALARM_EMAILS`. Git now also defines five Jeopardy alarms. Those exist in the account only after the Jeopardy backend deploy. `/reports` still lists the original 12.
 - Re-running question-bank ingest with `--write` sets every item back to `pending_review` unless `--reset-reviews` is also passed. Do not run that during the evaluation.
 - Official documentation snapshots are in [`docs/DOC_SNAPSHOTS.md`](./docs/DOC_SNAPSHOTS.md). Page text under `doc-snapshots/` expires after 21 days.
 
@@ -88,7 +88,7 @@ Access is already in place: the Identity Center app requires assignment and `fox
    - Watch `public/walkthrough.mp4` once end to end.
    - 2026-12-19: skipped by decision; staff spot-check after the announcement instead. The last Student-account smoke ran on the build before `78bda3f`, so the walkthrough, Settings nav, and Progress copy have not been seen from a Student account.
 2. **Announce.** Draft saved in `#aico-foxtrot-ew_classroom` on 2026-12-19. Send the portal tile link and the student note below in the class channel. Students open the app from the Identity Center portal, not by typing the CloudFront URL into a new account.
-3. **First hour.** Watch the `aws-cert-study-foxtrot` CloudWatch dashboard. The 12 `aws-cert-study-foxtrot-*` alarms email the `aws-cert-study-foxtrot-alarms` topic, including `staff-group-on-student` if a `Student` signs in holding a staff group. Answer sign-in questions in the class thread.
+3. **First hour.** Watch the `aws-cert-study-foxtrot` CloudWatch dashboard. The `aws-cert-study-foxtrot-*` alarms email the `aws-cert-study-foxtrot-alarms` topic, including `staff-group-on-student` if a `Student` signs in holding a staff group. After the Jeopardy backend deploy, that set includes the five Jeopardy alarms. Answer sign-in questions in the class thread.
 4. **Day 1 to 3.** Check daily: errors, spend against the $100 budget, `currency_rejected` items for staff review, and student feedback requests.
 5. **Pause if needed.** Remove the `foxtrot-students` assignment from the Identity Center app (reversible; data is kept), or roll the frontend back by redeploying the previous commit with `scripts/deploy-web.sh`.
 

@@ -3,7 +3,7 @@
 **Product:** AWS Certification Study Helper for AICO Foxtrot (Code Platoon)
 **Tracks:** CLF-C02 (Cloud Practitioner) and AIF-C01 (AI Practitioner)
 **Account:** `388691194728` only, profile `codeplatoon`, region `us-east-1`
-**Stack:** React + Vite + TypeScript + shadcn/ui + Tailwind + selective Syncfusion + Amplify Gen 2 + Bedrock (Grok chat, Titan embeddings) + Terraform glue
+**Stack:** React + Vite + TypeScript + shadcn/ui + Tailwind + selective Syncfusion + Amplify Gen 2 + Bedrock (Nova Pro tutor chat, Titan embeddings, tagged Grok profile available) + Terraform glue
 **Source of tasks:** [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md)
 **Next cohort pickup:** [`HANDOFF.md`](./HANDOFF.md)
 

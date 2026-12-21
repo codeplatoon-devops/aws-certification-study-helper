@@ -42,7 +42,7 @@ isProject: false
 
 **Architecture:** Fork the React + Amplify Gen 2 Study Buddy stack into Code Platoon account `388691194728` (`codeplatoon`, typically `us-east-1`). Replace email/password Cognito with **IAM Identity Center → Cognito User Pool federation (SAML)**. Replace personal `api.x.ai` with **Bedrock Chat Completions (Grok 4.7 via `us.xai.grok-4.7`)**. Practice has two sources: (1) **validated curated banks** from [aico-instructor-resources/resources](https://github.com/codeplatoon-devops/aico-instructor-resources/tree/main/resources) (`ccp-questions` → CLF, `aip-questions` → AIF) plus instructor CSV contributions; (2) optional **Bedrock RAG generation** grounded in approved study materials. Keep owner-scoped Amplify Data models and shared class library. Use **Terraform only for account glue**—not a full Amplify rewrite.
 
-**Tech Stack:** React/Vite/TS, shadcn/ui, Amplify Gen 2 (Auth/Data/Storage/Function), Bedrock (Titan embeddings + Grok chat), Terraform (Identity Center + account policies), CSV question packs, S3/CloudFront hosting via Amplify.
+**Tech Stack:** React/Vite/TS, shadcn/ui, Amplify Gen 2 (Auth/Data/Storage/Function), Bedrock (Titan embeddings; tutor chat is Nova Pro, tagged Grok profile available), Terraform (Identity Center + account policies), CSV question packs, S3/CloudFront hosting via Amplify.
 
 **Defaults locked from decisions:** Auth = Identity Center SSO (1A). Infra = Amplify Gen 2 + Terraform glue (2A). Cert tracks = **CLF-C02 (CCP bank)** and **AIF-C01 (AIP bank)**.
 
