@@ -1,0 +1,23 @@
+{
+  "include": [
+    "official-docs/**/*.txt",
+    "official-docs/**/*.md",
+    "official-knowledge.md",
+    "week05/**/*.md",
+    "week06/**/*.md"
+  ],
+  "exclude": [
+    "**/*.csv",
+    "**/labs/**",
+    "**/*practice_exam*",
+    "**/*practice-exam*",
+    "**/*exam_reflection*",
+    "**/*answer*key*",
+    "**/*Q&A_lookup*",
+    "**/docs/**",
+    "**/.git/**",
+    "**/Skill*Builder*/**",
+    "**/instructor*/**",
+    "**/*challenge*solution*"
+  ]
+}
