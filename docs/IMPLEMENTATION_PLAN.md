@@ -10,25 +10,25 @@ todos:
     status: completed
   - id: phase-2-sso
     content: Amplify Cognito + Identity Center federation; AuthProvider redirect login
-    status: pending
+    status: completed
   - id: phase-3-bedrock
     content: Replace callXai with Bedrock Grok Chat Completions + IAM; remove XAI secret
-    status: pending
+    status: completed
   - id: phase-4-domain
     content: Retarget prompts, scenarios, CLF/AIF scope UX, Foxtrot schedule
-    status: pending
+    status: completed
   - id: phase-5-banks
     content: Audit aico-instructor-resources CCP/AIP CSVs; validated bank + Practice bank mode
-    status: pending
+    status: completed
   - id: phase-5b-csv
     content: Document contributor CSV schema; import/merge pipeline with validation status
-    status: pending
+    status: completed
   - id: phase-5c-rag
     content: Ingest approved CLF/AIF study corpus; shared ClassMaterial + rag-index for AI mode
     status: pending
   - id: phase-6-ship
     content: Hosting callbacks, smoke SSO+bank+AI practice, code-review auth/IAM/chat adapter
-    status: pending
+    status: completed
 isProject: false
 ---
 
@@ -36,11 +36,13 @@ isProject: false
 
 > **For agentic workers:** Implement task-by-task after plan approval. Keep Paramedic Study Buddy untouched; all work happens in a new fork/repo.
 
+**Current pickup guide:** [`HANDOFF.md`](../HANDOFF.md). Phase status below is historical. Several front-matter todos stayed `pending` after the work landed. [`PHASED_WORKFLOW.md`](../PHASED_WORKFLOW.md) is the status record used during the build.
+
 **Goal:** Ship a multi-tenant AWS Certification practice SPA (Cloud Practitioner + AI Practitioner) for Code Platoon / Foxtrot students who sign in with their existing IAM Identity Center credentials.
 
 **Architecture:** Fork the React + Amplify Gen 2 Study Buddy stack into Code Platoon account `388691194728` (`codeplatoon`, typically `us-east-1`). Replace email/password Cognito with **IAM Identity Center → Cognito User Pool federation (SAML)**. Replace personal `api.x.ai` with **Bedrock Chat Completions (Grok 4.7 via `us.xai.grok-4.7`)**. Practice has two sources: (1) **validated curated banks** from [aico-instructor-resources/resources](https://github.com/codeplatoon-devops/aico-instructor-resources/tree/main/resources) (`ccp-questions` → CLF, `aip-questions` → AIF) plus instructor CSV contributions; (2) optional **Bedrock RAG generation** grounded in approved study materials. Keep owner-scoped Amplify Data models and shared class library. Use **Terraform only for account glue**—not a full Amplify rewrite.
 
-**Tech Stack:** React/Vite/TS, shadcn/ui, Amplify Gen 2 (Auth/Data/Storage/Function), Bedrock (Titan embeddings + Grok chat), Terraform (Identity Center + account policies), CSV question packs, S3/CloudFront hosting via Amplify.
+**Tech Stack:** React/Vite/TS, shadcn/ui, Amplify Gen 2 (Auth/Data/Storage/Function), Bedrock (Titan embeddings; tutor chat is Nova Pro, tagged Grok profile available), Terraform (Identity Center + account policies), CSV question packs, S3/CloudFront hosting via Amplify.
 
 **Defaults locked from decisions:** Auth = Identity Center SSO (1A). Infra = Amplify Gen 2 + Terraform glue (2A). Cert tracks = **CLF-C02 (CCP bank)** and **AIF-C01 (AIP bank)**.
 

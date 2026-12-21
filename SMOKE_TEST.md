@@ -2,7 +2,21 @@
 
 Foxtrot smoke uses `AWS_PROFILE=codeplatoon` and account `388691194728` in `us-east-1`. Do not use `AWS_PROFILE=steve` or account `570912405222`.
 
-Current cohort gate and isolation evidence: [`FIT_FOR_BUSINESS.md`](./FIT_FOR_BUSINESS.md).
+Current cohort gate and isolation evidence: [`FIT_FOR_BUSINESS.md`](./FIT_FOR_BUSINESS.md). Next cohort pickup: [`HANDOFF.md`](./HANDOFF.md).
+
+## Jeopardy, 2026-12-21
+
+Jeopardy Mode merged to `main` in pull request 13. The hosted sign-in and signed-in passes below were recorded before that merge. They do not prove Jeopardy create, join, lock, reveal, or scoring.
+
+These checks stay **not run** until the Foxtrot backend includes the Jeopardy operations and the hosted frontend is republished:
+
+| Check | Result |
+| --- | --- |
+| Signed-out `/jeopardy` and `/jeopardy/host` redirect to `/login` | Not run |
+| Staff host creates a session and shows a join code | Not run |
+| Student joins, submits, and cannot change the answer after lock | Not run |
+| Host lock, discuss vote counts, reveal, and score | Not run |
+| `bank-reviewers` identity cannot join as a player | Not run |
 
 ## Hosted Syncfusion license, 2026-12-14
 
@@ -15,6 +29,7 @@ Checked on `https://dlevq3gifcrp9.cloudfront.net` with no session.
 | Path                                                                                                                                    | Result                                                                  |
 | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | `/dashboard`, `/materials`, `/practice`, `/tutor`, `/flashcards`, `/review`, `/requests`, `/history`, `/settings`, `/about`, `/reports` | Redirect to `/login`. No study data on screen.                          |
+| `/jeopardy`, `/jeopardy/host` | Not rechecked after Jeopardy merged. Expect redirect to `/login`. |
 | `/reports/preview/sample`                                                                                                               | Redirect to `/login`. The preview route is not in the production build. |
 | `/signup`                                                                                                                               | Shows “Sign-up is closed” and does not create an account.               |
 

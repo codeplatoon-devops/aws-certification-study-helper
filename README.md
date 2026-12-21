@@ -4,11 +4,11 @@ Multi-tenant practice app for **AWS Certified Cloud Practitioner (CLF-C02)** and
 
 **Forked from** [Paramedic Study Buddy](https://github.com/Bigessfour/Paramedic_Study_Buddy) — separate repo, separate AWS account, **no personal xAI API key**.
 
-**Stack:** React (Vite) + TypeScript + shadcn/ui + Tailwind + Syncfusion (Community) + Amplify Gen 2 + Amazon Bedrock (Grok chat + Titan embeddings) + Terraform glue (Identity Center)
+**Stack:** React (Vite) + TypeScript + shadcn/ui + Tailwind + Syncfusion (Community) + Amplify Gen 2 + Amazon Bedrock (Nova Pro tutor chat, Titan embeddings, tagged Grok profile available) + Terraform glue (Identity Center)
 
 > Study aid only — not a substitute for official AWS training, Skill Builder, or certification exams.
 
-Instructor attack surface & review checklist: [`INSTRUCTOR_REVIEW.md`](./INSTRUCTOR_REVIEW.md). How a cohort refreshes official documentation and retargets a moved URL: [`docs/DOC_SNAPSHOTS.md`](./docs/DOC_SNAPSHOTS.md). Implementation plan: [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md).
+Next cohort pickup guide: [`HANDOFF.md`](./HANDOFF.md). Release tags: [`CHANGELOG.md`](./CHANGELOG.md). Instructor attack surface and review checklist: [`INSTRUCTOR_REVIEW.md`](./INSTRUCTOR_REVIEW.md). How a cohort refreshes official documentation and retargets a moved URL: [`docs/DOC_SNAPSHOTS.md`](./docs/DOC_SNAPSHOTS.md). Current phase status: [`PHASED_WORKFLOW.md`](./PHASED_WORKFLOW.md).
 
 ---
 
@@ -44,15 +44,17 @@ cp .env.example .env.local   # Syncfusion + optional ingest
 # The accidental stephenmckitrick sandbox was deleted on 2026-12-13.
 ```
 
-AWS (Code Platoon only):
+The Vite app uses that `amplify_outputs.json`. Pointing local UI at the Foxtrot outputs talks to the live cohort backend.
+
+AWS (Code Platoon only). Confirm the account before any cloud command:
 
 ```bash
 export AWS_PROFILE=codeplatoon
 export AWS_REGION=us-east-1
 aws sts get-caller-identity   # must show 388691194728
-export ALARM_EMAILS=you@example.com   # required: alarm recipients (see Observability)
-npm run sandbox:once
 ```
+
+`npm run sandbox:once` updates the live `foxtrot` stack. It is not a private scratch environment. Do not run it from a feature branch. A senior publishes merged backend work. Details: [`HANDOFF.md`](./HANDOFF.md).
 
 ```bash
 npm run dev
@@ -101,12 +103,12 @@ Defined in [`amplify/observability/monitoring.ts`](./amplify/observability/monit
 
 | Piece       | Where                                                                                                                                                                                                                                                                                                                                                                                      |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Alarms (12) | `aws-cert-study-foxtrot-*`: tutor error rate, chat p99 over 25 s, throttles, 3+ Bedrock timeouts in 5 min; bank error rate, p99 over 15 s, throttles; pre-token errors and p99 over 3 s; cohort report errors; Nova Pro throttles; `staff-group-on-student`. All email SNS topic `aws-cert-study-foxtrot-alarms` on ALARM and OK.                                                          |
+| Alarms (17) | `aws-cert-study-foxtrot-*`: tutor error rate, chat p99 over 25 s, throttles, 3+ Bedrock timeouts in 5 min; bank error rate, p99 over 15 s, throttles; pre-token errors and p99 over 3 s; cohort report errors; Nova Pro throttles; `staff-group-on-student`; Jeopardy error rate, throttles, auth denied, join failed, and mid-game void. All email SNS topic `aws-cert-study-foxtrot-alarms` on ALARM and OK. Jeopardy alarms exist in the account only after the backend that includes the Jeopardy Lambda is deployed. |
 | Dashboard   | CloudWatch dashboard `aws-cert-study-foxtrot`                                                                                                                                                                                                                                                                                                                                              |
 | App metrics | Namespace `AwsCertStudy`, dimension `Function`, written as CloudWatch Embedded Metric Format by [`amplify/functions/shared/metrics.ts`](./amplify/functions/shared/metrics.ts): `TutorChatLatencyMs`, `TutorChatTimeout`, `BankDrawLatencyMs`, `CurrencyRejected`, `CurrencyPersistFailed`, `StaffGroupOnStudent`, `StaffGroupAddFailed`, `DirectoryLookupFailed`. No student identifiers. |
-| Logs        | 30-day retention on the four Lambda log groups. Lambda console "View CloudWatch logs" opens the current group.                                                                                                                                                                                                                                                                             |
+| Logs        | 30-day retention on the five Lambda log groups: `xai-study`, `bank-review`, `cohort-progress`, `pre-token-generation`, and `jeopardy`. Lambda console "View CloudWatch logs" opens the current group. Jeopardy logs exist after that function is deployed.                                                                                                                                     |
 | Tracing     | X-Ray on the tutor Lambda only; each Bedrock call is its own subsegment.                                                                                                                                                                                                                                                                                                                   |
-| Staff panel | `/reports` shows the same 12 alarms and the last 8 hours of tutor, bank, sign-in, and Bedrock metrics. The `cohortHealthReport` query is limited to `cohort-reports`. Logs and traces stay in CloudWatch.                                                                                                                                                                                  |
+| Staff panel | `/reports` lists the original 12 alarms and the last 8 hours of tutor, bank, sign-in, and Bedrock metrics. The five Jeopardy alarms are in CloudWatch after the Jeopardy backend deploy; they are not on that panel yet. The `cohortHealthReport` query is limited to `cohort-reports`. Logs and traces stay in CloudWatch.                                                               |
 
 `staff-group-on-student` only detects. Group membership is not revoked on a user type change; remove the group in Cognito when it fires.
 
@@ -118,6 +120,6 @@ To test the email path: `aws cloudwatch set-alarm-state --alarm-name aws-cert-st
 
 ## Routes
 
-`/dashboard`, `/materials`, `/practice`, `/history`, `/history/:attemptId`, `/tutor`, `/flashcards`, `/progress`, `/review`, `/bank-review`, `/reports`, `/requests`, `/contact`, `/settings`, `/about`
+`/dashboard`, `/materials`, `/practice`, `/jeopardy`, `/jeopardy/:sessionId`, `/jeopardy/host`, `/jeopardy/host/:sessionId`, `/history`, `/history/:attemptId`, `/tutor`, `/flashcards`, `/progress`, `/review`, `/bank-review`, `/reports`, `/requests`, `/contact`, `/settings`, `/about`
 
-`/reports` is limited to the Cognito group `cohort-reports`. `/bank-review` is limited to `bank-reviewers`. That group is added at sign-in when the Identity Center user type is `Instructor` or `TA`. The validated-bank draw does not include answer keys; scoring returns them after submit.
+`/reports` is limited to the Cognito group `cohort-reports`. `/bank-review`, `/jeopardy/host`, and `/jeopardy/host/:sessionId` are limited to `bank-reviewers`. That group is added at sign-in when the Identity Center user type is `Instructor` or `TA`. The validated-bank draw does not include answer keys; scoring returns them after submit. Jeopardy create, join, and play need the Foxtrot backend that includes the Jeopardy operations.

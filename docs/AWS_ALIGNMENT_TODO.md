@@ -2,6 +2,8 @@
 
 Reviewed 2026-12-19 by the curriculum instructor. The question: does this app use each AWS service the way the documentation and our course teach it? Students will read this code and the account. Anything we would mark down in a student project has to be fixed here first.
 
+This list is a dated review. Later commits changed some of the cited code, including Bedrock IAM actions, AppSync error logging, storage prefix checks, the tutor timeout, and the `api.x.ai` path. Re-read the current file and the live account before treating an item as still open. Pickup context: [`HANDOFF.md`](../HANDOFF.md).
+
 The review covered `amplify/`, `infra/`, `scripts/`, the uncommitted observability work, and read-only checks of account `388691194728` (profile `codeplatoon`, `us-east-1`). Every finding below comes from the code, a live read, or both. No AWS resource was changed during the review.
 
 ## How to work these items
