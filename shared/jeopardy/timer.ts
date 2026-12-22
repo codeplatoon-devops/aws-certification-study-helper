@@ -61,3 +61,20 @@ export function formatCountdownMmSs(remainingMs: number): string {
   const seconds = totalSec % 60
   return `${minutes}:${seconds.toString().padStart(2, '0')}`
 }
+
+/** Timer configured but host has not started the countdown yet. */
+export function isRoundTimerPaused(
+  timerEnabled: boolean,
+  durationSec: number,
+  roundEndsAt: string | undefined,
+): boolean {
+  return timerEnabled && durationSec > 0 && !roundEndsAt?.trim()
+}
+
+export function isRoundTimerRunning(
+  timerEnabled: boolean,
+  durationSec: number,
+  roundEndsAt: string | undefined,
+): boolean {
+  return timerEnabled && durationSec > 0 && Boolean(roundEndsAt?.trim())
+}

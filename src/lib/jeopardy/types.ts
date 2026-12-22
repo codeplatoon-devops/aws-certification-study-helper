@@ -29,6 +29,8 @@ export type JeopardyRoundState = {
   voteCounts: number[] | null
   roundEndsAt?: string
   roundTimerDurationSec?: number
+  roundTimerStarted?: boolean
+  roundTimerPaused?: boolean
   flaggedForReview?: boolean
 }
 
@@ -66,6 +68,9 @@ export type JeopardyViewerState = {
   myAnswer: number[] | null
   mySubmissionStatus: 'submitted' | 'waiting' | 'watching'
   standings: JeopardyStanding[]
+  domainBoard?: DomainBoardEntry[]
+  playedCellKeys?: string[]
+  boardExhausted?: boolean
 }
 
 export type JeopardyEventPing = {

@@ -213,8 +213,13 @@ export function AppShell() {
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="border-border flex h-14 items-center justify-between gap-3 border-b px-4">
+      <div
+        className={cn(
+          'flex min-w-0 flex-1 flex-col',
+          jeopardyRoom && 'max-h-svh min-h-0',
+        )}
+      >
+        <header className="border-border flex h-14 shrink-0 items-center justify-between gap-3 border-b px-4">
           <div className="flex items-center gap-2 md:hidden">
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger
@@ -311,13 +316,14 @@ export function AppShell() {
         <main
           className={cn(
             'flex-1 overflow-x-hidden overflow-y-auto p-4 md:p-6',
-            jeopardyRoom && 'p-2 md:p-3',
+            jeopardyRoom &&
+              'flex min-h-0 flex-col overflow-x-hidden overflow-y-auto p-2 md:p-3',
             textScaleClass(textScale),
           )}
         >
           <Outlet />
         </main>
-        <footer className="border-border text-muted-foreground border-t px-4 py-3 text-xs">
+        <footer className="border-border text-muted-foreground shrink-0 border-t px-4 py-3 text-xs">
           Study aid only — not a substitute for official AWS training or
           certification exams.{' '}
           <NavLink

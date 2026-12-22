@@ -67,9 +67,17 @@ import {
   parseReviewFlagJson,
 } from '../../../shared/jeopardy/bankFlag.ts'
 import {
+  boardCellKey,
+  boardHasPickableCell,
+  isCellPickable,
+  jeopardyBoardColumns,
+  playedBoardCellKeysFromRounds,
+} from '../../../shared/jeopardy/boardGrid.ts'
+import {
   clampJeopardyTimerDurationSec,
   computeRoundEndsAt,
   isPastRoundDeadline,
+  isRoundTimerPaused,
   normalizeJeopardyTimerEnabled,
   sessionTimerConfig,
 } from '../../../shared/jeopardy/timer.ts'
@@ -120,14 +128,25 @@ function validateMainRoundDomainSetup(
   return domainNumber
 }
 
-async function assertDomainHasQuestions(
+async function playedCellKeySet(session: SessionRow): Promise<Set<string>> {
+  const rounds = await listRounds(session.id)
+  return new Set(playedBoardCellKeysFromRounds(rounds))
+}
+
+async function assertCellPickable(
   session: SessionRow,
   domainKey: number,
+  tierIndex: number,
 ): Promise<void> {
   const board = await buildDomainBoard(session)
   const entry = board.find((row) => row.domainNumber === domainKey)
-  if (!entry || entry.remaining <= 0) {
-    throw new Error('No questions remain in that domain')
+  if (!entry) throw new Error('Invalid domain')
+  const played = await playedCellKeySet(session)
+  if (played.has(boardCellKey(domainKey, tierIndex))) {
+    throw new Error('That clue was already played')
+  }
+  if (!isCellPickable(entry.remaining, tierIndex, false)) {
+    throw new Error('No questions remain for that value in that domain')
   }
 }
 
@@ -159,7 +178,8 @@ export async function getJeopardyDomainBoard(
   assertSessionFound(session)
   requireHost(identity, session!)
   const board = await buildDomainBoard(session!)
-  return { sessionId, cert: session!.cert, domains: board }
+  const playedCellKeys = playedBoardCellKeysFromRounds(await listRounds(sessionId))
+  return { sessionId, cert: session!.cert, domains: board, playedCellKeys }
 }
 
 export async function setJeopardyRoundSetup(
@@ -184,7 +204,7 @@ export async function setJeopardyRoundSetup(
     throw new Error('Round setup is only allowed in the setup phase')
   }
   const domainKey = validateMainRoundDomainSetup(session!, domainNumber)
-  await assertDomainHasQuestions(session!, domainKey)
+  await assertCellPickable(session!, domainKey, tierIndex)
   const setupAt = new Date().toISOString()
   const next = bumpSession(
     session!,
@@ -391,6 +411,8 @@ export async function advanceJeopardySession(
       return startTiebreaker(session!, expected)
     case 'declareCoWinners':
       return declareCoWinners(session!, expected)
+    case 'startTimer':
+      return startRoundTimer(session!, expected)
     default:
       throw new Error(`Unknown action ${action}`)
   }
@@ -455,7 +477,7 @@ async function openMainRound(
   const tierIndex = requireTierIndex(args)
   const pointValue = requireInt(args, 'pointValue') === 2 ? 2 : 1
   assertPendingSetupMatches(session, domainKey, tierIndex, pointValue)
-  await assertDomainHasQuestions(session, domainKey)
+  await assertCellPickable(session, domainKey, tierIndex)
   assertPendingMainRoundSetup(session, domainKey, tierIndex, pointValue)
   return persistOpenRound(session, expected, {
     isTiebreaker: false,
@@ -552,11 +574,6 @@ async function persistOpenRound(
   const usedList = [...usedBankIds(session), bankItem.id]
   const eligible = setup.isTiebreaker ? tiebreakSubs(session) : undefined
   const now = new Date().toISOString()
-  const timer = sessionTimerConfig(session)
-  const roundEndsAt =
-    timer.timerEnabled && timer.timerDurationSec > 0
-      ? computeRoundEndsAt(now, timer.timerDurationSec)
-      : undefined
   const clueValue = setup.isTiebreaker
     ? 0
     : tierClueDollars(setup.tierIndex, setup.pointValue === 2)
@@ -564,6 +581,8 @@ async function persistOpenRound(
     sessionId: session.id,
     roundNumber,
     domainNumber: bankItem.domainNumber ?? undefined,
+    boardDomainNumber: setup.isTiebreaker ? undefined : setup.domainPick ?? undefined,
+    tierIndex: setup.isTiebreaker ? undefined : setup.tierIndex,
     pointValue: setup.isTiebreaker ? 0 : setup.pointValue,
     clueValue: setup.isTiebreaker ? undefined : clueValue,
     isTiebreaker: setup.isTiebreaker,
@@ -573,7 +592,6 @@ async function persistOpenRound(
     keyJson: JSON.stringify(keyJson),
     phase: 'open',
     openedAt: now,
-    ...(roundEndsAt ? { roundEndsAt } : {}),
   }
   const next = bumpSession(
     session,
@@ -622,6 +640,57 @@ async function persistOpenRound(
     ],
   })
   return sessionEvent(next, 'round_opened')
+}
+
+async function startRoundTimer(session: SessionRow, expected: number) {
+  if (session.phase !== 'open') {
+    throw new Error('Start timer is only allowed while a clue is open')
+  }
+  const roundNumber = session.currentRound ?? 0
+  const round = await getRound(session.id, roundNumber)
+  if (!round || round.phase !== 'open') throw new Error('Round not open')
+  const timer = sessionTimerConfig(session)
+  if (!timer.timerEnabled || timer.timerDurationSec <= 0) {
+    throw new Error('Timer is disabled for this session')
+  }
+  if (round.roundEndsAt) {
+    return sessionEvent(session, 'timer_started')
+  }
+  const now = new Date().toISOString()
+  const roundEndsAt = computeRoundEndsAt(now, timer.timerDurationSec)
+  const next = bumpSession(session, {}, expected)
+  await transact({
+    TransactItems: [
+      {
+        Update: {
+          TableName: sessionTableName(),
+          Key: { id: session.id },
+          UpdateExpression: 'SET stateVersion = :next',
+          ConditionExpression: '#phase = :open AND stateVersion = :expected',
+          ExpressionAttributeNames: { '#phase': 'phase' },
+          ExpressionAttributeValues: {
+            ':open': 'open',
+            ':next': next.stateVersion,
+            ':expected': expected,
+          },
+        },
+      },
+      {
+        Update: {
+          TableName: roundTableName(),
+          Key: { sessionId: session.id, roundNumber },
+          UpdateExpression: 'SET roundEndsAt = :ends',
+          ConditionExpression: '#phase = :open AND attribute_not_exists(roundEndsAt)',
+          ExpressionAttributeNames: { '#phase': 'phase' },
+          ExpressionAttributeValues: {
+            ':open': 'open',
+            ':ends': roundEndsAt,
+          },
+        },
+      },
+    ],
+  })
+  return sessionEvent(next, 'timer_started')
 }
 
 async function persistLockedVoteCounts(
@@ -1161,6 +1230,12 @@ export async function submitJeopardyAnswer(
     const existing = await getSubmission(sessionId, roundNumber, studentSub)
     throw new JeopardyError('ANSWERS_LOCKED', existing?.answerJson ?? '[]')
   }
+  const timer = sessionTimerConfig(session!)
+  if (
+    isRoundTimerPaused(timer.timerEnabled, timer.timerDurationSec, round.roundEndsAt)
+  ) {
+    throw new JeopardyError('TIMER_NOT_STARTED')
+  }
   if (isPastRoundDeadline(round.roundEndsAt)) {
     const existing = await getSubmission(sessionId, roundNumber, studentSub)
     throw new JeopardyError('ANSWERS_LOCKED', existing?.answerJson ?? '[]')
@@ -1452,6 +1527,18 @@ export async function getJeopardyState(
     roomRole(session!) === 'finals' && session!.status === 'finished'
       ? 'Tournament Champion'
       : undefined
+  let domainBoard: Awaited<ReturnType<typeof buildDomainBoard>> | undefined
+  let playedCellKeys: string[] | undefined
+  if (session!.phase === 'setup' && session!.status !== 'lobby') {
+    domainBoard = await buildDomainBoard(session!)
+    playedCellKeys = playedBoardCellKeysFromRounds(await listRounds(sessionId))
+  }
+  const boardExhausted =
+    domainBoard && playedCellKeys
+      ? !boardHasPickableCell(
+          jeopardyBoardColumns(domainBoard, UNTAGGED_DOMAIN_NUMBER, new Set(playedCellKeys)),
+        )
+      : undefined
   return {
     sessionId,
     cert: session!.cert,
@@ -1469,10 +1556,16 @@ export async function getJeopardyState(
     tiebreakNames,
     currentRound: roundNumber,
     isHost: host,
-    pendingDomainNumber: host ? session!.pendingDomainNumber : undefined,
-    pendingTierIndex: host ? session!.pendingTierIndex : undefined,
-    pendingPointValue: host ? session!.pendingPointValue : undefined,
-    pendingRoundSetup: host ? Boolean(session!.pendingRoundSetupAt) : undefined,
+    pendingDomainNumber:
+      session!.phase === 'setup' ? session!.pendingDomainNumber : undefined,
+    pendingTierIndex:
+      session!.phase === 'setup' ? session!.pendingTierIndex : undefined,
+    pendingPointValue:
+      session!.phase === 'setup' ? session!.pendingPointValue : undefined,
+    pendingRoundSetup:
+      session!.phase === 'setup'
+        ? Boolean(session!.pendingRoundSetupAt)
+        : undefined,
     timerEnabled: host ? timer.timerEnabled : undefined,
     timerDurationSec: host ? timer.timerDurationSec : undefined,
     roundProgress,
@@ -1483,6 +1576,9 @@ export async function getJeopardyState(
       host && session!.winnerSubsJson && session!.status !== 'finished'
         ? winnerSubs(session!)
         : undefined,
+    domainBoard,
+    playedCellKeys,
+    boardExhausted,
     round: round
       ? {
           roundNumber: round.roundNumber,
@@ -1501,8 +1597,20 @@ export async function getJeopardyState(
           roundEndsAt:
             session!.phase === 'open' ? round.roundEndsAt ?? undefined : undefined,
           roundTimerDurationSec:
-            session!.phase === 'open' && round.roundEndsAt
+            session!.phase === 'open' && timer.timerEnabled && timer.timerDurationSec > 0
               ? timer.timerDurationSec
+              : undefined,
+          roundTimerStarted:
+            session!.phase === 'open'
+              ? Boolean(round.roundEndsAt?.trim())
+              : undefined,
+          roundTimerPaused:
+            session!.phase === 'open'
+              ? isRoundTimerPaused(
+                  timer.timerEnabled,
+                  timer.timerDurationSec,
+                  round.roundEndsAt,
+                )
               : undefined,
           flaggedForReview: host
             ? Boolean(parseReviewFlagJson(round.reviewFlagJson))
