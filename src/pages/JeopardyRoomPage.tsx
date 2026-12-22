@@ -165,7 +165,7 @@ export function JeopardyRoomPage() {
   }, [state?.status, state?.isHost, sessionId, missed, missedLoading])
 
   const hostRosterMutation = useCallback(
-    async (run: (stateVersion: number) => Promise<unknown>) => {
+    async <T,>(run: (stateVersion: number) => Promise<T>) => {
       const fresh = await fetchJeopardyState(sessionId)
       return run(fresh.stateVersion)
     },
