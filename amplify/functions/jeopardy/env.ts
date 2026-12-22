@@ -38,3 +38,7 @@ export function submissionIndexName(): string {
     'jeopardySubmissionsBySessionIdAndStudentRound'
   )
 }
+
+export function studentProfileTableName(): string {
+  return table('STUDENT_PROFILE_TABLE_NAME')
+}

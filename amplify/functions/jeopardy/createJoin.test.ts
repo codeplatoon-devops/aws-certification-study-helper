@@ -7,6 +7,7 @@ import {
   hostIdentity,
   seedLobbySession,
   seedParticipant,
+  seedStudentProfile,
   studentIdentity,
   withMemory,
 } from './testHarness.ts'
@@ -41,6 +42,23 @@ test('join uses CodePlatoonIDC cognito:username when SAML omits names', async ()
     )
     const row = mem.participants.get(mem.participantKey('session-1', 'federated-sub'))
     assert.equal(row?.displayName, 'Eden')
+  })
+})
+
+test('join prefers StudentProfile.preferredName over Cognito claims', async () => {
+  await withMemory(async (mem) => {
+    seedLobbySession(mem)
+    seedStudentProfile(mem, 'student-a', 'My Settings Name')
+    await joinJeopardySession(
+      {
+        sub: 'student-a',
+        username: 'student-a',
+        claims: { given_name: 'Ignored', 'cognito:username': 'codeplatoonidc_eden' },
+      },
+      'ABCDEF',
+    )
+    const row = mem.participants.get(mem.participantKey('session-1', 'student-a'))
+    assert.equal(row?.displayName, 'My Settings Name')
   })
 })
 

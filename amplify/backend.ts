@@ -231,6 +231,11 @@ jeopardyLambda.addToRolePolicy(
 
 const attemptTable = backend.data.resources.tables['Attempt']
 const profileTable = backend.data.resources.tables['StudentProfile']
+backend.jeopardy.addEnvironment(
+  'STUDENT_PROFILE_TABLE_NAME',
+  profileTable.tableName,
+)
+profileTable.grantReadData(jeopardyLambda)
 backend.cohortProgress.addEnvironment('ATTEMPT_TABLE_NAME', attemptTable.tableName)
 backend.cohortProgress.addEnvironment(
   'STUDENT_PROFILE_TABLE_NAME',

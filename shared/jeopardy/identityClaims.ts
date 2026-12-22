@@ -118,18 +118,37 @@ export function jeopardyNameFromClaims(
   return { givenName, preferredName }
 }
 
-export function jeopardyJoinDisplayName(
-  identity: BankIdentity | null | undefined,
-  fallbackIndex: number,
-  requestedName?: string | null,
-): string {
-  const trimmed = requestedName?.replace(/\s+/g, ' ').trim()
+export function resolveJeopardyJoinDisplayName(input: {
+  identity: BankIdentity | null | undefined
+  fallbackIndex: number
+  profilePreferredName?: string | null
+  requestedName?: string | null
+}): string {
+  const fromProfile = usablePersonName(input.profilePreferredName)
+  if (fromProfile) return capDisplayName(fromProfile)
+
+  const trimmed = input.requestedName?.replace(/\s+/g, ' ').trim()
   if (trimmed) return capDisplayName(trimmed)
-  const normalized = normalizeBankIdentity(identity)
+
+  const normalized = normalizeBankIdentity(input.identity)
   const parts = jeopardyNameFromClaims(normalized?.claims ?? {})
   return jeopardyDisplayNameFromIdentity({
     givenName: parts.givenName,
     preferredName: parts.preferredName,
+    fallbackIndex: input.fallbackIndex,
+  })
+}
+
+export function jeopardyJoinDisplayName(
+  identity: BankIdentity | null | undefined,
+  fallbackIndex: number,
+  requestedName?: string | null,
+  profilePreferredName?: string | null,
+): string {
+  return resolveJeopardyJoinDisplayName({
+    identity,
     fallbackIndex,
+    requestedName,
+    profilePreferredName,
   })
 }

@@ -10,6 +10,8 @@ import { useAuth } from '@/auth/auth-context'
 import { currentUserIsBankReviewer } from '@/lib/bankAccess'
 import { createJeopardySession, joinJeopardySession } from '@/lib/jeopardy/api'
 import { suggestJeopardyJoinDisplayName } from '@/lib/jeopardy/suggestJoinDisplayName'
+import { loadStudentProfile } from '@/lib/studentProfile'
+import { usablePersonName } from '@/lib/chatName'
 import { DISPLAY_NAME_MAX } from '../../shared/jeopardy/constants.ts'
 import { jeopardyErrorLabel, parseJeopardyError } from '@/lib/jeopardy/parseError'
 import { readActiveJeopardySession, writeActiveJeopardySession } from '@/lib/jeopardy/sessionStorage'
@@ -33,14 +35,23 @@ export function JeopardyLandingPage() {
 
   useEffect(() => {
     if (!user || displayName.trim()) return
-    const suggested = suggestJeopardyJoinDisplayName({
-      userId: user.userId,
-      username: user.username,
-      email: user.email,
-      givenName: user.givenName,
-    })
-    if (suggested && !suggested.startsWith('Student ')) {
-      setDisplayName(suggested)
+    let cancelled = false
+    void (async () => {
+      const profile = await loadStudentProfile().catch(() => null)
+      if (cancelled) return
+      const suggested = suggestJeopardyJoinDisplayName({
+        userId: user.userId,
+        username: user.username,
+        email: user.email,
+        givenName: user.givenName,
+        profilePreferredName: usablePersonName(profile?.preferredName),
+      })
+      if (suggested && !suggested.startsWith('Student ')) {
+        setDisplayName(suggested)
+      }
+    })()
+    return () => {
+      cancelled = true
     }
   }, [user, displayName])
 

@@ -1,6 +1,8 @@
 import type { BankIdentity } from '../../../shared/bankReview.ts'
 import { jeopardyJoinDisplayName } from '../../../shared/jeopardy/identityClaims.ts'
 
+import { usablePersonName } from '../../../shared/personName.ts'
+
 /** Suggest a scoreboard name from the signed-in user before they join a lobby. */
 export function suggestJeopardyJoinDisplayName(input: {
   userId: string
@@ -8,7 +10,10 @@ export function suggestJeopardyJoinDisplayName(input: {
   email?: string | null
   givenName?: string | null
   identitiesJson?: string | null
+  profilePreferredName?: string | null
 }): string {
+  const fromProfile = usablePersonName(input.profilePreferredName)
+  if (fromProfile) return fromProfile
   const identity: BankIdentity = {
     sub: input.userId,
     username: input.username ?? undefined,

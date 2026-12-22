@@ -67,6 +67,20 @@ test('CodePlatoonIDC SAML users without given_name use cognito:username handle',
   assert.equal(name, 'Eden')
 })
 
+test('StudentProfile preferredName wins over Cognito and SAML handles', () => {
+  const name = jeopardyJoinDisplayName(
+    {
+      sub: 'x',
+      username: 'codeplatoonidc_eden',
+      claims: { given_name: 'Eden', 'cognito:username': 'codeplatoonidc_eden' },
+    },
+    1,
+    undefined,
+    'Ekm',
+  )
+  assert.equal(name, 'Ekm')
+})
+
 test('jeopardyJoinDisplayName honors a student-confirmed lobby name', () => {
   const name = jeopardyJoinDisplayName(
     { sub: 'x', username: 'codeplatoonidc_eden', claims: {} },
