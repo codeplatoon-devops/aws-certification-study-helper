@@ -1556,10 +1556,16 @@ export async function getJeopardyState(
     tiebreakNames,
     currentRound: roundNumber,
     isHost: host,
-    pendingDomainNumber: host ? session!.pendingDomainNumber : undefined,
-    pendingTierIndex: host ? session!.pendingTierIndex : undefined,
-    pendingPointValue: host ? session!.pendingPointValue : undefined,
-    pendingRoundSetup: host ? Boolean(session!.pendingRoundSetupAt) : undefined,
+    pendingDomainNumber:
+      session!.phase === 'setup' ? session!.pendingDomainNumber : undefined,
+    pendingTierIndex:
+      session!.phase === 'setup' ? session!.pendingTierIndex : undefined,
+    pendingPointValue:
+      session!.phase === 'setup' ? session!.pendingPointValue : undefined,
+    pendingRoundSetup:
+      session!.phase === 'setup'
+        ? Boolean(session!.pendingRoundSetupAt)
+        : undefined,
     timerEnabled: host ? timer.timerEnabled : undefined,
     timerDurationSec: host ? timer.timerDurationSec : undefined,
     roundProgress,

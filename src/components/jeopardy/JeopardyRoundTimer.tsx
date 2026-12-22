@@ -23,13 +23,17 @@ export function JeopardyRoundTimer({
   const [now, setNow] = useState(() => Date.now())
   const paused = isRoundTimerPaused(timerEnabled, durationSec, roundEndsAt)
   const end = roundEndsAt ? Date.parse(roundEndsAt) : NaN
+  const totalMs = Math.max(1, durationSec * 1000)
+  const rawRemaining = Number.isFinite(end) ? end - now : totalMs
   const remaining = paused
-    ? durationSec * 1000
-    : Number.isFinite(end)
-      ? end - now
-      : durationSec * 1000
+    ? totalMs
+    : Math.min(totalMs, Math.max(0, rawRemaining))
   const expired =
     !paused && timerEnabled && durationSec > 0 && isPastRoundDeadline(roundEndsAt, now)
+
+  useEffect(() => {
+    if (roundEndsAt) setNow(Date.now())
+  }, [roundEndsAt])
 
   useEffect(() => {
     if (paused) return
@@ -47,7 +51,6 @@ export function JeopardyRoundTimer({
     onExpired()
   }, [expired, onExpired])
 
-  const totalMs = Math.max(1, durationSec * 1000)
   const progress = paused ? 1 : expired ? 0 : Math.min(1, Math.max(0, remaining / totalMs))
   const urgent = !paused && !expired && remaining <= 10_000
 

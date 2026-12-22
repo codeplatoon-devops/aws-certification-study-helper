@@ -49,6 +49,7 @@ import {
 import { boardHasPickableCell, jeopardyBoardColumns } from '../../shared/jeopardy/boardGrid.ts'
 import type { DomainBoardEntry, MissedReviewItem } from '@/lib/jeopardy/types'
 import { hostCanOpenMainRound } from '@/lib/jeopardy/jeopardySync'
+import { revealOutcomeForViewer } from '@/lib/jeopardy/revealFeedback'
 import { fetchJeopardyState } from '@/lib/jeopardy/api'
 import { useJeopardySync } from '@/lib/jeopardy/useJeopardySync'
 import { findDomain } from '../../shared/domains.ts'
@@ -110,11 +111,16 @@ export function JeopardyRoomPage() {
       if (snapshot.phase === 'open') {
         playJeopardySound('clueOpen', muted)
       }
-      if (cursor.phase === 'reveal' && snapshot.round && !snapshot.round.voided) {
+      if (snapshot.phase === 'reveal' && snapshot.round && !snapshot.round.voided) {
         playJeopardySound('reveal', muted)
-        const you = snapshot.standings.find((row) => row.isYou)
-        if (you && you.lastRoundDelta > 0) playJeopardySound('correct', muted)
-        else if (you && you.lastRoundDelta < 0) playJeopardySound('wrong', muted)
+        const outcome = revealOutcomeForViewer({
+          viewerRole: snapshot.viewerRole,
+          mySubmissionStatus: snapshot.mySubmissionStatus,
+          myAnswer: snapshot.myAnswer,
+          correctDisplayedIndexes: snapshot.round.reveal?.correctDisplayedIndexes,
+        })
+        if (outcome === 'correct') playJeopardySound('correct', muted)
+        else if (outcome === 'wrong') playJeopardySound('wrong', muted)
       }
       if (cursor.phase === 'finished' || snapshot.status === 'finished') {
         playJeopardySound('win', muted)
@@ -125,10 +131,14 @@ export function JeopardyRoomPage() {
 
   useEffect(() => {
     const round = state?.round
+    const timerRunning =
+      round?.roundTimerStarted &&
+      round.roundEndsAt &&
+      !isPastRoundDeadline(round.roundEndsAt)
     const pulse =
       state?.phase === 'open' &&
       round?.isTiebreaker &&
-      round.roundTimerStarted &&
+      timerRunning &&
       !muted
     if (pulse) startFinalThinkPulse(muted)
     else stopFinalThinkPulse()
@@ -137,6 +147,7 @@ export function JeopardyRoomPage() {
     state?.phase,
     state?.round?.isTiebreaker,
     state?.round?.roundTimerStarted,
+    state?.round?.roundEndsAt,
     state?.round?.roundNumber,
     muted,
   ])
@@ -1570,7 +1581,11 @@ function StudentAnswerPanel({
         <p className="text-muted-foreground text-sm">
           {state.mySubmissionStatus === 'watching'
             ? 'Watching this tiebreaker round.'
-            : 'Answers locked.'}
+            : timerWaiting
+              ? 'Choose your answer — submit when the host starts the timer.'
+              : timerExpired
+                ? 'Time is up — answers are locked.'
+                : 'Answers locked.'}
         </p>
       )}
       {submitError ? (
