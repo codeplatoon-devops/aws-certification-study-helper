@@ -9,7 +9,10 @@ import { Label } from '@/components/ui/label'
 import { useAuth } from '@/auth/auth-context'
 import { currentUserIsBankReviewer } from '@/lib/bankAccess'
 import { createJeopardySession, joinJeopardySession } from '@/lib/jeopardy/api'
-import { lobbyDisplayNameForJoin } from '@/lib/jeopardy/lobbyDisplayName'
+import {
+  lobbyDisplayNameForJoin,
+  shouldPrefillJeopardyLobbyDisplayName,
+} from '@/lib/jeopardy/lobbyDisplayName'
 import { suggestJeopardyJoinDisplayName } from '@/lib/jeopardy/suggestJoinDisplayName'
 import { loadStudentProfile } from '@/lib/studentProfile'
 import { usablePersonName } from '@/lib/chatName'
@@ -36,7 +39,15 @@ export function JeopardyLandingPage() {
   }, [])
 
   useEffect(() => {
-    if (!user || displayName.trim() || displayNameEdited) return
+    if (
+      !shouldPrefillJeopardyLobbyDisplayName({
+        hasUser: Boolean(user),
+        displayName,
+        displayNameEdited,
+      })
+    ) {
+      return
+    }
     let cancelled = false
     void (async () => {
       const profile = await loadStudentProfile().catch(() => null)

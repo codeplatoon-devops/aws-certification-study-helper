@@ -1,6 +1,31 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { lobbyDisplayNameForJoin } from './lobbyDisplayName.ts'
+import {
+  lobbyDisplayNameForJoin,
+  shouldPrefillJeopardyLobbyDisplayName,
+} from './lobbyDisplayName.ts'
+
+test('shouldPrefillJeopardyLobbyDisplayName allows initial suggest before edit', () => {
+  assert.equal(
+    shouldPrefillJeopardyLobbyDisplayName({
+      hasUser: true,
+      displayName: '',
+      displayNameEdited: false,
+    }),
+    true,
+  )
+})
+
+test('shouldPrefillJeopardyLobbyDisplayName skips prefill after student clears input', () => {
+  assert.equal(
+    shouldPrefillJeopardyLobbyDisplayName({
+      hasUser: true,
+      displayName: '',
+      displayNameEdited: true,
+    }),
+    false,
+  )
+})
 
 test('lobbyDisplayNameForJoin omits prefilled handle until the student edits', () => {
   assert.equal(

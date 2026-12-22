@@ -1,7 +1,21 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { identityStoreUsernameFromIdentity } from '../../../shared/jeopardy/identityClaims.ts'
-import { lookupDirectoryDisplayNameForIdentity } from './directoryLookup.ts'
+import {
+  IDENTITY_STORE_USER_NAME_ATTRIBUTE_PATH,
+  identityStoreGetUserIdByUsernameInput,
+  lookupDirectoryDisplayNameForIdentity,
+} from './directoryLookup.ts'
+
+test('GetUserId lookup uses Identity Store userName attribute path', () => {
+  const input = identityStoreGetUserIdByUsernameInput('d-123', 'eden')
+  assert.equal(IDENTITY_STORE_USER_NAME_ATTRIBUTE_PATH, 'userName')
+  assert.equal(
+    input.AlternateIdentifier?.UniqueAttribute?.AttributePath,
+    'userName',
+  )
+  assert.equal(input.AlternateIdentifier?.UniqueAttribute?.AttributeValue, 'eden')
+})
 
 test('identityStoreUsernameFromIdentity normalizes CodePlatoonIDC usernames', () => {
   assert.equal(

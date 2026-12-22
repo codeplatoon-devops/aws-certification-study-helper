@@ -12,6 +12,24 @@ const client = new IdentitystoreClient({})
 const CACHE_TTL_MS = 5 * 60 * 1000
 const cache = new Map<string, { name: string; expiresAt: number }>()
 
+/** Identity Store accepts only `userName` (camelCase), not `UserName`. */
+export const IDENTITY_STORE_USER_NAME_ATTRIBUTE_PATH = 'userName' as const
+
+export function identityStoreGetUserIdByUsernameInput(
+  storeId: string,
+  username: string,
+): ConstructorParameters<typeof GetUserIdCommand>[0] {
+  return {
+    IdentityStoreId: storeId,
+    AlternateIdentifier: {
+      UniqueAttribute: {
+        AttributePath: IDENTITY_STORE_USER_NAME_ATTRIBUTE_PATH,
+        AttributeValue: username.trim(),
+      },
+    },
+  }
+}
+
 async function userIdForUsername(
   storeId: string,
   username: string,
@@ -20,12 +38,7 @@ async function userIdForUsername(
   if (!value) return null
   try {
     const found = await client.send(
-      new GetUserIdCommand({
-        IdentityStoreId: storeId,
-        AlternateIdentifier: {
-          UniqueAttribute: { AttributePath: 'userName', AttributeValue: value },
-        },
-      }),
+      new GetUserIdCommand(identityStoreGetUserIdByUsernameInput(storeId, value)),
     )
     return found.UserId ?? null
   } catch (error) {
