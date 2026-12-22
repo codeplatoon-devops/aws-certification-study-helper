@@ -114,9 +114,7 @@ describe('bankIngest', () => {
       defaultStatus: 'pending_review',
       manifest: maps,
     })
-    assert.equal(result.ok, true)
-    if (!result.ok) return
-    assert.equal(result.item.status, 'pending_review')
+    assert.equal(result.ok, false)
   })
 
   test('manifestStatusForIngest matches file on natural ids', () => {
@@ -140,6 +138,41 @@ describe('bankIngest', () => {
       }),
       'valid',
     )
+  })
+
+  test('rowToSeedItem rejects unauthorized bank_id override when manifest is in use', () => {
+    const maps = loadManifestIngestMaps({
+      items: [
+        {
+          id: 'aif:aip.csv:3',
+          status: 'valid',
+          file: 'aip.csv',
+          ingestFile: 'patches.csv',
+        },
+      ],
+    })
+    const result = rowToSeedItem(
+      {
+        question_number: '1',
+        question: 'Hijack?',
+        correct_choices: '["A."]',
+        incorrect_choices: '["B.", "C.", "D."]',
+        metadata: '{}',
+        explanations: '[]',
+        tags: '[]',
+        cert: 'aif',
+        bank_id: 'aif:aip.csv:3',
+      },
+      {
+        cert: 'aif',
+        sourceFile: 'evil.csv',
+        sourceRepo: 'r',
+        sourceCommit: 'c',
+        defaultStatus: 'pending_review',
+        manifest: maps,
+      },
+    )
+    assert.equal(result.ok, false)
   })
 
   test('rowToSeedItem rejects malformed bank_id', () => {
@@ -263,11 +296,37 @@ describe('bankIngest', () => {
       sourceCommit: 'c',
     }
     const merged = mergeUpsertItem(
-      incoming,
+      { ...incoming, allowExistingValidPreserve: true },
       { id: 'aif:a.csv:1', status: 'valid' },
       'upsert',
     )
     assert.equal(merged.status, 'valid')
+  })
+
+  test('mergeUpsertItem does not preserve valid when allowExistingValidPreserve is false', () => {
+    const incoming = {
+      id: 'aif:aip.csv:3',
+      cert: 'aif' as const,
+      sourceFile: 'evil.csv',
+      questionNumber: 1,
+      stem: 'Hijack',
+      optionsJson: '[]',
+      correctIndexesJson: '[0]',
+      multiSelect: false,
+      explanationsJson: '[]',
+      tagsJson: '[]',
+      status: 'pending_review' as const,
+      domainNumber: null,
+      sourceRepo: 'r',
+      sourceCommit: 'c',
+      allowExistingValidPreserve: false,
+    }
+    const merged = mergeUpsertItem(
+      incoming,
+      { id: 'aif:aip.csv:3', status: 'valid' },
+      'upsert',
+    )
+    assert.equal(merged.status, 'pending_review')
   })
 
   test('mergeUpsertItem preserves existing domainNumber when incoming is null', () => {

@@ -24,6 +24,8 @@ export type IngestSeedItem = {
   sourceRepo: string
   sourceCommit: string
   notes?: string
+  /** When false, upsert must not republish a hijacked bank_id onto an existing valid row. */
+  allowExistingValidPreserve?: boolean
 }
 
 export type MergedIngestItem = IngestSeedItem & {
@@ -231,6 +233,7 @@ export function rowToSeedItem(
   const questionNumber = parsedId?.questionNumber ?? question.questionNumber
   const id = parsedId ? explicitId : bankItemId(resolvedCert, sourceFile, questionNumber)
 
+  const naturalId = bankItemId(resolvedCert, options.sourceFile, question.questionNumber)
   const status =
     (options.manifest
       ? manifestStatusForIngest({
@@ -242,6 +245,21 @@ export function rowToSeedItem(
           maps: options.manifest,
         })
       : undefined) ?? options.defaultStatus
+
+  if (
+    options.manifest &&
+    usedBankId &&
+    id !== naturalId &&
+    status === options.defaultStatus
+  ) {
+    return {
+      ok: false,
+      reason: `bank_id ${id} is not authorized for ingest file ${options.sourceFile} in the manifest`,
+    }
+  }
+
+  const allowExistingValidPreserve =
+    !options.manifest || id === naturalId || status !== options.defaultStatus
 
   const domainNumber = domainNumberFromBankRow(resolvedCert, row)
 
@@ -274,6 +292,7 @@ export function rowToSeedItem(
       sourceRepo: options.sourceRepo,
       sourceCommit: options.sourceCommit,
       notes,
+      allowExistingValidPreserve,
     },
   }
 }
@@ -336,7 +355,11 @@ export function mergeUpsertItem(
     return incoming
   }
   let status = incoming.status
-  if (existing.status === 'valid' && status === 'pending_review') {
+  if (
+    existing.status === 'valid' &&
+    status === 'pending_review' &&
+    incoming.allowExistingValidPreserve !== false
+  ) {
     status = 'valid'
   }
   const bothValid = existing.status === 'valid' && status === 'valid'

@@ -520,7 +520,7 @@ const domain3: Row[] = [
     correct: ['Supported context length for your documents.', 'Quality and cost trade-offs for summarization tasks.'],
     wrong: ['The alphabetical order of service names in the IAM console.', 'The default VPC CIDR block for the Region.'],
     explanation:
-      'Context window and quality/cost drive summarization fit. Console styling and bucket naming are irrelevant.',
+      'Context window and quality/cost drive summarization fit. IAM console ordering and default VPC CIDR blocks do not indicate model suitability.',
     tags: ['model-selection', 'bedrock'],
     choose: 2,
   },
