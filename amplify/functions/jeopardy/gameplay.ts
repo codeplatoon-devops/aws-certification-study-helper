@@ -533,6 +533,7 @@ async function persistOpenRound(
           setup.pointValue,
         )
       : Math.random
+  const used = new Set(usedBankIds(session))
   const bankItem = setup.isTiebreaker
     ? pickAnyUnusedBank(session, items, Math.random)
     : useMirrored
@@ -543,14 +544,12 @@ async function persistOpenRound(
           setup.domainPick,
           setup.tierIndex,
           setup.pointValue,
+          used,
         )
       : pickBankForDomain(session, items, setup.domainPick, Math.random)
   if (!bankItem) throw new Error('No question available')
-  if (usedBankIds(session).includes(bankItem.id)) {
-    throw new Error('No question available')
-  }
   const { questionJson, keyJson } = openRoundSnapshot(bankItem, mirroredRng)
-  const used = [...usedBankIds(session), bankItem.id]
+  const usedList = [...usedBankIds(session), bankItem.id]
   const eligible = setup.isTiebreaker ? tiebreakSubs(session) : undefined
   const now = new Date().toISOString()
   const timer = sessionTimerConfig(session)
@@ -581,7 +580,7 @@ async function persistOpenRound(
     {
       phase: 'open',
       currentRound: roundNumber,
-      usedBankItemIdsJson: JSON.stringify(used),
+      usedBankItemIdsJson: JSON.stringify(usedList),
       pendingRoundSetupAt: undefined,
     },
     expected,
@@ -606,7 +605,7 @@ async function persistOpenRound(
           ExpressionAttributeValues: {
             ':open': 'open',
             ':round': roundNumber,
-            ':used': JSON.stringify(used),
+            ':used': JSON.stringify(usedList),
             ':next': next.stateVersion,
             ':setup': 'setup',
             ':expected': expected,

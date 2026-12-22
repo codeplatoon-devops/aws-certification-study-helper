@@ -17,10 +17,11 @@ import { coHosts, finalistSubs, roomRole } from './sessionModel.ts'
 import type { RoomRole, SessionRow } from './sessionModel.ts'
 import {
   assertCanJoinHeatRoom,
-  registerHeatTournamentEntry,
+  heatTournamentEntryPutItem,
 } from './tournamentEntry.ts'
 import type { BankIdentity } from '../../../shared/bankReview.ts'
 import { sessionEvent } from './events.ts'
+import type { TransactWriteCommandInput } from '@aws-sdk/lib-dynamodb'
 import {
   getJoinCodeMapping,
   getParticipant,
@@ -70,8 +71,35 @@ export type CreateJeopardySessionRecordInput = {
   finalistSubsJson?: string
 }
 
+export async function abandonOrphanJeopardySession(
+  session: SessionRow,
+): Promise<void> {
+  const transactItems: NonNullable<TransactWriteCommandInput['TransactItems']> =
+    []
+  if (session.joinCode) {
+    transactItems.push({
+      Delete: {
+        TableName: joinCodeTableName(),
+        Key: { joinCode: session.joinCode },
+      },
+    })
+  }
+  transactItems.push({
+    Update: {
+      TableName: sessionTableName(),
+      Key: { id: session.id },
+      UpdateExpression:
+        'SET #status = :finished, #phase = :finished REMOVE joinCode',
+      ExpressionAttributeNames: { '#status': 'status', '#phase': 'phase' },
+      ExpressionAttributeValues: { ':finished': 'finished' },
+    },
+  })
+  await transact({ TransactItems: transactItems })
+}
+
 export async function createJeopardySessionRecord(
   input: CreateJeopardySessionRecordInput,
+  extraTransactItems?: TransactWriteCommandInput['TransactItems'],
 ): Promise<SessionRow> {
   const id = randomUUID()
   const createdAt = new Date().toISOString()
@@ -101,8 +129,8 @@ export async function createJeopardySessionRecord(
       timerDurationSec: JEOPARDY_TIMER_DEFAULT_SEC,
     }
     try {
-      await transact({
-        TransactItems: [
+      const transactItems: NonNullable<TransactWriteCommandInput['TransactItems']> =
+        [
           {
             Put: {
               TableName: sessionTableName(),
@@ -117,8 +145,11 @@ export async function createJeopardySessionRecord(
               ConditionExpression: 'attribute_not_exists(joinCode)',
             },
           },
-        ],
-      })
+        ]
+      if (extraTransactItems?.length) {
+        transactItems.push(...extraTransactItems)
+      }
+      await transact({ TransactItems: transactItems })
       return session
     } catch (error) {
       const message = String(error)
@@ -207,44 +238,47 @@ export async function joinJeopardySession(
     rosterCount: (session.rosterCount ?? roster.length) + 1,
     stateVersion: session.stateVersion + 1,
   }
+  const transactItems: NonNullable<TransactWriteCommandInput['TransactItems']> =
+    []
+  const heatEntry = heatTournamentEntryPutItem(session, studentSub, displayName)
+  if (heatEntry) transactItems.push(heatEntry)
+  transactItems.push(
+    {
+      Put: {
+        TableName: participantTableName(),
+        Item: {
+          sessionId: session.id,
+          studentSub,
+          displayName,
+          score: 0,
+          currentStreak: 0,
+          bestStreak: 0,
+          joinedAt: nowIso,
+          lastSeenAt: nowIso,
+        },
+        ConditionExpression: 'attribute_not_exists(studentSub)',
+      },
+    },
+    {
+      Update: {
+        TableName: sessionTableName(),
+        Key: { id: session.id },
+        UpdateExpression:
+          'SET rosterCount = if_not_exists(rosterCount, :zero) + :one, stateVersion = stateVersion + :one',
+        ConditionExpression:
+          '#phase = :lobby AND attribute_not_exists(rosterLockedAt) AND (attribute_not_exists(rosterCount) OR rosterCount < :cap)',
+        ExpressionAttributeNames: { '#phase': 'phase' },
+        ExpressionAttributeValues: {
+          ':lobby': 'lobby',
+          ':zero': 0,
+          ':one': 1,
+          ':cap': JEOPARDY_ROSTER_CAP,
+        },
+      },
+    },
+  )
   try {
-    await transact({
-      TransactItems: [
-        {
-          Put: {
-            TableName: participantTableName(),
-            Item: {
-              sessionId: session.id,
-              studentSub,
-              displayName,
-              score: 0,
-              currentStreak: 0,
-              bestStreak: 0,
-              joinedAt: nowIso,
-              lastSeenAt: nowIso,
-            },
-            ConditionExpression: 'attribute_not_exists(studentSub)',
-          },
-        },
-        {
-          Update: {
-            TableName: sessionTableName(),
-            Key: { id: session.id },
-            UpdateExpression:
-              'SET rosterCount = if_not_exists(rosterCount, :zero) + :one, stateVersion = stateVersion + :one',
-            ConditionExpression:
-              '#phase = :lobby AND attribute_not_exists(rosterLockedAt) AND (attribute_not_exists(rosterCount) OR rosterCount < :cap)',
-            ExpressionAttributeNames: { '#phase': 'phase' },
-            ExpressionAttributeValues: {
-              ':lobby': 'lobby',
-              ':zero': 0,
-              ':one': 1,
-              ':cap': JEOPARDY_ROSTER_CAP,
-            },
-          },
-        },
-      ],
-    })
+    await transact({ TransactItems: transactItems })
   } catch (error) {
     const again = await getParticipant(session.id, studentSub)
     if (again) {
@@ -258,8 +292,8 @@ export async function joinJeopardySession(
     if ((latest?.rosterCount ?? 0) >= JEOPARDY_ROSTER_CAP) {
       throw new Error('Roster is full')
     }
+    await assertCanJoinHeatRoom(session, studentSub)
     throw error
   }
-  await registerHeatTournamentEntry(session, studentSub, displayName)
   return sessionEvent(bumped, 'player_joined')
 }

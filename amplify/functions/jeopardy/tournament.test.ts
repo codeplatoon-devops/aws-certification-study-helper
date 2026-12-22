@@ -110,6 +110,10 @@ test('mirrored deck uses same bank item for same cell', () => {
   const pick1 = pickMirroredBankForCell(items, 'clf', 'abc123', 1, 0, 1)
   const pick2 = pickMirroredBankForCell(items, 'clf', 'abc123', 1, 0, 1)
   assert.equal(pick1?.id, pick2?.id)
+
+  const used = new Set<string>(['b1'])
+  const pick3 = pickMirroredBankForCell(items, 'clf', 'abc123', 1, 0, 1, used)
+  assert.equal(pick3?.id, 'b2')
 })
 
 test('standalone session create regression', async () => {

@@ -75,6 +75,7 @@ export function pickMirroredBankForCell(
   domainNumber: number | null,
   tierIndex: number,
   pointValue: number,
+  usedIds: ReadonlySet<string> = new Set(),
 ): StoredBankItem | null {
   const pool = items.filter((item) => {
     if (domainNumber == null) {
@@ -87,7 +88,12 @@ export function pickMirroredBankForCell(
   if (pool.length === 0) return null
   pool.sort((a, b) => a.id.localeCompare(b.id))
   const rng = cellRandom(deckSeed, domainNumber, tierIndex, pointValue)
-  return pool[Math.floor(rng() * pool.length)] ?? null
+  const start = Math.floor(rng() * pool.length)
+  for (let offset = 0; offset < pool.length; offset += 1) {
+    const item = pool[(start + offset) % pool.length]!
+    if (!usedIds.has(item.id)) return item
+  }
+  return null
 }
 
 export function pickAnyUnusedBank(
