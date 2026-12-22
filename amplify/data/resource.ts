@@ -526,6 +526,8 @@ const schema = a.schema({
       sessionId: a.string().required(),
       roundNumber: a.integer().required(),
       domainNumber: a.integer(),
+      boardDomainNumber: a.integer(),
+      tierIndex: a.integer(),
       pointValue: a.integer().required(),
       clueValue: a.integer(),
       isTiebreaker: a.boolean().required(),

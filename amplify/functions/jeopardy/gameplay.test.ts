@@ -171,6 +171,7 @@ test('staff player on roster can submit and is scored like a student', async () 
       isTiebreaker: false,
       phase: 'open',
       pointValue: 1,
+      roundEndsAt: new Date(Date.now() + 60_000).toISOString(),
     })
     await submitJeopardyAnswer(staffPlayerIdentity, {
       sessionId: session.id,
@@ -372,6 +373,7 @@ test('submit overwrites the answer while the round is open', async () => {
       isTiebreaker: false,
       phase: 'open',
       pointValue: 1,
+      roundEndsAt: new Date(Date.now() + 60_000).toISOString(),
     })
     await submitJeopardyAnswer(studentIdentity('student-a'), {
       sessionId: session.id,
@@ -673,6 +675,7 @@ test('lock writes vote counts from submissions stored before discuss', async () 
       isTiebreaker: false,
       phase: 'open',
       pointValue: 1,
+      roundEndsAt: new Date(Date.now() + 60_000).toISOString(),
     })
     await submitJeopardyAnswer(studentIdentity('student-a'), {
       sessionId: session.id,
@@ -789,6 +792,74 @@ test('configureJeopardyTimer persists timer settings in lobby', async () => {
     const row = mem.sessions.get('session-1')!
     assert.equal(row.timerEnabled, false)
     assert.equal(row.timerDurationSec, 30)
+  })
+})
+
+test('submit before host starts timer returns TIMER_NOT_STARTED', async () => {
+  await withMemory(async (mem) => {
+    const session = seedLobbySession(mem, {
+      status: 'active',
+      phase: 'open',
+      currentRound: 1,
+      stateVersion: 2,
+      timerEnabled: true,
+      timerDurationSec: 60,
+    })
+    seedParticipant(mem, {
+      sessionId: session.id,
+      studentSub: 'student-a',
+      displayName: 'A',
+      score: 0,
+      currentStreak: 0,
+      bestStreak: 0,
+    })
+    const round = seedDiscussTiebreakerRound(mem, session, bankItem, [])
+    mem.rounds.set(mem.roundKey(session.id, 1), {
+      ...round,
+      isTiebreaker: false,
+      phase: 'open',
+      pointValue: 1,
+    })
+    await assert.rejects(
+      () =>
+        submitJeopardyAnswer(studentIdentity('student-a'), {
+          sessionId: session.id,
+          answerIndexesJson: '[1]',
+        }),
+      (error: unknown) =>
+        error instanceof JeopardyError && error.code === 'TIMER_NOT_STARTED',
+    )
+  })
+})
+
+test('startTimer action sets roundEndsAt while clue is open', async () => {
+  await withMemory(async (mem) => {
+    const session = seedLobbySession(mem, {
+      status: 'active',
+      phase: 'open',
+      currentRound: 1,
+      stateVersion: 2,
+      timerEnabled: true,
+      timerDurationSec: 45,
+    })
+    const round = seedDiscussTiebreakerRound(mem, session, bankItem, [])
+    mem.rounds.set(mem.roundKey(session.id, 1), {
+      ...round,
+      isTiebreaker: false,
+      phase: 'open',
+      pointValue: 1,
+    })
+    const event = await advanceJeopardySession(hostIdentity(), {
+      sessionId: session.id,
+      action: 'startTimer',
+      expectedStateVersion: 2,
+    })
+    assert.equal(event.eventType, 'timer_started')
+    const stored = mem.rounds.get(mem.roundKey(session.id, 1))!
+    assert.ok(stored.roundEndsAt)
+    const state = await getJeopardyState(hostIdentity(), session.id)
+    assert.equal(state.round?.roundTimerStarted, true)
+    assert.equal(state.round?.roundTimerPaused, false)
   })
 })
 
@@ -964,7 +1035,7 @@ test('openMainRound awards clue dollars on correct reveal', async () => {
     await setJeopardyRoundSetup(hostIdentity(), {
       sessionId: session.id,
       domainNumber: 1,
-      tierIndex: 3,
+      tierIndex: 0,
       pointValue: 2,
       expectedStateVersion: 2,
     })
@@ -973,9 +1044,15 @@ test('openMainRound awards clue dollars on correct reveal', async () => {
       sessionId: session.id,
       action: 'openMainRound',
       domainNumber: 1,
-      tierIndex: 3,
+      tierIndex: 0,
       pointValue: 2,
       expectedStateVersion: afterSetup.stateVersion,
+    })
+    const afterOpen = mem.sessions.get(session.id)!
+    await advanceJeopardySession(hostIdentity(), {
+      sessionId: session.id,
+      action: 'startTimer',
+      expectedStateVersion: afterOpen.stateVersion,
     })
     const openedRound = mem.rounds.get(mem.roundKey(session.id, 1))!
     const roundKey = parseKeyJson(openedRound.keyJson)!
@@ -999,10 +1076,10 @@ test('openMainRound awards clue dollars on correct reveal', async () => {
     const participant = mem.participants.get(
       mem.participantKey(session.id, 'student-a'),
     )
-    assert.equal(participant?.score, 800)
-    assert.equal(participant?.lastRoundDelta, 800)
+    assert.equal(participant?.score, 200)
+    assert.equal(participant?.lastRoundDelta, 200)
     const state = await getJeopardyState(studentIdentity('student-a'), session.id)
-    assert.equal(state.round?.clueValue, 800)
+    assert.equal(state.round?.clueValue, 200)
   })
 })
 

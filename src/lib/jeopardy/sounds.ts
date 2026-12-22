@@ -1,9 +1,18 @@
+import {
+  playSoundOnContext,
+  type JeopardySoundKind,
+} from './soundEngine.ts'
+
 let audioContext: AudioContext | null = null
 let unlocked = false
+let thinkPulseTimer: ReturnType<typeof setInterval> | null = null
+
+export type { JeopardySoundKind }
 
 export function unlockJeopardyAudio(): void {
   if (unlocked) return
   try {
+    if (typeof globalThis.AudioContext === 'undefined') return
     audioContext = audioContext ?? new AudioContext()
     void audioContext.resume()
     unlocked = true
@@ -12,25 +21,41 @@ export function unlockJeopardyAudio(): void {
   }
 }
 
-function tone(frequency: number, durationMs: number, volume = 0.08): void {
-  if (!audioContext || !unlocked) return
-  const osc = audioContext.createOscillator()
-  const gain = audioContext.createGain()
-  osc.type = 'sine'
-  osc.frequency.value = frequency
-  gain.gain.value = volume
-  osc.connect(gain)
-  gain.connect(audioContext.destination)
-  const now = audioContext.currentTime
-  osc.start(now)
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + durationMs / 1000)
-  osc.stop(now + durationMs / 1000 + 0.02)
+function withContext(run: (ctx: AudioContext) => void): void {
+  try {
+    if (!audioContext || !unlocked) return
+    run(audioContext)
+  } catch {
+    /* synthesis must never throw */
+  }
 }
 
-export function playJeopardySound(kind: 'join' | 'reveal' | 'win', muted: boolean): void {
+export function playJeopardySound(kind: JeopardySoundKind, muted: boolean): void {
   if (muted) return
   unlockJeopardyAudio()
-  if (kind === 'join') tone(660, 90)
-  else if (kind === 'reveal') tone(520, 120, 0.06)
-  else tone(784, 180, 0.1)
+  withContext((ctx) => playSoundOnContext(ctx, kind, muted))
+}
+
+/** Legacy alias mapping for older call sites. */
+export function playJeopardySoundLegacy(
+  kind: 'join' | 'reveal' | 'win',
+  muted: boolean,
+): void {
+  playJeopardySound(kind, muted)
+}
+
+export function stopFinalThinkPulse(): void {
+  if (thinkPulseTimer != null) {
+    clearInterval(thinkPulseTimer)
+    thinkPulseTimer = null
+  }
+}
+
+export function startFinalThinkPulse(muted: boolean): void {
+  stopFinalThinkPulse()
+  if (muted) return
+  unlockJeopardyAudio()
+  thinkPulseTimer = setInterval(() => {
+    playJeopardySound('finalThinkPulse', muted)
+  }, 900)
 }

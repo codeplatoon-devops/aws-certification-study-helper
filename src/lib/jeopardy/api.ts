@@ -47,13 +47,20 @@ export async function fetchJeopardyState(
 
 export async function fetchJeopardyDomainBoard(sessionId: string): Promise<{
   domains: DomainBoardEntry[]
+  playedCellKeys: string[]
 }> {
   const { data, errors } = await dataClient.queries.getJeopardyDomainBoard({
     sessionId,
   })
   throwIfErrors(errors, data)
-  const board = parseJsonPayload<{ domains?: DomainBoardEntry[] }>(data)
-  return { domains: board.domains ?? [] }
+  const board = parseJsonPayload<{
+    domains?: DomainBoardEntry[]
+    playedCellKeys?: string[]
+  }>(data)
+  return {
+    domains: board.domains ?? [],
+    playedCellKeys: board.playedCellKeys ?? [],
+  }
 }
 
 export async function fetchJeopardyMissedReview(

@@ -23,6 +23,7 @@ export const JEOPARDY_ERROR_CODES = [
   'FORBIDDEN',
   'HOST_CANNOT_PLAY',
   'STATE_VERSION_CONFLICT',
+  'TIMER_NOT_STARTED',
 ] as const
 
 export type JeopardyErrorCode = (typeof JEOPARDY_ERROR_CODES)[number]
@@ -50,6 +51,7 @@ export type AdvanceAction =
   | 'endGame'
   | 'startTiebreaker'
   | 'declareCoWinners'
+  | 'startTimer'
 
 export type JeopardyEventPayload = {
   sessionId: string

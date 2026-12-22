@@ -153,6 +153,7 @@ test('attack 5: server uses identity sub only for submit and missed review', asy
       bankItemId: 'clf:1',
       questionJson: '{"stem":"Q","options":["A","B"],"type":"single_select"}',
       keyJson: '{"correctDisplayedIndexes":[0],"correctAnswerTexts":["A"],"explanation":"E"}',
+      roundEndsAt: new Date(Date.now() + 60_000).toISOString(),
     })
     await assert.rejects(
       () =>

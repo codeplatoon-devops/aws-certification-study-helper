@@ -56,6 +56,9 @@ export type RoundRow = {
   sessionId: string
   roundNumber: number
   domainNumber?: number
+  /** Host board column when the round was opened. */
+  boardDomainNumber?: number
+  tierIndex?: number
   pointValue: number
   clueValue?: number
   isTiebreaker: boolean

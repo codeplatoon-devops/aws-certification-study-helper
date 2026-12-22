@@ -16,6 +16,7 @@ function codeFromMessage(raw: string): JeopardyErrorCode | null {
     'FORBIDDEN',
     'HOST_CANNOT_PLAY',
     'STATE_VERSION_CONFLICT',
+    'TIMER_NOT_STARTED',
   ] as const) {
     if (trimmed.includes(known)) return known
   }
@@ -70,6 +71,8 @@ export function jeopardyErrorLabel(code: JeopardyErrorCode): string {
       return 'You do not have permission for that action.'
     case 'STATE_VERSION_CONFLICT':
       return 'The game moved ahead — retry your action.'
+    case 'TIMER_NOT_STARTED':
+      return 'Waiting for the host to start the timer.'
     default:
       return code
   }
