@@ -23,6 +23,49 @@ function profileOwnerCandidates(
   return [...owners]
 }
 
+export function latestPreferredNameFromRows(
+  rows: ReadonlyArray<Record<string, unknown>>,
+): string | null {
+  const matches: Array<{ name: string; updatedAt: string }> = []
+  for (const row of rows) {
+    const preferred = usablePersonName(
+      typeof row.preferredName === 'string' ? row.preferredName : '',
+    )
+    if (preferred) {
+      matches.push({
+        name: preferred,
+        updatedAt:
+          typeof row.updatedAt === 'string' ? row.updatedAt : '',
+      })
+    }
+  }
+  if (!matches.length) return null
+  matches.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  return matches[0]!.name
+}
+
+async function preferredNameForOwner(owner: string): Promise<string | null> {
+  const collected: Record<string, unknown>[] = []
+  let startKey: Record<string, unknown> | undefined
+  do {
+    const page = await client.send(
+      new ScanCommand({
+        TableName: studentProfileTableName(),
+        FilterExpression: '#owner = :owner',
+        ExpressionAttributeNames: { '#owner': 'owner' },
+        ExpressionAttributeValues: { ':owner': owner },
+        ProjectionExpression: 'preferredName, updatedAt',
+        ExclusiveStartKey: startKey,
+      }),
+    )
+    for (const item of page.Items ?? []) {
+      collected.push(item)
+    }
+    startKey = page.LastEvaluatedKey as Record<string, unknown> | undefined
+  } while (startKey)
+  return latestPreferredNameFromRows(collected)
+}
+
 export async function getStudentProfilePreferredName(
   identity: BankIdentity | null | undefined,
 ): Promise<string | null> {
@@ -32,25 +75,8 @@ export async function getStudentProfilePreferredName(
     return memoryGetStudentProfilePreferredName(owners)
   }
   for (const owner of owners) {
-    const page = await client.send(
-      new ScanCommand({
-        TableName: studentProfileTableName(),
-        FilterExpression: '#owner = :owner',
-        ExpressionAttributeNames: { '#owner': 'owner' },
-        ExpressionAttributeValues: { ':owner': owner },
-        ProjectionExpression: 'preferredName, updatedAt',
-        Limit: 5,
-      }),
-    )
-    const rows = [...(page.Items ?? [])].sort((a, b) =>
-      String(b.updatedAt ?? '').localeCompare(String(a.updatedAt ?? '')),
-    )
-    for (const row of rows) {
-      const preferred = usablePersonName(
-        typeof row.preferredName === 'string' ? row.preferredName : '',
-      )
-      if (preferred) return preferred
-    }
+    const preferred = await preferredNameForOwner(owner)
+    if (preferred) return preferred
   }
   return null
 }
