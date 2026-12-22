@@ -43,7 +43,7 @@ export function JeopardyClassicBoard({
   }
 
   const tileMinH = compactHost
-    ? 'min-h-[clamp(2.25rem,6.2vh,4.25rem)]'
+    ? 'min-h-[clamp(2rem,5.2vh,3.5rem)]'
     : 'min-h-[clamp(3rem,8vh,6.5rem)]'
   const headerMinH = compactHost ? 'min-h-[2.75rem]' : 'min-h-[3.5rem]'
   const tileText = compactHost
@@ -58,7 +58,7 @@ export function JeopardyClassicBoard({
     <div
       className={cn(
         'flex min-h-0 flex-1 flex-col overflow-x-auto',
-        compactHost ? 'max-h-[min(52vh,34rem)]' : 'min-h-[calc(100svh-14rem)]',
+        compactHost ? 'min-h-0 flex-1' : 'min-h-[calc(100svh-14rem)]',
       )}
     >
       <div

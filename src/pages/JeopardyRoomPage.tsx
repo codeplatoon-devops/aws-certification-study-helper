@@ -346,7 +346,9 @@ export function JeopardyRoomPage() {
     <div
       className={cn(
         'flex flex-col xl:flex-row xl:gap-0',
-        state.isHost && state.phase === 'setup' ? 'h-[calc(100svh-4rem)] max-h-[calc(100svh-4rem)]' : 'min-h-[calc(100svh-8rem)]',
+        state.isHost && state.phase === 'setup'
+          ? 'flex min-h-0 flex-1 flex-col'
+          : 'min-h-[calc(100svh-8rem)]',
       )}
     >
       <div
