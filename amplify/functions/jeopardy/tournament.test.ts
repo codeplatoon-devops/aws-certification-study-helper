@@ -55,7 +55,7 @@ test('tournament flow: heats, leaderboard, qualifiers, finals spectator', async 
     const hubLead = await getJeopardyTournament(host, tournamentId)
     assert.equal(hubLead.viewerIsLeadHost, true)
     assert.equal(hubStudent.heatRooms.length, 2)
-    assert.ok(hub.aggregateLeaderboard.length >= 3)
+    assert.ok(hubStudent.aggregateLeaderboard.length >= 3)
     const qual = await computeTournamentQualifiers(host, tournamentId)
     assert.ok(qual.finalistSubs.includes('alice'))
     assert.ok(qual.finalistSubs.includes('carol'))
