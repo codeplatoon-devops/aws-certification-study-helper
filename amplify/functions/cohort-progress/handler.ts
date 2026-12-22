@@ -21,6 +21,7 @@ import {
   sumMetricValues,
   type MetricPoint,
 } from '../../../shared/cohortHealth.ts'
+import { directoryDisplayNameFromUser } from '../../../shared/identityStoreDisplayName.ts'
 import {
   buildCohortReport,
   isCohortReporter,
@@ -76,17 +77,6 @@ async function scanOfficialAttempts(): Promise<Record<string, unknown>[]> {
   return items
 }
 
-function directoryDisplayName(user: {
-  DisplayName?: string
-  Name?: { GivenName?: string; FamilyName?: string }
-}): string {
-  const display = (user.DisplayName ?? '').trim().replace(/\s+/g, ' ')
-  if (display && !display.includes('@')) return display.slice(0, 80)
-  const given = (user.Name?.GivenName ?? '').trim()
-  const family = (user.Name?.FamilyName ?? '').trim()
-  return [given, family].filter(Boolean).join(' ').slice(0, 80)
-}
-
 async function directoryNamesByUsername(): Promise<Record<string, string>> {
   const storeId = process.env.IDENTITY_STORE_ID?.trim()
   if (!storeId) return {}
@@ -102,7 +92,7 @@ async function directoryNamesByUsername(): Promise<Record<string, string>> {
       )
       for (const user of page.Users ?? []) {
         const username = user.UserName?.trim().toLowerCase()
-        const name = directoryDisplayName(user)
+        const name = directoryDisplayNameFromUser(user)
         if (username && name) names[username] = name
       }
       nextToken = page.NextToken

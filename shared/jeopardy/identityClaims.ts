@@ -1,4 +1,5 @@
 import type { BankIdentity } from '../bankReview.ts'
+import { usableDisplayNameFromDirectory } from '../identityStoreDisplayName.ts'
 import { friendlyHandleFromToken, usablePersonName } from '../personName.ts'
 import { identityCenterUsername } from '../reviewerAccess.ts'
 import { capDisplayName, jeopardyDisplayNameFromIdentity } from './displayNames.ts'
@@ -118,17 +119,33 @@ export function jeopardyNameFromClaims(
   return { givenName, preferredName }
 }
 
+/** Identity Center UserName key (e.g. codeplatoonidc_eden → eden). */
+export function identityStoreUsernameFromIdentity(
+  identity: BankIdentity | null | undefined,
+): string {
+  const normalized = normalizeBankIdentity(identity)
+  const claims = normalized?.claims ?? {}
+  const cognitoUsername =
+    claimString(claims, 'cognito:username') ||
+    (typeof normalized?.username === 'string' ? normalized.username : '')
+  return identityCenterUsername(cognitoUsername).toLowerCase()
+}
+
 export function resolveJeopardyJoinDisplayName(input: {
   identity: BankIdentity | null | undefined
   fallbackIndex: number
   profilePreferredName?: string | null
   requestedName?: string | null
+  directoryDisplayName?: string | null
 }): string {
   const fromProfile = usablePersonName(input.profilePreferredName)
   if (fromProfile) return capDisplayName(fromProfile)
 
   const trimmed = input.requestedName?.replace(/\s+/g, ' ').trim()
   if (trimmed) return capDisplayName(trimmed)
+
+  const fromDirectory = usableDisplayNameFromDirectory(input.directoryDisplayName)
+  if (fromDirectory) return capDisplayName(fromDirectory)
 
   const normalized = normalizeBankIdentity(input.identity)
   const parts = jeopardyNameFromClaims(normalized?.claims ?? {})
@@ -144,11 +161,13 @@ export function jeopardyJoinDisplayName(
   fallbackIndex: number,
   requestedName?: string | null,
   profilePreferredName?: string | null,
+  directoryDisplayName?: string | null,
 ): string {
   return resolveJeopardyJoinDisplayName({
     identity,
     fallbackIndex,
     requestedName,
     profilePreferredName,
+    directoryDisplayName,
   })
 }

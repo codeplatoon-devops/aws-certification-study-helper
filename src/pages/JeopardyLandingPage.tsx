@@ -9,6 +9,10 @@ import { Label } from '@/components/ui/label'
 import { useAuth } from '@/auth/auth-context'
 import { currentUserIsBankReviewer } from '@/lib/bankAccess'
 import { createJeopardySession, joinJeopardySession } from '@/lib/jeopardy/api'
+import {
+  lobbyDisplayNameForJoin,
+  shouldPrefillJeopardyLobbyDisplayName,
+} from '@/lib/jeopardy/lobbyDisplayName'
 import { suggestJeopardyJoinDisplayName } from '@/lib/jeopardy/suggestJoinDisplayName'
 import { loadStudentProfile } from '@/lib/studentProfile'
 import { usablePersonName } from '@/lib/chatName'
@@ -23,6 +27,7 @@ export function JeopardyLandingPage() {
   const { user } = useAuth()
   const [joinCode, setJoinCode] = useState('')
   const [displayName, setDisplayName] = useState('')
+  const [displayNameEdited, setDisplayNameEdited] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isReviewer, setIsReviewer] = useState(false)
@@ -34,7 +39,16 @@ export function JeopardyLandingPage() {
   }, [])
 
   useEffect(() => {
-    if (!user || displayName.trim()) return
+    if (!user) return
+    if (
+      !shouldPrefillJeopardyLobbyDisplayName({
+        hasUser: true,
+        displayName,
+        displayNameEdited,
+      })
+    ) {
+      return
+    }
     let cancelled = false
     void (async () => {
       const profile = await loadStudentProfile().catch(() => null)
@@ -53,7 +67,7 @@ export function JeopardyLandingPage() {
     return () => {
       cancelled = true
     }
-  }, [user, displayName])
+  }, [user, displayName, displayNameEdited])
 
   const goSession = (sessionId: string, host = false) => {
     writeActiveJeopardySession(sessionId)
@@ -68,7 +82,10 @@ export function JeopardyLandingPage() {
     try {
       const event = await joinJeopardySession(
         joinCode.trim(),
-        displayName.trim() || undefined,
+        lobbyDisplayNameForJoin({
+          value: displayName,
+          userEdited: displayNameEdited,
+        }),
       )
       goSession(event.sessionId)
     } catch (err) {
@@ -132,7 +149,10 @@ export function JeopardyLandingPage() {
             <Input
               id="join-display-name"
               value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
+              onChange={(e) => {
+                setDisplayNameEdited(true)
+                setDisplayName(e.target.value)
+              }}
               maxLength={DISPLAY_NAME_MAX}
               autoComplete="nickname"
               placeholder="How your instructor should see you"

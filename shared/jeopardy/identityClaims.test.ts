@@ -9,7 +9,7 @@ import {
 test('jeopardyNameFromClaims prefers Identity Center given_name', () => {
   assert.deepEqual(
     jeopardyNameFromClaims({ given_name: 'Kim', email: 'kim@school.edu' }),
-    { givenName: 'Kim', preferredName: undefined },
+    { givenName: 'Kim', preferredName: 'kim' },
   )
 })
 
@@ -88,4 +88,44 @@ test('jeopardyJoinDisplayName honors a student-confirmed lobby name', () => {
     'Eden M.',
   )
   assert.equal(name, 'Eden M.')
+})
+
+test('IAM Identity Center directory name beats SAML handle and Cognito claims', () => {
+  const name = jeopardyJoinDisplayName(
+    {
+      sub: 'x',
+      username: 'codeplatoonidc_eden',
+      claims: {
+        given_name: 'Eden',
+        'cognito:username': 'codeplatoonidc_eden',
+      },
+    },
+    1,
+    undefined,
+    undefined,
+    'Eden McKenzie',
+  )
+  assert.equal(name, 'Eden McKenzie')
+})
+
+test('lobby displayName overrides IAM Identity Center directory name', () => {
+  const name = jeopardyJoinDisplayName(
+    { sub: 'x', username: 'codeplatoonidc_eden', claims: {} },
+    1,
+    'Captain Eden',
+    undefined,
+    'Eden McKenzie',
+  )
+  assert.equal(name, 'Captain Eden')
+})
+
+test('directory lookup skips email-like directory values', () => {
+  const name = jeopardyJoinDisplayName(
+    { sub: 'x', username: 'codeplatoonidc_eden', claims: {} },
+    1,
+    undefined,
+    undefined,
+    'eden@school.edu',
+  )
+  assert.equal(name, 'Eden')
 })
