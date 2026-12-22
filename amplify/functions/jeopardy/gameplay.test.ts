@@ -969,9 +969,12 @@ test('openMainRound awards clue dollars on correct reveal', async () => {
       pointValue: 2,
       expectedStateVersion: 2,
     })
+    const openedRound = mem.rounds.get(mem.roundKey(session.id, 1))!
+    const roundKey = parseKeyJson(openedRound.keyJson)!
+    const correctIndex = roundKey.correctDisplayedIndexes[0] ?? 0
     await submitJeopardyAnswer(studentIdentity('student-a'), {
       sessionId: session.id,
-      answerIndexesJson: '[0]',
+      answerIndexesJson: JSON.stringify([correctIndex]),
     })
     const discussSession = mem.sessions.get(session.id)!
     await advanceJeopardySession(hostIdentity(), {
