@@ -81,10 +81,9 @@
     "typescript": "~7.0.2",
     "vite": "^8.3.6"
   },
-  "optionalDependencies": {
-    "@rolldown/binding-linux-x64-gnu": "1.0.0-beta.63"
-  },
-  "engines": {
-    "node": ">=22"
+  "overrides": {
+    "zod": "3.25.17",
+    "semver": "7.8.6",
+    "@opentelemetry/core": "2.8.0"
   }
 }
