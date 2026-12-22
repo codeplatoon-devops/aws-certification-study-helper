@@ -451,12 +451,35 @@ function RoomControls({
   setMuted: (v: boolean) => void
 }) {
   const [helpOpen, setHelpOpen] = useState(false)
+  const helpWrapRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!helpOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setHelpOpen(false)
+    }
+    const onPointerDown = (event: MouseEvent | PointerEvent) => {
+      const root = helpWrapRef.current
+      if (root && event.target instanceof Node && !root.contains(event.target)) {
+        setHelpOpen(false)
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('pointerdown', onPointerDown)
+    }
+  }, [helpOpen])
+
   const projectorLabel = (
     <label
+      htmlFor="jeopardy-projector-mode"
       className="inline-flex cursor-pointer items-center gap-1"
       title="Enlarges text for projection"
     >
       <input
+        id="jeopardy-projector-mode"
         type="checkbox"
         checked={projectorMode}
         onChange={(e) => setProjectorMode(e.target.checked)}
@@ -465,8 +488,13 @@ function RoomControls({
     </label>
   )
   const topFiveLabel = (
-    <label className="inline-flex cursor-pointer items-center gap-1" title="Show top 5 on board">
+    <label
+      htmlFor="jeopardy-compact-top5"
+      className="inline-flex cursor-pointer items-center gap-1"
+      title="Show top 5 on scoreboard"
+    >
       <input
+        id="jeopardy-compact-top5"
         type="checkbox"
         checked={compactTopN}
         onChange={(e) => setCompactTopN(e.target.checked)}
@@ -509,7 +537,7 @@ function RoomControls({
             browser.
           </TooltipContent>
         </Tooltip>
-        <div className="relative">
+        <div className="relative" ref={helpWrapRef}>
           <Button
             type="button"
             variant="ghost"
@@ -517,6 +545,7 @@ function RoomControls({
             className="size-8 px-0"
             aria-label="Explain display controls"
             aria-expanded={helpOpen}
+            aria-haspopup="dialog"
             onClick={() => setHelpOpen((open) => !open)}
           >
             <CircleHelp className="size-4" />

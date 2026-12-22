@@ -5,6 +5,7 @@ import { joinJeopardySession } from './createJoin.ts'
 import { getJeopardyState, submitJeopardyAnswer } from './gameplay.ts'
 import {
   createJeopardyTournament,
+  claimTournamentRoom,
   createTournamentRoom,
   getJeopardyTournament,
   computeTournamentQualifiers,
@@ -49,8 +50,11 @@ test('tournament flow: heats, leaderboard, qualifiers, finals spectator', async 
     memBackend.participants.set(`${room1.sessionId}#alice`, { ...alice, score: 500 })
     memBackend.participants.set(`${room1.sessionId}#bob`, { ...bob, score: 300 })
     memBackend.participants.set(`${room2.sessionId}#carol`, { ...carol, score: 800 })
-    const hub = await getJeopardyTournament(studentIdentity('alice'), tournamentId)
-    assert.equal(hub.heatRooms.length, 2)
+    const hubStudent = await getJeopardyTournament(studentIdentity('alice'), tournamentId)
+    assert.equal(hubStudent.viewerIsLeadHost, false)
+    const hubLead = await getJeopardyTournament(host, tournamentId)
+    assert.equal(hubLead.viewerIsLeadHost, true)
+    assert.equal(hubStudent.heatRooms.length, 2)
     assert.ok(hub.aggregateLeaderboard.length >= 3)
     const qual = await computeTournamentQualifiers(host, tournamentId)
     assert.ok(qual.finalistSubs.includes('alice'))
@@ -117,6 +121,37 @@ test('mirrored deck uses same bank item for same cell', () => {
   const used = new Set<string>(['b1'])
   const pick3 = pickMirroredBankForCell(items, 'clf', 'abc123', 1, 0, 1, used)
   assert.equal(pick3?.id, 'b2')
+})
+
+test('TA can claim an unassigned heat room', async () => {
+  await withMemory(async () => {
+    const host = hostIdentity('lead-claim')
+    const ta = hostIdentity('ta-claim')
+    const created = await createJeopardyTournament(host, {
+      title: 'Claim test',
+      cert: 'clf',
+      advancePerRoom: 1,
+      roomCount: 2,
+    })
+    const tournamentId = created.tournamentId as string
+    const room = await createTournamentRoom(host, {
+      tournamentId,
+      roomLabel: 'Unclaimed',
+    })
+    const hubBefore = await getJeopardyTournament(ta, tournamentId)
+    const heat = hubBefore.heatRooms.find((r) => r.sessionId === room.sessionId)
+    assert.ok(heat)
+    assert.equal(heat.taClaimed, false)
+    await claimTournamentRoom(ta, {
+      tournamentId,
+      sessionId: room.sessionId as string,
+    })
+    const hubAfter = await getJeopardyTournament(ta, tournamentId)
+    const claimed = hubAfter.heatRooms.find((r) => r.sessionId === room.sessionId)
+    assert.ok(claimed)
+    assert.equal(claimed.taClaimed, true)
+    assert.equal(claimed.taSub, 'ta-claim')
+  })
 })
 
 test('createTournamentRoom reports capacity only when tournament is full', async () => {

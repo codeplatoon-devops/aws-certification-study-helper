@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Copy, ExternalLink, Loader2, RefreshCw } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
+  claimTournamentRoom,
   computeTournamentQualifiers,
   createTournamentRoom,
   fetchJeopardyTournament,
@@ -20,13 +21,15 @@ import { currentUserIsBankReviewer } from '@/lib/bankAccess'
 
 export function JeopardyTournamentHubPage() {
   const { id = '' } = useParams()
+  const navigate = useNavigate()
   const { user } = useAuth()
   const [hub, setHub] = useState<JeopardyTournamentHub | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [roomLabel, setRoomLabel] = useState('Room — TA name')
   const [busy, setBusy] = useState(false)
-  const [isLeadHost, setIsLeadHost] = useState(false)
+  const [isBankReviewer, setIsBankReviewer] = useState(false)
+  const [finalsHostSessionId, setFinalsHostSessionId] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     if (!id) return
@@ -48,7 +51,7 @@ export function JeopardyTournamentHubPage() {
   }, [load])
 
   useEffect(() => {
-    void currentUserIsBankReviewer().then(setIsLeadHost)
+    void currentUserIsBankReviewer().then(setIsBankReviewer)
   }, [])
 
   const copy = async (text: string) => {
@@ -66,7 +69,6 @@ export function JeopardyTournamentHubPage() {
       await createTournamentRoom({
         tournamentId: id,
         roomLabel: roomLabel.trim() || 'Heat room',
-        taSub: user?.userId,
       })
       await load()
     } catch (e) {
@@ -96,10 +98,24 @@ export function JeopardyTournamentHubPage() {
       const finals = await openTournamentFinals(id)
       await load()
       if (finals.finalsSessionId) {
-        window.open(`/jeopardy/host/${finals.finalsSessionId}`, '_blank')
+        setFinalsHostSessionId(finals.finalsSessionId)
+        navigate(`/jeopardy/host/${finals.finalsSessionId}`)
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not open finals')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const claimRoom = async (sessionId: string) => {
+    if (!id) return
+    setBusy(true)
+    try {
+      await claimTournamentRoom({ tournamentId: id, sessionId })
+      await load()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not claim room')
     } finally {
       setBusy(false)
     }
@@ -114,6 +130,8 @@ export function JeopardyTournamentHubPage() {
   }
 
   const t = hub?.tournament
+  const viewerIsLeadHost = hub?.viewerIsLeadHost ?? false
+  const userId = user?.userId
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-6">
@@ -132,7 +150,7 @@ export function JeopardyTournamentHubPage() {
       </div>
       {error ? <p className="text-destructive text-sm">{error}</p> : null}
 
-      {isLeadHost ? (
+      {viewerIsLeadHost ? (
         <Card>
           <CardHeader>
             <CardTitle>Lead host controls</CardTitle>
@@ -164,38 +182,75 @@ export function JeopardyTournamentHubPage() {
         </Card>
       ) : null}
 
+      {finalsHostSessionId ? (
+        <p className="text-muted-foreground text-sm">
+          Finals host room opened.{' '}
+          <Link
+            to={`/jeopardy/host/${finalsHostSessionId}`}
+            className="text-primary font-medium underline-offset-4 hover:underline"
+          >
+            Open finals host room
+          </Link>
+        </p>
+      ) : null}
+
       <Card>
         <CardHeader>
           <CardTitle>TA heat rooms</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
-          {hub?.heatRooms.map((room) => (
-            <div key={room.sessionId} className="space-y-2 rounded-lg border p-4">
-              <div className="font-medium">{room.roomLabel}</div>
-              <p className="text-muted-foreground text-xs">
-                {room.phase} · {room.playerCount} players · TA {room.taSub.slice(0, 8)}…
-              </p>
-              {room.joinCode ? (
-                <div className="flex items-center gap-2 font-mono text-sm">
-                  {room.joinCode}
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    aria-label="Copy join code"
-                    onClick={() => void copy(room.joinCode!)}
+          {hub?.heatRooms.map((room) => {
+            const canClaim =
+              isBankReviewer && Boolean(userId) && userId !== room.taSub
+            return (
+              <div key={room.sessionId} className="space-y-2 rounded-lg border p-4">
+                <div className="font-medium">{room.roomLabel}</div>
+                <p className="text-muted-foreground text-xs">
+                  {room.phase} · {room.playerCount} players ·{' '}
+                  {room.taClaimed ? (
+                    <>
+                      TA <span className="font-mono">{room.taSub}</span>
+                    </>
+                  ) : (
+                    <span className="text-amber-700 dark:text-amber-400">
+                      Awaiting TA claim
+                    </span>
+                  )}
+                </p>
+                {room.joinCode ? (
+                  <div className="flex items-center gap-2 font-mono text-sm">
+                    {room.joinCode}
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      aria-label="Copy join code"
+                      onClick={() => void copy(room.joinCode!)}
+                    >
+                      <Copy className="size-4" />
+                    </Button>
+                  </div>
+                ) : null}
+                <div className="flex flex-wrap gap-2">
+                  {canClaim ? (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      disabled={busy}
+                      onClick={() => void claimRoom(room.sessionId)}
+                    >
+                      Claim this room
+                    </Button>
+                  ) : null}
+                  <Link
+                    to={`/jeopardy/host/${room.sessionId}`}
+                    className={cn(buttonVariants({ size: 'sm', variant: 'outline' }), 'inline-flex')}
                   >
-                    <Copy className="size-4" />
-                  </Button>
+                    Open room <ExternalLink className="ml-1 size-3" />
+                  </Link>
                 </div>
-              ) : null}
-              <Link
-                to={`/jeopardy/host/${room.sessionId}`}
-                className={cn(buttonVariants({ size: 'sm', variant: 'outline' }), 'inline-flex')}
-              >
-                Open room <ExternalLink className="ml-1 size-3" />
-              </Link>
-            </div>
-          ))}
+              </div>
+            )
+          })}
           {hub?.heatRooms.length === 0 ? (
             <p className="text-muted-foreground text-sm">No heat rooms yet.</p>
           ) : null}

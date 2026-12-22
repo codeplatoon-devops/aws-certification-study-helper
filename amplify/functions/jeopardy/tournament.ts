@@ -130,13 +130,15 @@ export async function createTournamentRoom(
     typeof args.roomLabel === 'string' && args.roomLabel.trim()
       ? args.roomLabel.trim()
       : 'Heat room'
-  const taSub =
+  const taSubArg =
     typeof args.taSub === 'string' && args.taSub.trim()
       ? args.taSub.trim()
-      : requireSub(identity)
+      : undefined
   const tournament = await getTournament(tournamentId)
   if (!tournament) throw new JeopardyError('SESSION_NOT_FOUND', 'Tournament not found')
   requireLeadHost(identity, tournament)
+  const hostSub = taSubArg ?? tournament.leadHostSub
+  const taSub = taSubArg
   const opened = tournament.heatRoomsOpened ?? 0
   if (opened >= tournament.roomCount) {
     throw new Error(HEAT_ROOM_CAPACITY_ERROR)
@@ -147,7 +149,7 @@ export async function createTournamentRoom(
   const now = new Date().toISOString()
   const session = await createJeopardySessionRecord(
     {
-      hostSub: taSub,
+      hostSub,
       cert: tournament.cert,
       coHostSubsJson,
       tournamentId,
@@ -281,13 +283,15 @@ export async function getJeopardyTournament(
   const heatRooms = []
   for (const session of sessions.filter((s) => roomRole(s) === 'heat')) {
     const roster = await listParticipants(session.id)
+    const assignedTaSub = session.taSub?.trim() || undefined
     heatRooms.push({
       sessionId: session.id,
       roomLabel: session.roomLabel ?? 'Heat',
       joinCode: canSeeHeatRoomJoinCode(identity, tournament, session)
         ? session.joinCode
         : undefined,
-      taSub: session.taSub ?? session.hostSub,
+      taSub: assignedTaSub ?? session.hostSub,
+      taClaimed: Boolean(assignedTaSub),
       status: session.status,
       phase: session.phase,
       playerCount: roster.length,
@@ -324,11 +328,13 @@ export async function getJeopardyTournament(
     ? await getSession(tournamentFresh.finalsSessionId)
     : null
   return {
+    viewerIsLeadHost: lead,
     tournament: {
       id: tournamentFresh.id,
       title: tournamentFresh.title,
       cert: tournamentFresh.cert,
       status: tournamentFresh.status,
+      leadHostSub: tournamentFresh.leadHostSub,
       advancePerRoom: tournamentFresh.advancePerRoom,
       deckMode: tournamentFresh.deckMode,
       deckSeed: lead ? tournamentFresh.deckSeed : undefined,
