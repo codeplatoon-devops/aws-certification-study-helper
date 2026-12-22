@@ -62,6 +62,27 @@ test('buildPresentedRevealBundle maps per-option wrong notes by text only after 
   assert.equal(bundle.optionBreakdown[2], 'eb')
 })
 
+test('buildPresentedRevealBundle prefers structured whyCorrect and wrongOptionReasons', () => {
+  const bundle = buildPresentedRevealBundle(
+    {
+      options: ['Alpha', 'Beta', 'Gamma'],
+      correctIndexes: [1],
+      explanations: [],
+      whyCorrect: 'Beta is the right service for this workload.',
+      wrongOptionReasons: {
+        Alpha: 'Alpha is a storage service, not inference.',
+        Gamma: 'Gamma does not provide this capability.',
+      },
+    },
+    ['Gamma', 'Beta', 'Alpha'],
+    [1],
+  )
+  assert.equal(bundle.whyCorrect, 'Beta is the right service for this workload.')
+  assert.equal(bundle.optionBreakdown[0], 'Gamma does not provide this capability.')
+  assert.equal(bundle.optionBreakdown[2], 'Alpha is a storage service, not inference.')
+  assert.equal(bundle.optionBreakdown[1], null)
+})
+
 test('buildRevealExplanationBundle uses single blob for learning summary', () => {
   const bundle = buildRevealExplanationBundle(
     {

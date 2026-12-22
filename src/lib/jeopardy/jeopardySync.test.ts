@@ -89,10 +89,48 @@ test('Hub connection state uses PascalCase event and disrupted states', () => {
 })
 
 test('allDry setup blocks Open round', () => {
-  assert.equal(hostCanOpenMainRound(true, 'active', 1), false)
-  assert.equal(hostCanOpenMainRound(true, 'active', null), false)
-  assert.equal(hostCanOpenMainRound(false, 'active', 1), true)
-  assert.equal(hostCanOpenMainRound(true, 'tiebreak', null), true)
+  const pending = {
+    ready: true,
+    domain: 1,
+    tier: 2,
+    pointValue: 1,
+  }
+  assert.equal(
+    hostCanOpenMainRound(true, 'active', 1, 0, false, pending, false),
+    false,
+  )
+  assert.equal(
+    hostCanOpenMainRound(true, 'active', null, 0, false, pending, false),
+    false,
+  )
+  assert.equal(
+    hostCanOpenMainRound(true, 'active', 1, null, false, pending, false),
+    false,
+  )
+  assert.equal(
+    hostCanOpenMainRound(false, 'active', 1, 2, false, undefined, false),
+    false,
+  )
+  assert.equal(
+    hostCanOpenMainRound(false, 'active', 1, 2, false, { ...pending, tier: 0 }, false),
+    false,
+  )
+  assert.equal(
+    hostCanOpenMainRound(false, 'active', 1, 2, false, pending, false),
+    true,
+  )
+  assert.equal(
+    hostCanOpenMainRound(false, 'active', 1, 2, false, { ...pending, ready: false }, false),
+    false,
+  )
+  assert.equal(
+    hostCanOpenMainRound(false, 'active', 1, 2, false, pending, true),
+    false,
+  )
+  assert.equal(
+    hostCanOpenMainRound(true, 'tiebreak', null, null, false, undefined, false),
+    true,
+  )
 })
 
 test('cursor would not advance on stale snapshot version', () => {

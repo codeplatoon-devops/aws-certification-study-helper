@@ -6,20 +6,20 @@ import {
   voidRoundParticipantPatch,
 } from './scoring.ts'
 
-test('main round awards double jeopardy points and streak', () => {
+test('main round awards clue dollars and streak', () => {
   const out = mainRoundRevealOutcome({
     correct: true,
     submitted: true,
-    pointValue: 2,
+    clueValue: 400,
     currentStreak: 2,
     bestStreak: 2,
   })
   assert.deepEqual(out, {
-    pointsAwarded: 2,
-    scoreDelta: 2,
+    pointsAwarded: 400,
+    scoreDelta: 400,
     currentStreak: 3,
     bestStreak: 3,
-    lastRoundDelta: 2,
+    lastRoundDelta: 400,
   })
 })
 
@@ -27,7 +27,7 @@ test('missed answer resets streak', () => {
   const out = mainRoundRevealOutcome({
     correct: false,
     submitted: false,
-    pointValue: 1,
+    clueValue: 300,
     currentStreak: 4,
     bestStreak: 4,
   })

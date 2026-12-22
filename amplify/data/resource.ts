@@ -182,6 +182,8 @@ const schema = a.schema({
       correctIndexesJson: a.string().required(),
       multiSelect: a.boolean().required(),
       explanationsJson: a.string(),
+      whyCorrect: a.string(),
+      wrongOptionReasonsJson: a.string(),
       tagsJson: a.string(),
       domainNumber: a.integer(),
       status: a.enum(['pending_review', 'valid', 'needs_edit', 'retire']),
@@ -426,6 +428,7 @@ const schema = a.schema({
       currentRound: a.integer(),
       usedBankItemIdsJson: a.string(),
       pendingDomainNumber: a.integer(),
+      pendingTierIndex: a.integer(),
       pendingPointValue: a.integer(),
       tiebreakSubsJson: a.string(),
       tiebreakChoicePending: a.boolean(),
@@ -475,6 +478,7 @@ const schema = a.schema({
       roundNumber: a.integer().required(),
       domainNumber: a.integer(),
       pointValue: a.integer().required(),
+      clueValue: a.integer(),
       isTiebreaker: a.boolean().required(),
       eligibleSubsJson: a.string(),
       bankItemId: a.string(),
@@ -540,6 +544,7 @@ const schema = a.schema({
     .arguments({
       sessionId: a.string().required(),
       domainNumber: a.integer().required(),
+      tierIndex: a.integer(),
       pointValue: a.integer(),
       expectedStateVersion: a.integer().required(),
     })
@@ -553,6 +558,9 @@ const schema = a.schema({
       sessionId: a.string().required(),
       action: a.string().required(),
       expectedStateVersion: a.integer().required(),
+      domainNumber: a.integer(),
+      tierIndex: a.integer(),
+      pointValue: a.integer(),
     })
     .returns(a.ref('JeopardyEvent'))
     .authorization((allow) => [allow.group('bank-reviewers')])

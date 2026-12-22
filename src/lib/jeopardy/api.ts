@@ -100,6 +100,7 @@ export async function joinJeopardySession(
 export async function setJeopardyRoundSetup(input: {
   sessionId: string
   domainNumber: number
+  tierIndex: number
   pointValue?: number
   expectedStateVersion: number
 }): Promise<JeopardyEventPing> {
@@ -112,6 +113,9 @@ export async function advanceJeopardySession(input: {
   sessionId: string
   action: string
   expectedStateVersion: number
+  domainNumber?: number
+  tierIndex?: number
+  pointValue?: number
 }): Promise<JeopardyEventPing> {
   const { data, errors } = await dataClient.mutations.advanceJeopardySession(input)
   throwIfErrors(errors, data)

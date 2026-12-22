@@ -10,10 +10,7 @@ export const JOIN_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000
 
 export const DISPLAY_NAME_MAX = 20
 
-/**
- * Pass this as `domainNumber` in `setJeopardyRoundSetup` to pick the Untagged bucket
- * (valid items with no recognizable exam-guide domain).
- */
+/** Legacy sentinel — main-round setup rejects this value (no Untagged column). */
 export const UNTAGGED_DOMAIN_NUMBER = -1
 
 export const JEOPARDY_ERROR_CODES = [
@@ -46,6 +43,7 @@ export type SessionPhase = (typeof SESSION_PHASE)[number]
 export type AdvanceAction =
   | 'start'
   | 'open'
+  | 'openMainRound'
   | 'lock'
   | 'reveal'
   | 'next'

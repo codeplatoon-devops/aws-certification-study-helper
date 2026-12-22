@@ -27,7 +27,7 @@ import { JeopardyReadOnlyChoices } from '@/components/jeopardy/JeopardyReadOnlyC
 import { JeopardyRevealPanel } from '@/components/jeopardy/JeopardyRevealPanel'
 import { JeopardyRoundTimer } from '@/components/jeopardy/JeopardyRoundTimer'
 import { JeopardyTimerSettings } from '@/components/jeopardy/JeopardyTimerSettings'
-import { displayDollarAmount } from '../../shared/jeopardy/boardGrid.ts'
+import { formatJeopardyDollars } from '../../shared/jeopardy/clueValue.ts'
 import {
   clampJeopardyTimerDurationSec,
   isPastRoundDeadline,
@@ -45,7 +45,6 @@ import type { DomainBoardEntry, MissedReviewItem } from '@/lib/jeopardy/types'
 import { hostCanOpenMainRound } from '@/lib/jeopardy/jeopardySync'
 import { fetchJeopardyState } from '@/lib/jeopardy/api'
 import { useJeopardySync } from '@/lib/jeopardy/useJeopardySync'
-import { UNTAGGED_DOMAIN_NUMBER } from '../../shared/jeopardy/constants.ts'
 import { findDomain } from '../../shared/domains.ts'
 import { cn } from '@/lib/utils'
 import {
@@ -73,6 +72,18 @@ export function JeopardyRoomPage() {
   const [missed, setMissed] = useState<MissedReviewItem[] | null>(null)
   const [missedLoading, setMissedLoading] = useState(false)
   const [missedError, setMissedError] = useState<string | null>(null)
+  const setupSaveInflightRef = useRef(0)
+  const [setupSaving, setSetupSaving] = useState(false)
+
+  const beginSetupSave = useCallback(() => {
+    setupSaveInflightRef.current += 1
+    setSetupSaving(true)
+  }, [])
+
+  const endSetupSave = useCallback(() => {
+    setupSaveInflightRef.current = Math.max(0, setupSaveInflightRef.current - 1)
+    setSetupSaving(setupSaveInflightRef.current > 0)
+  }, [])
 
   useEffect(() => {
     if (!sessionId || state?.sessionId !== sessionId) return
@@ -121,14 +132,27 @@ export function JeopardyRoomPage() {
   }, [state?.phase, state?.tiebreakChoicePending, state?.isHost, state?.stateVersion, loadBoard])
 
   useEffect(() => {
-    if (!state?.isHost || !state.pendingRoundSetup) return
-    setSelectedDomain(state.pendingDomainNumber ?? UNTAGGED_DOMAIN_NUMBER)
-    setDoubleJeopardy(state.pendingPointValue === 2)
+    if (!state?.isHost || state.phase !== 'setup') return
+    if (setupSaving) return
+    if (state.pendingRoundSetup) {
+      setSelectedDomain(state.pendingDomainNumber ?? null)
+      setSelectedBoardTier(
+        typeof state.pendingTierIndex === 'number' ? state.pendingTierIndex : null,
+      )
+      setDoubleJeopardy(state.pendingPointValue === 2)
+      return
+    }
+    setSelectedDomain(null)
+    setSelectedBoardTier(null)
   }, [
     state?.isHost,
+    state?.phase,
     state?.pendingRoundSetup,
     state?.pendingDomainNumber,
+    state?.pendingTierIndex,
     state?.pendingPointValue,
+    state?.stateVersion,
+    setupSaving,
   ])
 
   useEffect(() => {
@@ -155,35 +179,44 @@ export function JeopardyRoomPage() {
   }, [state?.status, state?.isHost, sessionId, missed, missedLoading])
 
   const hostRosterMutation = useCallback(
-    async (run: (stateVersion: number) => Promise<unknown>) => {
+    async <T,>(run: (stateVersion: number) => Promise<T>) => {
       const fresh = await fetchJeopardyState(sessionId)
       return run(fresh.stateVersion)
     },
     [sessionId],
   )
 
-  const hostAction = async (runner: () => Promise<unknown>) => {
-    setActionError(null)
-    unlockJeopardyAudio()
-    try {
-      await runner()
-      await refetch({ silent: true })
-    } catch (err) {
-      const code = parseJeopardyError(err)
-      await refetch({ silent: true })
-      if (code === 'STATE_VERSION_CONFLICT') {
-        setActionError(jeopardyErrorLabel('STATE_VERSION_CONFLICT'))
-        return
-      }
-      setActionError(
-        code
-          ? jeopardyErrorLabel(code)
-          : err instanceof Error
-            ? err.message
-            : 'Action failed',
-      )
-    }
-  }
+  const hostActionTail = useRef(Promise.resolve())
+
+  const hostAction = useCallback(
+    async (runner: () => Promise<unknown>) => {
+      setActionError(null)
+      unlockJeopardyAudio()
+      const work = hostActionTail.current.then(async () => {
+        try {
+          await runner()
+          await refetch({ silent: true })
+        } catch (err) {
+          const code = parseJeopardyError(err)
+          await refetch({ silent: true })
+          if (code === 'STATE_VERSION_CONFLICT') {
+            setActionError(jeopardyErrorLabel('STATE_VERSION_CONFLICT'))
+            return
+          }
+          setActionError(
+            code
+              ? jeopardyErrorLabel(code)
+              : err instanceof Error
+                ? err.message
+                : 'Action failed',
+          )
+        }
+      })
+      hostActionTail.current = work.catch(() => {})
+      await work
+    },
+    [refetch],
+  )
 
   const persistTimerSettings = useCallback(
     async (patch: { timerEnabled?: boolean; timerDurationSec?: number }) => {
@@ -279,6 +312,10 @@ export function JeopardyRoomPage() {
           timerDurationSec={timerDurationSec}
           persistTimerSettings={persistTimerSettings}
           hostAction={hostAction}
+          hostRosterMutation={hostRosterMutation}
+          setupSaving={setupSaving}
+          beginSetupSave={beginSetupSave}
+          endSetupSave={endSetupSave}
           actionError={actionError}
           missed={missed}
           missedLoading={missedLoading}
@@ -337,6 +374,7 @@ export function JeopardyRoomPage() {
             <JeopardyScoreboardSidebar
               state={state}
               projectorMode={projectorMode}
+              compactTopN={compactTopN ? 5 : undefined}
               className="w-full border-0"
               onRename={
                 state.isHost
@@ -500,6 +538,7 @@ function RoomMain(props: {
   selectedDomain: number | null
   setSelectedDomain: (v: number | null) => void
   hostAction: (runner: () => Promise<unknown>) => Promise<void>
+  hostRosterMutation: <T>(run: (stateVersion: number) => Promise<T>) => Promise<T>
   actionError: string | null
   missed: MissedReviewItem[] | null
   missedLoading: boolean
@@ -516,6 +555,9 @@ function RoomMain(props: {
     timerEnabled?: boolean
     timerDurationSec?: number
   }) => Promise<void>
+  setupSaving: boolean
+  beginSetupSave: () => void
+  endSetupSave: () => void
   className?: string
 }) {
   const { state, actionError, className } = props
@@ -618,8 +660,30 @@ function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
     timerDurationSec,
     persistTimerSettings,
     hostAction,
+    hostRosterMutation,
+    setupSaving,
+    beginSetupSave,
+    endSetupSave,
     sessionId,
+    projectorMode,
   } = props
+  const persistTileSetup = useCallback(
+    (domainKey: number, tierIndex: number, pointValue: 1 | 2) => {
+      beginSetupSave()
+      void hostAction(() =>
+        hostRosterMutation((version) =>
+          setJeopardyRoundSetup({
+            sessionId,
+            domainNumber: domainKey,
+            tierIndex,
+            pointValue,
+            expectedStateVersion: version,
+          }),
+        ),
+      ).finally(() => endSetupSave())
+    },
+    [beginSetupSave, endSetupSave, hostAction, hostRosterMutation, sessionId],
+  )
   if (state.tiebreakChoicePending && state.isHost) {
     return (
       <Card>
@@ -681,9 +745,11 @@ function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
             selectedDomain={selectedDomain}
             selectedTier={selectedBoardTier}
             doubleJeopardy={doubleJeopardy}
+            projectorMode={projectorMode}
             onPick={(domainKey, tierIndex) => {
               setSelectedDomain(domainKey)
               setSelectedBoardTier(tierIndex)
+              persistTileSetup(domainKey, tierIndex, doubleJeopardy ? 2 : 1)
             }}
           />
         )}
@@ -705,7 +771,13 @@ function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
               type="checkbox"
               checked={doubleJeopardy}
               disabled={state.status === 'tiebreak'}
-              onChange={(e) => setDoubleJeopardy(e.target.checked)}
+              onChange={(e) => {
+                const next = e.target.checked
+                setDoubleJeopardy(next)
+                if (selectedDomain != null && selectedBoardTier != null) {
+                  persistTileSetup(selectedDomain, selectedBoardTier, next ? 2 : 1)
+                }
+              }}
             />
             Double Jeopardy (2× points)
           </label>
@@ -734,7 +806,22 @@ function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
         ) : (
           <Button
             disabled={
-              !hostCanOpenMainRound(allDry, state.status, selectedDomain)
+              !hostCanOpenMainRound(
+                allDry,
+                state.status,
+                selectedDomain,
+                selectedBoardTier,
+                doubleJeopardy,
+                state.pendingRoundSetup
+                  ? {
+                      ready: true,
+                      domain: state.pendingDomainNumber,
+                      tier: state.pendingTierIndex,
+                      pointValue: state.pendingPointValue,
+                    }
+                  : undefined,
+                setupSaving,
+              )
             }
             onClick={() => {
               if (state.status === 'tiebreak') {
@@ -747,20 +834,19 @@ function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
                 )
                 return
               }
-              void hostAction(async () => {
-                await setJeopardyRoundSetup({
-                  sessionId,
-                  domainNumber: selectedDomain ?? UNTAGGED_DOMAIN_NUMBER,
-                  pointValue: doubleJeopardy ? 2 : 1,
-                  expectedStateVersion: state.stateVersion,
-                })
-                const fresh = await fetchJeopardyState(sessionId)
-                await advanceJeopardySession({
-                  sessionId,
-                  action: 'open',
-                  expectedStateVersion: fresh.stateVersion,
-                })
-              })
+              if (selectedDomain == null || selectedBoardTier == null) return
+              void hostAction(() =>
+                hostRosterMutation((stateVersion) =>
+                  advanceJeopardySession({
+                    sessionId,
+                    action: 'openMainRound',
+                    domainNumber: selectedDomain,
+                    tierIndex: selectedBoardTier,
+                    pointValue: doubleJeopardy ? 2 : 1,
+                    expectedStateVersion: stateVersion,
+                  }),
+                ),
+              )
             }}
           >
             Open round
@@ -848,7 +934,7 @@ function OpenPhase(props: Parameters<typeof RoomMain>[0]) {
     [sessionId, state.isHost, refetch],
   )
   return (
-    <QuestionCard state={state} q={q} projectorMode={projectorMode} boardTier={null}>
+    <QuestionCard state={state} q={q} projectorMode={projectorMode}>
       {roundEndsAt ? (
         <JeopardyRoundTimer
           roundEndsAt={roundEndsAt}
@@ -920,7 +1006,7 @@ function DiscussPhase(props: Parameters<typeof RoomMain>[0]) {
   const votes = state.round?.voteCounts ?? []
   const q = state.round?.question
   return (
-    <QuestionCard state={state} q={q} projectorMode={projectorMode} boardTier={null}>
+    <QuestionCard state={state} q={q} projectorMode={projectorMode}>
       {state.isHost && q ? (
         <JeopardyReadOnlyChoices
           options={q.options}
@@ -971,7 +1057,7 @@ function RevealPhase(props: Parameters<typeof RoomMain>[0]) {
     )
   }
   return (
-    <QuestionCard state={state} q={q} projectorMode={projectorMode} boardTier={null}>
+    <QuestionCard state={state} q={q} projectorMode={projectorMode}>
       {reveal ? (
         <JeopardyRevealPanel
           reveal={reveal}
@@ -1005,13 +1091,11 @@ function QuestionCard({
   q,
   children,
   projectorMode,
-  boardTier,
 }: {
   state: NonNullable<ReturnType<typeof useJeopardySync>['state']>
   q: NonNullable<NonNullable<typeof state.round>['question']> | null | undefined
   children?: ReactNode
   projectorMode?: boolean
-  boardTier: number | null
 }) {
   if (!q) return <p className="text-muted-foreground">No question loaded.</p>
   const domain =
@@ -1020,15 +1104,10 @@ function QuestionCard({
       : state.round?.isTiebreaker
         ? 'Tiebreaker'
         : 'Clue'
-  const tierDollar =
-    boardTier != null
-      ? displayDollarAmount(
-          [100, 200, 300, 400, 500][boardTier] ?? 100,
-          state.round?.pointValue === 2 ? 2 : 1,
-        )
-      : state.round?.pointValue === 2
-        ? 'DOUBLE JEOPARDY'
-        : null
+  const clueDollars =
+    state.round && !state.round.isTiebreaker && (state.round.clueValue ?? 0) > 0
+      ? formatJeopardyDollars(state.round.clueValue!)
+      : null
   return (
     <Card className="overflow-hidden border-[#0a1a6b]/40 shadow-lg">
       <div className="bg-[#060CE9] px-4 py-2 text-center text-sm font-bold uppercase tracking-wide text-white">
@@ -1036,12 +1115,14 @@ function QuestionCard({
       </div>
       <CardHeader className="gap-2 text-center">
         <div className="flex flex-wrap items-center justify-center gap-2">
-          {tierDollar != null ? (
+          {clueDollars ? (
             <Badge className="bg-amber-500 text-[#0a1a6b] hover:bg-amber-500">
-              {typeof tierDollar === 'number' ? `$${tierDollar}` : tierDollar}
+              {clueDollars}
             </Badge>
           ) : null}
-          {state.round?.pointValue === 2 ? <Badge variant="secondary">2× points</Badge> : null}
+          {state.round?.pointValue === 2 ? (
+            <Badge variant="secondary">Double Jeopardy</Badge>
+          ) : null}
           {state.round?.isTiebreaker ? <Badge variant="secondary">Tiebreaker</Badge> : null}
         </div>
         <CardTitle className={cn('leading-snug', projectorMode ? 'text-2xl' : 'text-xl')}>
@@ -1362,7 +1443,24 @@ function MissedReviewPanel({
                 : formatReviewChoices(item.yourAnswerIndexes, item.options)}
             </p>
             <p className="text-sm">Correct: {item.correctAnswerTexts.join('; ')}</p>
-            <p className="text-sm">{item.explanation}</p>
+            {item.whyCorrect || item.optionBreakdown?.length ? (
+              <JeopardyRevealPanel
+                reveal={{
+                  correctDisplayedIndexes:
+                    item.correctDisplayedIndexes ??
+                    item.correctAnswerTexts.map((text) =>
+                      item.options.findIndex((opt) => opt === text),
+                    ),
+                  correctAnswerTexts: item.correctAnswerTexts,
+                  explanation: item.explanation,
+                  whyCorrect: item.whyCorrect ?? item.explanation,
+                  optionBreakdown: item.optionBreakdown ?? [],
+                }}
+                options={item.options}
+              />
+            ) : (
+              <p className="text-sm">{item.explanation}</p>
+            )}
             {item.sourceUrl ? (
               <a
                 href={item.sourceUrl}

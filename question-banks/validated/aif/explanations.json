@@ -1,0 +1,601 @@
+{
+  "cert": "aif",
+  "generatedAt": "2026-12-22",
+  "upstreamAipCsvPresent": false,
+  "counts": {
+    "manifestValid": 260,
+    "explained": 75
+  },
+  "items": {
+    "aif:aip.csv:128": {
+      "whyCorrect": "AWS Security Hub with automated response playbooks. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "AWS Step Functions.": "AWS Step Functions does not best match what the question asks for compared with the correct choice.",
+        "Amazon EventBridge.": "Amazon EventBridge does not best match what the question asks for compared with the correct choice.",
+        "Amazon SNS.": "Amazon SNS does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:145": {
+      "whyCorrect": "AWS Step Functions. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Amazon SageMaker AI Pipelines.": "Amazon SageMaker AI Pipelines does not best match what the question asks for compared with the correct choice.",
+        "AWS Glue Studio.": "AWS Glue Studio does not best match what the question asks for compared with the correct choice.",
+        "Amazon Managed Workflows for Apache Airflow.": "Amazon Managed Workflows for Apache Airflow does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:15": {
+      "whyCorrect": "AWS Key Management Service (KMS). best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Amazon SageMaker AI Autopilot.": "Amazon SageMaker AI Autopilot does not best match what the question asks for compared with the correct choice.",
+        "AWS Lambda.": "AWS Lambda does not best match what the question asks for compared with the correct choice.",
+        "Amazon Kinesis.": "Amazon Kinesis does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:181": {
+      "whyCorrect": "Amazon SageMaker AI is a fully managed service for building, training, and deploying machine learning models, with governance capabilities such as model registry and pipelines. AWS Deep Learning AMIs provide preconfigured images for deep learning but are not a managed ML platform. Amazon EC2 with GPU instances supply raw compute capacity and leave ML workflow and governance to you. AWS Batch runs batch compute jobs and is not purpose-built for managed ML development and deployment governance.",
+      "wrongOptionReasons": {
+        "AWS Deep Learning AMIs.": "AWS Deep Learning AMIs provide preconfigured images for deep learning but are not a managed ML platform.",
+        "Amazon EC2 with GPU instances.": "Amazon EC2 with GPU instances supply raw compute capacity and leave ML workflow and governance to you.",
+        "AWS Batch.": "AWS Batch runs batch compute jobs and is not purpose-built for managed ML development and deployment governance."
+      }
+    },
+    "aif:aip.csv:187": {
+      "whyCorrect": "AWS Step Functions with approval steps. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Amazon SageMaker AI Pipelines.": "Amazon SageMaker AI Pipelines does not best match what the question asks for compared with the correct choice.",
+        "AWS CodePipeline.": "AWS CodePipeline does not best match what the question asks for compared with the correct choice.",
+        "AWS Service Catalog.": "AWS Service Catalog does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:21": {
+      "whyCorrect": "AWS CloudTrail. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Amazon SageMaker AI Studio.": "Amazon SageMaker AI Studio does not best match what the question asks for compared with the correct choice.",
+        "AWS Systems Manager.": "AWS Systems Manager does not best match what the question asks for compared with the correct choice.",
+        "Amazon QuickSight.": "Amazon QuickSight does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:3": {
+      "whyCorrect": "Amazon SageMaker AI Model Registry. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Amazon CloudWatch.": "Amazon CloudWatch does not best match what the question asks for compared with the correct choice.",
+        "AWS CloudTrail.": "AWS CloudTrail does not best match what the question asks for compared with the correct choice.",
+        "Amazon Comprehend.": "Amazon Comprehend does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:46": {
+      "whyCorrect": "Amazon SageMaker AI Ground Truth. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Amazon Textract.": "Amazon Textract does not best match what the question asks for compared with the correct choice.",
+        "Amazon Comprehend.": "Amazon Comprehend does not best match what the question asks for compared with the correct choice.",
+        "AWS Glue DataBrew.": "AWS Glue DataBrew does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:9": {
+      "whyCorrect": "Amazon SageMaker AI Clarify. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Amazon Personalize.": "Amazon Personalize does not best match what the question asks for compared with the correct choice.",
+        "Amazon Forecast.": "Amazon Forecast does not best match what the question asks for compared with the correct choice.",
+        "AWS Glue.": "AWS Glue does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:99": {
+      "whyCorrect": "AWS Security Hub. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "AWS Health Dashboard.": "AWS Health Dashboard does not best match what the question asks for compared with the correct choice.",
+        "AWS Trusted Advisor.": "AWS Trusted Advisor does not best match what the question asks for compared with the correct choice.",
+        "Amazon CloudWatch Dashboard.": "Amazon CloudWatch Dashboard does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:1": {
+      "whyCorrect": "Artificial intelligence is software that performs perception, reasoning, or language tasks that historically needed human judgment. AWS provides services and frameworks to build such systems; it is not a single model, hardware swap, or bias-free guarantee.",
+      "wrongOptionReasons": {
+        "A single prebuilt model that always returns the same output for every prompt.": "AWS provides services and frameworks to build such systems; it is not a single model, hardware swap, or bias-free guarantee.",
+        "Hardware that replaces all CPU and GPU instances in a Region.": "AWS provides services and frameworks to build such systems; it is not a single model, hardware swap, or bias-free guarantee.",
+        "A certification that guarantees a model is free of bias.": "AWS provides services and frameworks to build such systems; it is not a single model, hardware swap, or bias-free guarantee."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:2": {
+      "whyCorrect": "SageMaker AI Ground Truth helps teams create labeled datasets for supervised learning. Macie discovers sensitive data, Artifact provides compliance reports, and CloudWatch monitors metrics.",
+      "wrongOptionReasons": {
+        "Amazon Macie.": "Macie discovers sensitive data, Artifact provides compliance reports, and CloudWatch monitors metrics.",
+        "AWS Artifact.": "Macie discovers sensitive data, Artifact provides compliance reports, and CloudWatch monitors metrics.",
+        "Amazon CloudWatch.": "Macie discovers sensitive data, Artifact provides compliance reports, and CloudWatch monitors metrics."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:3": {
+      "whyCorrect": "Supervised methods learn input-to-label mappings (classification, regression). Unsupervised methods cluster or reduce dimensionality without target labels.",
+      "wrongOptionReasons": {
+        "Supervised learning only runs in the cloud; unsupervised learning only runs on premises.": "Unsupervised methods cluster or reduce dimensionality without target labels.",
+        "Supervised learning never uses neural networks; unsupervised learning always does.": "Unsupervised methods cluster or reduce dimensionality without target labels.",
+        "Supervised learning is only for images; unsupervised learning is only for text.": "Unsupervised methods cluster or reduce dimensionality without target labels."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:4": {
+      "whyCorrect": "Precision/recall and F1 summarize trade-offs on positive predictions for classification. RMSE is typical for regression, not class labels; S3 latency is infrastructure, not model quality.",
+      "wrongOptionReasons": {
+        "Root mean squared error (RMSE) alone for class labels.": "RMSE is typical for regression, not class labels; S3 latency is infrastructure, not model quality.",
+        "S3 request latency.": "RMSE is typical for regression, not class labels; S3 latency is infrastructure, not model quality."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:5": {
+      "whyCorrect": "Holdout validation checks overfitting before deployment. Encryption and cost are separate concerns; human review remains important for high-risk use cases.",
+      "wrongOptionReasons": {
+        "To encrypt data at rest in Amazon S3.": "Encryption and cost are separate concerns; human review remains important for high-risk use cases.",
+        "To reduce the monthly AWS bill automatically.": "To reduce the monthly AWS bill automatically does not best match what the question asks for compared with the correct choice.",
+        "To eliminate the need for any human review.": "Encryption and cost are separate concerns; human review remains important for high-risk use cases."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:6": {
+      "whyCorrect": "Model Registry tracks model versions and deployment approval workflows. KMS manages keys, Route 53 is DNS, and CloudFormation is infrastructure as code.",
+      "wrongOptionReasons": {
+        "AWS KMS.": "AWS KMS does not best match what the question asks for compared with the correct choice.",
+        "Amazon Route 53.": "KMS manages keys, Route 53 is DNS, and CloudFormation is infrastructure as code.",
+        "AWS CloudFormation.": "KMS manages keys, Route 53 is DNS, and CloudFormation is infrastructure as code."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:7": {
+      "whyCorrect": "Online/incremental learning adapts to drift as new labeled examples arrive. Pure batch or rule-only systems do not continuously learn from new labels.",
+      "wrongOptionReasons": {
+        "Batch-only training with no retrains.": "Pure batch or rule-only systems do not continuously learn from new labels.",
+        "Unsupervised clustering without labels.": "Pure batch or rule-only systems do not continuously learn from new labels.",
+        "Static rule engines only.": "Pure batch or rule-only systems do not continuously learn from new labels."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:8": {
+      "whyCorrect": "Glue and Data Wrangler support ETL and visual data preparation for ML. Polly is text-to-speech; WAF protects web applications.",
+      "wrongOptionReasons": {
+        "Amazon Polly.": "Polly is text-to-speech; WAF protects web applications.",
+        "AWS WAF.": "AWS WAF does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:9": {
+      "whyCorrect": "Rekognition provides prebuilt computer vision APIs. LLM training from scratch and IAM/DB hosting use other services.",
+      "wrongOptionReasons": {
+        "Training arbitrary large language models from scratch without data.": "LLM training from scratch and IAM/DB hosting use other services.",
+        "Hosting relational databases for ERP systems.": "LLM training from scratch and IAM/DB hosting use other services.",
+        "Managing IAM users and groups.": "Managing IAM users and groups does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:10": {
+      "whyCorrect": "Overfitting means high training accuracy but poor generalization. Validation sets expose this gap; it can occur with complex models, not only linear ones.",
+      "wrongOptionReasons": {
+        "The model always has the lowest training loss and the best validation performance.": "Validation sets expose this gap; it can occur with complex models, not only linear ones.",
+        "The model cannot be evaluated on a validation set.": "Validation sets expose this gap; it can occur with complex models, not only linear ones.",
+        "Overfitting only happens with linear regression.": "Validation sets expose this gap; it can occur with complex models, not only linear ones."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:11": {
+      "whyCorrect": "Comprehend NLP APIs include language detection and entity/sentiment analysis. The distractors are infrastructure or storage controls.",
+      "wrongOptionReasons": {
+        "Automatic EC2 instance scaling.": "Automatic EC2 instance scaling does not best match what the question asks for compared with the correct choice.",
+        "VPC peering configuration.": "VPC peering configuration does not best match what the question asks for compared with the correct choice.",
+        "S3 Object Lock enforcement.": "S3 Object Lock enforcement does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:12": {
+      "whyCorrect": "SageMaker AI is the managed ML platform for the full model lifecycle. EC2 alone lacks integrated training pipelines; IAM Access Analyzer and CloudFront serve other purposes.",
+      "wrongOptionReasons": {
+        "Amazon EC2 only, with no ML tooling.": "Amazon EC2 only, with no ML tooling does not best match what the question asks for compared with the correct choice.",
+        "AWS IAM Access Analyzer.": "EC2 alone lacks integrated training pipelines; IAM Access Analyzer and CloudFront serve other purposes.",
+        "Amazon CloudFront.": "EC2 alone lacks integrated training pipelines; IAM Access Analyzer and CloudFront serve other purposes."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:13": {
+      "whyCorrect": "Managed services accelerate delivery with pretrained models and ops abstractions. Governance, cost, and monitoring remain customer responsibilities.",
+      "wrongOptionReasons": {
+        "Eliminates all need for data governance.": "Governance, cost, and monitoring remain customer responsibilities.",
+        "Guarantees zero inference cost at any scale.": "Governance, cost, and monitoring remain customer responsibilities.",
+        "Removes requirements for monitoring production behavior.": "Governance, cost, and monitoring remain customer responsibilities."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:14": {
+      "whyCorrect": "Textract extracts text, forms, and tables from documents. Polly, liveness, and forecasting are separate AI services.",
+      "wrongOptionReasons": {
+        "Text-to-speech synthesis.": "Textract extracts text, forms, and tables from documents.",
+        "Face liveness detection.": "Polly, liveness, and forecasting are separate AI services.",
+        "Time-series forecasting.": "Polly, liveness, and forecasting are separate AI services."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:15": {
+      "whyCorrect": "Guidelines and audits improve label quality for supervised learning. Hiding logs or skipping labels breaks supervised training.",
+      "wrongOptionReasons": {
+        "Disable all logging to hide mistakes.": "Disable all logging to hide mistakes does not best match what the question asks for compared with the correct choice.",
+        "Train on unlabeled data only for supervised tasks.": "Hiding logs or skipping labels breaks supervised training."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:16": {
+      "whyCorrect": "Foundation models generalize across tasks via scale and pretraining. They can still use GPUs and may be proprietary; narrow models target one task.",
+      "wrongOptionReasons": {
+        "It can only classify a single fixed set of ten labels.": "It can only classify a single fixed set of ten labels does not best match what the question asks for compared with the correct choice.",
+        "It never uses GPUs during inference.": "They can still use GPUs and may be proprietary; narrow models target one task.",
+        "It is always open weights with no license restrictions.": "It is always open weights with no license restrictions does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:17": {
+      "whyCorrect": "Bedrock console tools help compare models for a use case. The other services are storage, networking, and DNS.",
+      "wrongOptionReasons": {
+        "Amazon S3 Glacier Instant Retrieval.": "Amazon S3 Glacier Instant Retrieval does not best match what the question asks for compared with the correct choice.",
+        "AWS Direct Connect MACsec.": "AWS Direct Connect MACsec does not best match what the question asks for compared with the correct choice.",
+        "Amazon Route 53 Resolver.": "Amazon Route 53 Resolver does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:18": {
+      "whyCorrect": "LLM tokens are text units for inference billing and context windows. IAM and Cognito tokens are unrelated security artifacts.",
+      "wrongOptionReasons": {
+        "An IAM security token that expires in one hour.": "IAM and Cognito tokens are unrelated security artifacts.",
+        "A physical GPU on an EC2 host.": "A physical GPU on an EC2 host does not best match what the question asks for compared with the correct choice.",
+        "A JSON Web Key used only by Amazon Cognito.": "IAM and Cognito tokens are unrelated security artifacts."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:19": {
+      "whyCorrect": "Retrieval augmented generation (RAG) and guardrails constrain outputs. High temperature and hiding sources tend to increase variability and unsupported claims.",
+      "wrongOptionReasons": {
+        "Disable all source citations to speed answers.": "High temperature and hiding sources tend to increase variability and unsupported claims.",
+        "Raise the temperature to maximum for every prompt.": "High temperature and hiding sources tend to increase variability and unsupported claims."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:20": {
+      "whyCorrect": "Temperature is a sampling hyperparameter for creativity versus determinism. It does not change hardware thermals or storage/KMS policies.",
+      "wrongOptionReasons": {
+        "The physical temperature of GPU hardware.": "Temperature is a sampling hyperparameter for creativity versus determinism.",
+        "S3 storage class transitions.": "It does not change hardware thermals or storage/KMS policies.",
+        "KMS key rotation schedule.": "KMS key rotation schedule does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:21": {
+      "whyCorrect": "PartyRock is a hands-on Bedrock playground for experimenting with generative workflows. Control Tower and Organizations govern accounts; Inspector scans workloads for vulnerabilities.",
+      "wrongOptionReasons": {
+        "AWS Control Tower landing zones.": "Control Tower and Organizations govern accounts; Inspector scans workloads for vulnerabilities.",
+        "AWS Organizations consolidated billing only.": "Control Tower and Organizations govern accounts; Inspector scans workloads for vulnerabilities.",
+        "Amazon Inspector EC2 vulnerability scans only.": "Control Tower and Organizations govern accounts; Inspector scans workloads for vulnerabilities."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:22": {
+      "whyCorrect": "Prompt engineering shapes model behavior through instructions and context. IAM, S3 tiering, and VPC peering are unrelated infrastructure tasks.",
+      "wrongOptionReasons": {
+        "Rewriting IAM policies for least privilege.": "Rewriting IAM policies for least privilege does not best match what the question asks for compared with the correct choice.",
+        "Compressing objects in S3 Intelligent-Tiering.": "IAM, S3 tiering, and VPC peering are unrelated infrastructure tasks.",
+        "Configuring cross-Region VPC peering.": "IAM, S3 tiering, and VPC peering are unrelated infrastructure tasks."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:23": {
+      "whyCorrect": "Knowledge Bases orchestrate embeddings and retrieval; OpenSearch Serverless can store vectors. EC2 endpoints and Budgets do not provide RAG data planes.",
+      "wrongOptionReasons": {
+        "Amazon EC2 Instance Connect Endpoint only.": "EC2 endpoints and Budgets do not provide RAG data planes.",
+        "AWS Budgets cost anomaly detection only.": "EC2 endpoints and Budgets do not provide RAG data planes."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:24": {
+      "whyCorrect": "Distillation compresses capability into smaller models. Data deletion, logging, and CPU architecture changes are separate operational concerns.",
+      "wrongOptionReasons": {
+        "Deleting all training data to meet retention policy.": "Data deletion, logging, and CPU architecture changes are separate operational concerns.",
+        "Turning off logging in Amazon CloudWatch.": "Data deletion, logging, and CPU architecture changes are separate operational concerns.",
+        "Migrating EC2 instances to Graviton without ML changes.": "Data deletion, logging, and CPU architecture changes are separate operational concerns."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:25": {
+      "whyCorrect": "Fine-tuning specializes models with labeled examples; prompts may still be needed. Bedrock supports customization options; clustering is unsupervised.",
+      "wrongOptionReasons": {
+        "Fine-tuning always eliminates the need for prompts.": "Fine-tuning specializes models with labeled examples; prompts may still be needed.",
+        "Fine-tuning is identical to unsupervised clustering.": "Bedrock supports customization options; clustering is unsupervised.",
+        "Fine-tuning is not supported on Amazon Bedrock.": "Fine-tuning specializes models with labeled examples; prompts may still be needed."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:26": {
+      "whyCorrect": "Embeddings enable semantic search for RAG. KMS, IAM, and hardware components serve security and compute, not semantic similarity.",
+      "wrongOptionReasons": {
+        "They encrypt prompts with AWS KMS automatically.": "They encrypt prompts with AWS KMS automatically does not best match what the question asks for compared with the correct choice.",
+        "They replace IAM roles for Bedrock API calls.": "They replace IAM roles for Bedrock API calls does not best match what the question asks for compared with the correct choice.",
+        "They are physical GPU memory chips on inference hosts.": "They are physical GPU memory chips on inference hosts does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:27": {
+      "whyCorrect": "Titan Text Embeddings produces vectors for search and RAG. The distractors are fabricated non-products.",
+      "wrongOptionReasons": {
+        "Amazon Titan Image Generator for photo tagging.": "Titan Text Embeddings produces vectors for search and RAG.",
+        "Amazon Titan Express for batch ETL only.": "Titan Text Embeddings produces vectors for search and RAG.",
+        "AWS IAM Identity Center as an embedding API.": "Titan Text Embeddings produces vectors for search and RAG."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:28": {
+      "whyCorrect": "Context limits trade off capacity versus price/latency. They do not automatically improve factuality or disable safety features.",
+      "wrongOptionReasons": {
+        "Smaller context windows always produce more factual answers.": "Context limits trade off capacity versus price/latency.",
+        "Context window size has no effect on input token charges.": "Context limits trade off capacity versus price/latency.",
+        "Smaller context forces the model to ignore all safety filters.": "Context limits trade off capacity versus price/latency."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:29": {
+      "whyCorrect": "Multimodal models fuse vision and language. CSV batch ETL and Organizations administration are not multimodal model features.",
+      "wrongOptionReasons": {
+        "Only processing CSV batch files offline.": "CSV batch ETL and Organizations administration are not multimodal model features.",
+        "Managing AWS Organizations accounts.": "CSV batch ETL and Organizations administration are not multimodal model features."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:30": {
+      "whyCorrect": "Generative models produce novel outputs (text, images, code) conditioned on inputs. Discriminative models typically classify or score; transformers and learned weights are common in both.",
+      "wrongOptionReasons": {
+        "It can only output a single numeric score with no natural language.": "Generative models produce novel outputs (text, images, code) conditioned on inputs.",
+        "It never uses transformer-based architectures.": "It never uses transformer-based architectures does not best match what the question asks for compared with the correct choice.",
+        "It requires every prediction to match a fixed lookup table.": "It requires every prediction to match a fixed lookup table does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:31": {
+      "whyCorrect": "Bedrock Agents plan actions and call tools. Service Catalog, MQ, and ACM serve provisioning, messaging, and certificates.",
+      "wrongOptionReasons": {
+        "AWS Service Catalog portfolios.": "Service Catalog, MQ, and ACM serve provisioning, messaging, and certificates.",
+        "Amazon MQ brokers.": "Amazon MQ brokers does not best match what the question asks for compared with the correct choice.",
+        "AWS Certificate Manager private CA only.": "Service Catalog, MQ, and ACM serve provisioning, messaging, and certificates."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:32": {
+      "whyCorrect": "Zero-shot relies on instructions without in-prompt examples (unlike few-shot). It does not imply zero hardware or tokens.",
+      "wrongOptionReasons": {
+        "The model is trained with zero GPUs.": "Zero-shot relies on instructions without in-prompt examples (unlike few-shot).",
+        "The customer sends zero tokens to the model.": "It does not imply zero hardware or tokens.",
+        "The model never accesses external knowledge.": "The model never accesses external knowledge does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:33": {
+      "whyCorrect": "Token volume, model size, and traffic drive Bedrock charges. VPC flow logs and key rotation are operational practices, not direct generative pricing levers.",
+      "wrongOptionReasons": {
+        "Enabling VPC flow logs in a unrelated VPC.": "VPC flow logs and key rotation are operational practices, not direct generative pricing levers.",
+        "Rotating IAM access keys monthly.": "Rotating IAM access keys monthly does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:34": {
+      "whyCorrect": "System prompts steer model behavior across a session. They do not manage credentials, compute scaling, or audit logging.",
+      "wrongOptionReasons": {
+        "To store encrypted user passwords.": "To store encrypted user passwords does not best match what the question asks for compared with the correct choice.",
+        "To configure Auto Scaling groups for EC2.": "They do not manage credentials, compute scaling, or audit logging.",
+        "To replace Amazon CloudTrail logging.": "They do not manage credentials, compute scaling, or audit logging."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:35": {
+      "whyCorrect": "Amazon Q Business connects authorized enterprise content to conversational assistants. Snowcone, GameLift, and Artifact serve edge hardware, game hosting, and compliance artifacts.",
+      "wrongOptionReasons": {
+        "AWS Snowcone device shipping.": "Snowcone, GameLift, and Artifact serve edge hardware, game hosting, and compliance artifacts.",
+        "Amazon GameLift fleet management.": "Snowcone, GameLift, and Artifact serve edge hardware, game hosting, and compliance artifacts.",
+        "AWS Artifact compliance download.": "Snowcone, GameLift, and Artifact serve edge hardware, game hosting, and compliance artifacts."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:36": {
+      "whyCorrect": "Top-p sampling adjusts how many likely tokens are considered at each step. S3 limits, IAM role counts, and VPC flow logs are unrelated inference parameters.",
+      "wrongOptionReasons": {
+        "The maximum S3 object size for prompt uploads.": "The maximum S3 object size for prompt uploads does not best match what the question asks for compared with the correct choice.",
+        "The number of IAM roles attached to a Bedrock agent.": "The number of IAM roles attached to a Bedrock agent does not best match what the question asks for compared with the correct choice.",
+        "Whether Amazon VPC flow logs are enabled.": "S3 limits, IAM role counts, and VPC flow logs are unrelated inference parameters."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:37": {
+      "whyCorrect": "RAG augments prompts with retrieved context. Full retraining, offline-only deployment, or regex alone are not RAG.",
+      "wrongOptionReasons": {
+        "Training a model from scratch on the entire public internet weekly.": "Full retraining, offline-only deployment, or regex alone are not RAG.",
+        "Storing models only on local laptops without AWS.": "Full retraining, offline-only deployment, or regex alone are not RAG.",
+        "Using regex-only search with no embeddings.": "RAG augments prompts with retrieved context."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:38": {
+      "whyCorrect": "Open weights enable inspection and self-hosting under their licenses. AWS Bedrock offers proprietary and open models under respective terms.",
+      "wrongOptionReasons": {
+        "Open-weight models never require a license.": "Open weights enable inspection and self-hosting under their licenses.",
+        "Proprietary models cannot be used on AWS.": "AWS Bedrock offers proprietary and open models under respective terms.",
+        "Open-weight models cannot be fine-tuned.": "AWS Bedrock offers proprietary and open models under respective terms."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:39": {
+      "whyCorrect": "Batch jobs optimize bulk scoring latency-insensitive work. Interactive chat needs real-time paths; safety and storage are configured separately.",
+      "wrongOptionReasons": {
+        "Batch inference is required for chatbots with sub-second latency.": "Batch jobs optimize bulk scoring latency-insensitive work.",
+        "Batch inference disables all model safety features.": "Interactive chat needs real-time paths; safety and storage are configured separately.",
+        "Batch inference stores results only in IAM policies.": "Batch jobs optimize bulk scoring latency-insensitive work."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:40": {
+      "whyCorrect": "Transformers capture long-range dependencies via attention and benefit from large-scale pretraining. They are not limited to SQL rules or single-core execution.",
+      "wrongOptionReasons": {
+        "They require every task to be hard-coded as fixed SQL queries.": "They are not limited to SQL rules or single-core execution.",
+        "They can only run on a single CPU core with no parallelism.": "They are not limited to SQL rules or single-core execution."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:41": {
+      "whyCorrect": "Knowledge Bases combine embeddings, vector search, and prompting for grounded answers. Full pretraining is costly; IAM and disabling encryption are incorrect patterns.",
+      "wrongOptionReasons": {
+        "Train a new foundation model from scratch on one PDF.": "Full pretraining is costly; IAM and disabling encryption are incorrect patterns.",
+        "Store PDFs in IAM policy JSON documents.": "Store PDFs in IAM policy JSON documents does not best match what the question asks for compared with the correct choice.",
+        "Disable encryption on the S3 bucket hosting PDFs.": "Full pretraining is costly; IAM and disabling encryption are incorrect patterns."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:42": {
+      "whyCorrect": "Bedrock runtime APIs send prompts to models. RDS, EBS, and SNS are not model inference interfaces.",
+      "wrongOptionReasons": {
+        "Call Amazon RDS directly with SQL SELECT prompts.": "Bedrock runtime APIs send prompts to models.",
+        "Attach models as EBS volumes to EC2.": "Bedrock runtime APIs send prompts to models.",
+        "Publish prompts to an SNS topic without a consumer.": "Bedrock runtime APIs send prompts to models."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:43": {
+      "whyCorrect": "Context window and quality/cost drive summarization fit. IAM console ordering and default VPC CIDR blocks do not indicate model suitability.",
+      "wrongOptionReasons": {
+        "The alphabetical order of service names in the IAM console.": "IAM console ordering and default VPC CIDR blocks do not indicate model suitability.",
+        "The default VPC CIDR block for the Region.": "IAM console ordering and default VPC CIDR blocks do not indicate model suitability."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:44": {
+      "whyCorrect": "Agents orchestrate tool use for tasks like ticket lookup. They do not replace phone systems, widen IAM privileges, or mandate client-side model storage.",
+      "wrongOptionReasons": {
+        "They replace Amazon Connect telephony entirely.": "They do not replace phone systems, widen IAM privileges, or mandate client-side model storage.",
+        "They automatically grant AdministratorAccess to all users.": "They do not replace phone systems, widen IAM privileges, or mandate client-side model storage.",
+        "They store models only in client browser localStorage.": "They do not replace phone systems, widen IAM privileges, or mandate client-side model storage."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:45": {
+      "whyCorrect": "Provisioned Throughput buys dedicated capacity. It is not free, does not remove guardrails, and does not disable auditing.",
+      "wrongOptionReasons": {
+        "Unlimited free tokens for any model.": "It is not free, does not remove guardrails, and does not disable auditing.",
+        "Automatic deletion of guardrails.": "It is not free, does not remove guardrails, and does not disable auditing.",
+        "Bypass of all CloudTrail logging.": "Bypass of all CloudTrail logging does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:46": {
+      "whyCorrect": "Knowledge Bases pipeline chunks, embeds, and indexes for retrieval. IAM keys, local RAM mounts, and per-page tokenizer training are not the managed flow.",
+      "wrongOptionReasons": {
+        "Convert PDFs to IAM access keys.": "IAM keys, local RAM mounts, and per-page tokenizer training are not the managed flow.",
+        "Mount S3 as RAM on a laptop only.": "IAM keys, local RAM mounts, and per-page tokenizer training are not the managed flow.",
+        "Train a new tokenizer from scratch for each PDF page.": "IAM keys, local RAM mounts, and per-page tokenizer training are not the managed flow."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:47": {
+      "whyCorrect": "Knowledge Bases chunk source data, embed chunks, and index vectors for retrieval. S3 lifecycle rules, KMS grants, and SAML metadata do not provide managed RAG storage.",
+      "wrongOptionReasons": {
+        "An Amazon S3 bucket lifecycle rule without indexing.": "S3 lifecycle rules, KMS grants, and SAML metadata do not provide managed RAG storage.",
+        "An AWS KMS grant that encrypts prompts only.": "S3 lifecycle rules, KMS grants, and SAML metadata do not provide managed RAG storage.",
+        "An IAM SAML identity provider metadata document.": "S3 lifecycle rules, KMS grants, and SAML metadata do not provide managed RAG storage."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:48": {
+      "whyCorrect": "Prompt chaining decomposes workflows across steps. IAM chains, blind S3 concatenation, and dropping retrieval are different (often harmful) ideas.",
+      "wrongOptionReasons": {
+        "Linking IAM roles in a chain of trust without models.": "Prompt chaining decomposes workflows across steps.",
+        "Concatenating every S3 object into one prompt regardless of size.": "Prompt chaining decomposes workflows across steps.",
+        "Disabling retrieval to save tokens.": "IAM chains, blind S3 concatenation, and dropping retrieval are different (often harmful) ideas."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:49": {
+      "whyCorrect": "Amazon Q Developer assists with code and AWS API guidance in dev tools. Other distractors are fictional products.",
+      "wrongOptionReasons": {
+        "Amazon Q Ledger blockchain.": "Amazon Q Developer assists with code and AWS API guidance in dev tools.",
+        "Amazon Q Snowmobile transport.": "Amazon Q Developer assists with code and AWS API guidance in dev tools.",
+        "Amazon Q Hardware VPN client only.": "Amazon Q Developer assists with code and AWS API guidance in dev tools."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:50": {
+      "whyCorrect": "Citations improve transparency and trust. They do not promote hallucinations, remove embeddings, or disable guardrails.",
+      "wrongOptionReasons": {
+        "To increase hallucinations intentionally.": "They do not promote hallucinations, remove embeddings, or disable guardrails.",
+        "To avoid storing embeddings.": "They do not promote hallucinations, remove embeddings, or disable guardrails.",
+        "To bypass Amazon Bedrock Guardrails automatically.": "They do not promote hallucinations, remove embeddings, or disable guardrails."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:51": {
+      "whyCorrect": "Models can translate during generation after English retrieval. Blocking users, using dashboards as storage, or daily full fine-tunes are impractical.",
+      "wrongOptionReasons": {
+        "Discard non-English user questions entirely.": "Models can translate during generation after English retrieval.",
+        "Store translations only in CloudWatch dashboards.": "Blocking users, using dashboards as storage, or daily full fine-tunes are impractical.",
+        "Require users to fine-tune a new foundation model daily.": "Blocking users, using dashboards as storage, or daily full fine-tunes are impractical."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:52": {
+      "whyCorrect": "CloudWatch tracks latency and errors for services you instrument. S3 inventory, Access Analyzer, and Budgets do not replace inference latency monitoring.",
+      "wrongOptionReasons": {
+        "S3 inventory report frequency only.": "S3 inventory, Access Analyzer, and Budgets do not replace inference latency monitoring.",
+        "IAM Access Analyzer findings count only.": "S3 inventory, Access Analyzer, and Budgets do not replace inference latency monitoring.",
+        "AWS Budgets email alerts only.": "S3 inventory, Access Analyzer, and Budgets do not replace inference latency monitoring."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:53": {
+      "whyCorrect": "Overlapping chunks reduces boundary information loss. IAM policy size, disabling vectors, and ignoring metadata are unrelated.",
+      "wrongOptionReasons": {
+        "Increase IAM policy size.": "IAM policy size, disabling vectors, and ignoring metadata are unrelated.",
+        "Disable vector search.": "IAM policy size, disabling vectors, and ignoring metadata are unrelated.",
+        "Force models to ignore metadata.": "IAM policy size, disabling vectors, and ignoring metadata are unrelated."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:54": {
+      "whyCorrect": "Fine-tuning specializes a model with labeled input-output examples. Continued pretraining uses unlabeled text; KMS rotation and HTTP downgrades do not update model weights.",
+      "wrongOptionReasons": {
+        "Continued pretraining on unlabeled domain text only.": "Continued pretraining uses unlabeled text; KMS rotation and HTTP downgrades do not update model weights.",
+        "Rotating KMS keys hourly without retraining.": "Continued pretraining uses unlabeled text; KMS rotation and HTTP downgrades do not update model weights.",
+        "Switching from HTTPS to HTTP for APIs.": "Continued pretraining uses unlabeled text; KMS rotation and HTTP downgrades do not update model weights."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:55": {
+      "whyCorrect": "Action groups expose structured tools to agents. They do not host model weights, remove guardrails, or manage default bucket encryption.",
+      "wrongOptionReasons": {
+        "It stores foundation model weights for offline training only.": "They do not host model weights, remove guardrails, or manage default bucket encryption.",
+        "It replaces Amazon Bedrock Guardrails automatically.": "They do not host model weights, remove guardrails, or manage default bucket encryption.",
+        "It encrypts all S3 buckets with a default CMK.": "They do not host model weights, remove guardrails, or manage default bucket encryption."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:56": {
+      "whyCorrect": "Kendra is a managed enterprise search service; OpenSearch is a flexible search/analytics engine often used as a vector store.",
+      "wrongOptionReasons": {
+        "Kendra only stores binary executables.": "Kendra is a managed enterprise search service; OpenSearch is a flexible search/analytics engine often used as a vector store.",
+        "OpenSearch cannot index text.": "Kendra is a managed enterprise search service; OpenSearch is a flexible search/analytics engine often used as a vector store.",
+        "Both are identical products with the same APIs.": "Both are identical products with the same APIs does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:57": {
+      "whyCorrect": "Few-shot adds exemplars in-context. Zero-shot lacks examples; the other options confuse modality and scheduling.",
+      "wrongOptionReasons": {
+        "Training a model with zero examples ever.": "Zero-shot lacks examples; the other options confuse modality and scheduling.",
+        "Sending only image data without text.": "Few-shot adds exemplars in-context.",
+        "Using exclusively batch inference at night.": "Using exclusively batch inference at night does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:58": {
+      "whyCorrect": "Chunking, metadata filters, and evaluation improve grounding. Retrieval does not guarantee truth; secrets in prompts are unsafe.",
+      "wrongOptionReasons": {
+        "Skip evaluation because retrieval always guarantees truth.": "Retrieval does not guarantee truth; secrets in prompts are unsafe.",
+        "Store secrets inside prompts for convenience.": "Retrieval does not guarantee truth; secrets in prompts are unsafe."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:59": {
+      "whyCorrect": "Bedrock model evaluation compares models on your datasets with built-in and custom metrics. Trusted Advisor, Storage Lens, and Budgets alone do not score generative outputs.",
+      "wrongOptionReasons": {
+        "AWS Trusted Advisor checks only.": "Trusted Advisor, Storage Lens, and Budgets alone do not score generative outputs.",
+        "Amazon S3 Storage Lens dashboards only.": "Trusted Advisor, Storage Lens, and Budgets alone do not score generative outputs.",
+        "AWS Budgets cost anomaly detection without model metrics.": "Bedrock model evaluation compares models on your datasets with built-in and custom metrics."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:60": {
+      "whyCorrect": "Transcribe streaming returns partial transcripts in real time. The distractors mix unrelated IAM, Glacier, and DNS concepts.",
+      "wrongOptionReasons": {
+        "Amazon Transcribe static IAM role reports.": "Transcribe streaming returns partial transcripts in real time.",
+        "Amazon Transcribe S3 Glacier vault locks.": "Transcribe streaming returns partial transcripts in real time.",
+        "Amazon Transcribe Route 53 health checks.": "Transcribe streaming returns partial transcripts in real time."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:61": {
+      "whyCorrect": "Larger chunks carry more surrounding context per hit but can blend unrelated sentences; embedding and prompts remain required.",
+      "wrongOptionReasons": {
+        "It disables the embedding model automatically.": "Larger chunks carry more surrounding context per hit but can blend unrelated sentences; embedding and prompts remain required.",
+        "It forces the vector index to store only binary files.": "It forces the vector index to store only binary files does not best match what the question asks for compared with the correct choice.",
+        "It removes the need for any prompt instructions.": "Larger chunks carry more surrounding context per hit but can blend unrelated sentences; embedding and prompts remain required."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:62": {
+      "whyCorrect": "Model access and Region availability gate Bedrock usage. EC2 Classic, Snowmobile, and disabling MFA are unrelated or unsafe.",
+      "wrongOptionReasons": {
+        "That EC2 Classic is available.": "EC2 Classic, Snowmobile, and disabling MFA are unrelated or unsafe.",
+        "That Snowmobile is scheduled for pickup.": "EC2 Classic, Snowmobile, and disabling MFA are unrelated or unsafe.",
+        "That IAM users cannot use MFA.": "That IAM users cannot use MFA does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:63": {
+      "whyCorrect": "Lambda is a common orchestration layer around Bedrock runtime calls. It does not replace foundation models or forbid configuration.",
+      "wrongOptionReasons": {
+        "Lambda replaces Bedrock models entirely without APIs.": "Lambda is a common orchestration layer around Bedrock runtime calls.",
+        "Lambda can only run on premises.": "Lambda is a common orchestration layer around Bedrock runtime calls.",
+        "Lambda prohibits environment variables.": "Lambda is a common orchestration layer around Bedrock runtime calls."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:64": {
+      "whyCorrect": "Polly neural voices improve synthesized speech quality. S3 versioning, Config, and Direct Connect are unrelated.",
+      "wrongOptionReasons": {
+        "S3 bucket versioning.": "S3 versioning, Config, and Direct Connect are unrelated.",
+        "AWS Config rules.": "S3 versioning, Config, and Direct Connect are unrelated.",
+        "Direct Connect virtual interfaces.": "S3 versioning, Config, and Direct Connect are unrelated."
+      }
+    },
+    "aif:aif-foxtrot-domains-1-3-2026.csv:65": {
+      "whyCorrect": "Controlled test sets with quality, latency, and cost metrics enable prompt comparison. Length, disabled safety, and random model hopping are not rigorous.",
+      "wrongOptionReasons": {
+        "Pick whichever answer is longest.": "Pick whichever answer is longest does not best match what the question asks for compared with the correct choice.",
+        "Disable guardrails to maximize creativity only.": "Length, disabled safety, and random model hopping are not rigorous.",
+        "Change the model ID on every request randomly without recording results.": "Length, disabled safety, and random model hopping are not rigorous."
+      }
+    }
+  }
+}

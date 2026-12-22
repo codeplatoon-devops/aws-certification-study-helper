@@ -6,6 +6,7 @@ import { accuracyPercent, buildPodiumSlots } from '@/lib/jeopardy/podium'
 import { rankStandings } from '@/lib/jeopardy/ranking'
 import type { JeopardyStanding } from '@/lib/jeopardy/types'
 import { cn } from '@/lib/utils'
+import { formatJeopardyDollars } from '../../../shared/jeopardy/clueValue.ts'
 
 export function JeopardyPodiumFinish({
   standings,
@@ -53,7 +54,9 @@ export function JeopardyPodiumFinish({
                           </Badge>
                         ) : null}
                       </td>
-                      <td className="py-2 pr-3 text-right tabular-nums">{row.score}</td>
+                      <td className="py-2 pr-3 text-right tabular-nums">
+                        {formatJeopardyDollars(row.score)}
+                      </td>
                       <td className="py-2 pr-3 text-right tabular-nums">{row.bestStreak}</td>
                       <td className="py-2 text-right tabular-nums">
                         {acc == null ? '—' : `${acc}%`}
@@ -135,7 +138,7 @@ function PodiumColumn({
           <div key={player.displayName} className="mb-1">
             <p className="font-semibold leading-tight">{player.displayName}</p>
             <p className="text-muted-foreground text-xs tabular-nums">
-              {player.score} pts · streak {player.bestStreak}
+              {formatJeopardyDollars(player.score)} · streak {player.bestStreak}
             </p>
           </div>
         ))}

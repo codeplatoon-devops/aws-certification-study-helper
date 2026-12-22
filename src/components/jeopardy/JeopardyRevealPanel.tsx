@@ -50,14 +50,14 @@ export function JeopardyRevealPanel({
                   </span>
                 ) : null}
               </div>
-              {correct ? (
+              {correct && (reveal.whyCorrect || reveal.explanation) ? (
                 <p className="mt-2 text-sm">
-                  <span className="font-semibold">Why it&apos;s right: </span>
+                  <span className="font-semibold">Why this answer is correct: </span>
                   {reveal.whyCorrect || reveal.explanation}
                 </p>
               ) : wrongNote ? (
                 <p className="mt-2 text-sm">
-                  <span className="font-semibold">Why this choice is wrong: </span>
+                  <span className="font-semibold">Why choice {optionChoiceLabel(index).replace('.', '')} is wrong: </span>
                   {wrongNote}
                 </p>
               ) : null}
