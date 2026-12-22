@@ -6,6 +6,7 @@ import {
   jeopardyJoinDisplayName,
   normalizeBankIdentity,
 } from '../../../shared/jeopardy/identityClaims.ts'
+import { isConditionalCheckFailed } from '../../../shared/jeopardy/dynamoErrors.ts'
 import { JeopardyError } from '../../../shared/jeopardy/errors.ts'
 import { generateJoinCode, normalizeJoinCode } from '../../../shared/jeopardy/joinCode.ts'
 import { hostCannotJoinAsPlayer } from '../../../shared/jeopardy/auth.ts'
@@ -26,6 +27,7 @@ import {
   getJoinCodeMapping,
   getParticipant,
   getSession,
+  getTournament,
   incrementFailedJoin,
   joinCodeTableName,
   listParticipants,
@@ -55,6 +57,40 @@ async function recordFailedJoin(studentSub: string, now: number): Promise<void> 
       logJeopardyEvent({ action: 'join', outcome: 'rate_limited' })
     }
     throw error
+  }
+}
+
+export const HEAT_ROOM_CAPACITY_ERROR = 'Maximum heat rooms reached for this tournament'
+
+function heatRoomCapacityTournamentId(
+  extra?: TransactWriteCommandInput['TransactItems'],
+): string | null {
+  for (const item of extra ?? []) {
+    if (!('Update' in item) || !item.Update) continue
+    const update = item.Update
+    if (!update.TableName?.includes('Tournament')) continue
+    const key = update.Key as { id?: string } | undefined
+    if (
+      key?.id &&
+      update.ConditionExpression?.includes('heatRoomsOpened')
+    ) {
+      return String(key.id)
+    }
+  }
+  return null
+}
+
+export async function throwIfHeatRoomCapacityFull(
+  extra?: TransactWriteCommandInput['TransactItems'],
+): Promise<void> {
+  const tournamentId = heatRoomCapacityTournamentId(extra)
+  if (!tournamentId) return
+  const tournament = await getTournament(tournamentId)
+  if (
+    tournament &&
+    (tournament.heatRoomsOpened ?? 0) >= tournament.roomCount
+  ) {
+    throw new Error(HEAT_ROOM_CAPACITY_ERROR)
   }
 }
 
@@ -152,8 +188,8 @@ export async function createJeopardySessionRecord(
       await transact({ TransactItems: transactItems })
       return session
     } catch (error) {
-      const message = String(error)
-      if (!message.includes('ConditionalCheckFailed')) throw error
+      if (!isConditionalCheckFailed(error)) throw error
+      await throwIfHeatRoomCapacityFull(extraTransactItems)
     }
   }
   throw new Error('Could not reserve a join code')

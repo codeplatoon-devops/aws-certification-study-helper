@@ -12,7 +12,10 @@ import {
 import {
   abandonOrphanJeopardySession,
   createJeopardySessionRecord,
+  HEAT_ROOM_CAPACITY_ERROR,
+  throwIfHeatRoomCapacityFull,
 } from './createJoin.ts'
+import { isConditionalCheckFailed } from '../../../shared/jeopardy/dynamoErrors.ts'
 import { requireSub } from './identity.ts'
 import {
   getTournament,
@@ -138,13 +141,30 @@ export async function createTournamentRoom(
   requireLeadHost(identity, tournament)
   const opened = tournament.heatRoomsOpened ?? 0
   if (opened >= tournament.roomCount) {
-    throw new Error('Maximum heat rooms reached for this tournament')
+    throw new Error(HEAT_ROOM_CAPACITY_ERROR)
   }
   const coHostSubsJson = JSON.stringify(
     coHostsForHeatRoom(tournament, tournament.leadHostSub),
   )
   const now = new Date().toISOString()
   let session
+  const heatCapacityTransact = [
+    {
+      Update: {
+        TableName: tournamentTableName(),
+        Key: { id: tournamentId },
+        UpdateExpression:
+          'SET heatRoomsOpened = if_not_exists(heatRoomsOpened, :zero) + :one, updatedAt = :now, stateVersion = stateVersion + :one',
+        ConditionExpression:
+          '(attribute_not_exists(heatRoomsOpened) OR heatRoomsOpened < roomCount)',
+        ExpressionAttributeValues: {
+          ':zero': 0,
+          ':one': 1,
+          ':now': now,
+        },
+      },
+    },
+  ] as const
   try {
     session = await createJeopardySessionRecord(
       {
@@ -158,26 +178,13 @@ export async function createTournamentRoom(
         deckSeed: tournament.deckSeed,
         deckMode: tournament.deckMode,
       },
-      [
-        {
-          Update: {
-            TableName: tournamentTableName(),
-            Key: { id: tournamentId },
-            UpdateExpression:
-              'SET heatRoomsOpened = if_not_exists(heatRoomsOpened, :zero) + :one, updatedAt = :now, stateVersion = stateVersion + :one',
-            ConditionExpression:
-              '(attribute_not_exists(heatRoomsOpened) OR heatRoomsOpened < roomCount)',
-            ExpressionAttributeValues: {
-              ':zero': 0,
-              ':one': 1,
-              ':now': now,
-            },
-          },
-        },
-      ],
+      [...heatCapacityTransact],
     )
-  } catch {
-    throw new Error('Maximum heat rooms reached for this tournament')
+  } catch (error) {
+    if (isConditionalCheckFailed(error)) {
+      await throwIfHeatRoomCapacityFull([...heatCapacityTransact])
+    }
+    throw error
   }
   return {
     tournamentId,
