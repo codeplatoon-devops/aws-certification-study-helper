@@ -34,6 +34,9 @@ const TEST_ENV: Record<string, string> = {
   JEOPARDY_PARTICIPANT_TABLE_NAME: 'JeopardyParticipant-test',
   JEOPARDY_ROUND_TABLE_NAME: 'JeopardyRound-test',
   JEOPARDY_SUBMISSION_TABLE_NAME: 'JeopardySubmission-test',
+  JEOPARDY_TOURNAMENT_TABLE_NAME: 'JeopardyTournament-test',
+  JEOPARDY_TOURNAMENT_ENTRY_TABLE_NAME: 'JeopardyTournamentEntry-test',
+  JEOPARDY_SESSION_TOURNAMENT_INDEX_NAME: 'jeopardySessionsByTournamentId',
   STUDENT_PROFILE_TABLE_NAME: 'StudentProfile-test',
 }
 

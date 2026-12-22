@@ -32,12 +32,19 @@ export type JeopardyRoundState = {
   flaggedForReview?: boolean
 }
 
+export type JeopardyViewerRole = 'host' | 'player' | 'spectator'
+
 export type JeopardyViewerState = {
   sessionId: string
   cert: 'clf' | 'aif'
   status: string
   phase: SessionPhase | string
   stateVersion: number
+  viewerRole?: JeopardyViewerRole
+  tournamentId?: string
+  roomRole?: 'standalone' | 'heat' | 'finals'
+  roomLabel?: string
+  podiumTitle?: string
   joinCode?: string
   rosterLocked: boolean
   tiebreakChoicePending: boolean

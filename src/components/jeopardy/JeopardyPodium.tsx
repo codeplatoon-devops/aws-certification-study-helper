@@ -11,9 +11,11 @@ import { formatJeopardyDollars } from '../../../shared/jeopardy/clueValue.ts'
 export function JeopardyPodiumFinish({
   standings,
   projectorMode,
+  title,
 }: {
   standings: JeopardyStanding[]
   projectorMode?: boolean
+  title?: string
 }) {
   const slots = buildPodiumSlots(standings)
   const ranked = rankStandings(standings)
@@ -24,7 +26,7 @@ export function JeopardyPodiumFinish({
         <CardHeader className="text-center">
           <CardTitle className={cn('flex items-center justify-center gap-2', projectorMode && 'text-3xl')}>
             <Trophy className="size-8 text-amber-500" />
-            Final standings
+            {title ?? 'Final standings'}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-8">

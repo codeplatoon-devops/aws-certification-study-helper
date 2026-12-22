@@ -6,6 +6,8 @@ import type {
   RoundRow,
   SessionRow,
   SubmissionRow,
+  TournamentEntryRow,
+  TournamentRow,
 } from './sessionModel.ts'
 
 type JoinCodeRow = { joinCode: string; sessionId: string; createdAt: string }
@@ -19,6 +21,8 @@ export class MemoryJeopardyBackend {
   bankRows = new Map<string, Record<string, unknown>>()
   joinRates = new Map<string, { failedCount: number; windowStart: string }>()
   studentProfiles = new Map<string, { owner: string; preferredName: string; updatedAt: string }>()
+  tournaments = new Map<string, TournamentRow>()
+  tournamentEntries = new Map<string, TournamentEntryRow>()
 
   reset(): void {
     this.sessions.clear()
@@ -29,6 +33,12 @@ export class MemoryJeopardyBackend {
     this.bankRows.clear()
     this.joinRates.clear()
     this.studentProfiles.clear()
+    this.tournaments.clear()
+    this.tournamentEntries.clear()
+  }
+
+  tournamentEntryKey(tournamentId: string, studentSub: string): string {
+    return `${tournamentId}#${studentSub}`
   }
 
   participantKey(sessionId: string, studentSub: string): string {
@@ -562,6 +572,52 @@ export async function memoryUpdateParticipantSeen(
   const row = await memoryGetParticipant(sessionId, studentSub)
   if (!row) return
   await memoryPutParticipant({ ...row, lastSeenAt: at })
+}
+
+export async function memoryGetTournament(
+  id: string,
+): Promise<TournamentRow | null> {
+  return backend().tournaments.get(id) ?? null
+}
+
+export async function memoryPutTournament(row: TournamentRow): Promise<void> {
+  backend().tournaments.set(row.id, row)
+}
+
+export async function memoryGetTournamentEntry(
+  tournamentId: string,
+  studentSub: string,
+): Promise<TournamentEntryRow | null> {
+  return (
+    backend().tournamentEntries.get(
+      backend().tournamentEntryKey(tournamentId, studentSub),
+    ) ?? null
+  )
+}
+
+export async function memoryPutTournamentEntry(
+  row: TournamentEntryRow,
+): Promise<void> {
+  backend().tournamentEntries.set(
+    backend().tournamentEntryKey(row.tournamentId, row.studentSub),
+    row,
+  )
+}
+
+export async function memoryListTournamentEntries(
+  tournamentId: string,
+): Promise<TournamentEntryRow[]> {
+  return [...backend().tournamentEntries.values()].filter(
+    (row) => row.tournamentId === tournamentId,
+  )
+}
+
+export async function memoryListSessionsByTournamentId(
+  tournamentId: string,
+): Promise<SessionRow[]> {
+  return [...backend().sessions.values()].filter(
+    (row) => row.tournamentId === tournamentId,
+  )
 }
 
 export async function memoryGetStudentProfilePreferredName(

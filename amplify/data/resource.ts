@@ -416,12 +416,60 @@ const schema = a.schema({
     eventType: a.string().required(),
   }),
 
+  JeopardyTournament: a
+    .model({
+      title: a.string().required(),
+      cert: a.string().required(),
+      leadHostSub: a.string().required(),
+      coHostSubsJson: a.string(),
+      status: a.enum(['draft', 'heats', 'grading', 'finals', 'finished']),
+      roomCount: a.integer().required(),
+      advancePerRoom: a.integer().required(),
+      deckMode: a.enum(['mirrored', 'distinct', 'shared']),
+      finalsScoreMode: a.enum(['reset']),
+      spectatorMode: a.enum(['live']),
+      finalsSessionId: a.string(),
+      finalistSubsJson: a.string(),
+      championSubsJson: a.string(),
+      deckSeed: a.string().required(),
+      stateVersion: a.integer().required(),
+      createdAt: a.datetime().required(),
+      updatedAt: a.datetime().required(),
+    })
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .disableOperations(['queries', 'mutations', 'subscriptions']),
+
+  JeopardyTournamentEntry: a
+    .model({
+      tournamentId: a.string().required(),
+      studentSub: a.string().required(),
+      displayName: a.string().required(),
+      heatSessionId: a.string(),
+      roomLabel: a.string(),
+      heatScore: a.integer().required(),
+      heatAnswered: a.integer().required(),
+      heatCorrect: a.integer().required(),
+      qualified: a.boolean(),
+      finalsScore: a.integer(),
+      seedRank: a.integer(),
+    })
+    .identifier(['tournamentId', 'studentSub'] as const)
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .disableOperations(['queries', 'mutations', 'subscriptions']),
+
   JeopardySession: a
     .model({
       joinCode: a.string(),
       hostSub: a.string().required(),
       coHostSubsJson: a.string(),
       cert: a.string().required(),
+      tournamentId: a.string(),
+      roomRole: a.enum(['standalone', 'heat', 'finals']),
+      roomLabel: a.string(),
+      taSub: a.string(),
+      deckSeed: a.string(),
+      deckMode: a.enum(['mirrored', 'distinct', 'shared']),
+      finalistSubsJson: a.string(),
       status: a.enum(['lobby', 'active', 'tiebreak', 'finished']),
       phase: a.enum(['lobby', 'setup', 'open', 'discuss', 'reveal', 'finished']),
       rosterLockedAt: a.datetime(),
@@ -441,6 +489,7 @@ const schema = a.schema({
       createdAt: a.datetime().required(),
       finishedAt: a.datetime(),
     })
+    .secondaryIndexes((index) => [index('tournamentId')])
     .authorization((allow) => [allow.group('bank-reviewers')])
     .disableOperations(['queries', 'mutations', 'subscriptions']),
 
@@ -623,6 +672,68 @@ const schema = a.schema({
       expectedStateVersion: a.integer().required(),
     })
     .returns(a.ref('JeopardyEvent'))
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(jeopardy)),
+
+  createJeopardyTournament: a
+    .mutation()
+    .arguments({
+      title: a.string().required(),
+      cert: a.string().required(),
+      advancePerRoom: a.integer(),
+      deckMode: a.string(),
+      roomCount: a.integer(),
+    })
+    .returns(a.json())
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(jeopardy)),
+
+  createTournamentRoom: a
+    .mutation()
+    .arguments({
+      tournamentId: a.string().required(),
+      roomLabel: a.string().required(),
+      taSub: a.string(),
+    })
+    .returns(a.json())
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(jeopardy)),
+
+  claimTournamentRoom: a
+    .mutation()
+    .arguments({
+      tournamentId: a.string().required(),
+      sessionId: a.string().required(),
+    })
+    .returns(a.json())
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(jeopardy)),
+
+  getJeopardyTournament: a
+    .query()
+    .arguments({ tournamentId: a.string().required() })
+    .returns(a.json())
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(jeopardy)),
+
+  computeTournamentQualifiers: a
+    .mutation()
+    .arguments({ tournamentId: a.string().required() })
+    .returns(a.json())
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(jeopardy)),
+
+  closeTournamentHeats: a
+    .mutation()
+    .arguments({ tournamentId: a.string().required() })
+    .returns(a.json())
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(jeopardy)),
+
+  openTournamentFinals: a
+    .mutation()
+    .arguments({ tournamentId: a.string().required() })
+    .returns(a.json())
     .authorization((allow) => [allow.group('bank-reviewers')])
     .handler(a.handler.function(jeopardy)),
 

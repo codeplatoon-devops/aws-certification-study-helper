@@ -13,7 +13,9 @@ import {
   JEOPARDY_TIMER_DEFAULT_ENABLED,
   JEOPARDY_TIMER_DEFAULT_SEC,
 } from '../../../shared/jeopardy/timer.ts'
-import { coHosts } from './sessionModel.ts'
+import { coHosts, finalistSubs, roomRole } from './sessionModel.ts'
+import type { RoomRole, SessionRow } from './sessionModel.ts'
+import { registerHeatTournamentEntry } from './tournamentEntry.ts'
 import type { BankIdentity } from '../../../shared/bankReview.ts'
 import { sessionEvent } from './events.ts'
 import {
@@ -28,7 +30,6 @@ import {
   transact,
   updateParticipantSeen,
 } from './repo.ts'
-import type { SessionRow } from './sessionModel.ts'
 import { lookupDirectoryDisplayNameForIdentity } from './directoryLookup.ts'
 import { getStudentProfilePreferredName } from './studentProfile.ts'
 import { requireSub } from './identity.ts'
@@ -53,13 +54,22 @@ async function recordFailedJoin(studentSub: string, now: number): Promise<void> 
   }
 }
 
-export async function createJeopardySession(
-  identity: BankIdentity | null | undefined,
-  certRaw: string,
-) {
-  const hostSub = requireSub(identity)
-  const cert = certRaw === 'aif' ? 'aif' : certRaw === 'clf' ? 'clf' : null
-  if (!cert) throw new Error('cert must be clf or aif')
+export type CreateJeopardySessionRecordInput = {
+  hostSub: string
+  cert: 'clf' | 'aif'
+  coHostSubsJson?: string
+  tournamentId?: string
+  roomRole?: RoomRole
+  roomLabel?: string
+  taSub?: string
+  deckSeed?: string
+  deckMode?: 'mirrored' | 'distinct' | 'shared'
+  finalistSubsJson?: string
+}
+
+export async function createJeopardySessionRecord(
+  input: CreateJeopardySessionRecordInput,
+): Promise<SessionRow> {
   const id = randomUUID()
   const createdAt = new Date().toISOString()
   let joinCode = generateJoinCode()
@@ -68,8 +78,16 @@ export async function createJeopardySession(
     const session: SessionRow = {
       id,
       joinCode,
-      hostSub,
-      cert,
+      hostSub: input.hostSub,
+      cert: input.cert,
+      coHostSubsJson: input.coHostSubsJson,
+      tournamentId: input.tournamentId,
+      roomRole: input.roomRole ?? 'standalone',
+      roomLabel: input.roomLabel,
+      taSub: input.taSub,
+      deckSeed: input.deckSeed,
+      deckMode: input.deckMode,
+      finalistSubsJson: input.finalistSubsJson,
       status: 'lobby',
       phase: 'lobby',
       stateVersion: 0,
@@ -98,13 +116,24 @@ export async function createJeopardySession(
           },
         ],
       })
-      return sessionEvent(session, 'session_created')
+      return session
     } catch (error) {
       const message = String(error)
       if (!message.includes('ConditionalCheckFailed')) throw error
     }
   }
   throw new Error('Could not reserve a join code')
+}
+
+export async function createJeopardySession(
+  identity: BankIdentity | null | undefined,
+  certRaw: string,
+) {
+  const hostSub = requireSub(identity)
+  const cert = certRaw === 'aif' ? 'aif' : certRaw === 'clf' ? 'clf' : null
+  if (!cert) throw new Error('cert must be clf or aif')
+  const session = await createJeopardySessionRecord({ hostSub, cert })
+  return sessionEvent(session, 'session_created')
 }
 
 export async function joinJeopardySession(
@@ -130,6 +159,14 @@ export async function joinJeopardySession(
     throw new JeopardyError('HOST_CANNOT_PLAY')
   }
   const existing = await getParticipant(session.id, studentSub)
+  const isFinals = roomRole(session) === 'finals'
+  if (
+    isFinals &&
+    !existing &&
+    !finalistSubs(session).includes(studentSub)
+  ) {
+    return sessionEvent(session, 'spectator_joined')
+  }
   if (session.rosterLockedAt && !existing) {
     throw new JeopardyError('ROSTER_LOCKED')
   }
@@ -139,7 +176,7 @@ export async function joinJeopardySession(
     await updateParticipantSeen(session.id, studentSub, nowIso)
     return sessionEvent(session, 'rejoined')
   }
-  if (session.phase !== 'lobby') {
+  if (session.phase !== 'lobby' && !(isFinals && finalistSubs(session).includes(studentSub))) {
     throw new JeopardyError('ROSTER_LOCKED')
   }
   if ((session.rosterCount ?? roster.length) >= JEOPARDY_ROSTER_CAP) {
@@ -218,5 +255,6 @@ export async function joinJeopardySession(
     }
     throw error
   }
+  await registerHeatTournamentEntry(session, studentSub, displayName)
   return sessionEvent(bumped, 'player_joined')
 }

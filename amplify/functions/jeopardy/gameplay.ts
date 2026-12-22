@@ -25,7 +25,10 @@ import {
 } from '../../../shared/jeopardy/scoring.ts'
 import { resolveRoundClueValue, tierClueDollars } from '../../../shared/jeopardy/clueValue.ts'
 import { tallyVoteCounts } from '../../../shared/jeopardy/voteCounts.ts'
-import { coHosts, parseKeyJson, parseQuestionJson, tiebreakSubs, usedBankIds, winnerSubs, type ParticipantRow, type RoundRow, type SessionRow } from './sessionModel.ts'
+import { cellRandom } from '../../../shared/jeopardy/deckSeed.ts'
+import { coHosts, finalistSubs, parseKeyJson, parseQuestionJson, roomRole, tiebreakSubs, usedBankIds, winnerSubs, type ParticipantRow, type RoundRow, type SessionRow } from './sessionModel.ts'
+import { isFinalsSpectator, onFinalsSessionFinished } from './tournament.ts'
+import { liveAccuracyForParticipant } from './tournamentHeatStats.ts'
 import {
   buildDomainBoard,
   loadValidBankItems,
@@ -516,11 +519,22 @@ async function persistOpenRound(
 ) {
   const roundNumber = (session.currentRound ?? 0) + 1
   const items = await loadValidBankItems(session)
+  const useMirrored =
+    session.deckMode !== 'distinct' && Boolean(session.deckSeed?.trim())
+  const roundRandom = () => {
+    if (!useMirrored || setup.isTiebreaker) return Math.random()
+    return cellRandom(
+      session.deckSeed!,
+      setup.domainPick,
+      setup.tierIndex,
+      setup.pointValue,
+    )()
+  }
   const bankItem = setup.isTiebreaker
-    ? pickAnyUnusedBank(session, items, Math.random)
-    : pickBankForDomain(session, items, setup.domainPick, Math.random)
+    ? pickAnyUnusedBank(session, items, roundRandom)
+    : pickBankForDomain(session, items, setup.domainPick, roundRandom)
   if (!bankItem) throw new Error('No question available')
-  const { questionJson, keyJson } = openRoundSnapshot(bankItem)
+  const { questionJson, keyJson } = openRoundSnapshot(bankItem, roundRandom)
   const used = [...usedBankIds(session), bankItem.id]
   const eligible = setup.isTiebreaker ? tiebreakSubs(session) : undefined
   const now = new Date().toISOString()
@@ -1080,6 +1094,7 @@ async function finishSession(
     })
   }
   await transact({ TransactItems: items })
+  await onFinalsSessionFinished(next, winners)
   return sessionEvent(next, 'session_finished')
 }
 
@@ -1092,6 +1107,11 @@ export async function submitJeopardyAnswer(
   const studentSub = requireSub(identity)
   const session = await getSession(sessionId)
   assertSessionFound(session)
+  if (roomRole(session!) === 'finals') {
+    if (!finalistSubs(session!).includes(studentSub)) {
+      throw new JeopardyError('FORBIDDEN', 'Spectators cannot submit answers')
+    }
+  }
   const participant = await getParticipant(sessionId, studentSub)
   assertOnRoster(participant)
   const roundNumber = session!.currentRound ?? 0
@@ -1254,7 +1274,9 @@ export async function getJeopardyState(
   const host = isSessionHost(identity, session!.hostSub, coHosts(session!))
   const timer = sessionTimerConfig(session!)
   const participant = await getParticipant(sessionId, sub)
-  if (!host && !participant) throw new JeopardyError('NOT_ON_ROSTER')
+  const spectator = isFinalsSpectator(session!, sub, host, Boolean(participant))
+  if (!host && !participant && !spectator) throw new JeopardyError('NOT_ON_ROSTER')
+  const viewerRole = spectator ? 'spectator' : host ? 'host' : 'player'
   if (participant) {
     await updateParticipantSeen(sessionId, sub, new Date().toISOString())
   }
@@ -1288,6 +1310,7 @@ export async function getJeopardyState(
     if (eligibleSubs && !eligibleSubs.includes(sub)) submittedFlag = 'watching'
     else submittedFlag = mySubmission?.answerJson ? 'submitted' : 'waiting'
   }
+  if (spectator) submittedFlag = 'watching'
   const activeRoster = eligibleSubs
     ? roster.filter((row) => eligibleSubs.includes(row.studentSub))
     : roster
@@ -1336,26 +1359,12 @@ export async function getJeopardyState(
     roundsCorrect?: number
   }
   const accuracyBySub = new Map<string, { answered: number; correct: number }>()
-  if (session!.status === 'finished') {
-    const voidedRounds = new Set(
-      (await listRounds(sessionId))
-        .filter((row) => row.voided)
-        .map((row) => row.roundNumber),
-    )
+  if (session!.status === 'finished' || roomRole(session!) === 'heat') {
     for (const row of roster) {
-      const subs = await querySubmissionsForStudent(sessionId, row.studentSub)
-      let answered = 0
-      let correct = 0
-      for (const submission of subs) {
-        if (!submission.answerJson) continue
-        const roundNo = Number(submission.roundStudent.slice(0, 4))
-        if (voidedRounds.has(roundNo)) continue
-        const indexes = parseAnswerIndexes(submission.answerJson)
-        if (indexes.length === 0) continue
-        answered += 1
-        if (submission.correct) correct += 1
-      }
-      accuracyBySub.set(row.studentSub, { answered, correct })
+      accuracyBySub.set(
+        row.studentSub,
+        await liveAccuracyForParticipant(sessionId, row.studentSub),
+      )
     }
   }
   const winnerSet = new Set(
@@ -1405,12 +1414,21 @@ export async function getJeopardyState(
             'Tied player',
         )
       : undefined
+  const tournamentPodiumTitle =
+    roomRole(session!) === 'finals' && session!.status === 'finished'
+      ? 'Tournament Champion'
+      : undefined
   return {
     sessionId,
     cert: session!.cert,
     status: session!.status,
     phase: session!.phase,
     stateVersion: session!.stateVersion,
+    viewerRole,
+    tournamentId: session!.tournamentId,
+    roomRole: roomRole(session!),
+    roomLabel: session!.roomLabel,
+    podiumTitle: tournamentPodiumTitle,
     joinCode: session!.phase === 'lobby' && host ? session!.joinCode : undefined,
     rosterLocked: Boolean(session!.rosterLockedAt),
     tiebreakChoicePending: Boolean(session!.tiebreakChoicePending),

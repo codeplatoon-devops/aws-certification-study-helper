@@ -284,6 +284,21 @@ export function JeopardyRoomPage() {
           <Link to="/jeopardy" className="text-muted-foreground text-xs underline">
             Jeopardy
           </Link>
+          {state.tournamentId && state.roomRole && state.roomRole !== 'standalone' ? (
+            <Badge variant="outline" className="font-normal">
+              {state.roomLabel ?? (state.roomRole === 'finals' ? 'Main Finals' : 'Heat')}{' '}
+              ·{' '}
+              <Link
+                to={`/jeopardy/tournament/${state.tournamentId}`}
+                className="underline"
+              >
+                Tournament hub
+              </Link>
+            </Badge>
+          ) : null}
+          {state.viewerRole === 'spectator' ? (
+            <Badge className="bg-sky-600 hover:bg-sky-600">Watching live (spectator)</Badge>
+          ) : null}
           {reconnecting ? (
             <Badge variant="secondary">Reconnecting…</Badge>
           ) : null}
@@ -1078,7 +1093,11 @@ function FinishedPhase(props: Parameters<typeof RoomMain>[0]) {
   const { state, missed, missedLoading, missedError, projectorMode } = props
   return (
     <div className="space-y-4">
-      <JeopardyPodiumFinish standings={state.standings} projectorMode={projectorMode} />
+      <JeopardyPodiumFinish
+        standings={state.standings}
+        projectorMode={projectorMode}
+        title={state.podiumTitle}
+      />
       {!state.isHost ? (
         <MissedReviewPanel items={missed} loading={missedLoading} error={missedError} />
       ) : null}
@@ -1271,6 +1290,7 @@ function StudentAnswerPanel({
   const timerExpired = roundEndsAt ? isPastRoundDeadline(roundEndsAt) : false
   const canAnswer =
     state.phase === 'open' &&
+    state.viewerRole !== 'spectator' &&
     state.mySubmissionStatus !== 'watching' &&
     !state.isHost &&
     !timerExpired

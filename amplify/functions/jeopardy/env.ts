@@ -43,6 +43,21 @@ export function studentProfileTableName(): string {
   return table('STUDENT_PROFILE_TABLE_NAME')
 }
 
+export function tournamentTableName(): string {
+  return table('JEOPARDY_TOURNAMENT_TABLE_NAME')
+}
+
+export function tournamentEntryTableName(): string {
+  return table('JEOPARDY_TOURNAMENT_ENTRY_TABLE_NAME')
+}
+
+export function sessionTournamentIndexName(): string {
+  return (
+    process.env.JEOPARDY_SESSION_TOURNAMENT_INDEX_NAME?.trim() ||
+    'jeopardySessionsByTournamentId'
+  )
+}
+
 export function identityStoreId(): string | undefined {
   const value = process.env.IDENTITY_STORE_ID?.trim()
   return value || undefined

@@ -15,8 +15,11 @@ import {
   participantTableName,
   roundTableName,
   sessionTableName,
+  sessionTournamentIndexName,
   submissionIndexName,
   submissionTableName,
+  tournamentEntryTableName,
+  tournamentTableName,
 } from './env.ts'
 
 export {
@@ -26,14 +29,19 @@ export {
   participantTableName,
   roundTableName,
   sessionTableName,
+  sessionTournamentIndexName,
   submissionIndexName,
   submissionTableName,
+  tournamentEntryTableName,
+  tournamentTableName,
 } from './env.ts'
 import type {
   ParticipantRow,
   RoundRow,
   SessionRow,
   SubmissionRow,
+  TournamentEntryRow,
+  TournamentRow,
 } from './sessionModel.ts'
 import { roundStudentKey, studentRoundKey } from '../../../shared/jeopardy/roundKeys.ts'
 import {
@@ -57,6 +65,12 @@ import {
   memoryTransact,
   memoryUpdateJoinRate,
   memoryUpdateParticipantSeen,
+  memoryGetTournament,
+  memoryPutTournament,
+  memoryGetTournamentEntry,
+  memoryPutTournamentEntry,
+  memoryListTournamentEntries,
+  memoryListSessionsByTournamentId,
 } from './memoryBackend.ts'
 
 const client = DynamoDBDocumentClient.from(new DynamoDBClient({}))
@@ -497,4 +511,107 @@ export async function updateParticipantSeen(
       ExpressionAttributeValues: { ':at': at },
     }),
   )
+}
+
+export async function getTournament(id: string): Promise<TournamentRow | null> {
+  if (memoryJeopardyBackend()) return memoryGetTournament(id)
+  const result = await client.send(
+    new GetCommand({
+      TableName: tournamentTableName(),
+      Key: { id },
+      ConsistentRead: true,
+    }),
+  )
+  return (result.Item as TournamentRow | undefined) ?? null
+}
+
+export async function putTournament(row: TournamentRow): Promise<void> {
+  if (memoryJeopardyBackend()) {
+    await memoryPutTournament(row)
+    return
+  }
+  await client.send(
+    new PutCommand({ TableName: tournamentTableName(), Item: row }),
+  )
+}
+
+export async function getTournamentEntry(
+  tournamentId: string,
+  studentSub: string,
+): Promise<TournamentEntryRow | null> {
+  if (memoryJeopardyBackend()) {
+    return memoryGetTournamentEntry(tournamentId, studentSub)
+  }
+  const result = await client.send(
+    new GetCommand({
+      TableName: tournamentEntryTableName(),
+      Key: { tournamentId, studentSub },
+      ConsistentRead: true,
+    }),
+  )
+  return (result.Item as TournamentEntryRow | undefined) ?? null
+}
+
+export async function putTournamentEntry(
+  row: TournamentEntryRow,
+): Promise<void> {
+  if (memoryJeopardyBackend()) {
+    await memoryPutTournamentEntry(row)
+    return
+  }
+  await client.send(
+    new PutCommand({ TableName: tournamentEntryTableName(), Item: row }),
+  )
+}
+
+export async function listTournamentEntries(
+  tournamentId: string,
+): Promise<TournamentEntryRow[]> {
+  if (memoryJeopardyBackend()) {
+    return memoryListTournamentEntries(tournamentId)
+  }
+  const items: TournamentEntryRow[] = []
+  let startKey: Record<string, unknown> | undefined
+  do {
+    const page = await client.send(
+      new QueryCommand({
+        TableName: tournamentEntryTableName(),
+        KeyConditionExpression: 'tournamentId = :tid',
+        ExpressionAttributeValues: { ':tid': tournamentId },
+        ExclusiveStartKey: startKey,
+        ConsistentRead: true,
+      }),
+    )
+    for (const row of page.Items ?? []) {
+      items.push(row as TournamentEntryRow)
+    }
+    startKey = page.LastEvaluatedKey
+  } while (startKey)
+  return items
+}
+
+export async function listSessionsByTournamentId(
+  tournamentId: string,
+): Promise<SessionRow[]> {
+  if (memoryJeopardyBackend()) {
+    return memoryListSessionsByTournamentId(tournamentId)
+  }
+  const items: SessionRow[] = []
+  let startKey: Record<string, unknown> | undefined
+  do {
+    const page = await client.send(
+      new QueryCommand({
+        TableName: sessionTableName(),
+        IndexName: sessionTournamentIndexName(),
+        KeyConditionExpression: 'tournamentId = :tid',
+        ExpressionAttributeValues: { ':tid': tournamentId },
+        ExclusiveStartKey: startKey,
+      }),
+    )
+    for (const row of page.Items ?? []) {
+      items.push(row as SessionRow)
+    }
+    startKey = page.LastEvaluatedKey
+  } while (startKey)
+  return items
 }

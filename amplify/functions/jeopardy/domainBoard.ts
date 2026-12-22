@@ -62,6 +62,7 @@ export function pickBankForDomain(
     return item.domainNumber === domainNumber
   })
   if (pool.length === 0) return null
+  pool.sort((a, b) => a.id.localeCompare(b.id))
   return pool[Math.floor(random() * pool.length)] ?? null
 }
 
@@ -73,5 +74,6 @@ export function pickAnyUnusedBank(
   const used = new Set(usedBankIds(session))
   const pool = items.filter((item) => !used.has(item.id))
   if (pool.length === 0) return null
+  pool.sort((a, b) => a.id.localeCompare(b.id))
   return pool[Math.floor(random() * pool.length)] ?? null
 }
