@@ -140,6 +140,34 @@ describe('bankIngest', () => {
     )
   })
 
+  test('rowToSeedItem rejects cert-only bank_id override when manifest is in use', () => {
+    const maps = loadManifestIngestMaps({
+      items: [{ id: 'aif:aip.csv:3', status: 'valid', file: 'aip.csv' }],
+    })
+    const result = rowToSeedItem(
+      {
+        question_number: '3',
+        question: 'Cross-cert hijack?',
+        correct_choices: '["A."]',
+        incorrect_choices: '["B.", "C.", "D."]',
+        metadata: '{}',
+        explanations: '[]',
+        tags: '[]',
+        cert: 'aif',
+        bank_id: 'clf:evil.csv:3',
+      },
+      {
+        cert: 'aif',
+        sourceFile: 'evil.csv',
+        sourceRepo: 'r',
+        sourceCommit: 'c',
+        defaultStatus: 'pending_review',
+        manifest: maps,
+      },
+    )
+    assert.equal(result.ok, false)
+  })
+
   test('rowToSeedItem rejects unauthorized bank_id override when manifest is in use', () => {
     const maps = loadManifestIngestMaps({
       items: [

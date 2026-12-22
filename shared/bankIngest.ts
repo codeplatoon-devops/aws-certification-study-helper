@@ -233,7 +233,7 @@ export function rowToSeedItem(
   const questionNumber = parsedId?.questionNumber ?? question.questionNumber
   const id = parsedId ? explicitId : bankItemId(resolvedCert, sourceFile, questionNumber)
 
-  const naturalId = bankItemId(resolvedCert, options.sourceFile, question.questionNumber)
+  const naturalId = bankItemId(cert, options.sourceFile, question.questionNumber)
   const status =
     (options.manifest
       ? manifestStatusForIngest({
