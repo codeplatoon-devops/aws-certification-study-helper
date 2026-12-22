@@ -199,9 +199,18 @@ export async function claimTournamentRoom(
   if (!session || session.tournamentId !== tournamentId || roomRole(session) !== 'heat') {
     throw new JeopardyError('SESSION_NOT_FOUND')
   }
+  const assignedTaSub = session.taSub?.trim() || undefined
   const lead = isTournamentLeadHost(identity, tournament)
-  if (!lead && taSub !== requireSub(identity)) {
-    throw new JeopardyError('FORBIDDEN')
+  if (assignedTaSub) {
+    if (assignedTaSub === taSub) {
+      return { sessionId, taSub, joinCode: session.joinCode }
+    }
+    if (!lead) {
+      throw new JeopardyError(
+        'FORBIDDEN',
+        'This heat room is already assigned to another TA',
+      )
+    }
   }
   const coHostSubsJson = JSON.stringify(
     coHostsForHeatRoom(tournament, tournament.leadHostSub),
