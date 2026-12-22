@@ -236,6 +236,17 @@ backend.jeopardy.addEnvironment(
   profileTable.tableName,
 )
 profileTable.grantReadData(jeopardyLambda)
+backend.jeopardy.addEnvironment('IDENTITY_STORE_ID', studyEnv.identityStoreId)
+jeopardyLambda.addToRolePolicy(
+  new PolicyStatement({
+    actions: ['identitystore:GetUserId', 'identitystore:DescribeUser'],
+    resources: [
+      `arn:aws:identitystore::${studyEnv.accountId}:identitystore/${studyEnv.identityStoreId}`,
+      `arn:aws:identitystore::${studyEnv.accountId}:identitystore/${studyEnv.identityStoreId}/*`,
+      'arn:aws:identitystore:::user/*',
+    ],
+  }),
+)
 backend.cohortProgress.addEnvironment('ATTEMPT_TABLE_NAME', attemptTable.tableName)
 backend.cohortProgress.addEnvironment(
   'STUDENT_PROFILE_TABLE_NAME',

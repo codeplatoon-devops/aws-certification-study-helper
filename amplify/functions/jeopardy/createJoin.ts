@@ -25,6 +25,7 @@ import {
   updateParticipantSeen,
 } from './repo.ts'
 import type { SessionRow } from './sessionModel.ts'
+import { lookupDirectoryDisplayNameForIdentity } from './directoryLookup.ts'
 import { getStudentProfilePreferredName } from './studentProfile.ts'
 import { requireSub } from './identity.ts'
 import {
@@ -138,7 +139,10 @@ export async function joinJeopardySession(
   if ((session.rosterCount ?? roster.length) >= JEOPARDY_ROSTER_CAP) {
     throw new Error('Roster is full')
   }
-  const profilePreferredName = await getStudentProfilePreferredName(identity)
+  const [profilePreferredName, directoryDisplayName] = await Promise.all([
+    getStudentProfilePreferredName(identity),
+    lookupDirectoryDisplayNameForIdentity(identity),
+  ])
   const names = dedupeDisplayNames([
     ...roster.map((row) => row.displayName),
     jeopardyJoinDisplayName(
@@ -146,6 +150,7 @@ export async function joinJeopardySession(
       roster.length + 1,
       requestedDisplayName,
       profilePreferredName,
+      directoryDisplayName,
     ),
   ])
   const displayName = names[names.length - 1] ?? `Student ${roster.length + 1}`

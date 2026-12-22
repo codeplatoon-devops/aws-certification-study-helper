@@ -119,7 +119,7 @@ Staff with `bank-reviewers`: `/bank-review`, `/jeopardy/host`, `/jeopardy/host/:
 
 Staff with `cohort-reports`: `/reports`.
 
-Jeopardy draws only `status=valid` bank items. A `bank-reviewers` identity cannot join another host's game as a player.
+Jeopardy draws only `status=valid` bank items. The session host and co-hosts cannot join their own game as a player; other instructors and TAs may join as players.
 
 ## Question banks
 

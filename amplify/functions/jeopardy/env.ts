@@ -42,3 +42,8 @@ export function submissionIndexName(): string {
 export function studentProfileTableName(): string {
   return table('STUDENT_PROFILE_TABLE_NAME')
 }
+
+export function identityStoreId(): string | undefined {
+  const value = process.env.IDENTITY_STORE_ID?.trim()
+  return value || undefined
+}
