@@ -248,6 +248,7 @@ export async function flagJeopardyQuestion(
     roundNumber,
   }
   const next = bumpSession(session!, {}, expected)
+  const flagJson = JSON.stringify(flag)
   await transact({
     TransactItems: [
       {
@@ -256,7 +257,7 @@ export async function flagJeopardyQuestion(
           Key: { sessionId, roundNumber },
           UpdateExpression: 'SET reviewFlagJson = :flag',
           ConditionExpression: 'attribute_exists(roundNumber)',
-          ExpressionAttributeValues: { ':flag': JSON.stringify(flag) },
+          ExpressionAttributeValues: { ':flag': flagJson },
         },
       },
       {
@@ -273,6 +274,16 @@ export async function flagJeopardyQuestion(
       },
     ],
   })
+  if (phase === 'reveal' && !round.voided) {
+    try {
+      await applyReviewFlagToBankItem({ ...round, reviewFlagJson: flagJson })
+    } catch (error) {
+      console.error('jeopardy bank review flag failed after reveal-phase flag', {
+        bankItemId: round.bankItemId,
+        message: error instanceof Error ? error.message : String(error),
+      })
+    }
+  }
   return sessionEvent(next, 'question_flagged')
 }
 
@@ -499,6 +510,9 @@ async function persistLockedVoteCounts(
 }
 
 async function lockAnswers(session: SessionRow, expected: number) {
+  const latest = await getSession(session.id)
+  if (!latest) throw new JeopardyError('SESSION_NOT_FOUND')
+  session = latest
   const round = await getRound(session.id, session.currentRound ?? 0)
   if (!round) throw new Error('Round not open')
   const question = parseQuestionJson(round.questionJson)
@@ -544,8 +558,9 @@ async function lockAnswers(session: SessionRow, expected: number) {
     })
     lockedSession = next
   } else if (session.phase === 'discuss' && round.phase === 'discuss') {
-    // First lock already closed answers. Finish or rewrite vote counts.
     lockedSession = session
+  } else if (session.phase === 'reveal' || session.phase === 'setup') {
+    return sessionEvent(session, 'answers_locked')
   } else {
     throw new Error('Lock requires open phase')
   }
@@ -745,7 +760,14 @@ async function revealRound(session: SessionRow, expected: number) {
   if (!voided) {
     const freshRound = await getRound(session.id, roundNumber)
     if (freshRound?.reviewFlagJson) {
-      await applyReviewFlagToBankItem(freshRound)
+      try {
+        await applyReviewFlagToBankItem(freshRound)
+      } catch (error) {
+        console.error('jeopardy bank review flag failed after reveal', {
+          bankItemId: freshRound.bankItemId,
+          message: error instanceof Error ? error.message : String(error),
+        })
+      }
     }
   }
   return sessionEvent(next, eventType)
@@ -1186,12 +1208,21 @@ export async function getJeopardyState(
   }
   const accuracyBySub = new Map<string, { answered: number; correct: number }>()
   if (session!.status === 'finished') {
+    const voidedRounds = new Set(
+      (await listRounds(sessionId))
+        .filter((row) => row.voided)
+        .map((row) => row.roundNumber),
+    )
     for (const row of roster) {
       const subs = await querySubmissionsForStudent(sessionId, row.studentSub)
       let answered = 0
       let correct = 0
       for (const submission of subs) {
         if (!submission.answerJson) continue
+        const roundNo = Number(submission.roundStudent.slice(0, 4))
+        if (voidedRounds.has(roundNo)) continue
+        const indexes = parseAnswerIndexes(submission.answerJson)
+        if (indexes.length === 0) continue
         answered += 1
         if (submission.correct) correct += 1
       }

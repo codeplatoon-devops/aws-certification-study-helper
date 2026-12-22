@@ -117,3 +117,48 @@ export function buildRevealExplanationBundle(
 export function optionChoiceLabel(index: number): string {
   return `${letterForIndex(index)}.`
 }
+
+function optionTextKey(text: string): string {
+  return sanitizeBankText(text).trim().toLowerCase()
+}
+
+/**
+ * Map explanations from stored option order onto presented (shuffled) indexes.
+ * Lettered inline sections are parsed against the presented layout.
+ */
+export function buildPresentedRevealBundle(
+  stored: Pick<StoredBankItem, 'options' | 'correctIndexes' | 'explanations'>,
+  presentedOptions: readonly string[],
+  presentedCorrectIndexes: readonly number[],
+): RevealExplanationBundle {
+  const storedBundle = buildRevealExplanationBundle(
+    stored,
+    stored.options,
+    stored.correctIndexes,
+  )
+  const correctSet = new Set(presentedCorrectIndexes)
+  const wrongByStoredText = new Map<string, string>()
+  for (let index = 0; index < stored.options.length; index += 1) {
+    const note = storedBundle.optionBreakdown[index]
+    if (note) wrongByStoredText.set(optionTextKey(stored.options[index] ?? ''), note)
+  }
+  const optionBreakdown: (string | null)[] = presentedOptions.map((text, index) => {
+    if (correctSet.has(index)) return null
+    return wrongByStoredText.get(optionTextKey(text)) ?? null
+  })
+  const general = storedBundle.learningSummary
+  const parsedPresented = general
+    ? parseInlineOptionSections(general, presentedOptions.length)
+    : new Map<number, string>()
+  for (let index = 0; index < presentedOptions.length; index += 1) {
+    if (correctSet.has(index)) continue
+    if (optionBreakdown[index]) continue
+    const fromLetters = parsedPresented.get(index)
+    if (fromLetters) optionBreakdown[index] = fromLetters
+  }
+  return {
+    whyCorrect: storedBundle.whyCorrect,
+    learningSummary: storedBundle.learningSummary,
+    optionBreakdown,
+  }
+}

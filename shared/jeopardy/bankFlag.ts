@@ -25,11 +25,20 @@ export function parseReviewFlagJson(raw: unknown): JeopardyReviewFlag | null {
   return null
 }
 
+export function formatJeopardyReviewFlagLine(flag: JeopardyReviewFlag, maxLength = 1000): string {
+  const prefix = `JeopardyReview (session ${flag.sessionId} round ${flag.roundNumber}, ${flag.flaggedAt}): `
+  const room = Math.max(0, maxLength - prefix.length)
+  const noteBody = flag.note.trim().slice(0, room)
+  return `${prefix}${noteBody}`
+}
+
 export function appendJeopardyFlagToNotes(
   existingNotes: string | undefined,
   flag: JeopardyReviewFlag,
 ): string {
-  const prefix = existingNotes?.trim() ? `${existingNotes.trim()}\n` : ''
-  const line = `JeopardyReview (session ${flag.sessionId} round ${flag.roundNumber}, ${flag.flaggedAt}): ${flag.note.trim()}`
-  return `${prefix}${line}`.slice(0, 1000)
+  const line = formatJeopardyReviewFlagLine(flag)
+  const max = 1000
+  const room = max - line.length - 1
+  const trimmedExisting = (existingNotes ?? '').trim().slice(0, Math.max(0, room))
+  return trimmedExisting ? `${trimmedExisting}\n${line}` : line
 }

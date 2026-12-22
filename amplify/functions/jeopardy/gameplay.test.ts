@@ -872,6 +872,33 @@ test('flagJeopardyQuestion is host-only and stores review flag on round', async 
   })
 })
 
+test('flag during reveal phase applies bank needs_edit immediately', async () => {
+  await withMemory(async (mem) => {
+    seedValidBank(mem, bankItem)
+    const session = seedLobbySession(mem, {
+      status: 'active',
+      phase: 'reveal',
+      currentRound: 1,
+      stateVersion: 2,
+    })
+    const round = seedDiscussTiebreakerRound(mem, session, bankItem, [])
+    mem.rounds.set(mem.roundKey(session.id, 1), {
+      ...round,
+      isTiebreaker: false,
+      phase: 'reveal',
+      bankItemId: bankItem.id,
+    })
+    await flagJeopardyQuestion(hostIdentity(), {
+      sessionId: session.id,
+      note: 'Bad choice wording',
+      expectedStateVersion: 2,
+    })
+    const row = mem.bankRows.get(bankItem.id)!
+    assert.equal(row.status, 'needs_edit')
+    assert.match(String(row.notes ?? ''), /Bad choice wording/)
+  })
+})
+
 test('memory backend rejects unused expression values', async () => {
   await withMemory(async (mem) => {
     seedLobbySession(mem, { status: 'active', phase: 'discuss', stateVersion: 1 })

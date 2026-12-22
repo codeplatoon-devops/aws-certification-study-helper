@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  buildPresentedRevealBundle,
   buildRevealExplanationBundle,
   parseInlineOptionSections,
 } from './revealExplanations.ts'
@@ -27,6 +28,22 @@ test('buildRevealExplanationBundle maps per-option explanations', () => {
   assert.equal(bundle.optionBreakdown[0], 'e0')
   assert.equal(bundle.optionBreakdown[2], 'e2 wrong')
   assert.equal(bundle.optionBreakdown[3], 'e3 wrong')
+})
+
+test('buildPresentedRevealBundle follows shuffled options by text', () => {
+  const bundle = buildPresentedRevealBundle(
+    {
+      options: ['Alpha', 'Beta', 'Gamma'],
+      correctIndexes: [1],
+      explanations: ['a wrong', 'b right', 'c wrong'],
+    },
+    ['Gamma', 'Beta', 'Alpha'],
+    [1],
+  )
+  assert.equal(bundle.whyCorrect, 'b right')
+  assert.equal(bundle.optionBreakdown[0], 'c wrong')
+  assert.equal(bundle.optionBreakdown[2], 'a wrong')
+  assert.equal(bundle.optionBreakdown[1], null)
 })
 
 test('buildRevealExplanationBundle uses single blob for learning summary', () => {

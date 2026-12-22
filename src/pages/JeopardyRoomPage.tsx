@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Loader2, Volume2, VolumeX } from 'lucide-react'
+import { CircleHelp, Loader2, Volume2, VolumeX } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -48,6 +48,12 @@ import { useJeopardySync } from '@/lib/jeopardy/useJeopardySync'
 import { UNTAGGED_DOMAIN_NUMBER } from '../../shared/jeopardy/constants.ts'
 import { findDomain } from '../../shared/domains.ts'
 import { cn } from '@/lib/utils'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 
 export function JeopardyRoomPage() {
   const { sessionId = '' } = useParams()
@@ -385,33 +391,103 @@ function RoomControls({
   muted: boolean
   setMuted: (v: boolean) => void
 }) {
+  const [helpOpen, setHelpOpen] = useState(false)
+  const projectorLabel = (
+    <label
+      className="inline-flex cursor-pointer items-center gap-1"
+      title="Enlarges text for projection"
+    >
+      <input
+        type="checkbox"
+        checked={projectorMode}
+        onChange={(e) => setProjectorMode(e.target.checked)}
+      />
+      Projector
+    </label>
+  )
+  const topFiveLabel = (
+    <label className="inline-flex cursor-pointer items-center gap-1" title="Show top 5 on board">
+      <input
+        type="checkbox"
+        checked={compactTopN}
+        onChange={(e) => setCompactTopN(e.target.checked)}
+      />
+      Top 5 only
+    </label>
+  )
+  const soundButton = (
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      title={muted ? 'Unmute Jeopardy sounds' : 'Mute Jeopardy sounds'}
+      aria-label={muted ? 'Unmute sounds' : 'Mute sounds'}
+      onClick={() => setMuted(!muted)}
+    >
+      {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
+    </Button>
+  )
   return (
-    <div className="ml-auto flex flex-wrap items-center gap-3 text-xs">
-      <label className="inline-flex items-center gap-1">
-        <input
-          type="checkbox"
-          checked={projectorMode}
-          onChange={(e) => setProjectorMode(e.target.checked)}
-        />
-        Projector
-      </label>
-      <label className="inline-flex items-center gap-1">
-        <input
-          type="checkbox"
-          checked={compactTopN}
-          onChange={(e) => setCompactTopN(e.target.checked)}
-        />
-        Top 5 only
-      </label>
-      <Button
-        variant="ghost"
-        size="sm"
-        aria-label={muted ? 'Unmute sounds' : 'Mute sounds'}
-        onClick={() => setMuted(!muted)}
-      >
-        {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
-      </Button>
-    </div>
+    <TooltipProvider>
+      <div className="ml-auto flex flex-wrap items-center gap-2 text-xs">
+        <Tooltip>
+          <TooltipTrigger render={projectorLabel} />
+          <TooltipContent side="bottom" className="max-w-xs">
+            Enlarges the question, board, and scoreboard text for screen-sharing or classroom
+            projection.
+          </TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger render={topFiveLabel} />
+          <TooltipContent side="bottom" className="max-w-xs">
+            Limits the scoreboard sidebar to the top five players so larger classes stay readable.
+          </TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger render={soundButton} />
+          <TooltipContent side="bottom" className="max-w-xs">
+            Mutes or unmutes Jeopardy sound effects (join, reveal, and winner fanfare) in this
+            browser.
+          </TooltipContent>
+        </Tooltip>
+        <div className="relative">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="size-8 px-0"
+            aria-label="Explain display controls"
+            aria-expanded={helpOpen}
+            onClick={() => setHelpOpen((open) => !open)}
+          >
+            <CircleHelp className="size-4" />
+          </Button>
+          {helpOpen ? (
+            <div
+              className="border-border bg-popover text-popover-foreground absolute right-0 top-full z-50 mt-1 w-72 rounded-md border p-3 text-left text-xs shadow-md"
+              role="dialog"
+              aria-label="Display control help"
+            >
+              <p className="mb-2 font-semibold">Room display options</p>
+              <ul className="space-y-2">
+                <li>
+                  <span className="font-medium">Projector</span> — Enlarges the question, board, and
+                  scoreboard text for screen-sharing or classroom projection.
+                </li>
+                <li>
+                  <span className="font-medium">Top 5 only</span> — Limits the scoreboard sidebar to
+                  the top 5 players so larger classes stay readable.
+                </li>
+                <li>
+                  <span className="font-medium">Sound (speaker)</span> — Mutes or unmutes Jeopardy
+                  sound effects (join, reveal, and winner fanfare) in this browser.
+                </li>
+              </ul>
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </TooltipProvider>
   )
 }
 
@@ -700,6 +776,38 @@ function OpenPhase(props: Parameters<typeof RoomMain>[0]) {
   const q = state.round?.question
   const roundEndsAt = state.round?.roundEndsAt
   const durationSec = state.round?.roundTimerDurationSec ?? timerDurationSec
+  const autoLockAtDeadline = useCallback(async () => {
+    if (!state.isHost) return
+    const maxAttempts = 3
+    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+      try {
+        const fresh = await fetchJeopardyState(sessionId)
+        if (fresh.phase !== 'open') {
+          await refetch()
+          return
+        }
+        await advanceJeopardySession({
+          sessionId,
+          action: 'lock',
+          expectedStateVersion: fresh.stateVersion,
+        })
+        await refetch()
+        return
+      } catch (err) {
+        const code = parseJeopardyError(err)
+        const fresh = await fetchJeopardyState(sessionId).catch(() => null)
+        if (fresh && fresh.phase !== 'open') {
+          await refetch()
+          return
+        }
+        if (code === 'STATE_VERSION_CONFLICT' && attempt < maxAttempts - 1) {
+          continue
+        }
+        await refetch()
+        return
+      }
+    }
+  }, [sessionId, state.isHost, refetch])
   return (
     <QuestionCard state={state} q={q} projectorMode={projectorMode} boardTier={null}>
       {roundEndsAt ? (
@@ -707,19 +815,7 @@ function OpenPhase(props: Parameters<typeof RoomMain>[0]) {
           roundEndsAt={roundEndsAt}
           durationSec={durationSec}
           projectorMode={projectorMode}
-          onExpired={
-            state.isHost
-              ? () => {
-                  void hostAction(() =>
-                    advanceJeopardySession({
-                      sessionId,
-                      action: 'lock',
-                      expectedStateVersion: state.stateVersion,
-                    }),
-                  )
-                }
-              : undefined
-          }
+          onExpired={state.isHost ? () => void autoLockAtDeadline() : undefined}
         />
       ) : null}
       {state.isHost && q ? (
