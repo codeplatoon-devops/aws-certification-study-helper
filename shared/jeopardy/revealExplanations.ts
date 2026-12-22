@@ -146,16 +146,6 @@ export function buildPresentedRevealBundle(
     if (correctSet.has(index)) return null
     return wrongByStoredText.get(optionTextKey(text)) ?? null
   })
-  const general = storedBundle.learningSummary
-  const parsedPresented = general
-    ? parseInlineOptionSections(general, presentedOptions.length)
-    : new Map<number, string>()
-  for (let index = 0; index < presentedOptions.length; index += 1) {
-    if (correctSet.has(index)) continue
-    if (optionBreakdown[index]) continue
-    const fromLetters = parsedPresented.get(index)
-    if (fromLetters) optionBreakdown[index] = fromLetters
-  }
   return {
     whyCorrect: storedBundle.whyCorrect,
     learningSummary: storedBundle.learningSummary,

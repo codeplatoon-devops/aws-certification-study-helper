@@ -771,43 +771,82 @@ function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
   )
 }
 
+type AutoLockTarget = {
+  roundNumber: number
+  roundEndsAt: string
+}
+
+function autoLockTargetMatches(
+  fresh: Awaited<ReturnType<typeof fetchJeopardyState>>,
+  target: AutoLockTarget,
+): boolean {
+  if (fresh.phase !== 'open') return false
+  const round = fresh.round
+  if (!round || round.roundNumber !== target.roundNumber) return false
+  if (round.roundEndsAt === target.roundEndsAt) return true
+  return isPastRoundDeadline(target.roundEndsAt)
+}
+
+function sleepMs(ms: number) {
+  return new Promise<void>((resolve) => {
+    window.setTimeout(resolve, ms)
+  })
+}
+
 function OpenPhase(props: Parameters<typeof RoomMain>[0]) {
   const { state, hostAction, sessionId, refetch, projectorMode, timerDurationSec } = props
   const q = state.round?.question
   const roundEndsAt = state.round?.roundEndsAt
   const durationSec = state.round?.roundTimerDurationSec ?? timerDurationSec
-  const autoLockAtDeadline = useCallback(async () => {
-    if (!state.isHost) return
-    const maxAttempts = 3
-    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
-      try {
-        const fresh = await fetchJeopardyState(sessionId)
-        if (fresh.phase !== 'open') {
+  const [autoLockNotice, setAutoLockNotice] = useState<string | null>(null)
+  useEffect(() => {
+    setAutoLockNotice(null)
+  }, [state.round?.roundNumber, state.round?.roundEndsAt])
+  const autoLockAtDeadline = useCallback(
+    async (target: AutoLockTarget) => {
+      if (!state.isHost) return
+      setAutoLockNotice(null)
+      const maxAttempts = 3
+      const backoffMs = [0, 600, 1400]
+      for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+        const delay = backoffMs[attempt] ?? 1400
+        if (delay > 0) await sleepMs(delay)
+        try {
+          const fresh = await fetchJeopardyState(sessionId)
+          if (!autoLockTargetMatches(fresh, target)) {
+            await refetch()
+            return
+          }
+          await advanceJeopardySession({
+            sessionId,
+            action: 'lock',
+            expectedStateVersion: fresh.stateVersion,
+          })
+          await refetch()
+          return
+        } catch (err) {
+          const code = parseJeopardyError(err)
+          const fresh = await fetchJeopardyState(sessionId).catch(() => null)
+          if (fresh && !autoLockTargetMatches(fresh, target)) {
+            await refetch()
+            return
+          }
+          const retryable = code === 'STATE_VERSION_CONFLICT' || code === null
+          if (retryable && attempt < maxAttempts - 1) {
+            continue
+          }
+          if (fresh && autoLockTargetMatches(fresh, target)) {
+            setAutoLockNotice(
+              'Timer auto-lock could not complete. Use “Lock answers for discussion” when you are ready.',
+            )
+          }
           await refetch()
           return
         }
-        await advanceJeopardySession({
-          sessionId,
-          action: 'lock',
-          expectedStateVersion: fresh.stateVersion,
-        })
-        await refetch()
-        return
-      } catch (err) {
-        const code = parseJeopardyError(err)
-        const fresh = await fetchJeopardyState(sessionId).catch(() => null)
-        if (fresh && fresh.phase !== 'open') {
-          await refetch()
-          return
-        }
-        if (code === 'STATE_VERSION_CONFLICT' && attempt < maxAttempts - 1) {
-          continue
-        }
-        await refetch()
-        return
       }
-    }
-  }, [sessionId, state.isHost, refetch])
+    },
+    [sessionId, state.isHost, refetch],
+  )
   return (
     <QuestionCard state={state} q={q} projectorMode={projectorMode} boardTier={null}>
       {roundEndsAt ? (
@@ -815,8 +854,22 @@ function OpenPhase(props: Parameters<typeof RoomMain>[0]) {
           roundEndsAt={roundEndsAt}
           durationSec={durationSec}
           projectorMode={projectorMode}
-          onExpired={state.isHost ? () => void autoLockAtDeadline() : undefined}
+          onExpired={
+            state.isHost
+              ? () => {
+                  const roundNumber = state.round?.roundNumber
+                  const endsAt = state.round?.roundEndsAt
+                  if (roundNumber == null || !endsAt) return
+                  void autoLockAtDeadline({ roundNumber, roundEndsAt: endsAt })
+                }
+              : undefined
+          }
         />
+      ) : null}
+      {autoLockNotice ? (
+        <Alert>
+          <AlertDescription>{autoLockNotice}</AlertDescription>
+        </Alert>
       ) : null}
       {state.isHost && q ? (
         <JeopardyReadOnlyChoices
