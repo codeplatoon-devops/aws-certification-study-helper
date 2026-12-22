@@ -278,6 +278,40 @@ export type ExistingBankSnapshot = {
   currencyModel?: string
   sourceUrl?: string
   createdAt?: string
+  stem?: string
+  optionsJson?: string
+  correctIndexesJson?: string
+  explanationsJson?: string
+}
+
+export function bankContentFingerprint(item: {
+  stem: string
+  optionsJson: string
+  correctIndexesJson: string
+  explanationsJson: string
+}): string {
+  return JSON.stringify([
+    item.stem,
+    item.optionsJson,
+    item.correctIndexesJson,
+    item.explanationsJson,
+  ])
+}
+
+function contentUnchanged(
+  incoming: IngestSeedItem,
+  existing: ExistingBankSnapshot,
+): boolean {
+  if (existing.stem == null) return false
+  return (
+    bankContentFingerprint(incoming) ===
+    bankContentFingerprint({
+      stem: existing.stem,
+      optionsJson: existing.optionsJson ?? '[]',
+      correctIndexesJson: existing.correctIndexesJson ?? '[]',
+      explanationsJson: existing.explanationsJson ?? '[]',
+    })
+  )
 }
 
 /**
@@ -292,17 +326,19 @@ export function mergeUpsertItem(
     return incoming
   }
   const bothValid = existing.status === 'valid' && incoming.status === 'valid'
-  return {
+  const sameContent = contentUnchanged(incoming, existing)
+  const merged: MergedIngestItem = {
     ...incoming,
     notes: incoming.notes ?? existing.notes,
-    createdAt: existing.createdAt,
-    sourceUrl: existing.sourceUrl,
-    ...(bothValid
-      ? {
-          reviewedBy: existing.reviewedBy,
-          currencyValidatedAt: existing.currencyValidatedAt,
-          currencyModel: existing.currencyModel,
-        }
-      : {}),
   }
+  if (existing.createdAt) merged.createdAt = existing.createdAt
+  if (bothValid && sameContent) {
+    if (existing.sourceUrl) merged.sourceUrl = existing.sourceUrl
+    if (existing.reviewedBy) merged.reviewedBy = existing.reviewedBy
+    if (existing.currencyValidatedAt) {
+      merged.currencyValidatedAt = existing.currencyValidatedAt
+    }
+    if (existing.currencyModel) merged.currencyModel = existing.currencyModel
+  }
+  return merged
 }

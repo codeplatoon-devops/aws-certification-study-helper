@@ -185,28 +185,40 @@ async function loadExisting(
 ): Promise<Map<string, ExistingBankSnapshot>> {
   const out = new Map<string, ExistingBankSnapshot>()
   for (let i = 0; i < ids.length; i += 100) {
-    let pending = {
-      [tableName]: {
-        Keys: ids.slice(i, i + 100).map((id) => ({ id })),
-        ProjectionExpression:
-          'id, #st, reviewedBy, notes, currencyValidatedAt, currencyModel, sourceUrl, createdAt',
-        ExpressionAttributeNames: { '#st': 'status' },
-      },
+    let batchRequest: {
+      Keys: Array<{ id: string }>
+      ProjectionExpression: string
+      ExpressionAttributeNames: Record<string, string>
+    } = {
+      Keys: ids.slice(i, i + 100).map((id) => ({ id })),
+      ProjectionExpression:
+        'id, #st, reviewedBy, notes, currencyValidatedAt, currencyModel, sourceUrl, createdAt, stem, optionsJson, correctIndexesJson, explanationsJson',
+      ExpressionAttributeNames: { '#st': 'status' },
     }
-    for (let attempt = 0; attempt < 5 && pending[tableName]?.Keys?.length; attempt += 1) {
-      const result = await client.send(new BatchGetCommand({ RequestItems: pending }))
+    for (let attempt = 0; attempt < 5 && batchRequest.Keys.length > 0; attempt += 1) {
+      const result = await client.send(
+        new BatchGetCommand({
+          RequestItems: { [tableName]: batchRequest },
+        }),
+      )
       for (const item of result.Responses?.[tableName] ?? []) {
         const row = item as ExistingBankSnapshot
         if (row.id) out.set(row.id, row)
       }
       const unprocessed = result.UnprocessedKeys?.[tableName]
-      if (!unprocessed?.Keys?.length) break
-      pending = { [tableName]: unprocessed as (typeof pending)[string] }
+      if (!unprocessed?.Keys?.length) {
+        batchRequest = { ...batchRequest, Keys: [] }
+        break
+      }
+      batchRequest = {
+        ...batchRequest,
+        Keys: unprocessed.Keys as Array<{ id: string }>,
+      }
       await new Promise((resolve) => setTimeout(resolve, 50 * (attempt + 1)))
     }
-    if (pending[tableName]?.Keys?.length) {
+    if (batchRequest.Keys.length > 0) {
       throw new Error(
-        `BatchGet left ${pending[tableName].Keys.length} BankItem id(s) unprocessed`,
+        `BatchGet left ${batchRequest.Keys.length} BankItem id(s) unprocessed`,
       )
     }
   }
@@ -237,16 +249,18 @@ async function writeItems(
 
   for (let i = 0; i < merged.length; i += 25) {
     const chunk = merged.slice(i, i + 25)
-    let pending = chunk.map((item) => ({
-      PutRequest: {
-        Item: {
-          ...item,
-          __typename: 'BankItem',
-          createdAt: item.createdAt ?? now,
-          updatedAt: now,
-        },
-      },
-    }))
+    let pending = chunk.map((item) => {
+      const row: Record<string, unknown> = {
+        ...item,
+        __typename: 'BankItem',
+        createdAt: item.createdAt ?? now,
+        updatedAt: now,
+      }
+      for (const key of Object.keys(row)) {
+        if (row[key] === undefined) delete row[key]
+      }
+      return { PutRequest: { Item: row } }
+    })
     for (let attempt = 0; attempt < 5 && pending.length; attempt += 1) {
       const result = await client.send(
         new BatchWriteCommand({

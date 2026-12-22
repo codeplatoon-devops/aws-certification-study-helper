@@ -173,6 +173,10 @@ describe('bankIngest', () => {
       {
         id: 'aif:a.csv:1',
         status: 'valid',
+        stem: 'New stem',
+        optionsJson: '[]',
+        correctIndexesJson: '[0]',
+        explanationsJson: '["x"]',
         reviewedBy: 'ta@school.edu',
         currencyValidatedAt: '2026-01-01T00:00:00.000Z',
         sourceUrl: 'https://docs.aws.amazon.com/',
@@ -185,6 +189,44 @@ describe('bankIngest', () => {
     assert.equal(merged.sourceUrl, 'https://docs.aws.amazon.com/')
     assert.equal(merged.createdAt, '2025-01-01T00:00:00.000Z')
     assert.equal(merged.notes, 'from manifest')
+  })
+
+  test('mergeUpsertItem drops currency when question content changes', () => {
+    const incoming = {
+      id: 'aif:a.csv:1',
+      cert: 'aif' as const,
+      sourceFile: 'a.csv',
+      questionNumber: 1,
+      stem: 'New stem',
+      optionsJson: '["A."]',
+      correctIndexesJson: '[0]',
+      multiSelect: false,
+      explanationsJson: '["x"]',
+      tagsJson: '[]',
+      status: 'valid' as const,
+      domainNumber: 2,
+      sourceRepo: 'r',
+      sourceCommit: 'c',
+    }
+    const merged = mergeUpsertItem(
+      incoming,
+      {
+        id: 'aif:a.csv:1',
+        status: 'valid',
+        stem: 'Old stem',
+        optionsJson: '["A."]',
+        correctIndexesJson: '[0]',
+        explanationsJson: '[]',
+        sourceUrl: 'https://docs.aws.amazon.com/',
+        currencyValidatedAt: '2026-01-01T00:00:00.000Z',
+        reviewedBy: 'ta',
+      },
+      'upsert',
+    )
+    assert.equal(merged.sourceUrl, undefined)
+    assert.equal(merged.currencyValidatedAt, undefined)
+    assert.equal(merged.reviewedBy, undefined)
+    assert.equal(merged.stem, 'New stem')
   })
 
   test('mergeUpsertItem reset-reviews drops existing metadata', () => {
