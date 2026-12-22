@@ -30,7 +30,7 @@ npm run ingest:banks -- --incoming --status-from-manifest --write --upsert --dry
 npm run ingest:banks -- --incoming --status-from-manifest --write --upsert
 ```
 
-Currency repairs can set optional column `bank_id` (for example `aif:aip.csv:3`) so the existing DynamoDB id is updated. See `question-banks/validated/aif/CURRENCY_FIXES.md`.
+Currency repairs can set optional column `bank_id` (for example `aif:aip.csv:3`) so the existing DynamoDB id is updated. The manifest row must list `ingestFile` matching your CSV name or `--status-from-manifest` keeps the row `pending_review`. See `question-banks/validated/aif/CURRENCY_FIXES.md`.
 
 ## Do not contribute
 

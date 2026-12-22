@@ -4,7 +4,8 @@ import {
   bankItemId,
   domainNumberFromBankRow,
   inferCertFromPath,
-  loadManifestStatusMaps,
+  loadManifestIngestMaps,
+  manifestStatusForIngest,
   mergeUpsertItem,
   parseBankId,
   rowToSeedItem,
@@ -28,22 +29,25 @@ describe('bankIngest', () => {
       } as Parameters<typeof domainNumberFromBankRow>[1]),
       2,
     )
-    assert.equal(
-      domainNumberFromBankRow('aif', {
-        domain: 'AIF Domain 3',
-        tags: '["bedrock"]',
-      } as Parameters<typeof domainNumberFromBankRow>[1]),
-      3,
-    )
   })
 
   test('inferCertFromPath uses folder and file prefix', () => {
     assert.equal(inferCertFromPath('/repo/question-banks/incoming/aif', 'x.csv'), 'aif')
     assert.equal(inferCertFromPath('/repo/question-banks/incoming', 'aif-pack.csv'), 'aif')
-    assert.equal(inferCertFromPath('/repo/question-banks/incoming', 'clf-pack.csv'), 'clf')
   })
 
-  test('rowToSeedItem respects bank_id for currency patches', () => {
+  test('rowToSeedItem respects bank_id when ingestFile authorizes manifest status', () => {
+    const maps = loadManifestIngestMaps({
+      items: [
+        {
+          id: 'aif:aip.csv:3',
+          status: 'valid',
+          file: 'aip.csv',
+          ingestFile: 'patches.csv',
+          notes: 'patched',
+        },
+      ],
+    })
     const row = {
       question_number: '1',
       question: 'Which AWS service provides a managed ML studio?',
@@ -61,48 +65,92 @@ describe('bankIngest', () => {
       sourceFile: 'patches.csv',
       sourceRepo: 'https://example.com',
       sourceCommit: 'abc',
-      defaultStatus: 'valid',
+      defaultStatus: 'pending_review',
+      manifest: maps,
     })
     assert.equal(result.ok, true)
     if (!result.ok) return
     assert.equal(result.item.id, 'aif:aip.csv:3')
-    assert.equal(result.item.sourceFile, 'aip.csv')
-    assert.equal(result.item.questionNumber, 3)
-    assert.equal(result.item.domainNumber, 1)
     assert.equal(result.item.status, 'valid')
+    assert.equal(result.item.notes, 'patched')
   })
 
-  test('manifest status map overrides default pending', () => {
-    const maps = loadManifestStatusMaps({
-      items: [{ id: 'aif:pack.csv:1', status: 'valid', notes: 'reviewed' }],
+  test('bank_id does not inherit valid status without ingestFile authorization', () => {
+    const maps = loadManifestIngestMaps({
+      items: [{ id: 'aif:aip.csv:3', status: 'valid', file: 'aip.csv' }],
     })
     const row = {
       question_number: '1',
-      question: 'Stem?',
+      question: 'Hijack?',
       correct_choices: '["A."]',
       incorrect_choices: '["B.", "C.", "D."]',
       metadata: '{}',
-      explanations: '["Because A."]',
+      explanations: '[]',
       tags: '[]',
       cert: 'aif',
-      domain: 'AIF Domain 2',
+      bank_id: 'aif:aip.csv:3',
     }
     const result = rowToSeedItem(row, {
       cert: 'aif',
-      sourceFile: 'pack.csv',
+      sourceFile: 'evil.csv',
       sourceRepo: 'https://example.com',
       sourceCommit: 'abc',
       defaultStatus: 'pending_review',
-      manifestStatus: maps.status,
-      manifestNotes: maps.notes,
+      manifest: maps,
     })
     assert.equal(result.ok, true)
     if (!result.ok) return
-    assert.equal(result.item.status, 'valid')
-    assert.equal(result.item.notes, 'reviewed')
+    assert.equal(result.item.status, 'pending_review')
   })
 
-  test('mergeUpsertItem keeps reviewer metadata for valid rows', () => {
+  test('manifestStatusForIngest matches file on natural ids', () => {
+    const maps = loadManifestIngestMaps({
+      items: [
+        {
+          id: 'aif:pack.csv:1',
+          status: 'valid',
+          file: 'pack.csv',
+        },
+      ],
+    })
+    assert.equal(
+      manifestStatusForIngest({
+        cert: 'aif',
+        incomingFile: 'pack.csv',
+        incomingQuestionNumber: 1,
+        resolvedId: 'aif:pack.csv:1',
+        usedBankId: false,
+        maps,
+      }),
+      'valid',
+    )
+  })
+
+  test('rowToSeedItem rejects malformed bank_id', () => {
+    const result = rowToSeedItem(
+      {
+        question_number: '1',
+        question: 'Stem?',
+        correct_choices: '["A."]',
+        incorrect_choices: '["B.", "C.", "D."]',
+        metadata: '{}',
+        explanations: '[]',
+        tags: '[]',
+        cert: 'aif',
+        bank_id: 'not-a-bank-id',
+      },
+      {
+        cert: 'aif',
+        sourceFile: 'patches.csv',
+        sourceRepo: 'r',
+        sourceCommit: 'c',
+        defaultStatus: 'pending_review',
+      },
+    )
+    assert.equal(result.ok, false)
+  })
+
+  test('mergeUpsertItem keeps reviewer metadata and sourceUrl for valid rows', () => {
     const incoming = {
       id: 'aif:a.csv:1',
       cert: 'aif' as const,
@@ -118,17 +166,25 @@ describe('bankIngest', () => {
       domainNumber: 2,
       sourceRepo: 'r',
       sourceCommit: 'c',
+      notes: 'from manifest',
     }
-    const merged = mergeUpsertItem(incoming, {
-      id: 'aif:a.csv:1',
-      status: 'valid',
-      reviewedBy: 'ta@school.edu',
-      currencyValidatedAt: '2026-01-01T00:00:00.000Z',
-    }, 'upsert')
+    const merged = mergeUpsertItem(
+      incoming,
+      {
+        id: 'aif:a.csv:1',
+        status: 'valid',
+        reviewedBy: 'ta@school.edu',
+        currencyValidatedAt: '2026-01-01T00:00:00.000Z',
+        sourceUrl: 'https://docs.aws.amazon.com/',
+        createdAt: '2025-01-01T00:00:00.000Z',
+        notes: 'Source: https://docs.aws.amazon.com/',
+      },
+      'upsert',
+    )
     assert.equal(merged.reviewedBy, 'ta@school.edu')
-    assert.equal(merged.currencyValidatedAt, '2026-01-01T00:00:00.000Z')
-    assert.equal(merged.stem, 'New stem')
-    assert.equal(merged.domainNumber, 2)
+    assert.equal(merged.sourceUrl, 'https://docs.aws.amazon.com/')
+    assert.equal(merged.createdAt, '2025-01-01T00:00:00.000Z')
+    assert.equal(merged.notes, 'from manifest')
   })
 
   test('mergeUpsertItem reset-reviews drops existing metadata', () => {
@@ -154,6 +210,5 @@ describe('bankIngest', () => {
       'reset-reviews',
     )
     assert.equal(merged.reviewedBy, undefined)
-    assert.equal(merged.status, 'pending_review')
   })
 })

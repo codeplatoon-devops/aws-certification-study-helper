@@ -26,6 +26,14 @@ export type IngestSeedItem = {
   notes?: string
 }
 
+export type MergedIngestItem = IngestSeedItem & {
+  reviewedBy?: string
+  currencyValidatedAt?: string
+  currencyModel?: string
+  sourceUrl?: string
+  createdAt?: string
+}
+
 export function bankItemId(
   cert: CertTrack,
   sourceFile: string,
@@ -74,18 +82,118 @@ function tryParseTags(raw: string): string[] {
   }
 }
 
+export type ManifestIngestEntry = {
+  id: string
+  status?: BankItemStatus
+  notes?: string
+  file?: string
+  ingestFile?: string
+}
+
+export type ManifestIngestMaps = {
+  status: Map<string, BankItemStatus>
+  notes: Map<string, string>
+  meta: Map<string, { file?: string; ingestFile?: string }>
+}
+
+export function loadManifestIngestMaps(manifest: {
+  items?: ManifestIngestEntry[]
+}): ManifestIngestMaps {
+  const status = new Map<string, BankItemStatus>()
+  const notes = new Map<string, string>()
+  const meta = new Map<string, { file?: string; ingestFile?: string }>()
+  for (const item of manifest.items ?? []) {
+    if (!item.id) continue
+    if (item.status) status.set(item.id, item.status)
+    if (item.notes) notes.set(item.id, item.notes)
+    meta.set(item.id, { file: item.file, ingestFile: item.ingestFile })
+  }
+  return { status, notes, meta }
+}
+
+/** @deprecated use loadManifestIngestMaps */
+export function loadManifestStatusMaps(
+  manifest: { items?: ManifestIngestEntry[] },
+): { status: Map<string, BankItemStatus>; notes: Map<string, string> } {
+  const maps = loadManifestIngestMaps(manifest)
+  return { status: maps.status, notes: maps.notes }
+}
+
+/**
+ * Manifest status applies only when the ingested CSV is authorized for that manifest row
+ * (same `file` or explicit `ingestFile`). Prevents an unreviewed incoming row with a
+ * borrowed `bank_id` from inheriting another item's `valid` status.
+ */
+export function manifestStatusForIngest(args: {
+  cert: CertTrack
+  incomingFile: string
+  incomingQuestionNumber: number
+  resolvedId: string
+  usedBankId: boolean
+  maps: Pick<ManifestIngestMaps, 'status' | 'meta'>
+}): BankItemStatus | undefined {
+  const naturalId = bankItemId(
+    args.cert,
+    args.incomingFile,
+    args.incomingQuestionNumber,
+  )
+  const fromId = (id: string): BankItemStatus | undefined => {
+    const status = args.maps.status.get(id)
+    if (!status) return undefined
+    const meta = args.maps.meta.get(id)
+    if (!meta?.file && !meta?.ingestFile) return status
+    if (meta.file === args.incomingFile || meta.ingestFile === args.incomingFile) {
+      return status
+    }
+    return undefined
+  }
+  const natural = fromId(naturalId)
+  if (natural) return natural
+  if (args.usedBankId && args.resolvedId !== naturalId) {
+    return fromId(args.resolvedId)
+  }
+  return undefined
+}
+
+export function manifestNotesForIngest(args: {
+  cert: CertTrack
+  incomingFile: string
+  incomingQuestionNumber: number
+  resolvedId: string
+  usedBankId: boolean
+  maps: Pick<ManifestIngestMaps, 'notes' | 'meta'>
+}): string | undefined {
+  const naturalId = bankItemId(
+    args.cert,
+    args.incomingFile,
+    args.incomingQuestionNumber,
+  )
+  const fromId = (id: string): string | undefined => {
+    const notes = args.maps.notes.get(id)
+    if (!notes) return undefined
+    const meta = args.maps.meta.get(id)
+    if (!meta?.file && !meta?.ingestFile) return notes
+    if (meta.file === args.incomingFile || meta.ingestFile === args.incomingFile) {
+      return notes
+    }
+    return undefined
+  }
+  return (
+    fromId(naturalId) ??
+    (args.usedBankId && args.resolvedId !== naturalId
+      ? fromId(args.resolvedId)
+      : undefined)
+  )
+}
+
 export type RowToSeedOptions = {
   cert: CertTrack
   sourceFile: string
   sourceRepo: string
   sourceCommit: string
-  /** Default when manifest does not specify status for this id. */
   defaultStatus: BankItemStatus
-  /** Optional explicit DynamoDB id (currency patches). */
   bankId?: string
-  /** Per-id status from validated manifest (`--status-from-manifest`). */
-  manifestStatus?: Map<string, BankItemStatus>
-  manifestNotes?: Map<string, string>
+  manifest?: ManifestIngestMaps
 }
 
 export function rowToSeedItem(
@@ -104,19 +212,40 @@ export function rowToSeedItem(
     (row as BankCsvRow & { bank_id?: string }).bank_id?.trim() ||
     options.bankId?.trim() ||
     ''
-  const parsedId = explicitId ? parseBankId(explicitId) : null
+  const usedBankId = Boolean(explicitId)
+  if (usedBankId && !parseBankId(explicitId)) {
+    return { ok: false, reason: `invalid bank_id: ${explicitId}` }
+  }
+  const parsedId = parseBankId(explicitId)
   const resolvedCert = parsedId?.cert ?? cert
   const sourceFile = parsedId?.sourceFile ?? options.sourceFile
   const questionNumber = parsedId?.questionNumber ?? question.questionNumber
   const id = parsedId ? explicitId : bankItemId(resolvedCert, sourceFile, questionNumber)
 
   const status =
-    options.manifestStatus?.get(id) ??
-    options.defaultStatus
+    (options.manifest
+      ? manifestStatusForIngest({
+          cert,
+          incomingFile: options.sourceFile,
+          incomingQuestionNumber: question.questionNumber,
+          resolvedId: id,
+          usedBankId,
+          maps: options.manifest,
+        })
+      : undefined) ?? options.defaultStatus
 
   const domainNumber = domainNumberFromBankRow(resolvedCert, row)
 
-  const notes = options.manifestNotes?.get(id)
+  const notes = options.manifest
+    ? manifestNotesForIngest({
+        cert,
+        incomingFile: options.sourceFile,
+        incomingQuestionNumber: question.questionNumber,
+        resolvedId: id,
+        usedBankId,
+        maps: options.manifest,
+      })
+    : undefined
 
   return {
     ok: true,
@@ -147,6 +276,8 @@ export type ExistingBankSnapshot = {
   notes?: string
   currencyValidatedAt?: string
   currencyModel?: string
+  sourceUrl?: string
+  createdAt?: string
 }
 
 /**
@@ -156,39 +287,22 @@ export function mergeUpsertItem(
   incoming: IngestSeedItem,
   existing: ExistingBankSnapshot | undefined,
   mode: 'reset-reviews' | 'upsert',
-): IngestSeedItem & {
-  reviewedBy?: string
-  currencyValidatedAt?: string
-  currencyModel?: string
-} {
+): MergedIngestItem {
   if (mode === 'reset-reviews' || !existing) {
     return incoming
   }
-  const keepValid =
-    existing.status === 'valid' &&
-    incoming.status === 'valid' &&
-    existing.status === incoming.status
-  if (!keepValid) {
-    return incoming
-  }
+  const bothValid = existing.status === 'valid' && incoming.status === 'valid'
   return {
     ...incoming,
-    status: 'valid',
     notes: incoming.notes ?? existing.notes,
-    reviewedBy: existing.reviewedBy,
-    currencyValidatedAt: existing.currencyValidatedAt,
-    currencyModel: existing.currencyModel,
+    createdAt: existing.createdAt,
+    sourceUrl: existing.sourceUrl,
+    ...(bothValid
+      ? {
+          reviewedBy: existing.reviewedBy,
+          currencyValidatedAt: existing.currencyValidatedAt,
+          currencyModel: existing.currencyModel,
+        }
+      : {}),
   }
-}
-
-export function loadManifestStatusMaps(
-  manifest: { items?: Array<{ id: string; status?: BankItemStatus; notes?: string }> },
-): { status: Map<string, BankItemStatus>; notes: Map<string, string> } {
-  const status = new Map<string, BankItemStatus>()
-  const notes = new Map<string, string>()
-  for (const item of manifest.items ?? []) {
-    if (item.id && item.status) status.set(item.id, item.status)
-    if (item.id && item.notes) notes.set(item.id, item.notes)
-  }
-  return { status, notes }
 }

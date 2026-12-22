@@ -47,6 +47,7 @@ for (const id of patchIds) {
   const row = byId.get(id)
   if (!row) throw new Error(`missing manifest id ${id}`)
   row.status = 'valid'
+  row.ingestFile = 'aif-currency-patches-2026.csv'
   row.notes = `Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md.`
 }
 

@@ -28,7 +28,7 @@ import {
   type ExistingBankSnapshot,
   type IngestSeedItem,
   inferCertFromPath,
-  loadManifestStatusMaps,
+  loadManifestIngestMaps,
   mergeUpsertItem,
   rowToSeedItem,
 } from '../shared/bankIngest.ts'
@@ -114,9 +114,9 @@ function gitSourceCommit(): string {
 function loadManifestMaps(cert: 'clf' | 'aif') {
   const manifestPath = path.join(root, 'question-banks/validated', cert, 'manifest.json')
   if (!fs.existsSync(manifestPath)) {
-    return loadManifestStatusMaps({ items: [] })
+    return loadManifestIngestMaps({ items: [] })
   }
-  return loadManifestStatusMaps(JSON.parse(fs.readFileSync(manifestPath, 'utf8')))
+  return loadManifestIngestMaps(JSON.parse(fs.readFileSync(manifestPath, 'utf8')))
 }
 
 type CollectResult = { items: IngestSeedItem[]; failed: number; files: number }
@@ -158,10 +158,7 @@ function collectFromDir(
         continue
       }
 
-      const manifest =
-        rowCert === 'aif'
-          ? { ...aifManifest, ...(statusFromManifest ? {} : {}) }
-          : clfManifest
+      const manifestMaps = rowCert === 'aif' ? aifManifest : clfManifest
 
       const built = rowToSeedItem(row as BankCsvRow, {
         cert: rowCert,
@@ -169,8 +166,7 @@ function collectFromDir(
         sourceRepo: mode === 'upstream' ? upstreamSourceRepo : DEFAULT_SOURCE_REPO,
         sourceCommit: mode === 'upstream' ? upstreamCommit : gitSourceCommit(),
         defaultStatus,
-        manifestStatus: statusFromManifest ? manifest.status : undefined,
-        manifestNotes: statusFromManifest ? manifest.notes : undefined,
+        manifest: statusFromManifest ? manifestMaps : undefined,
       })
       if (!built.ok) {
         failed += 1
@@ -189,22 +185,29 @@ async function loadExisting(
 ): Promise<Map<string, ExistingBankSnapshot>> {
   const out = new Map<string, ExistingBankSnapshot>()
   for (let i = 0; i < ids.length; i += 100) {
-    const chunk = ids.slice(i, i + 100)
-    const result = await client.send(
-      new BatchGetCommand({
-        RequestItems: {
-          [tableName]: {
-            Keys: chunk.map((id) => ({ id })),
-            ProjectionExpression:
-              'id, #st, reviewedBy, notes, currencyValidatedAt, currencyModel',
-            ExpressionAttributeNames: { '#st': 'status' },
-          },
-        },
-      }),
-    )
-    for (const item of result.Responses?.[tableName] ?? []) {
-      const row = item as ExistingBankSnapshot
-      if (row.id) out.set(row.id, row)
+    let pending = {
+      [tableName]: {
+        Keys: ids.slice(i, i + 100).map((id) => ({ id })),
+        ProjectionExpression:
+          'id, #st, reviewedBy, notes, currencyValidatedAt, currencyModel, sourceUrl, createdAt',
+        ExpressionAttributeNames: { '#st': 'status' },
+      },
+    }
+    for (let attempt = 0; attempt < 5 && pending[tableName]?.Keys?.length; attempt += 1) {
+      const result = await client.send(new BatchGetCommand({ RequestItems: pending }))
+      for (const item of result.Responses?.[tableName] ?? []) {
+        const row = item as ExistingBankSnapshot
+        if (row.id) out.set(row.id, row)
+      }
+      const unprocessed = result.UnprocessedKeys?.[tableName]
+      if (!unprocessed?.Keys?.length) break
+      pending = { [tableName]: unprocessed as (typeof pending)[string] }
+      await new Promise((resolve) => setTimeout(resolve, 50 * (attempt + 1)))
+    }
+    if (pending[tableName]?.Keys?.length) {
+      throw new Error(
+        `BatchGet left ${pending[tableName].Keys.length} BankItem id(s) unprocessed`,
+      )
     }
   }
   return out
@@ -239,7 +242,7 @@ async function writeItems(
         Item: {
           ...item,
           __typename: 'BankItem',
-          createdAt: now,
+          createdAt: item.createdAt ?? now,
           updatedAt: now,
         },
       },

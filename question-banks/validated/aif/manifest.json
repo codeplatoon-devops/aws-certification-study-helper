@@ -270,7 +270,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 128,
-      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md."
+      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md.",
+      "ingestFile": "aif-currency-patches-2026.csv"
     },
     {
       "id": "aif:aip.csv:129",
@@ -405,7 +406,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 145,
-      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md."
+      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md.",
+      "ingestFile": "aif-currency-patches-2026.csv"
     },
     {
       "id": "aif:aip.csv:146",
@@ -441,7 +443,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 15,
-      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md."
+      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md.",
+      "ingestFile": "aif-currency-patches-2026.csv"
     },
     {
       "id": "aif:aip.csv:150",
@@ -690,7 +693,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 181,
-      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md."
+      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md.",
+      "ingestFile": "aif-currency-patches-2026.csv"
     },
     {
       "id": "aif:aip.csv:182",
@@ -733,7 +737,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 187,
-      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md."
+      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md.",
+      "ingestFile": "aif-currency-patches-2026.csv"
     },
     {
       "id": "aif:aip.csv:188",
@@ -821,7 +826,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 21,
-      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md."
+      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md.",
+      "ingestFile": "aif-currency-patches-2026.csv"
     },
     {
       "cert": "aif",
@@ -893,7 +899,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 3,
-      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md."
+      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md.",
+      "ingestFile": "aif-currency-patches-2026.csv"
     },
     {
       "cert": "aif",
@@ -1032,7 +1039,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 46,
-      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md."
+      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md.",
+      "ingestFile": "aif-currency-patches-2026.csv"
     },
     {
       "id": "aif:aip.csv:47",
@@ -1382,7 +1390,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 9,
-      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md."
+      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md.",
+      "ingestFile": "aif-currency-patches-2026.csv"
     },
     {
       "cert": "aif",
@@ -1462,7 +1471,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 99,
-      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md."
+      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md.",
+      "ingestFile": "aif-currency-patches-2026.csv"
     },
     {
       "cert": "aif",

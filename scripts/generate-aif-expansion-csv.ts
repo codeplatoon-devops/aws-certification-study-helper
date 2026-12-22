@@ -646,14 +646,14 @@ const domain3: Row[] = [
   {
     domain: 3,
     stem: 'Which Bedrock customization approach uses labeled prompt-response pairs to specialize a model?',
-    correct: ['Fine-tuning or continued pretraining offerings for supported models.'],
+    correct: ['Fine-tuning on Amazon Bedrock using labeled prompt-response pairs.'],
     wrong: [
-      'Changing the S3 bucket Region only.',
+      'Continued pretraining on unlabeled domain text only.',
       'Rotating KMS keys hourly without retraining.',
       'Switching from HTTPS to HTTP for APIs.',
     ],
     explanation:
-      'Labeled pairs drive supervised fine-tuning. Region moves, key rotation, and HTTP downgrades do not specialize model weights.',
+      'Fine-tuning specializes a model with labeled input-output examples. Continued pretraining uses unlabeled text; KMS rotation and HTTP downgrades do not update model weights.',
     tags: ['fine-tuning', 'bedrock'],
   },
   {
