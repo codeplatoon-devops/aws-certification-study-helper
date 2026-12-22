@@ -62,7 +62,11 @@ export const handler = async (event: AppSyncEvent) => {
       case 'createJeopardySession':
         return await createJeopardySession(identity, requireString(args, 'cert'))
       case 'joinJeopardySession':
-        return await joinJeopardySession(identity, requireString(args, 'joinCode'))
+        return await joinJeopardySession(
+          identity,
+          requireString(args, 'joinCode'),
+          typeof args.displayName === 'string' ? args.displayName : undefined,
+        )
       case 'getJeopardyDomainBoard':
         return await getJeopardyDomainBoard(
           identity,

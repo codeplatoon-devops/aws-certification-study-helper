@@ -81,13 +81,17 @@ export async function createJeopardySession(
   return data as JeopardyEventPing
 }
 
-export async function joinJeopardySession(joinCode: string): Promise<JeopardyEventPing> {
+export async function joinJeopardySession(
+  joinCode: string,
+  displayName?: string,
+): Promise<JeopardyEventPing> {
   const join = requireFn(
     dataClient.mutations.joinJeopardySession,
     'Jeopardy join',
   )
   const { data, errors } = await join({
     joinCode,
+    ...(displayName?.trim() ? { displayName: displayName.trim() } : {}),
   })
   throwIfErrors(errors, data)
   return data as JeopardyEventPing

@@ -49,3 +49,29 @@ test('jeopardyJoinDisplayName uses merged claims at join time', () => {
   )
   assert.equal(name, 'Jordan')
 })
+
+test('CodePlatoonIDC SAML users without given_name use cognito:username handle', () => {
+  const name = jeopardyJoinDisplayName(
+    {
+      sub: 'federated-sub',
+      username: 'codeplatoonidc_eden',
+      claims: {
+        email: 'ekmckenzie26@gmail.com',
+        'cognito:username': 'codeplatoonidc_eden',
+        identities:
+          '[{"userId":"eden","providerName":"CodePlatoonIDC","providerType":"SAML"}]',
+      },
+    },
+    1,
+  )
+  assert.equal(name, 'Eden')
+})
+
+test('jeopardyJoinDisplayName honors a student-confirmed lobby name', () => {
+  const name = jeopardyJoinDisplayName(
+    { sub: 'x', username: 'codeplatoonidc_eden', claims: {} },
+    1,
+    'Eden M.',
+  )
+  assert.equal(name, 'Eden M.')
+})

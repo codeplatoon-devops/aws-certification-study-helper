@@ -102,6 +102,7 @@ export async function createJeopardySession(
 export async function joinJeopardySession(
   identity: BankIdentity | null | undefined,
   joinCodeRaw: string,
+  requestedDisplayName?: string | null,
 ) {
   identity = normalizeBankIdentity(identity)
   const studentSub = requireSub(identity)
@@ -138,7 +139,7 @@ export async function joinJeopardySession(
   }
   const names = dedupeDisplayNames([
     ...roster.map((row) => row.displayName),
-    jeopardyJoinDisplayName(identity, roster.length + 1),
+    jeopardyJoinDisplayName(identity, roster.length + 1, requestedDisplayName),
   ])
   const displayName = names[names.length - 1] ?? `Student ${roster.length + 1}`
   const bumped: SessionRow = {

@@ -23,6 +23,36 @@ test('host cannot join own session as a player', async () => {
   })
 })
 
+test('join uses CodePlatoonIDC cognito:username when SAML omits names', async () => {
+  await withMemory(async (mem) => {
+    seedLobbySession(mem)
+    await joinJeopardySession(
+      {
+        sub: 'federated-sub',
+        username: 'codeplatoonidc_eden',
+        claims: {
+          email: 'ekmckenzie26@gmail.com',
+          'cognito:username': 'codeplatoonidc_eden',
+          identities:
+            '[{"userId":"eden","providerName":"CodePlatoonIDC","providerType":"SAML"}]',
+        },
+      },
+      'ABCDEF',
+    )
+    const row = mem.participants.get(mem.participantKey('session-1', 'federated-sub'))
+    assert.equal(row?.displayName, 'Eden')
+  })
+})
+
+test('join accepts a student-provided displayName in the lobby', async () => {
+  await withMemory(async (mem) => {
+    seedLobbySession(mem)
+    await joinJeopardySession(studentIdentity('student-a'), 'ABCDEF', 'Captain Alex')
+    const row = mem.participants.get(mem.participantKey('session-1', 'student-a'))
+    assert.equal(row?.displayName, 'Captain Alex')
+  })
+})
+
 test('join uses SAML/Cognito name claims for displayName', async () => {
   await withMemory(async (mem) => {
     seedLobbySession(mem)

@@ -1,15 +1,19 @@
 import type { BankIdentity } from '../bankReview.ts'
-import { usablePersonName } from '../personName.ts'
-import { jeopardyDisplayNameFromIdentity } from './displayNames.ts'
+import { friendlyHandleFromToken, usablePersonName } from '../personName.ts'
+import { identityCenterUsername } from '../reviewerAccess.ts'
+import { capDisplayName, jeopardyDisplayNameFromIdentity } from './displayNames.ts'
 
 const CLAIM_KEYS = [
   'given_name',
   'custom:given_name',
   'name',
+  'family_name',
   'preferred_username',
   'custom:preferred_name',
   'email',
   'sub',
+  'cognito:username',
+  'identities',
   'cognito:groups',
 ] as const
 
@@ -40,13 +44,37 @@ export function normalizeBankIdentity(
   const groups = Array.isArray(record.groups)
     ? record.groups.map(String)
     : raw.groups
+  const username =
+    typeof record.username === 'string'
+      ? record.username
+      : typeof raw.username === 'string'
+        ? raw.username
+        : undefined
+  if (username?.trim() && baseClaims['cognito:username'] == null) {
+    baseClaims['cognito:username'] = username.trim()
+  }
   return {
     sub: typeof record.sub === 'string' ? record.sub : raw.sub,
-    username:
-      typeof record.username === 'string' ? record.username : raw.username,
+    username,
     groups: groups ?? null,
     claims: baseClaims,
   }
+}
+
+function federatedUserIdFromIdentities(raw: string): string {
+  if (!raw.trim()) return ''
+  try {
+    const parsed = JSON.parse(raw) as unknown
+    if (!Array.isArray(parsed)) return ''
+    const first = parsed[0]
+    if (first && typeof first === 'object' && first !== null && 'userId' in first) {
+      const userId = (first as { userId?: unknown }).userId
+      return typeof userId === 'string' ? userId.trim() : ''
+    }
+  } catch {
+    return ''
+  }
+  return ''
 }
 
 /** Prefer SAML/Cognito given_name; fall back to display name and email local-part. */
@@ -56,11 +84,24 @@ export function jeopardyNameFromClaims(
   const map = claims ?? {}
   const givenDirect =
     claimString(map, 'given_name') || claimString(map, 'custom:given_name')
+  const family = claimString(map, 'family_name')
   const fromName = claimString(map, 'name')
   const firstFromFullName = fromName.split(/\s+/).find((part) => part.trim()) ?? ''
+  const cognitoUsername =
+    claimString(map, 'cognito:username') || claimString(map, 'username')
+  const idcHandle = identityCenterUsername(cognitoUsername)
+  const fromFederatedUsername =
+    friendlyHandleFromToken(idcHandle) ||
+    friendlyHandleFromToken(cognitoUsername)
+  const fromIdentities = friendlyHandleFromToken(
+    federatedUserIdFromIdentities(claimString(map, 'identities')),
+  )
   const givenName =
     usablePersonName(givenDirect) ||
     usablePersonName(firstFromFullName) ||
+    usablePersonName(family) ||
+    usablePersonName(fromFederatedUsername) ||
+    usablePersonName(fromIdentities) ||
     undefined
   const preferred =
     claimString(map, 'preferred_username') ||
@@ -71,14 +112,19 @@ export function jeopardyNameFromClaims(
       ? (email.split('@')[0] ?? '')
       : ''
   const preferredName =
-    usablePersonName(preferred) || usablePersonName(emailLocal) || undefined
+    usablePersonName(preferred) ||
+    usablePersonName(emailLocal) ||
+    undefined
   return { givenName, preferredName }
 }
 
 export function jeopardyJoinDisplayName(
   identity: BankIdentity | null | undefined,
   fallbackIndex: number,
+  requestedName?: string | null,
 ): string {
+  const trimmed = requestedName?.replace(/\s+/g, ' ').trim()
+  if (trimmed) return capDisplayName(trimmed)
   const normalized = normalizeBankIdentity(identity)
   const parts = jeopardyNameFromClaims(normalized?.claims ?? {})
   return jeopardyDisplayNameFromIdentity({
