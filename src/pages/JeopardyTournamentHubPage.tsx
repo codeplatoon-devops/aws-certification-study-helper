@@ -200,7 +200,11 @@ export function JeopardyTournamentHubPage() {
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           {hub?.heatRooms.map((room) => {
-            const canClaim = isBankReviewer && Boolean(userId) && !room.taClaimed
+            const canClaim =
+              isBankReviewer &&
+              Boolean(userId) &&
+              !room.taClaimed &&
+              !viewerIsLeadHost
             return (
               <div key={room.sessionId} className="space-y-2 rounded-lg border p-4">
                 <div className="font-medium">{room.roomLabel}</div>

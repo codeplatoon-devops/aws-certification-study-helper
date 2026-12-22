@@ -156,6 +156,32 @@ test('TA can claim an unassigned heat room', async () => {
   })
 })
 
+test('lead host cannot claim an unassigned heat room', async () => {
+  await withMemory(async () => {
+    const host = hostIdentity('lead-only')
+    const created = await createJeopardyTournament(host, {
+      title: 'Lead claim',
+      cert: 'clf',
+      advancePerRoom: 1,
+      roomCount: 2,
+    })
+    const tournamentId = created.tournamentId as string
+    const room = await createTournamentRoom(host, {
+      tournamentId,
+      roomLabel: 'For TA',
+    })
+    await assert.rejects(
+      () =>
+        claimTournamentRoom(host, {
+          tournamentId,
+          sessionId: room.sessionId as string,
+        }),
+      (error: unknown) =>
+        error instanceof JeopardyError && error.code === 'FORBIDDEN',
+    )
+  })
+})
+
 test('TA cannot steal a heat room already claimed by another TA', async () => {
   await withMemory(async () => {
     const host = hostIdentity('lead-steal')

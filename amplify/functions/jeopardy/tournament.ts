@@ -201,6 +201,12 @@ export async function claimTournamentRoom(
   }
   const assignedTaSub = session.taSub?.trim() || undefined
   const lead = isTournamentLeadHost(identity, tournament)
+  if (!assignedTaSub && lead) {
+    throw new JeopardyError(
+      'FORBIDDEN',
+      'Lead host cannot claim TA heat rooms; wait for a TA to claim',
+    )
+  }
   if (assignedTaSub) {
     if (assignedTaSub === taSub) {
       return { sessionId, taSub, joinCode: session.joinCode }
