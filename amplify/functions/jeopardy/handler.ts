@@ -13,6 +13,15 @@ import {
   setJeopardyRoundSetup,
   submitJeopardyAnswer,
 } from './gameplay.ts'
+import {
+  claimTournamentRoom,
+  closeTournamentHeats,
+  computeTournamentQualifiers,
+  createJeopardyTournament,
+  createTournamentRoom,
+  getJeopardyTournament,
+  openTournamentFinals,
+} from './tournament.ts'
 import { fieldName, requireString, type AppSyncEvent } from './identity.ts'
 import {
   logJeopardyEvent,
@@ -93,6 +102,32 @@ export const handler = async (event: AppSyncEvent) => {
         return await configureJeopardyTimer(identity, args)
       case 'flagJeopardyQuestion':
         return await flagJeopardyQuestion(identity, args)
+      case 'createJeopardyTournament':
+        return await createJeopardyTournament(identity, args)
+      case 'createTournamentRoom':
+        return await createTournamentRoom(identity, args)
+      case 'claimTournamentRoom':
+        return await claimTournamentRoom(identity, args)
+      case 'getJeopardyTournament':
+        return await getJeopardyTournament(
+          identity,
+          requireString(args, 'tournamentId'),
+        )
+      case 'computeTournamentQualifiers':
+        return await computeTournamentQualifiers(
+          identity,
+          requireString(args, 'tournamentId'),
+        )
+      case 'closeTournamentHeats':
+        return await closeTournamentHeats(
+          identity,
+          requireString(args, 'tournamentId'),
+        )
+      case 'openTournamentFinals':
+        return await openTournamentFinals(
+          identity,
+          requireString(args, 'tournamentId'),
+        )
       default:
         throw new Error(`Unknown field ${name}`)
     }

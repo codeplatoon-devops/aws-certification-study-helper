@@ -174,6 +174,110 @@ export async function renameJeopardyParticipant(input: {
   return data as JeopardyEventPing
 }
 
+export type JeopardyTournamentHub = {
+  tournament: {
+    id: string
+    title: string
+    cert: 'clf' | 'aif'
+    status: string
+    advancePerRoom: number
+    deckMode: string
+    deckSeed: string
+    finalistCount: number
+    finalsSessionId?: string
+    finalsJoinCode?: string
+    championSubs: string[]
+  }
+  heatRooms: Array<{
+    sessionId: string
+    roomLabel: string
+    joinCode?: string
+    taSub: string
+    status: string
+    phase: string
+    playerCount: number
+    stateVersion: number
+  }>
+  aggregateLeaderboard: Array<{
+    rank: number
+    studentSub: string
+    displayName: string
+    roomLabel: string
+    heatScore: number
+    accuracyPercent: number | null
+    qualified: boolean
+    advancePerRoom: number
+  }>
+}
+
+export async function createJeopardyTournament(input: {
+  title: string
+  cert: 'clf' | 'aif'
+  advancePerRoom?: number
+  deckMode?: string
+  roomCount?: number
+}): Promise<{ tournamentId: string }> {
+  const create = requireFn(
+    dataClient.mutations.createJeopardyTournament,
+    'Jeopardy tournament create',
+  )
+  const { data, errors } = await create(input)
+  throwIfErrors(errors, data)
+  const payload = parseJsonPayload<{ tournamentId?: string }>(data)
+  if (!payload.tournamentId) throw new Error('Missing tournamentId')
+  return { tournamentId: payload.tournamentId }
+}
+
+export async function createTournamentRoom(input: {
+  tournamentId: string
+  roomLabel: string
+  taSub?: string
+}): Promise<{ sessionId: string; joinCode?: string }> {
+  const create = requireFn(
+    dataClient.mutations.createTournamentRoom,
+    'Tournament heat room',
+  )
+  const { data, errors } = await create(input)
+  throwIfErrors(errors, data)
+  return parseJsonPayload(data)
+}
+
+export async function fetchJeopardyTournament(
+  tournamentId: string,
+): Promise<JeopardyTournamentHub> {
+  const get = requireFn(
+    dataClient.queries.getJeopardyTournament,
+    'Jeopardy tournament',
+  )
+  const { data, errors } = await get({ tournamentId })
+  throwIfErrors(errors, data)
+  return parseJsonPayload<JeopardyTournamentHub>(data)
+}
+
+export async function computeTournamentQualifiers(
+  tournamentId: string,
+): Promise<{ finalistSubs: string[] }> {
+  const run = requireFn(
+    dataClient.mutations.computeTournamentQualifiers,
+    'Tournament qualifiers',
+  )
+  const { data, errors } = await run({ tournamentId })
+  throwIfErrors(errors, data)
+  return parseJsonPayload(data)
+}
+
+export async function openTournamentFinals(
+  tournamentId: string,
+): Promise<{ finalsSessionId: string; joinCode?: string }> {
+  const run = requireFn(
+    dataClient.mutations.openTournamentFinals,
+    'Tournament finals room',
+  )
+  const { data, errors } = await run({ tournamentId })
+  throwIfErrors(errors, data)
+  return parseJsonPayload(data)
+}
+
 export function subscribeJeopardySession(
   sessionId: string,
   onPing: (ping: JeopardyEventPing) => void,

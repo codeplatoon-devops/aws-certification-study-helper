@@ -6,6 +6,10 @@ import {
   jeopardyJoinDisplayName,
   normalizeBankIdentity,
 } from '../../../shared/jeopardy/identityClaims.ts'
+import {
+  isConditionalCheckFailed,
+  isTransactItemConditionalFailure,
+} from '../../../shared/jeopardy/dynamoErrors.ts'
 import { JeopardyError } from '../../../shared/jeopardy/errors.ts'
 import { generateJoinCode, normalizeJoinCode } from '../../../shared/jeopardy/joinCode.ts'
 import { hostCannotJoinAsPlayer } from '../../../shared/jeopardy/auth.ts'
@@ -13,13 +17,20 @@ import {
   JEOPARDY_TIMER_DEFAULT_ENABLED,
   JEOPARDY_TIMER_DEFAULT_SEC,
 } from '../../../shared/jeopardy/timer.ts'
-import { coHosts } from './sessionModel.ts'
+import { coHosts, finalistSubs, roomRole } from './sessionModel.ts'
+import type { RoomRole, SessionRow } from './sessionModel.ts'
+import {
+  assertCanJoinHeatRoom,
+  heatTournamentEntryPutItem,
+} from './tournamentEntry.ts'
 import type { BankIdentity } from '../../../shared/bankReview.ts'
 import { sessionEvent } from './events.ts'
+import type { TransactWriteCommandInput } from '@aws-sdk/lib-dynamodb'
 import {
   getJoinCodeMapping,
   getParticipant,
   getSession,
+  getTournament,
   incrementFailedJoin,
   joinCodeTableName,
   listParticipants,
@@ -28,7 +39,6 @@ import {
   transact,
   updateParticipantSeen,
 } from './repo.ts'
-import type { SessionRow } from './sessionModel.ts'
 import { lookupDirectoryDisplayNameForIdentity } from './directoryLookup.ts'
 import { getStudentProfilePreferredName } from './studentProfile.ts'
 import { requireSub } from './identity.ts'
@@ -53,13 +63,125 @@ async function recordFailedJoin(studentSub: string, now: number): Promise<void> 
   }
 }
 
-export async function createJeopardySession(
-  identity: BankIdentity | null | undefined,
-  certRaw: string,
-) {
-  const hostSub = requireSub(identity)
-  const cert = certRaw === 'aif' ? 'aif' : certRaw === 'clf' ? 'clf' : null
-  if (!cert) throw new Error('cert must be clf or aif')
+export const HEAT_ROOM_CAPACITY_ERROR = 'Maximum heat rooms reached for this tournament'
+
+export const CREATE_SESSION_JOIN_CODE_ITEM_INDEX = 1
+
+const CREATE_SESSION_BASE_ITEM_COUNT = 2
+
+export function heatCapacityTransactItemIndex(
+  extra?: TransactWriteCommandInput['TransactItems'],
+): number | null {
+  for (let index = 0; index < (extra?.length ?? 0); index += 1) {
+    const item = extra![index]!
+    if (!('Update' in item) || !item.Update) continue
+    if (item.Update.ConditionExpression?.includes('heatRoomsOpened')) {
+      return CREATE_SESSION_BASE_ITEM_COUNT + index
+    }
+  }
+  return null
+}
+
+function heatRoomCapacityTournamentId(
+  extra?: TransactWriteCommandInput['TransactItems'],
+): string | null {
+  for (const item of extra ?? []) {
+    if (!('Update' in item) || !item.Update) continue
+    const update = item.Update
+    if (!update.TableName?.includes('Tournament')) continue
+    const key = update.Key as { id?: string } | undefined
+    if (
+      key?.id &&
+      update.ConditionExpression?.includes('heatRoomsOpened')
+    ) {
+      return String(key.id)
+    }
+  }
+  return null
+}
+
+export async function throwIfHeatRoomCapacityFull(
+  extra?: TransactWriteCommandInput['TransactItems'],
+): Promise<void> {
+  const tournamentId = heatRoomCapacityTournamentId(extra)
+  if (!tournamentId) return
+  const tournament = await getTournament(tournamentId)
+  if (
+    tournament &&
+    (tournament.heatRoomsOpened ?? 0) >= tournament.roomCount
+  ) {
+    throw new Error(HEAT_ROOM_CAPACITY_ERROR)
+  }
+}
+
+export async function resolveCreateSessionRecordTransactFailure(
+  error: unknown,
+  extraTransactItems?: TransactWriteCommandInput['TransactItems'],
+): Promise<void> {
+  const capacityIndex = heatCapacityTransactItemIndex(extraTransactItems)
+  if (
+    capacityIndex != null &&
+    isTransactItemConditionalFailure(error, capacityIndex)
+  ) {
+    throw new Error(HEAT_ROOM_CAPACITY_ERROR)
+  }
+  if (
+    isTransactItemConditionalFailure(
+      error,
+      CREATE_SESSION_JOIN_CODE_ITEM_INDEX,
+    )
+  ) {
+    return
+  }
+  if (!isConditionalCheckFailed(error)) throw error
+  if (capacityIndex != null) {
+    await throwIfHeatRoomCapacityFull(extraTransactItems)
+  }
+}
+
+export type CreateJeopardySessionRecordInput = {
+  hostSub: string
+  cert: 'clf' | 'aif'
+  coHostSubsJson?: string
+  tournamentId?: string
+  roomRole?: RoomRole
+  roomLabel?: string
+  taSub?: string
+  deckSeed?: string
+  deckMode?: 'mirrored' | 'distinct' | 'shared'
+  finalistSubsJson?: string
+}
+
+export async function abandonOrphanJeopardySession(
+  session: SessionRow,
+): Promise<void> {
+  const transactItems: NonNullable<TransactWriteCommandInput['TransactItems']> =
+    []
+  if (session.joinCode) {
+    transactItems.push({
+      Delete: {
+        TableName: joinCodeTableName(),
+        Key: { joinCode: session.joinCode },
+      },
+    })
+  }
+  transactItems.push({
+    Update: {
+      TableName: sessionTableName(),
+      Key: { id: session.id },
+      UpdateExpression:
+        'SET #status = :finished, #phase = :finished REMOVE joinCode',
+      ExpressionAttributeNames: { '#status': 'status', '#phase': 'phase' },
+      ExpressionAttributeValues: { ':finished': 'finished' },
+    },
+  })
+  await transact({ TransactItems: transactItems })
+}
+
+export async function createJeopardySessionRecord(
+  input: CreateJeopardySessionRecordInput,
+  extraTransactItems?: TransactWriteCommandInput['TransactItems'],
+): Promise<SessionRow> {
   const id = randomUUID()
   const createdAt = new Date().toISOString()
   let joinCode = generateJoinCode()
@@ -68,8 +190,16 @@ export async function createJeopardySession(
     const session: SessionRow = {
       id,
       joinCode,
-      hostSub,
-      cert,
+      hostSub: input.hostSub,
+      cert: input.cert,
+      coHostSubsJson: input.coHostSubsJson,
+      tournamentId: input.tournamentId,
+      roomRole: input.roomRole ?? 'standalone',
+      roomLabel: input.roomLabel,
+      taSub: input.taSub,
+      deckSeed: input.deckSeed,
+      deckMode: input.deckMode,
+      finalistSubsJson: input.finalistSubsJson,
       status: 'lobby',
       phase: 'lobby',
       stateVersion: 0,
@@ -80,8 +210,8 @@ export async function createJeopardySession(
       timerDurationSec: JEOPARDY_TIMER_DEFAULT_SEC,
     }
     try {
-      await transact({
-        TransactItems: [
+      const transactItems: NonNullable<TransactWriteCommandInput['TransactItems']> =
+        [
           {
             Put: {
               TableName: sessionTableName(),
@@ -96,15 +226,31 @@ export async function createJeopardySession(
               ConditionExpression: 'attribute_not_exists(joinCode)',
             },
           },
-        ],
-      })
-      return sessionEvent(session, 'session_created')
+        ]
+      if (extraTransactItems?.length) {
+        transactItems.push(...extraTransactItems)
+      }
+      await transact({ TransactItems: transactItems })
+      return session
     } catch (error) {
-      const message = String(error)
-      if (!message.includes('ConditionalCheckFailed')) throw error
+      await resolveCreateSessionRecordTransactFailure(
+        error,
+        extraTransactItems,
+      )
     }
   }
   throw new Error('Could not reserve a join code')
+}
+
+export async function createJeopardySession(
+  identity: BankIdentity | null | undefined,
+  certRaw: string,
+) {
+  const hostSub = requireSub(identity)
+  const cert = certRaw === 'aif' ? 'aif' : certRaw === 'clf' ? 'clf' : null
+  if (!cert) throw new Error('cert must be clf or aif')
+  const session = await createJeopardySessionRecord({ hostSub, cert })
+  return sessionEvent(session, 'session_created')
 }
 
 export async function joinJeopardySession(
@@ -130,16 +276,26 @@ export async function joinJeopardySession(
     throw new JeopardyError('HOST_CANNOT_PLAY')
   }
   const existing = await getParticipant(session.id, studentSub)
+  const isFinals = roomRole(session) === 'finals'
+  if (
+    isFinals &&
+    !existing &&
+    !finalistSubs(session).includes(studentSub)
+  ) {
+    return sessionEvent(session, 'spectator_joined')
+  }
   if (session.rosterLockedAt && !existing) {
     throw new JeopardyError('ROSTER_LOCKED')
   }
   const roster = await listParticipants(session.id)
   const nowIso = new Date().toISOString()
   if (existing) {
+    await assertCanJoinHeatRoom(session, studentSub)
     await updateParticipantSeen(session.id, studentSub, nowIso)
     return sessionEvent(session, 'rejoined')
   }
-  if (session.phase !== 'lobby') {
+  await assertCanJoinHeatRoom(session, studentSub)
+  if (session.phase !== 'lobby' && !(isFinals && finalistSubs(session).includes(studentSub))) {
     throw new JeopardyError('ROSTER_LOCKED')
   }
   if ((session.rosterCount ?? roster.length) >= JEOPARDY_ROSTER_CAP) {
@@ -165,44 +321,47 @@ export async function joinJeopardySession(
     rosterCount: (session.rosterCount ?? roster.length) + 1,
     stateVersion: session.stateVersion + 1,
   }
+  const transactItems: NonNullable<TransactWriteCommandInput['TransactItems']> =
+    []
+  const heatEntry = heatTournamentEntryPutItem(session, studentSub, displayName)
+  if (heatEntry) transactItems.push(heatEntry)
+  transactItems.push(
+    {
+      Put: {
+        TableName: participantTableName(),
+        Item: {
+          sessionId: session.id,
+          studentSub,
+          displayName,
+          score: 0,
+          currentStreak: 0,
+          bestStreak: 0,
+          joinedAt: nowIso,
+          lastSeenAt: nowIso,
+        },
+        ConditionExpression: 'attribute_not_exists(studentSub)',
+      },
+    },
+    {
+      Update: {
+        TableName: sessionTableName(),
+        Key: { id: session.id },
+        UpdateExpression:
+          'SET rosterCount = if_not_exists(rosterCount, :zero) + :one, stateVersion = stateVersion + :one',
+        ConditionExpression:
+          '#phase = :lobby AND attribute_not_exists(rosterLockedAt) AND (attribute_not_exists(rosterCount) OR rosterCount < :cap)',
+        ExpressionAttributeNames: { '#phase': 'phase' },
+        ExpressionAttributeValues: {
+          ':lobby': 'lobby',
+          ':zero': 0,
+          ':one': 1,
+          ':cap': JEOPARDY_ROSTER_CAP,
+        },
+      },
+    },
+  )
   try {
-    await transact({
-      TransactItems: [
-        {
-          Put: {
-            TableName: participantTableName(),
-            Item: {
-              sessionId: session.id,
-              studentSub,
-              displayName,
-              score: 0,
-              currentStreak: 0,
-              bestStreak: 0,
-              joinedAt: nowIso,
-              lastSeenAt: nowIso,
-            },
-            ConditionExpression: 'attribute_not_exists(studentSub)',
-          },
-        },
-        {
-          Update: {
-            TableName: sessionTableName(),
-            Key: { id: session.id },
-            UpdateExpression:
-              'SET rosterCount = if_not_exists(rosterCount, :zero) + :one, stateVersion = stateVersion + :one',
-            ConditionExpression:
-              '#phase = :lobby AND attribute_not_exists(rosterLockedAt) AND (attribute_not_exists(rosterCount) OR rosterCount < :cap)',
-            ExpressionAttributeNames: { '#phase': 'phase' },
-            ExpressionAttributeValues: {
-              ':lobby': 'lobby',
-              ':zero': 0,
-              ':one': 1,
-              ':cap': JEOPARDY_ROSTER_CAP,
-            },
-          },
-        },
-      ],
-    })
+    await transact({ TransactItems: transactItems })
   } catch (error) {
     const again = await getParticipant(session.id, studentSub)
     if (again) {
@@ -216,6 +375,7 @@ export async function joinJeopardySession(
     if ((latest?.rosterCount ?? 0) >= JEOPARDY_ROSTER_CAP) {
       throw new Error('Roster is full')
     }
+    await assertCanJoinHeatRoom(session, studentSub)
     throw error
   }
   return sessionEvent(bumped, 'player_joined')

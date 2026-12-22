@@ -180,6 +180,9 @@ const jeopardyJoinCodeTable = backend.data.resources.tables['JeopardyJoinCode']
 const jeopardyParticipantTable = backend.data.resources.tables['JeopardyParticipant']
 const jeopardyRoundTable = backend.data.resources.tables['JeopardyRound']
 const jeopardySubmissionTable = backend.data.resources.tables['JeopardySubmission']
+const jeopardyTournamentTable = backend.data.resources.tables['JeopardyTournament']
+const jeopardyTournamentEntryTable =
+  backend.data.resources.tables['JeopardyTournamentEntry']
 const jeopardyLambda = backend.jeopardy.resources.lambda
 backend.jeopardy.addEnvironment(
   'JEOPARDY_SESSION_TABLE_NAME',
@@ -210,7 +213,21 @@ backend.jeopardy.addEnvironment(
   'BANK_ITEM_INDEX_NAME',
   'bankItemsByCertAndStatus',
 )
+backend.jeopardy.addEnvironment(
+  'JEOPARDY_TOURNAMENT_TABLE_NAME',
+  jeopardyTournamentTable.tableName,
+)
+backend.jeopardy.addEnvironment(
+  'JEOPARDY_TOURNAMENT_ENTRY_TABLE_NAME',
+  jeopardyTournamentEntryTable.tableName,
+)
+backend.jeopardy.addEnvironment(
+  'JEOPARDY_SESSION_TOURNAMENT_INDEX_NAME',
+  'jeopardySessionsByTournamentId',
+)
 jeopardySessionTable.grantReadWriteData(jeopardyLambda)
+jeopardyTournamentTable.grantReadWriteData(jeopardyLambda)
+jeopardyTournamentEntryTable.grantReadWriteData(jeopardyLambda)
 jeopardyJoinCodeTable.grantReadWriteData(jeopardyLambda)
 jeopardyParticipantTable.grantReadWriteData(jeopardyLambda)
 jeopardyRoundTable.grantReadWriteData(jeopardyLambda)
@@ -226,6 +243,12 @@ jeopardyLambda.addToRolePolicy(
   new PolicyStatement({
     actions: ['dynamodb:Query'],
     resources: [`${jeopardySubmissionTable.tableArn}/index/*`],
+  }),
+)
+jeopardyLambda.addToRolePolicy(
+  new PolicyStatement({
+    actions: ['dynamodb:Query'],
+    resources: [`${jeopardySessionTable.tableArn}/index/*`],
   }),
 )
 

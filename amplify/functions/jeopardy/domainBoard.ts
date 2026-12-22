@@ -2,6 +2,7 @@ import { CERT_DOMAINS } from '../../../shared/domains.ts'
 import type { StoredBankItem } from '../../../shared/bankReview.ts'
 import { domainAllowed, toStoredBank } from './bankHelpers.ts'
 import { queryValidBankRows } from './repo.ts'
+import { cellRandom } from '../../../shared/jeopardy/deckSeed.ts'
 import type { SessionRow } from './sessionModel.ts'
 import { usedBankIds } from './sessionModel.ts'
 
@@ -62,7 +63,37 @@ export function pickBankForDomain(
     return item.domainNumber === domainNumber
   })
   if (pool.length === 0) return null
+  pool.sort((a, b) => a.id.localeCompare(b.id))
   return pool[Math.floor(random() * pool.length)] ?? null
+}
+
+/** Deterministic cell → bank item for mirrored tournament heats (ignores per-room used ids). */
+export function pickMirroredBankForCell(
+  items: StoredBankItem[],
+  cert: 'clf' | 'aif',
+  deckSeed: string,
+  domainNumber: number | null,
+  tierIndex: number,
+  pointValue: number,
+  usedIds: ReadonlySet<string> = new Set(),
+): StoredBankItem | null {
+  const pool = items.filter((item) => {
+    if (domainNumber == null) {
+      return (
+        item.domainNumber == null || !domainAllowed(cert, item.domainNumber)
+      )
+    }
+    return item.domainNumber === domainNumber
+  })
+  if (pool.length === 0) return null
+  pool.sort((a, b) => a.id.localeCompare(b.id))
+  const rng = cellRandom(deckSeed, domainNumber, tierIndex, pointValue)
+  const start = Math.floor(rng() * pool.length)
+  for (let offset = 0; offset < pool.length; offset += 1) {
+    const item = pool[(start + offset) % pool.length]!
+    if (!usedIds.has(item.id)) return item
+  }
+  return null
 }
 
 export function pickAnyUnusedBank(
@@ -73,5 +104,6 @@ export function pickAnyUnusedBank(
   const used = new Set(usedBankIds(session))
   const pool = items.filter((item) => !used.has(item.id))
   if (pool.length === 0) return null
+  pool.sort((a, b) => a.id.localeCompare(b.id))
   return pool[Math.floor(random() * pool.length)] ?? null
 }

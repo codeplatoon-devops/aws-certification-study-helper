@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Gamepad2, Loader2 } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -181,6 +182,15 @@ export function JeopardyLandingPage() {
             <CardDescription>For instructors and TAs (bank reviewers).</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
+            <Link
+              to="/jeopardy/tournament"
+              className={cn(
+                buttonVariants({ variant: 'secondary' }),
+                'inline-flex w-full sm:w-auto',
+              )}
+            >
+              Tournament mode (multi-room TA heats)
+            </Link>
             <div className="flex gap-2">
               <Button
                 variant={cert === 'clf' ? 'default' : 'outline'}

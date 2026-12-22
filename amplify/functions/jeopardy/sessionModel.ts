@@ -3,12 +3,21 @@ import type { StudentBankQuestion } from '../../../shared/bankReview.ts'
 import type { RoundKeyJson } from '../../../shared/jeopardy/graderBridge.ts'
 import { parseSubList } from '../../../shared/jeopardy/auth.ts'
 
+export type RoomRole = 'standalone' | 'heat' | 'finals'
+
 export type SessionRow = {
   id: string
   joinCode?: string
   hostSub: string
   coHostSubsJson?: string
   cert: 'clf' | 'aif'
+  tournamentId?: string
+  roomRole?: RoomRole
+  roomLabel?: string
+  taSub?: string
+  deckSeed?: string
+  deckMode?: 'mirrored' | 'distinct' | 'shared'
+  finalistSubsJson?: string
   status: SessionStatus
   phase: SessionPhase
   rosterLockedAt?: string
@@ -97,6 +106,14 @@ export function winnerSubs(session: SessionRow): string[] {
   return parseSubList(session.winnerSubsJson)
 }
 
+export function finalistSubs(session: SessionRow): string[] {
+  return parseSubList(session.finalistSubsJson)
+}
+
+export function roomRole(session: SessionRow): RoomRole {
+  return session.roomRole ?? 'standalone'
+}
+
 export function parseQuestionJson(raw?: string): StudentBankQuestion | null {
   if (!raw) return null
   try {
@@ -117,4 +134,47 @@ export function parseKeyJson(raw?: string): RoundKeyJson | null {
 
 export function joinRateId(studentSub: string): string {
   return `join-rate:${studentSub}`
+}
+
+export type TournamentStatus =
+  | 'draft'
+  | 'heats'
+  | 'grading'
+  | 'finals'
+  | 'finished'
+
+export type TournamentRow = {
+  id: string
+  title: string
+  cert: 'clf' | 'aif'
+  leadHostSub: string
+  coHostSubsJson?: string
+  status: TournamentStatus
+  roomCount: number
+  heatRoomsOpened?: number
+  advancePerRoom: number
+  deckMode: 'mirrored' | 'distinct' | 'shared'
+  finalsScoreMode: 'reset'
+  spectatorMode: 'live'
+  finalsSessionId?: string
+  finalistSubsJson?: string
+  championSubsJson?: string
+  deckSeed: string
+  stateVersion: number
+  createdAt: string
+  updatedAt: string
+}
+
+export type TournamentEntryRow = {
+  tournamentId: string
+  studentSub: string
+  displayName: string
+  heatSessionId?: string
+  roomLabel?: string
+  heatScore: number
+  heatAnswered: number
+  heatCorrect: number
+  qualified?: boolean
+  finalsScore?: number
+  seedRank?: number
 }

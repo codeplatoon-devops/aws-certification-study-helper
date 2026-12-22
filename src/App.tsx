@@ -31,6 +31,8 @@ import { SignUpPage } from '@/pages/SignUpPage'
 import { TutorPage } from '@/pages/TutorPage'
 import { JeopardyLandingPage } from '@/pages/JeopardyLandingPage'
 import { JeopardyRoomPage } from '@/pages/JeopardyRoomPage'
+import { JeopardyTournamentHubPage } from '@/pages/JeopardyTournamentHubPage'
+import { JeopardyTournamentLandingPage } from '@/pages/JeopardyTournamentLandingPage'
 
 /** Cognito returns the authorization code on `/`. Keep that URL until the session exists. */
 function OAuthReturn() {
@@ -101,8 +103,11 @@ export default function App() {
                 <Route element={<RequireBankReviewer />}>
                   <Route path="/jeopardy/host" element={<JeopardyLandingPage />} />
                   <Route path="/jeopardy/host/:sessionId" element={<JeopardyRoomPage />} />
+                  <Route path="/jeopardy/tournament" element={<JeopardyTournamentLandingPage />} />
+                  <Route path="/jeopardy/tournament/:id" element={<JeopardyTournamentHubPage />} />
                 </Route>
                 <Route path="/jeopardy" element={<JeopardyLandingPage />} />
+                <Route path="/jeopardy/tournament/:id" element={<JeopardyTournamentHubPage />} />
                 <Route path="/jeopardy/:sessionId" element={<JeopardyRoomPage />} />
                 <Route path="/tutor" element={<TutorPage />} />
                 <Route path="/flashcards" element={<FlashcardsPage />} />

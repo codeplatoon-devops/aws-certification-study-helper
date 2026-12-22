@@ -6,6 +6,8 @@ import type {
   RoundRow,
   SessionRow,
   SubmissionRow,
+  TournamentEntryRow,
+  TournamentRow,
 } from './sessionModel.ts'
 
 type JoinCodeRow = { joinCode: string; sessionId: string; createdAt: string }
@@ -19,6 +21,8 @@ export class MemoryJeopardyBackend {
   bankRows = new Map<string, Record<string, unknown>>()
   joinRates = new Map<string, { failedCount: number; windowStart: string }>()
   studentProfiles = new Map<string, { owner: string; preferredName: string; updatedAt: string }>()
+  tournaments = new Map<string, TournamentRow>()
+  tournamentEntries = new Map<string, TournamentEntryRow>()
 
   reset(): void {
     this.sessions.clear()
@@ -29,6 +33,12 @@ export class MemoryJeopardyBackend {
     this.bankRows.clear()
     this.joinRates.clear()
     this.studentProfiles.clear()
+    this.tournaments.clear()
+    this.tournamentEntries.clear()
+  }
+
+  tournamentEntryKey(tournamentId: string, studentSub: string): string {
+    return `${tournamentId}#${studentSub}`
   }
 
   participantKey(sessionId: string, studentSub: string): string {
@@ -102,6 +112,25 @@ function evaluateCondition(
       if (item?.[attr] === vals[neq[2]!]) return false
       continue
     }
+    const orNotExistsEq = trimmed.match(
+      /^attribute_not_exists\((\w+)\)\s+OR\s+(\w+)\s*=\s*(:\w+)$/i,
+    )
+    if (orNotExistsEq) {
+      if (item?.[orNotExistsEq[1]!] === undefined) continue
+      const attr = orNotExistsEq[2]!
+      if (item[attr] === vals[orNotExistsEq[3]!]) continue
+      return false
+    }
+    const parenOrLtAttr = trimmed.match(
+      /^\(attribute_not_exists\((\w+)\)\s+OR\s+(\w+)\s*<\s*(\w+)\)$/i,
+    )
+    if (parenOrLtAttr) {
+      if (item?.[parenOrLtAttr[1]!] === undefined) continue
+      const left = Number(item[parenOrLtAttr[2]!] ?? 0)
+      const right = Number(item[parenOrLtAttr[3]!] ?? 0)
+      if (left < right) continue
+      return false
+    }
     const eq = trimmed.match(/^(#\w+|\w+)\s*=\s*(:\w+)$/i)
     if (eq) {
       const attr = attrName(eq[1]!, names)
@@ -114,6 +143,13 @@ function evaluateCondition(
       const bound = Number(vals[lt[2]!])
       const current = item?.[attr]
       if (current != null && Number(current) >= bound) return false
+      continue
+    }
+    const ge = trimmed.match(/^(#\w+|\w+)\s*>=\s*(:\w+)$/i)
+    if (ge) {
+      const attr = attrName(ge[1]!, names)
+      const bound = Number(vals[ge[2]!])
+      if (Number(item?.[attr] ?? 0) < bound) return false
       continue
     }
     const orNotExists = trimmed.match(
@@ -207,12 +243,28 @@ function assertNoUnusedExpressionFields(
   }
 }
 
+function throwMemoryTransactionCanceled(
+  failedIndex: number,
+  itemCount: number,
+): never {
+  const reasons = Array.from({ length: itemCount }, (_, index) => ({
+    Code: index === failedIndex ? 'ConditionalCheckFailed' : 'None',
+  }))
+  const error = new Error('Transaction cancelled')
+  Object.assign(error, {
+    name: 'TransactionCanceledException',
+    CancellationReasons: reasons,
+  })
+  throw error
+}
+
 export async function memoryTransact(
   input: TransactWriteCommandInput,
 ): Promise<void> {
   const mem = backend()
   const items = input.TransactItems ?? []
-  for (const item of items) {
+  for (let itemIndex = 0; itemIndex < items.length; itemIndex += 1) {
+    const item = items[itemIndex]!
     const op =
       ('ConditionCheck' in item && item.ConditionCheck) ||
       ('Update' in item && item.Update) ||
@@ -229,7 +281,8 @@ export async function memoryTransact(
       ),
     )
   }
-  const snapshots = items.map((item) => {
+  for (let itemIndex = 0; itemIndex < items.length; itemIndex += 1) {
+    const item = items[itemIndex]!
     if ('ConditionCheck' in item && item.ConditionCheck) {
       const check = item.ConditionCheck
       const key = check.Key as Record<string, string>
@@ -249,7 +302,7 @@ export async function memoryTransact(
           check.ExpressionAttributeValues,
         )
       ) {
-        throw new Error('ConditionalCheckFailed')
+        throwMemoryTransactionCanceled(itemIndex, items.length)
       }
     }
     if ('Update' in item && item.Update?.ConditionExpression) {
@@ -266,6 +319,8 @@ export async function memoryTransact(
         row = mem.participants.get(
           mem.participantKey(String(key.sessionId), String(key.studentSub)),
         ) as unknown as Record<string, unknown>
+      } else if (update.TableName?.includes('Tournament') && key.id) {
+        row = mem.tournaments.get(String(key.id)) as unknown as Record<string, unknown>
       }
       if (
         !evaluateCondition(
@@ -275,7 +330,7 @@ export async function memoryTransact(
           update.ExpressionAttributeValues,
         )
       ) {
-        throw new Error('ConditionalCheckFailed')
+        throwMemoryTransactionCanceled(itemIndex, items.length)
       }
     }
     if ('Put' in item && item.Put) {
@@ -295,16 +350,36 @@ export async function memoryTransact(
           mem.submissionKey(String(row.sessionId), String(row.roundStudent)),
         ) as unknown as Record<string, unknown>
       }
-      if (put.TableName?.includes('Session') && row.id) {
+      if (put.TableName?.includes('JoinCode') && row.joinCode) {
+        existing = mem.joinCodes.get(String(row.joinCode)) as unknown as Record<
+          string,
+          unknown
+        >
+      } else if (put.TableName?.includes('Session') && row.id) {
         existing = mem.sessions.get(String(row.id)) as unknown as Record<string, unknown>
+      } else if (
+        put.TableName?.includes('TournamentEntry') &&
+        row.tournamentId &&
+        row.studentSub
+      ) {
+        existing = mem.tournamentEntries.get(
+          mem.tournamentEntryKey(String(row.tournamentId), String(row.studentSub)),
+        ) as unknown as Record<string, unknown>
       }
-      if (put.ConditionExpression?.includes('attribute_not_exists') && existing) {
-        throw new Error('ConditionalCheckFailed')
+      if (put.ConditionExpression) {
+        if (
+          !evaluateCondition(
+            existing,
+            put.ConditionExpression,
+            put.ExpressionAttributeNames,
+            put.ExpressionAttributeValues,
+          )
+        ) {
+          throwMemoryTransactionCanceled(itemIndex, items.length)
+        }
       }
     }
-    return null
-  })
-  void snapshots
+  }
   for (const item of items) {
     if ('Put' in item && item.Put) {
       const put = item.Put
@@ -328,6 +403,15 @@ export async function memoryTransact(
         )
       } else if (put.TableName?.includes('Session')) {
         mem.sessions.set(String(row.id), row as SessionRow)
+      } else if (
+        put.TableName?.includes('TournamentEntry') &&
+        row.tournamentId &&
+        row.studentSub
+      ) {
+        mem.tournamentEntries.set(
+          mem.tournamentEntryKey(String(row.tournamentId), String(row.studentSub)),
+          row as TournamentEntryRow,
+        )
       }
     }
     if ('Update' in item && item.Update) {
@@ -391,6 +475,31 @@ export async function memoryTransact(
             lastRoundDelta: Number(values[':delta']),
           })
         }
+      } else if (update.TableName?.includes('Tournament') && key.id) {
+        const current = mem.tournaments.get(String(key.id))
+        if (!current) throw new Error('Tournament missing')
+        const next: TournamentRow = { ...current }
+        const values = update.ExpressionAttributeValues ?? {}
+        const names = update.ExpressionAttributeNames ?? {}
+        const expr = update.UpdateExpression ?? ''
+        if (expr.includes('heatRoomsOpened = if_not_exists')) {
+          next.heatRoomsOpened = (next.heatRoomsOpened ?? 0) + 1
+        } else if (expr.includes('heatRoomsOpened = heatRoomsOpened -')) {
+          next.heatRoomsOpened = Math.max(0, (next.heatRoomsOpened ?? 0) - 1)
+        }
+        if (expr.includes('finalsSessionId')) {
+          next.finalsSessionId = String(values[':sid'])
+          if (names['#status'] && values[':finals']) {
+            next.status = String(values[':finals']) as TournamentRow['status']
+          }
+        }
+        if (expr.includes('championSubsJson')) {
+          next.championSubsJson = String(values[':champions'])
+          next.status = 'finished'
+        }
+        next.stateVersion = (next.stateVersion ?? 0) + 1
+        if (values[':now']) next.updatedAt = String(values[':now'])
+        mem.tournaments.set(String(key.id), next)
       }
     }
     if ('Delete' in item && item.Delete) {
@@ -562,6 +671,52 @@ export async function memoryUpdateParticipantSeen(
   const row = await memoryGetParticipant(sessionId, studentSub)
   if (!row) return
   await memoryPutParticipant({ ...row, lastSeenAt: at })
+}
+
+export async function memoryGetTournament(
+  id: string,
+): Promise<TournamentRow | null> {
+  return backend().tournaments.get(id) ?? null
+}
+
+export async function memoryPutTournament(row: TournamentRow): Promise<void> {
+  backend().tournaments.set(row.id, row)
+}
+
+export async function memoryGetTournamentEntry(
+  tournamentId: string,
+  studentSub: string,
+): Promise<TournamentEntryRow | null> {
+  return (
+    backend().tournamentEntries.get(
+      backend().tournamentEntryKey(tournamentId, studentSub),
+    ) ?? null
+  )
+}
+
+export async function memoryPutTournamentEntry(
+  row: TournamentEntryRow,
+): Promise<void> {
+  backend().tournamentEntries.set(
+    backend().tournamentEntryKey(row.tournamentId, row.studentSub),
+    row,
+  )
+}
+
+export async function memoryListTournamentEntries(
+  tournamentId: string,
+): Promise<TournamentEntryRow[]> {
+  return [...backend().tournamentEntries.values()].filter(
+    (row) => row.tournamentId === tournamentId,
+  )
+}
+
+export async function memoryListSessionsByTournamentId(
+  tournamentId: string,
+): Promise<SessionRow[]> {
+  return [...backend().sessions.values()].filter(
+    (row) => row.tournamentId === tournamentId,
+  )
 }
 
 export async function memoryGetStudentProfilePreferredName(
