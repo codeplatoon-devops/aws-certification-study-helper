@@ -39,9 +39,10 @@ export function JeopardyLandingPage() {
   }, [])
 
   useEffect(() => {
+    if (!user) return
     if (
       !shouldPrefillJeopardyLobbyDisplayName({
-        hasUser: Boolean(user),
+        hasUser: true,
         displayName,
         displayNameEdited,
       })
