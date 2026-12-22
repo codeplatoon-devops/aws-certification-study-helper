@@ -36,7 +36,7 @@ export function JeopardyLandingPage() {
   }, [])
 
   useEffect(() => {
-    if (!user || displayName.trim()) return
+    if (!user || displayName.trim() || displayNameEdited) return
     let cancelled = false
     void (async () => {
       const profile = await loadStudentProfile().catch(() => null)
@@ -55,7 +55,7 @@ export function JeopardyLandingPage() {
     return () => {
       cancelled = true
     }
-  }, [user, displayName])
+  }, [user, displayName, displayNameEdited])
 
   const goSession = (sessionId: string, host = false) => {
     writeActiveJeopardySession(sessionId)

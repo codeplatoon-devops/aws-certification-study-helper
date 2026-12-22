@@ -23,7 +23,7 @@ async function userIdForUsername(
       new GetUserIdCommand({
         IdentityStoreId: storeId,
         AlternateIdentifier: {
-          UniqueAttribute: { AttributePath: 'UserName', AttributeValue: value },
+          UniqueAttribute: { AttributePath: 'userName', AttributeValue: value },
         },
       }),
     )

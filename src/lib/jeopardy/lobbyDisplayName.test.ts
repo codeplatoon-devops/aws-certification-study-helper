@@ -22,3 +22,10 @@ test('lobbyDisplayNameForJoin treats blank edited value as omitted', () => {
     undefined,
   )
 })
+
+test('lobbyDisplayNameForJoin lets server resolve name after student clears the field', () => {
+  assert.equal(
+    lobbyDisplayNameForJoin({ value: '', userEdited: true }),
+    undefined,
+  )
+})
