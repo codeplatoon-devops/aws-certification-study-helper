@@ -14,10 +14,18 @@ function codeFromMessage(raw: string): JeopardyErrorCode | null {
     'RATE_LIMITED',
     'ANSWERS_LOCKED',
     'FORBIDDEN',
-    'STAFF_CANNOT_PLAY',
+    'HOST_CANNOT_PLAY',
     'STATE_VERSION_CONFLICT',
   ] as const) {
     if (trimmed.includes(known)) return known
+  }
+  const lower = trimmed.toLowerCase()
+  if (
+    lower.includes('conditionalcheckfailed') ||
+    lower.includes('transaction cancelled') ||
+    lower.includes('conditional request failed')
+  ) {
+    return 'STATE_VERSION_CONFLICT'
   }
   return null
 }
@@ -52,8 +60,8 @@ export function jeopardyErrorLabel(code: JeopardyErrorCode): string {
       return 'This game has finished.'
     case 'RATE_LIMITED':
       return 'Too many join attempts. Please wait and try again.'
-    case 'STAFF_CANNOT_PLAY':
-      return 'Staff cannot join as players.'
+    case 'HOST_CANNOT_PLAY':
+      return 'You cannot join this game as a player while you are hosting it.'
     case 'NOT_ON_ROSTER':
       return 'You are not on the roster for this game.'
     case 'ANSWERS_LOCKED':

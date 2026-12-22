@@ -516,7 +516,10 @@ const schema = a.schema({
 
   joinJeopardySession: a
     .mutation()
-    .arguments({ joinCode: a.string().required() })
+    .arguments({
+      joinCode: a.string().required(),
+      displayName: a.string(),
+    })
     .returns(a.ref('JeopardyEvent'))
     .authorization((allow) => [allow.authenticated()])
     .handler(a.handler.function(jeopardy)),

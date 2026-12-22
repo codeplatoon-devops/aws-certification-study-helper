@@ -12,7 +12,19 @@ export function hostIdentity(sub = 'host-sub'): BankIdentity {
 }
 
 export function studentIdentity(sub: string): BankIdentity {
-  return { sub, groups: [] }
+  return { sub, username: sub, groups: [] }
+}
+
+export function seedStudentProfile(
+  mem: MemoryJeopardyBackend,
+  owner: string,
+  preferredName: string,
+): void {
+  mem.studentProfiles.set(owner, {
+    owner,
+    preferredName,
+    updatedAt: new Date().toISOString(),
+  })
 }
 
 const TEST_ENV: Record<string, string> = {
@@ -22,6 +34,7 @@ const TEST_ENV: Record<string, string> = {
   JEOPARDY_PARTICIPANT_TABLE_NAME: 'JeopardyParticipant-test',
   JEOPARDY_ROUND_TABLE_NAME: 'JeopardyRound-test',
   JEOPARDY_SUBMISSION_TABLE_NAME: 'JeopardySubmission-test',
+  STUDENT_PROFILE_TABLE_NAME: 'StudentProfile-test',
 }
 
 export async function withMemory<T>(

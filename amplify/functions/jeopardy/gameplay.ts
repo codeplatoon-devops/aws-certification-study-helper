@@ -8,6 +8,8 @@ import {
   DISPLAY_NAME_MAX,
   UNTAGGED_DOMAIN_NUMBER,
 } from '../../../shared/jeopardy/constants.ts'
+import { capDisplayName } from '../../../shared/jeopardy/displayNames.ts'
+import { isConditionalCheckFailed } from '../../../shared/jeopardy/dynamoErrors.ts'
 import { mainRoundPlayAllowed } from '../../../shared/jeopardy/sessionRules.ts'
 import { JeopardyError } from '../../../shared/jeopardy/errors.ts'
 import {
@@ -877,50 +879,71 @@ export async function renameJeopardyParticipant(
 ) {
   const sessionId = requireString(args, 'sessionId')
   const targetSub = requireString(args, 'studentSub')
-  const expected = requireInt(args, 'expectedStateVersion')
-  const session = await getSession(sessionId)
-  assertSessionFound(session)
-  requireHost(identity, session!)
-  const participant = await getParticipant(sessionId, targetSub)
-  if (!participant) throw new JeopardyError('NOT_ON_ROSTER')
+  let expected = requireInt(args, 'expectedStateVersion')
   const displayNameRaw = args.displayName
   const hiddenRaw = args.hidden
-  const displayName =
-    typeof displayNameRaw === 'string' && displayNameRaw.trim()
-      ? displayNameRaw.trim().slice(0, DISPLAY_NAME_MAX)
-      : participant.displayName
-  const hidden =
-    typeof hiddenRaw === 'boolean' ? hiddenRaw : Boolean(participant.hidden)
-  const now = new Date().toISOString()
-  await transact({
-    TransactItems: [
-      {
-        Update: {
-          TableName: participantTableName(),
-          Key: { sessionId, studentSub: targetSub },
-          UpdateExpression: 'SET displayName = :name, hidden = :hidden',
-          ExpressionAttributeValues: {
-            ':name': displayName,
-            ':hidden': hidden,
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const session = await getSession(sessionId)
+    assertSessionFound(session)
+    requireHost(identity, session!)
+    const participant = await getParticipant(sessionId, targetSub)
+    if (!participant) throw new JeopardyError('NOT_ON_ROSTER')
+    if (session!.stateVersion !== expected) {
+      if (attempt === 0) {
+        expected = session!.stateVersion
+      } else {
+        throw new JeopardyError('STATE_VERSION_CONFLICT')
+      }
+    }
+    const displayName =
+      typeof displayNameRaw === 'string' && displayNameRaw.trim()
+        ? capDisplayName(displayNameRaw.trim())
+        : participant.displayName
+    const hidden =
+      typeof hiddenRaw === 'boolean' ? hiddenRaw : Boolean(participant.hidden)
+    try {
+      await transact({
+        TransactItems: [
+          {
+            Update: {
+              TableName: participantTableName(),
+              Key: { sessionId, studentSub: targetSub },
+              UpdateExpression: 'SET displayName = :name, hidden = :hidden',
+              ExpressionAttributeValues: {
+                ':name': displayName,
+                ':hidden': hidden,
+              },
+            },
           },
-        },
-      },
-      {
-        Update: {
-          TableName: sessionTableName(),
-          Key: { id: sessionId },
-          UpdateExpression: 'SET stateVersion = :next',
-          ConditionExpression: 'stateVersion = :expected',
-          ExpressionAttributeValues: {
-            ':next': expected + 1,
-            ':expected': expected,
+          {
+            Update: {
+              TableName: sessionTableName(),
+              Key: { id: sessionId },
+              UpdateExpression: 'SET stateVersion = :next',
+              ConditionExpression: 'stateVersion = :expected',
+              ExpressionAttributeValues: {
+                ':next': expected + 1,
+                ':expected': expected,
+              },
+            },
           },
-        },
-      },
-    ],
-  })
-  const next = bumpSession(session!, {}, expected)
-  return sessionEvent(next, 'participant_renamed')
+        ],
+      })
+      const next = bumpSession(session!, {}, expected)
+      return sessionEvent(next, 'participant_renamed')
+    } catch (error) {
+      if (isConditionalCheckFailed(error) && attempt === 0) {
+        const latest = await getSession(sessionId)
+        if (latest) expected = latest.stateVersion
+        continue
+      }
+      if (isConditionalCheckFailed(error)) {
+        throw new JeopardyError('STATE_VERSION_CONFLICT')
+      }
+      throw error
+    }
+  }
+  throw new JeopardyError('STATE_VERSION_CONFLICT')
 }
 
 export async function getJeopardyState(

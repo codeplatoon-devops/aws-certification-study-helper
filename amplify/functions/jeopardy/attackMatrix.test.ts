@@ -253,8 +253,19 @@ test('attack 7: students cannot tamper setup or call host advance/rename', async
   })
 })
 
-test('attack 8: staff cannot host another session; host cannot join as player', async () => {
+test('attack 8: non-host staff cannot control another session; host cannot join as player', async () => {
   await withMemory(async (mem) => {
+    seedLobbySession(mem)
+    await assert.rejects(
+      () => joinJeopardySession(hostIdentity(), 'ABCDEF'),
+      (error: unknown) =>
+        error instanceof JeopardyError && error.code === 'HOST_CANNOT_PLAY',
+    )
+    const event = await joinJeopardySession(
+      { sub: 'reviewer-2', groups: ['bank-reviewers'] },
+      'ABCDEF',
+    )
+    assert.equal(event.eventType, 'player_joined')
     seedLobbySession(mem, { status: 'active', phase: 'setup', stateVersion: 1 })
     await assert.rejects(
       () =>
@@ -268,20 +279,6 @@ test('attack 8: staff cannot host another session; host cannot join as player', 
         ),
       (error: unknown) =>
         error instanceof JeopardyError && error.code === 'FORBIDDEN',
-    )
-    await assert.rejects(
-      () => joinJeopardySession(hostIdentity(), 'ABCDEF'),
-      (error: unknown) =>
-        error instanceof JeopardyError && error.code === 'STAFF_CANNOT_PLAY',
-    )
-    await assert.rejects(
-      () =>
-        joinJeopardySession(
-          { sub: 'reviewer-2', groups: ['bank-reviewers'] },
-          'ABCDEF',
-        ),
-      (error: unknown) =>
-        error instanceof JeopardyError && error.code === 'STAFF_CANNOT_PLAY',
     )
   })
 })

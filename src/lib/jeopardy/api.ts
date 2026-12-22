@@ -17,6 +17,8 @@ function throwIfErrors(errors: unknown[] | undefined, data: unknown): void {
     const code = parseJeopardyError(errors[0])
     if (code) throw new Error(code)
     const first = errors[0] as { message?: string } | undefined
+    const fromMessage = parseJeopardyError(first?.message ?? errors[0])
+    if (fromMessage) throw new Error(fromMessage)
     throw new Error(String(first?.message ?? 'Request failed'))
   }
   if (data == null) throw new Error('Empty response')
@@ -79,13 +81,17 @@ export async function createJeopardySession(
   return data as JeopardyEventPing
 }
 
-export async function joinJeopardySession(joinCode: string): Promise<JeopardyEventPing> {
+export async function joinJeopardySession(
+  joinCode: string,
+  displayName?: string,
+): Promise<JeopardyEventPing> {
   const join = requireFn(
     dataClient.mutations.joinJeopardySession,
     'Jeopardy join',
   )
   const { data, errors } = await join({
     joinCode,
+    ...(displayName?.trim() ? { displayName: displayName.trim() } : {}),
   })
   throwIfErrors(errors, data)
   return data as JeopardyEventPing

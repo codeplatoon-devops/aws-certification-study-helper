@@ -6,8 +6,13 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useAuth } from '@/auth/auth-context'
 import { currentUserIsBankReviewer } from '@/lib/bankAccess'
 import { createJeopardySession, joinJeopardySession } from '@/lib/jeopardy/api'
+import { suggestJeopardyJoinDisplayName } from '@/lib/jeopardy/suggestJoinDisplayName'
+import { loadStudentProfile } from '@/lib/studentProfile'
+import { usablePersonName } from '@/lib/chatName'
+import { DISPLAY_NAME_MAX } from '../../shared/jeopardy/constants.ts'
 import { jeopardyErrorLabel, parseJeopardyError } from '@/lib/jeopardy/parseError'
 import { readActiveJeopardySession, writeActiveJeopardySession } from '@/lib/jeopardy/sessionStorage'
 import { unlockJeopardyAudio, playJeopardySound } from '@/lib/jeopardy/sounds'
@@ -15,7 +20,9 @@ import { readJeopardyMuted } from '@/lib/jeopardy/mute'
 
 export function JeopardyLandingPage() {
   const navigate = useNavigate()
+  const { user } = useAuth()
   const [joinCode, setJoinCode] = useState('')
+  const [displayName, setDisplayName] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isReviewer, setIsReviewer] = useState(false)
@@ -25,6 +32,28 @@ export function JeopardyLandingPage() {
   useEffect(() => {
     void currentUserIsBankReviewer().then(setIsReviewer)
   }, [])
+
+  useEffect(() => {
+    if (!user || displayName.trim()) return
+    let cancelled = false
+    void (async () => {
+      const profile = await loadStudentProfile().catch(() => null)
+      if (cancelled) return
+      const suggested = suggestJeopardyJoinDisplayName({
+        userId: user.userId,
+        username: user.username,
+        email: user.email,
+        givenName: user.givenName,
+        profilePreferredName: usablePersonName(profile?.preferredName),
+      })
+      if (suggested && !suggested.startsWith('Student ')) {
+        setDisplayName(suggested)
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [user, displayName])
 
   const goSession = (sessionId: string, host = false) => {
     writeActiveJeopardySession(sessionId)
@@ -37,7 +66,10 @@ export function JeopardyLandingPage() {
     playJeopardySound('join', readJeopardyMuted())
     setBusy(true)
     try {
-      const event = await joinJeopardySession(joinCode.trim())
+      const event = await joinJeopardySession(
+        joinCode.trim(),
+        displayName.trim() || undefined,
+      )
       goSession(event.sessionId)
     } catch (err) {
       const code = parseJeopardyError(err)
@@ -95,6 +127,17 @@ export function JeopardyLandingPage() {
           <CardDescription>Enter the 6-character code from your instructor.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
+          <div className="space-y-1">
+            <Label htmlFor="join-display-name">Your name on the scoreboard</Label>
+            <Input
+              id="join-display-name"
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+              maxLength={DISPLAY_NAME_MAX}
+              autoComplete="nickname"
+              placeholder="How your instructor should see you"
+            />
+          </div>
           <div className="space-y-1">
             <Label htmlFor="join-code">Join code</Label>
             <Input

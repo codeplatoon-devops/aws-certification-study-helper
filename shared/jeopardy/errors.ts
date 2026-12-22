@@ -19,7 +19,7 @@ export function isJeopardyErrorCode(value: string): value is JeopardyErrorCode {
     value === 'RATE_LIMITED' ||
     value === 'ANSWERS_LOCKED' ||
     value === 'FORBIDDEN' ||
-    value === 'STAFF_CANNOT_PLAY' ||
+    value === 'HOST_CANNOT_PLAY' ||
     value === 'STATE_VERSION_CONFLICT'
   )
 }

@@ -43,6 +43,8 @@ test('backend wires jeopardy tables with read-only bank access', () => {
   const backend = read('../../backend.ts')
   assert.match(backend, /jeopardySessionTable\.grantReadWriteData/)
   assert.match(backend, /bankTable\.grantReadData\(jeopardyLambda\)/)
+  assert.match(backend, /profileTable\.grantReadData\(jeopardyLambda\)/)
+  assert.match(backend, /STUDENT_PROFILE_TABLE_NAME/)
   assert.equal(
     backend.includes('bankTable.grantReadWriteData(jeopardyLambda)'),
     false,

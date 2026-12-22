@@ -18,6 +18,7 @@ export class MemoryJeopardyBackend {
   submissions = new Map<string, SubmissionRow>()
   bankRows = new Map<string, Record<string, unknown>>()
   joinRates = new Map<string, { failedCount: number; windowStart: string }>()
+  studentProfiles = new Map<string, { owner: string; preferredName: string; updatedAt: string }>()
 
   reset(): void {
     this.sessions.clear()
@@ -27,6 +28,7 @@ export class MemoryJeopardyBackend {
     this.submissions.clear()
     this.bankRows.clear()
     this.joinRates.clear()
+    this.studentProfiles.clear()
   }
 
   participantKey(sessionId: string, studentSub: string): string {
@@ -545,6 +547,20 @@ export async function memoryUpdateParticipantSeen(
   const row = await memoryGetParticipant(sessionId, studentSub)
   if (!row) return
   await memoryPutParticipant({ ...row, lastSeenAt: at })
+}
+
+export async function memoryGetStudentProfilePreferredName(
+  owners: readonly string[],
+): Promise<string | null> {
+  const ownerSet = new Set(owners)
+  const matches = [...backend().studentProfiles.values()]
+    .filter((row) => ownerSet.has(row.owner))
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  for (const row of matches) {
+    const name = row.preferredName.trim()
+    if (name) return name
+  }
+  return null
 }
 
 export { JEOPARDY_ROSTER_CAP }

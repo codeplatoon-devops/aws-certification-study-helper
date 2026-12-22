@@ -1,6 +1,7 @@
 import type { BankIdentity } from '../../../shared/bankReview.ts'
 import { isSessionHost, playerSub } from '../../../shared/jeopardy/auth.ts'
 import { JeopardyError } from '../../../shared/jeopardy/errors.ts'
+import { jeopardyNameFromClaims } from '../../../shared/jeopardy/identityClaims.ts'
 
 export type AppSyncEvent = {
   fieldName?: string
@@ -40,13 +41,8 @@ export function optionalInt(args: Record<string, unknown>, key: string): number 
 }
 
 export function claimGivenName(identity: BankIdentity | null | undefined): string {
-  const claims = identity?.claims ?? {}
-  const given =
-    (typeof claims.given_name === 'string' && claims.given_name) ||
-    (typeof claims['custom:given_name'] === 'string' &&
-      claims['custom:given_name']) ||
-    ''
-  return given.trim()
+  const parts = jeopardyNameFromClaims(identity?.claims ?? {})
+  return parts.givenName ?? ''
 }
 
 export function assertSessionExists(session: unknown): asserts session is {
