@@ -15,7 +15,10 @@ import {
 } from '../../../shared/jeopardy/timer.ts'
 import { coHosts, finalistSubs, roomRole } from './sessionModel.ts'
 import type { RoomRole, SessionRow } from './sessionModel.ts'
-import { registerHeatTournamentEntry } from './tournamentEntry.ts'
+import {
+  assertCanJoinHeatRoom,
+  registerHeatTournamentEntry,
+} from './tournamentEntry.ts'
 import type { BankIdentity } from '../../../shared/bankReview.ts'
 import { sessionEvent } from './events.ts'
 import {
@@ -173,9 +176,11 @@ export async function joinJeopardySession(
   const roster = await listParticipants(session.id)
   const nowIso = new Date().toISOString()
   if (existing) {
+    await assertCanJoinHeatRoom(session, studentSub)
     await updateParticipantSeen(session.id, studentSub, nowIso)
     return sessionEvent(session, 'rejoined')
   }
+  await assertCanJoinHeatRoom(session, studentSub)
   if (session.phase !== 'lobby' && !(isFinals && finalistSubs(session).includes(studentSub))) {
     throw new JeopardyError('ROSTER_LOCKED')
   }

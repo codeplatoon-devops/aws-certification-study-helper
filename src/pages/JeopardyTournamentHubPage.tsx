@@ -145,10 +145,19 @@ export function JeopardyTournamentHubPage() {
             <Button disabled={busy} onClick={() => void addRoom()}>
               Add TA room
             </Button>
-            <Button variant="secondary" disabled={busy} onClick={() => void computeQualifiers()}>
+            <Button
+              variant="secondary"
+              disabled={
+                busy || t?.status === 'finals' || t?.status === 'finished'
+              }
+              onClick={() => void computeQualifiers()}
+            >
               Compute qualifiers
             </Button>
-            <Button disabled={busy} onClick={() => void openFinals()}>
+            <Button
+              disabled={busy || Boolean(t?.finalsSessionId)}
+              onClick={() => void openFinals()}
+            >
               Open main finals
             </Button>
           </CardContent>

@@ -24,6 +24,7 @@ import {
   getSession,
   participantTableName,
   sessionTableName,
+  tournamentTableName,
 } from './repo.ts'
 import type { SessionRow, TournamentRow } from './sessionModel.ts'
 import { coHosts, finalistSubs, roomRole } from './sessionModel.ts'
@@ -34,10 +35,32 @@ function requireLeadHost(
   tournament: TournamentRow,
 ): string {
   const sub = requireSub(identity)
-  if (!isSessionHost(identity, tournament.leadHostSub, parseSubList(tournament.coHostSubsJson))) {
+  if (!isTournamentLeadHost(identity, tournament)) {
     throw new JeopardyError('FORBIDDEN')
   }
   return sub
+}
+
+export function isTournamentLeadHost(
+  identity: BankIdentity | null | undefined,
+  tournament: TournamentRow,
+): boolean {
+  return isSessionHost(
+    identity,
+    tournament.leadHostSub,
+    parseSubList(tournament.coHostSubsJson),
+  )
+}
+
+function canSeeHeatRoomJoinCode(
+  identity: BankIdentity | null | undefined,
+  tournament: TournamentRow,
+  session: SessionRow,
+): boolean {
+  const sub = requireSub(identity)
+  if (isTournamentLeadHost(identity, tournament)) return true
+  const hostSub = session.taSub ?? session.hostSub
+  return sub === hostSub
 }
 
 function coHostsForHeatRoom(
@@ -85,6 +108,7 @@ export async function createJeopardyTournament(
     finalsScoreMode: 'reset',
     spectatorMode: 'live',
     deckSeed: generateDeckSeed(),
+    heatRoomsOpened: 0,
     stateVersion: 0,
     createdAt: now,
     updatedAt: now,
@@ -109,10 +133,8 @@ export async function createTournamentRoom(
   const tournament = await getTournament(tournamentId)
   if (!tournament) throw new JeopardyError('SESSION_NOT_FOUND', 'Tournament not found')
   requireLeadHost(identity, tournament)
-  const heatSessions = (await listSessionsByTournamentId(tournamentId)).filter(
-    (s) => roomRole(s) === 'heat',
-  )
-  if (heatSessions.length >= tournament.roomCount) {
+  const opened = tournament.heatRoomsOpened ?? 0
+  if (opened >= tournament.roomCount) {
     throw new Error('Maximum heat rooms reached for this tournament')
   }
   const coHostSubsJson = JSON.stringify(
@@ -130,12 +152,29 @@ export async function createTournamentRoom(
     deckMode: tournament.deckMode,
   })
   const now = new Date().toISOString()
-  await putTournament({
-    ...tournament,
-    status: tournament.status === 'draft' ? 'heats' : tournament.status,
-    updatedAt: now,
-    stateVersion: tournament.stateVersion + 1,
-  })
+  try {
+    await transact({
+      TransactItems: [
+        {
+          Update: {
+            TableName: tournamentTableName(),
+            Key: { id: tournamentId },
+            UpdateExpression:
+              'SET heatRoomsOpened = if_not_exists(heatRoomsOpened, :zero) + :one, updatedAt = :now, stateVersion = stateVersion + :one',
+            ConditionExpression:
+              '(attribute_not_exists(heatRoomsOpened) OR heatRoomsOpened < roomCount)',
+            ExpressionAttributeValues: {
+              ':zero': 0,
+              ':one': 1,
+              ':now': now,
+            },
+          },
+        },
+      ],
+    })
+  } catch {
+    throw new Error('Maximum heat rooms reached for this tournament')
+  }
   return {
     tournamentId,
     sessionId: session.id,
@@ -157,6 +196,10 @@ export async function claimTournamentRoom(
   const session = await getSession(sessionId)
   if (!session || session.tournamentId !== tournamentId || roomRole(session) !== 'heat') {
     throw new JeopardyError('SESSION_NOT_FOUND')
+  }
+  const lead = isTournamentLeadHost(identity, tournament)
+  if (!lead && taSub !== requireSub(identity)) {
+    throw new JeopardyError('FORBIDDEN')
   }
   const coHostSubsJson = JSON.stringify(
     coHostsForHeatRoom(tournament, tournament.leadHostSub),
@@ -191,25 +234,22 @@ export async function claimTournamentRoom(
 }
 
 export async function refreshTournamentHeatEntries(
-  tournamentId: string,
+  tournament: TournamentRow,
 ): Promise<void> {
-  const sessions = (await listSessionsByTournamentId(tournamentId)).filter(
+  const finalistSet = new Set(parseSubList(tournament.finalistSubsJson))
+  const sessions = (await listSessionsByTournamentId(tournament.id)).filter(
     (s) => roomRole(s) === 'heat',
   )
   for (const session of sessions) {
     const roster = await listParticipants(session.id)
     for (const row of roster) {
       const accuracy = await liveAccuracyForParticipant(session.id, row.studentSub)
-      const existing = await getTournamentEntry(tournamentId, row.studentSub)
-      if (
-        existing?.heatSessionId &&
-        existing.heatSessionId !== session.id &&
-        existing.heatScore > 0
-      ) {
+      const existing = await getTournamentEntry(tournament.id, row.studentSub)
+      if (existing?.heatSessionId && existing.heatSessionId !== session.id) {
         continue
       }
       await putTournamentEntry({
-        tournamentId,
+        tournamentId: tournament.id,
         studentSub: row.studentSub,
         displayName: row.displayName,
         heatSessionId: session.id,
@@ -217,7 +257,7 @@ export async function refreshTournamentHeatEntries(
         heatScore: row.score,
         heatAnswered: accuracy.answered,
         heatCorrect: accuracy.correct,
-        qualified: existing?.qualified,
+        qualified: finalistSet.has(row.studentSub),
         finalsScore: existing?.finalsScore,
         seedRank: existing?.seedRank,
       })
@@ -232,8 +272,9 @@ export async function getJeopardyTournament(
   requireSub(identity)
   const tournament = await getTournament(tournamentId)
   if (!tournament) throw new JeopardyError('SESSION_NOT_FOUND', 'Tournament not found')
-  await refreshTournamentHeatEntries(tournamentId)
+  await refreshTournamentHeatEntries(tournament)
   const entries = await listTournamentEntries(tournamentId)
+  const lead = isTournamentLeadHost(identity, tournament)
   const sessions = await listSessionsByTournamentId(tournamentId)
   const heatRooms = []
   for (const session of sessions.filter((s) => roomRole(s) === 'heat')) {
@@ -241,7 +282,9 @@ export async function getJeopardyTournament(
     heatRooms.push({
       sessionId: session.id,
       roomLabel: session.roomLabel ?? 'Heat',
-      joinCode: session.joinCode,
+      joinCode: canSeeHeatRoomJoinCode(identity, tournament, session)
+        ? session.joinCode
+        : undefined,
       taSub: session.taSub ?? session.hostSub,
       status: session.status,
       phase: session.phase,
@@ -286,7 +329,7 @@ export async function getJeopardyTournament(
       status: tournament.status,
       advancePerRoom: tournament.advancePerRoom,
       deckMode: tournament.deckMode,
-      deckSeed: tournament.deckSeed,
+      deckSeed: lead ? tournament.deckSeed : undefined,
       finalistCount: finalists.length,
       finalsSessionId: tournament.finalsSessionId,
       finalsJoinCode: finalsSession?.joinCode,
@@ -298,7 +341,13 @@ export async function getJeopardyTournament(
 }
 
 async function computeQualifiersInternal(tournament: TournamentRow) {
-  await refreshTournamentHeatEntries(tournament.id)
+  if (tournament.status === 'finals' || tournament.status === 'finished') {
+    throw new JeopardyError(
+      'FORBIDDEN',
+      'Qualifiers cannot be recomputed after finals open',
+    )
+  }
+  await refreshTournamentHeatEntries(tournament)
   const sessions = (await listSessionsByTournamentId(tournament.id)).filter(
     (s) => roomRole(s) === 'heat',
   )
@@ -361,6 +410,15 @@ export async function openTournamentFinals(
   const tournament = await getTournament(tournamentId)
   if (!tournament) throw new JeopardyError('SESSION_NOT_FOUND', 'Tournament not found')
   requireLeadHost(identity, tournament)
+  if (tournament.finalsSessionId) {
+    const existingFinals = await getSession(tournament.finalsSessionId)
+    const subs = parseSubList(tournament.finalistSubsJson)
+    return {
+      finalsSessionId: tournament.finalsSessionId,
+      joinCode: existingFinals?.joinCode,
+      finalistCount: subs.length,
+    }
+  }
   let finalistSubs = parseSubList(tournament.finalistSubsJson)
   if (finalistSubs.length === 0) {
     const computed = await computeQualifiersInternal(tournament)
@@ -377,8 +435,8 @@ export async function openTournamentFinals(
     tournamentId,
     roomRole: 'finals',
     roomLabel: 'Main Finals',
-    deckSeed: tournament.deckSeed,
-    deckMode: tournament.deckMode,
+    deckSeed: generateDeckSeed(),
+    deckMode: 'distinct',
     finalistSubsJson: JSON.stringify(finalistSubs),
   })
   const nowIso = new Date().toISOString()
@@ -414,15 +472,36 @@ export async function openTournamentFinals(
       },
     },
   })
-  await transact({ TransactItems: transactItems })
-  const now = new Date().toISOString()
-  await putTournament({
-    ...tournament,
-    status: 'finals',
-    finalsSessionId: session.id,
-    updatedAt: now,
-    stateVersion: tournament.stateVersion + 1,
+  transactItems.push({
+    Update: {
+      TableName: tournamentTableName(),
+      Key: { id: tournamentId },
+      UpdateExpression:
+        'SET #status = :finals, finalsSessionId = :sid, updatedAt = :now, stateVersion = stateVersion + :one',
+      ConditionExpression: 'attribute_not_exists(finalsSessionId)',
+      ExpressionAttributeNames: { '#status': 'status' },
+      ExpressionAttributeValues: {
+        ':finals': 'finals',
+        ':sid': session.id,
+        ':now': new Date().toISOString(),
+        ':one': 1,
+      },
+    },
   })
+  try {
+    await transact({ TransactItems: transactItems })
+  } catch {
+    if (tournament.finalsSessionId) {
+      const existingFinals = await getSession(tournament.finalsSessionId)
+      const subs = parseSubList(tournament.finalistSubsJson)
+      return {
+        finalsSessionId: tournament.finalsSessionId,
+        joinCode: existingFinals?.joinCode,
+        finalistCount: subs.length,
+      }
+    }
+    throw new Error('Could not open finals room')
+  }
   return {
     finalsSessionId: session.id,
     joinCode: session.joinCode,

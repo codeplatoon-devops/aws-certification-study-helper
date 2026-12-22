@@ -27,13 +27,14 @@ import { resolveRoundClueValue, tierClueDollars } from '../../../shared/jeopardy
 import { tallyVoteCounts } from '../../../shared/jeopardy/voteCounts.ts'
 import { cellRandom } from '../../../shared/jeopardy/deckSeed.ts'
 import { coHosts, finalistSubs, parseKeyJson, parseQuestionJson, roomRole, tiebreakSubs, usedBankIds, winnerSubs, type ParticipantRow, type RoundRow, type SessionRow } from './sessionModel.ts'
-import { isFinalsSpectator, onFinalsSessionFinished } from './tournament.ts'
+import { isFinalsSpectator } from './tournament.ts'
 import { liveAccuracyForParticipant } from './tournamentHeatStats.ts'
 import {
   buildDomainBoard,
   loadValidBankItems,
   pickAnyUnusedBank,
   pickBankForDomain,
+  pickMirroredBankForCell,
 } from './domainBoard.ts'
 import { domainAllowed } from './bankHelpers.ts'
 import { toStoredBank } from './bankHelpers.ts'
@@ -56,6 +57,8 @@ import {
   submissionKeys,
   submissionTableName,
   transact,
+  getTournament,
+  tournamentTableName,
   updateParticipantSeen,
 } from './repo.ts'
 import { tiebreakSubsAfterReveal } from '../../../shared/jeopardy/tiebreakResolve.ts'
@@ -521,20 +524,32 @@ async function persistOpenRound(
   const items = await loadValidBankItems(session)
   const useMirrored =
     session.deckMode !== 'distinct' && Boolean(session.deckSeed?.trim())
-  const roundRandom = () => {
-    if (!useMirrored || setup.isTiebreaker) return Math.random()
-    return cellRandom(
-      session.deckSeed!,
-      setup.domainPick,
-      setup.tierIndex,
-      setup.pointValue,
-    )()
-  }
+  const mirroredRng =
+    useMirrored && !setup.isTiebreaker
+      ? cellRandom(
+          session.deckSeed!,
+          setup.domainPick,
+          setup.tierIndex,
+          setup.pointValue,
+        )
+      : Math.random
   const bankItem = setup.isTiebreaker
-    ? pickAnyUnusedBank(session, items, roundRandom)
-    : pickBankForDomain(session, items, setup.domainPick, roundRandom)
+    ? pickAnyUnusedBank(session, items, Math.random)
+    : useMirrored
+      ? pickMirroredBankForCell(
+          items,
+          session.cert,
+          session.deckSeed!,
+          setup.domainPick,
+          setup.tierIndex,
+          setup.pointValue,
+        )
+      : pickBankForDomain(session, items, setup.domainPick, Math.random)
   if (!bankItem) throw new Error('No question available')
-  const { questionJson, keyJson } = openRoundSnapshot(bankItem, roundRandom)
+  if (usedBankIds(session).includes(bankItem.id)) {
+    throw new Error('No question available')
+  }
+  const { questionJson, keyJson } = openRoundSnapshot(bankItem, mirroredRng)
   const used = [...usedBankIds(session), bankItem.id]
   const eligible = setup.isTiebreaker ? tiebreakSubs(session) : undefined
   const now = new Date().toISOString()
@@ -1093,8 +1108,28 @@ async function finishSession(
       },
     })
   }
+  if (session.tournamentId && roomRole(session) === 'finals') {
+    const tournament = await getTournament(session.tournamentId)
+    if (tournament && tournament.status !== 'finished') {
+      items.push({
+        Update: {
+          TableName: tournamentTableName(),
+          Key: { id: session.tournamentId },
+          UpdateExpression:
+            'SET #status = :finished, championSubsJson = :champions, updatedAt = :now, stateVersion = stateVersion + :one',
+          ConditionExpression: '#status <> :finished',
+          ExpressionAttributeNames: { '#status': 'status' },
+          ExpressionAttributeValues: {
+            ':finished': 'finished',
+            ':champions': JSON.stringify(winners),
+            ':now': now,
+            ':one': 1,
+          },
+        },
+      })
+    }
+  }
   await transact({ TransactItems: items })
-  await onFinalsSessionFinished(next, winners)
   return sessionEvent(next, 'session_finished')
 }
 
@@ -1497,6 +1532,12 @@ export async function getJeopardyMissedReview(
   const host = isSessionHost(identity, session.hostSub, coHosts(session))
   if (!participant) {
     if (host) return { items: [] }
+    if (
+      roomRole(session) === 'finals' &&
+      !finalistSubs(session).includes(sub)
+    ) {
+      return { items: [] }
+    }
     throw new JeopardyError('NOT_ON_ROSTER')
   }
   const submissions = await querySubmissionsForStudent(sessionId, sub)

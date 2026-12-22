@@ -12,8 +12,7 @@ import {
 } from './tournament.ts'
 import { hostIdentity, studentIdentity, withMemory } from './testHarness.ts'
 import { memoryJeopardyBackend } from './memoryBackend.ts'
-import { cellRandom } from '../../../shared/jeopardy/deckSeed.ts'
-import { pickBankForDomain } from './domainBoard.ts'
+import { pickMirroredBankForCell } from './domainBoard.ts'
 import type { StoredBankItem } from '../../../shared/bankReview.ts'
 
 test('tournament flow: heats, leaderboard, qualifiers, finals spectator', async () => {
@@ -108,22 +107,8 @@ test('mirrored deck uses same bank item for same cell', () => {
       domainNumber: 1,
     },
   ]
-  const session = {
-    id: 's',
-    hostSub: 'h',
-    cert: 'clf' as const,
-    status: 'lobby' as const,
-    phase: 'lobby' as const,
-    stateVersion: 0,
-    createdAt: '',
-    usedBankItemIdsJson: '[]',
-    deckSeed: 'abc123',
-    deckMode: 'mirrored' as const,
-  }
-  const rng1 = cellRandom('abc123', 1, 0, 1)
-  const rng2 = cellRandom('abc123', 1, 0, 1)
-  const pick1 = pickBankForDomain(session, items, 1, rng1)
-  const pick2 = pickBankForDomain(session, items, 1, rng2)
+  const pick1 = pickMirroredBankForCell(items, 'clf', 'abc123', 1, 0, 1)
+  const pick2 = pickMirroredBankForCell(items, 'clf', 'abc123', 1, 0, 1)
   assert.equal(pick1?.id, pick2?.id)
 })
 

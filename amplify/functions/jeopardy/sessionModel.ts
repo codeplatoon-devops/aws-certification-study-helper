@@ -151,6 +151,7 @@ export type TournamentRow = {
   coHostSubsJson?: string
   status: TournamentStatus
   roomCount: number
+  heatRoomsOpened?: number
   advancePerRoom: number
   deckMode: 'mirrored' | 'distinct' | 'shared'
   finalsScoreMode: 'reset'

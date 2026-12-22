@@ -166,7 +166,13 @@ export function JeopardyRoomPage() {
   }, [state?.isHost, state?.timerEnabled, state?.timerDurationSec])
 
   useEffect(() => {
-    if (state?.status !== 'finished' || state.isHost) return
+    if (
+      state?.status !== 'finished' ||
+      state.isHost ||
+      state.viewerRole === 'spectator'
+    ) {
+      return
+    }
     if (missed !== null || missedLoading) return
     setMissedLoading(true)
     void fetchJeopardyMissedReview(sessionId)
