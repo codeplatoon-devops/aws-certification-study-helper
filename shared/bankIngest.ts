@@ -1,0 +1,385 @@
+/**
+ * Build DynamoDB BankItem payloads from contributor CSV rows.
+ * Used by scripts/ingest-question-banks.ts (upstream + incoming additive upsert).
+ */
+
+import { domainNumberForItem } from './domains.ts'
+import { parseBankRow, type BankCsvRow, type BankItemStatus, type CertTrack } from './questionBank.ts'
+
+export const DEFAULT_SOURCE_REPO = 'https://github.com/Bigessfour/aws-certification-study-helper'
+
+export type IngestSeedItem = {
+  id: string
+  cert: CertTrack
+  sourceFile: string
+  questionNumber: number
+  stem: string
+  optionsJson: string
+  correctIndexesJson: string
+  multiSelect: boolean
+  explanationsJson: string
+  tagsJson: string
+  status: BankItemStatus
+  domainNumber: number | null
+  sourceRepo: string
+  sourceCommit: string
+  notes?: string
+  /** When false, upsert must not republish a hijacked bank_id onto an existing valid row. */
+  allowExistingValidPreserve?: boolean
+}
+
+export type MergedIngestItem = IngestSeedItem & {
+  reviewedBy?: string
+  currencyValidatedAt?: string
+  currencyModel?: string
+  sourceUrl?: string
+  createdAt?: string
+}
+
+export function bankItemId(
+  cert: CertTrack,
+  sourceFile: string,
+  questionNumber: number,
+): string {
+  return `${cert}:${sourceFile}:${questionNumber}`
+}
+
+export function parseBankId(raw: string): { cert: CertTrack; sourceFile: string; questionNumber: number } | null {
+  const trimmed = raw.trim()
+  const match = trimmed.match(/^(clf|aif):([^:]+):(\d+)$/)
+  if (!match) return null
+  return {
+    cert: match[1] as CertTrack,
+    sourceFile: match[2],
+    questionNumber: Number(match[3]),
+  }
+}
+
+export function inferCertFromPath(dir: string, fileName: string): CertTrack | null {
+  const fromDir = certFromCollectDirectory(dir)
+  if (fromDir) return fromDir
+  const parts = dir.replace(/\\/g, '/').toLowerCase()
+  if (parts.includes('/incoming/aif/') || parts.endsWith('/incoming/aif')) return 'aif'
+  if (parts.includes('/incoming/clf/') || parts.endsWith('/incoming/clf')) return 'clf'
+  if (fileName.toLowerCase().startsWith('aif-') || fileName.toLowerCase().includes('-aif-')) return 'aif'
+  if (fileName.toLowerCase().startsWith('clf-') || fileName.toLowerCase().includes('-clf-')) return 'clf'
+  return null
+}
+
+/** Cert from upstream/incoming directory path (handles `.../upstream/aif` with no trailing slash). */
+export function certFromCollectDirectory(dir: string): CertTrack | null {
+  const normalized = dir.replace(/\\/g, '/').toLowerCase()
+  const match = normalized.match(/\/(aif|clf)(?:\/|$)/)
+  return match ? (match[1] as CertTrack) : null
+}
+
+export function domainNumberFromBankRow(
+  cert: CertTrack,
+  row: BankCsvRow,
+): number | null {
+  return domainNumberForItem({
+    cert,
+    domain: row.domain?.trim() || null,
+    tags: row.tags ? tryParseTags(row.tags) : [],
+  })
+}
+
+function tryParseTags(raw: string): string[] {
+  try {
+    const parsed = JSON.parse(raw) as unknown
+    return Array.isArray(parsed) ? parsed.map((x) => String(x)) : []
+  } catch {
+    return []
+  }
+}
+
+export type ManifestIngestEntry = {
+  id: string
+  status?: BankItemStatus
+  notes?: string
+  file?: string
+  ingestFile?: string
+}
+
+export type ManifestIngestMaps = {
+  status: Map<string, BankItemStatus>
+  notes: Map<string, string>
+  meta: Map<string, { file?: string; ingestFile?: string }>
+}
+
+export function loadManifestIngestMaps(manifest: {
+  items?: ManifestIngestEntry[]
+}): ManifestIngestMaps {
+  const status = new Map<string, BankItemStatus>()
+  const notes = new Map<string, string>()
+  const meta = new Map<string, { file?: string; ingestFile?: string }>()
+  for (const item of manifest.items ?? []) {
+    if (!item.id) continue
+    if (item.status) status.set(item.id, item.status)
+    if (item.notes) notes.set(item.id, item.notes)
+    meta.set(item.id, { file: item.file, ingestFile: item.ingestFile })
+  }
+  return { status, notes, meta }
+}
+
+/** @deprecated use loadManifestIngestMaps */
+export function loadManifestStatusMaps(
+  manifest: { items?: ManifestIngestEntry[] },
+): { status: Map<string, BankItemStatus>; notes: Map<string, string> } {
+  const maps = loadManifestIngestMaps(manifest)
+  return { status: maps.status, notes: maps.notes }
+}
+
+/**
+ * Manifest status applies only when the ingested CSV is authorized for that manifest row
+ * (same `file` or explicit `ingestFile`). Prevents an unreviewed incoming row with a
+ * borrowed `bank_id` from inheriting another item's `valid` status.
+ */
+export function manifestStatusForIngest(args: {
+  cert: CertTrack
+  incomingFile: string
+  incomingQuestionNumber: number
+  resolvedId: string
+  usedBankId: boolean
+  maps: Pick<ManifestIngestMaps, 'status' | 'meta'>
+}): BankItemStatus | undefined {
+  const naturalId = bankItemId(
+    args.cert,
+    args.incomingFile,
+    args.incomingQuestionNumber,
+  )
+  const fromId = (id: string): BankItemStatus | undefined => {
+    const status = args.maps.status.get(id)
+    if (!status) return undefined
+    const meta = args.maps.meta.get(id)
+    if (!meta?.file && !meta?.ingestFile) return status
+    if (meta.file === args.incomingFile || meta.ingestFile === args.incomingFile) {
+      return status
+    }
+    return undefined
+  }
+  const natural = fromId(naturalId)
+  if (natural) return natural
+  if (args.usedBankId && args.resolvedId !== naturalId) {
+    return fromId(args.resolvedId)
+  }
+  return undefined
+}
+
+export function manifestNotesForIngest(args: {
+  cert: CertTrack
+  incomingFile: string
+  incomingQuestionNumber: number
+  resolvedId: string
+  usedBankId: boolean
+  maps: Pick<ManifestIngestMaps, 'notes' | 'meta'>
+}): string | undefined {
+  const naturalId = bankItemId(
+    args.cert,
+    args.incomingFile,
+    args.incomingQuestionNumber,
+  )
+  const fromId = (id: string): string | undefined => {
+    const notes = args.maps.notes.get(id)
+    if (!notes) return undefined
+    const meta = args.maps.meta.get(id)
+    if (!meta?.file && !meta?.ingestFile) return notes
+    if (meta.file === args.incomingFile || meta.ingestFile === args.incomingFile) {
+      return notes
+    }
+    return undefined
+  }
+  return (
+    fromId(naturalId) ??
+    (args.usedBankId && args.resolvedId !== naturalId
+      ? fromId(args.resolvedId)
+      : undefined)
+  )
+}
+
+export type RowToSeedOptions = {
+  cert: CertTrack
+  sourceFile: string
+  sourceRepo: string
+  sourceCommit: string
+  defaultStatus: BankItemStatus
+  bankId?: string
+  manifest?: ManifestIngestMaps
+}
+
+export function rowToSeedItem(
+  row: BankCsvRow,
+  options: RowToSeedOptions,
+): { ok: true; item: IngestSeedItem } | { ok: false; reason: string } {
+  const parsed = parseBankRow(row)
+  if (!parsed.ok) {
+    return { ok: false, reason: parsed.issues.map((x) => x.reason).join('; ') }
+  }
+  const question = parsed.question
+  const cert = question.cert ?? options.cert
+  if (!cert) return { ok: false, reason: 'missing cert' }
+
+  const explicitId =
+    (row as BankCsvRow & { bank_id?: string }).bank_id?.trim() ||
+    options.bankId?.trim() ||
+    ''
+  const usedBankId = Boolean(explicitId)
+  if (usedBankId && !parseBankId(explicitId)) {
+    return { ok: false, reason: `invalid bank_id: ${explicitId}` }
+  }
+  const parsedId = parseBankId(explicitId)
+  const resolvedCert = parsedId?.cert ?? cert
+  const sourceFile = parsedId?.sourceFile ?? options.sourceFile
+  const questionNumber = parsedId?.questionNumber ?? question.questionNumber
+  const id = parsedId ? explicitId : bankItemId(resolvedCert, sourceFile, questionNumber)
+
+  const naturalId = bankItemId(resolvedCert, options.sourceFile, question.questionNumber)
+  const status =
+    (options.manifest
+      ? manifestStatusForIngest({
+          cert,
+          incomingFile: options.sourceFile,
+          incomingQuestionNumber: question.questionNumber,
+          resolvedId: id,
+          usedBankId,
+          maps: options.manifest,
+        })
+      : undefined) ?? options.defaultStatus
+
+  if (
+    options.manifest &&
+    usedBankId &&
+    id !== naturalId &&
+    status === options.defaultStatus
+  ) {
+    return {
+      ok: false,
+      reason: `bank_id ${id} is not authorized for ingest file ${options.sourceFile} in the manifest`,
+    }
+  }
+
+  const allowExistingValidPreserve =
+    !options.manifest || id === naturalId || status !== options.defaultStatus
+
+  const domainNumber = domainNumberFromBankRow(resolvedCert, row)
+
+  const notes = options.manifest
+    ? manifestNotesForIngest({
+        cert,
+        incomingFile: options.sourceFile,
+        incomingQuestionNumber: question.questionNumber,
+        resolvedId: id,
+        usedBankId,
+        maps: options.manifest,
+      })
+    : undefined
+
+  return {
+    ok: true,
+    item: {
+      id,
+      cert: resolvedCert,
+      sourceFile,
+      questionNumber,
+      stem: question.stem,
+      optionsJson: JSON.stringify(question.options),
+      correctIndexesJson: JSON.stringify(question.correctIndexes),
+      multiSelect: question.multiSelect,
+      explanationsJson: JSON.stringify(question.explanations),
+      tagsJson: JSON.stringify(question.tags),
+      status,
+      domainNumber,
+      sourceRepo: options.sourceRepo,
+      sourceCommit: options.sourceCommit,
+      notes,
+      allowExistingValidPreserve,
+    },
+  }
+}
+
+export type ExistingBankSnapshot = {
+  id: string
+  status?: BankItemStatus
+  reviewedBy?: string
+  notes?: string
+  currencyValidatedAt?: string
+  currencyModel?: string
+  sourceUrl?: string
+  createdAt?: string
+  domainNumber?: number
+  stem?: string
+  optionsJson?: string
+  correctIndexesJson?: string
+  explanationsJson?: string
+}
+
+export function bankContentFingerprint(item: {
+  stem: string
+  optionsJson: string
+  correctIndexesJson: string
+  explanationsJson: string
+}): string {
+  return JSON.stringify([
+    item.stem,
+    item.optionsJson,
+    item.correctIndexesJson,
+    item.explanationsJson,
+  ])
+}
+
+function contentUnchanged(
+  incoming: IngestSeedItem,
+  existing: ExistingBankSnapshot,
+): boolean {
+  if (existing.stem == null) return false
+  return (
+    bankContentFingerprint(incoming) ===
+    bankContentFingerprint({
+      stem: existing.stem,
+      optionsJson: existing.optionsJson ?? '[]',
+      correctIndexesJson: existing.correctIndexesJson ?? '[]',
+      explanationsJson: existing.explanationsJson ?? '[]',
+    })
+  )
+}
+
+/**
+ * When upserting, keep review metadata for rows that stay `valid`.
+ */
+export function mergeUpsertItem(
+  incoming: IngestSeedItem,
+  existing: ExistingBankSnapshot | undefined,
+  mode: 'reset-reviews' | 'upsert',
+): MergedIngestItem {
+  if (mode === 'reset-reviews' || !existing) {
+    return incoming
+  }
+  let status = incoming.status
+  if (
+    existing.status === 'valid' &&
+    status === 'pending_review' &&
+    incoming.allowExistingValidPreserve !== false
+  ) {
+    status = 'valid'
+  }
+  const bothValid = existing.status === 'valid' && status === 'valid'
+  const sameContent = contentUnchanged(incoming, existing)
+  const merged: MergedIngestItem = {
+    ...incoming,
+    status,
+    notes: incoming.notes ?? existing.notes,
+    domainNumber:
+      incoming.domainNumber ??
+      (typeof existing.domainNumber === 'number' ? existing.domainNumber : null),
+  }
+  if (existing.createdAt) merged.createdAt = existing.createdAt
+  if (bothValid && sameContent) {
+    if (existing.sourceUrl) merged.sourceUrl = existing.sourceUrl
+    if (existing.reviewedBy) merged.reviewedBy = existing.reviewedBy
+    if (existing.currencyValidatedAt) {
+      merged.currencyValidatedAt = existing.currencyValidatedAt
+    }
+    if (existing.currencyModel) merged.currencyModel = existing.currencyModel
+  }
+  return merged
+}

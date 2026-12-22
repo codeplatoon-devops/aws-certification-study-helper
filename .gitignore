@@ -46,6 +46,8 @@ question-banks/upstream/**
 !question-banks/upstream/.gitkeep
 question-banks/incoming/**
 !question-banks/incoming/.gitkeep
+!question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv
+!question-banks/incoming/aif-currency-patches-2026.csv
 
 # Local feedback zips from the contact form (may contain account email)
 study-buddy-feedback-*.zip
