@@ -133,7 +133,7 @@ export function JeopardyRoomPage() {
 
   useEffect(() => {
     if (!state?.isHost || state.phase !== 'setup') return
-    if (setupSaveInflightRef.current > 0) return
+    if (setupSaving) return
     if (state.pendingRoundSetup) {
       setSelectedDomain(state.pendingDomainNumber ?? null)
       setSelectedBoardTier(
@@ -152,6 +152,7 @@ export function JeopardyRoomPage() {
     state?.pendingTierIndex,
     state?.pendingPointValue,
     state?.stateVersion,
+    setupSaving,
   ])
 
   useEffect(() => {
