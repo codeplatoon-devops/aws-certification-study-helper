@@ -11,6 +11,27 @@ Thank you for helping Foxtrot students prepare. Instructors will review every im
 5. Run locally if you can: `npm run validate:banks -- --incoming`.
 6. A TA sets status after currency review. Live Practice draws DynamoDB rows with `status=valid`. The `validated/` folder holds manifests, not the student draw.
 
+## Instructor ingest (additive)
+
+Reviewed packs in `question-banks/incoming/` can be upserted into DynamoDB **without** resetting upstream rows:
+
+```bash
+export AWS_PROFILE=codeplatoon
+export AWS_REGION=us-east-1
+export BANK_ITEM_TABLE_NAME=BankItem-...   # from Amplify outputs
+
+# Preview counts (uses manifest.json for status when --status-from-manifest is set)
+npm run ingest:banks -- --incoming --status-from-manifest --status
+
+# Dry-run write plan
+npm run ingest:banks -- --incoming --status-from-manifest --write --upsert --dry-run
+
+# Apply (preserves review metadata on rows that stay valid)
+npm run ingest:banks -- --incoming --status-from-manifest --write --upsert
+```
+
+Currency repairs can set optional column `bank_id` (for example `aif:aip.csv:3`) so the existing DynamoDB id is updated. See `question-banks/validated/aif/CURRENCY_FIXES.md`.
+
 ## Do not contribute
 
 - Commercial exam-dump banks or scraped paid prep without written permission.
