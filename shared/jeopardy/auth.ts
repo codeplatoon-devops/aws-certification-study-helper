@@ -40,10 +40,14 @@ export function isSessionHost(
   return coHostSubs.includes(sub)
 }
 
-export function staffCannotJoinAsPlayer(
+/** Session host/co-host must not join as a player (they receive the answer key as host). */
+export function hostCannotJoinAsPlayer(
   identity: BankIdentity | null | undefined,
-  _hostSub: string,
-  _coHostSubs: string[],
+  hostSub: string,
+  coHostSubs: string[],
 ): boolean {
-  return isBankReviewer(identity)
+  const sub = playerSub(identity)
+  if (!sub) return false
+  if (sub === hostSub) return true
+  return coHostSubs.includes(sub)
 }

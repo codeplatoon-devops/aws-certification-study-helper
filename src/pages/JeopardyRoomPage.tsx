@@ -121,6 +121,14 @@ export function JeopardyRoomPage() {
       .finally(() => setMissedLoading(false))
   }, [state?.status, state?.isHost, sessionId, missed, missedLoading])
 
+  const hostRosterMutation = useCallback(
+    async (run: (stateVersion: number) => Promise<unknown>) => {
+      const fresh = await fetchJeopardyState(sessionId)
+      return run(fresh.stateVersion)
+    },
+    [sessionId],
+  )
+
   const hostAction = async (runner: () => Promise<unknown>) => {
     setActionError(null)
     unlockJeopardyAudio()
@@ -134,7 +142,13 @@ export function JeopardyRoomPage() {
         setActionError(jeopardyErrorLabel('STATE_VERSION_CONFLICT'))
         return
       }
-      setActionError(code ? jeopardyErrorLabel(code) : 'Action failed')
+      setActionError(
+        code
+          ? jeopardyErrorLabel(code)
+          : err instanceof Error
+            ? err.message
+            : 'Action failed',
+      )
     }
   }
 
@@ -216,12 +230,14 @@ export function JeopardyRoomPage() {
           state.isHost
             ? (sub, name) =>
                 void hostAction(() =>
-                  renameJeopardyParticipant({
-                    sessionId,
-                    studentSub: sub,
-                    displayName: name,
-                    expectedStateVersion: state.stateVersion,
-                  }),
+                  hostRosterMutation((version) =>
+                    renameJeopardyParticipant({
+                      sessionId,
+                      studentSub: sub,
+                      displayName: name,
+                      expectedStateVersion: version,
+                    }),
+                  ),
                 )
             : undefined
         }
@@ -229,12 +245,14 @@ export function JeopardyRoomPage() {
           state.isHost
             ? (sub, hidden) =>
                 void hostAction(() =>
-                  renameJeopardyParticipant({
-                    sessionId,
-                    studentSub: sub,
-                    hidden,
-                    expectedStateVersion: state.stateVersion,
-                  }),
+                  hostRosterMutation((version) =>
+                    renameJeopardyParticipant({
+                      sessionId,
+                      studentSub: sub,
+                      hidden,
+                      expectedStateVersion: version,
+                    }),
+                  ),
                 )
             : undefined
         }
@@ -255,12 +273,14 @@ export function JeopardyRoomPage() {
                 state.isHost
                   ? (sub, name) =>
                       void hostAction(() =>
-                        renameJeopardyParticipant({
-                          sessionId,
-                          studentSub: sub,
-                          displayName: name,
-                          expectedStateVersion: state.stateVersion,
-                        }),
+                        hostRosterMutation((version) =>
+                          renameJeopardyParticipant({
+                            sessionId,
+                            studentSub: sub,
+                            displayName: name,
+                            expectedStateVersion: version,
+                          }),
+                        ),
                       )
                   : undefined
               }
@@ -268,12 +288,14 @@ export function JeopardyRoomPage() {
                 state.isHost
                   ? (sub, hidden) =>
                       void hostAction(() =>
-                        renameJeopardyParticipant({
-                          sessionId,
-                          studentSub: sub,
-                          hidden,
-                          expectedStateVersion: state.stateVersion,
-                        }),
+                        hostRosterMutation((version) =>
+                          renameJeopardyParticipant({
+                            sessionId,
+                            studentSub: sub,
+                            hidden,
+                            expectedStateVersion: version,
+                          }),
+                        ),
                       )
                   : undefined
               }

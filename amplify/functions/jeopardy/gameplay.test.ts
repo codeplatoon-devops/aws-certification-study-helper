@@ -8,6 +8,7 @@ import {
   advanceJeopardySession,
   getJeopardyDomainBoard,
   getJeopardyState,
+  renameJeopardyParticipant,
   setJeopardyRoundSetup,
   submitJeopardyAnswer,
 } from './gameplay.ts'
@@ -21,6 +22,8 @@ import {
   studentIdentity,
   withMemory,
 } from './testHarness.ts'
+
+const staffPlayerIdentity = { sub: 'reviewer-2', groups: ['bank-reviewers'] }
 
 const bankItem: StoredBankItem = {
   id: 'clf:tb-1',
@@ -71,6 +74,64 @@ test('non-participant cannot read session state', async () => {
   })
 })
 
+test('host can rename a participant and bump stateVersion', async () => {
+  await withMemory(async (mem) => {
+    seedLobbySession(mem, {
+      status: 'active',
+      phase: 'setup',
+      stateVersion: 4,
+    })
+    seedParticipant(mem, {
+      sessionId: 'session-1',
+      studentSub: 'student-a',
+      displayName: 'Alex',
+      score: 2,
+      currentStreak: 0,
+      bestStreak: 1,
+    })
+    const event = await renameJeopardyParticipant(hostIdentity(), {
+      sessionId: 'session-1',
+      studentSub: 'student-a',
+      displayName: 'Alexander',
+      expectedStateVersion: 4,
+    })
+    assert.equal(event.stateVersion, 5)
+    assert.equal(event.eventType, 'participant_renamed')
+    const row = mem.participants.get(mem.participantKey('session-1', 'student-a'))
+    assert.equal(row?.displayName, 'Alexander')
+    const session = mem.sessions.get('session-1')
+    assert.equal(session?.stateVersion, 5)
+  })
+})
+
+test('rename retries once when expectedStateVersion is stale', async () => {
+  await withMemory(async (mem) => {
+    seedLobbySession(mem, {
+      status: 'active',
+      phase: 'open',
+      currentRound: 1,
+      stateVersion: 8,
+    })
+    seedParticipant(mem, {
+      sessionId: 'session-1',
+      studentSub: 'student-a',
+      displayName: 'Alex',
+      score: 0,
+      currentStreak: 0,
+      bestStreak: 0,
+    })
+    const event = await renameJeopardyParticipant(hostIdentity(), {
+      sessionId: 'session-1',
+      studentSub: 'student-a',
+      displayName: 'Ali',
+      expectedStateVersion: 5,
+    })
+    assert.equal(event.stateVersion, 9)
+    const row = mem.participants.get(mem.participantKey('session-1', 'student-a'))
+    assert.equal(row?.displayName, 'Ali')
+  })
+})
+
 test('non-host bank-reviewer receives FORBIDDEN for host operations', async () => {
   await withMemory(async (mem) => {
     seedLobbySession(mem, { status: 'active', phase: 'setup' })
@@ -83,6 +144,92 @@ test('non-host bank-reviewer receives FORBIDDEN for host operations', async () =
       (error: unknown) =>
         error instanceof JeopardyError && error.code === 'FORBIDDEN',
     )
+  })
+})
+
+test('staff player on roster can submit and is scored like a student', async () => {
+  await withMemory(async (mem) => {
+    const session = seedLobbySession(mem, {
+      status: 'active',
+      phase: 'open',
+      currentRound: 1,
+      stateVersion: 1,
+    })
+    seedParticipant(mem, {
+      sessionId: session.id,
+      studentSub: staffPlayerIdentity.sub!,
+      displayName: 'Troy',
+      score: 0,
+      currentStreak: 0,
+      bestStreak: 0,
+    })
+    const round = seedDiscussTiebreakerRound(mem, session, bankItem, [])
+    mem.rounds.set(mem.roundKey(session.id, 1), {
+      ...round,
+      isTiebreaker: false,
+      phase: 'open',
+      pointValue: 1,
+    })
+    await submitJeopardyAnswer(staffPlayerIdentity, {
+      sessionId: session.id,
+      answerIndexesJson: '[1]',
+    })
+    const state = await getJeopardyState(staffPlayerIdentity, session.id)
+    assert.equal(state.isHost, false)
+    assert.deepEqual(state.myAnswer, [1])
+    assert.equal(state.standings.some((row) => row.isYou), true)
+  })
+})
+
+test('staff player does not receive host answer key during open or discuss', async () => {
+  await withMemory(async (mem) => {
+    const session = seedLobbySession(mem, {
+      status: 'active',
+      phase: 'open',
+      currentRound: 1,
+      stateVersion: 1,
+    })
+    seedValidBank(mem, bankItem)
+    seedParticipant(mem, {
+      sessionId: session.id,
+      studentSub: staffPlayerIdentity.sub!,
+      displayName: 'Troy',
+      score: 0,
+      currentStreak: 0,
+      bestStreak: 0,
+    })
+    const round = seedDiscussTiebreakerRound(mem, session, bankItem, [])
+    mem.rounds.set(mem.roundKey(session.id, 1), {
+      ...round,
+      isTiebreaker: false,
+      phase: 'open',
+      pointValue: 1,
+    })
+    const playerState = await getJeopardyState(staffPlayerIdentity, session.id)
+    assert.equal(playerState.isHost, false)
+    assert.equal(playerState.round?.question?.id, '')
+    assert.equal(playerState.round?.reveal, null)
+    assert.equal(
+      JSON.stringify(playerState.round).includes('correctAnswerTexts'),
+      false,
+    )
+
+    mem.rounds.set(mem.roundKey(session.id, 1), {
+      ...round,
+      isTiebreaker: false,
+      phase: 'discuss',
+      pointValue: 1,
+    })
+    mem.sessions.set(session.id, {
+      ...session,
+      phase: 'discuss',
+    })
+    const discussState = await getJeopardyState(staffPlayerIdentity, session.id)
+    assert.equal(discussState.round?.reveal, null)
+
+    const hostState = await getJeopardyState(hostIdentity(), session.id)
+    assert.equal(hostState.isHost, true)
+    assert.ok(hostState.round?.question?.id)
   })
 })
 

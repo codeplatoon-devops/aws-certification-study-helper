@@ -1,5 +1,6 @@
 import type { BankIdentity } from '../../../shared/bankReview.ts'
 import { JeopardyError } from '../../../shared/jeopardy/errors.ts'
+import { normalizeBankIdentity } from '../../../shared/jeopardy/identityClaims.ts'
 import { createJeopardySession, joinJeopardySession } from './createJoin.ts'
 import {
   advanceJeopardySession,
@@ -19,7 +20,7 @@ import {
 const AUTH_DENIAL_CODES = new Set([
   'FORBIDDEN',
   'NOT_ON_ROSTER',
-  'STAFF_CANNOT_PLAY',
+  'HOST_CANNOT_PLAY',
 ])
 
 function sessionIdFromArgs(args: Record<string, unknown>): string | undefined {
@@ -53,7 +54,9 @@ function fail(
 export const handler = async (event: AppSyncEvent) => {
   const name = fieldName(event)
   const args = event.arguments ?? {}
-  const identity = event.identity as BankIdentity | null | undefined
+  const identity = normalizeBankIdentity(
+    event.identity as BankIdentity | null | undefined,
+  )
   try {
     switch (name) {
       case 'createJeopardySession':

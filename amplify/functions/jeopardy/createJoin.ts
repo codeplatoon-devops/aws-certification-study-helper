@@ -1,13 +1,14 @@
 import { randomUUID } from 'node:crypto'
 import { JEOPARDY_ROSTER_CAP } from '../../../shared/jeopardy/constants.ts'
 import { assertJoinRateAllowed } from '../../../shared/jeopardy/rateLimit.ts'
+import { dedupeDisplayNames } from '../../../shared/jeopardy/displayNames.ts'
 import {
-  dedupeDisplayNames,
-  jeopardyDisplayNameFromIdentity,
-} from '../../../shared/jeopardy/displayNames.ts'
+  jeopardyJoinDisplayName,
+  normalizeBankIdentity,
+} from '../../../shared/jeopardy/identityClaims.ts'
 import { JeopardyError } from '../../../shared/jeopardy/errors.ts'
 import { generateJoinCode, normalizeJoinCode } from '../../../shared/jeopardy/joinCode.ts'
-import { staffCannotJoinAsPlayer } from '../../../shared/jeopardy/auth.ts'
+import { hostCannotJoinAsPlayer } from '../../../shared/jeopardy/auth.ts'
 import { coHosts } from './sessionModel.ts'
 import type { BankIdentity } from '../../../shared/bankReview.ts'
 import { sessionEvent } from './events.ts'
@@ -24,7 +25,7 @@ import {
   updateParticipantSeen,
 } from './repo.ts'
 import type { SessionRow } from './sessionModel.ts'
-import { claimGivenName, requireSub } from './identity.ts'
+import { requireSub } from './identity.ts'
 import {
   logJeopardyEvent,
   metricJoinFailed,
@@ -102,6 +103,7 @@ export async function joinJeopardySession(
   identity: BankIdentity | null | undefined,
   joinCodeRaw: string,
 ) {
+  identity = normalizeBankIdentity(identity)
   const studentSub = requireSub(identity)
   const joinCode = normalizeJoinCode(joinCodeRaw)
   const now = Date.now()
@@ -115,8 +117,8 @@ export async function joinJeopardySession(
     await recordFailedJoin(studentSub, now)
     throw new JeopardyError('SESSION_NOT_FOUND')
   }
-  if (staffCannotJoinAsPlayer(identity, session.hostSub, coHosts(session))) {
-    throw new JeopardyError('STAFF_CANNOT_PLAY')
+  if (hostCannotJoinAsPlayer(identity, session.hostSub, coHosts(session))) {
+    throw new JeopardyError('HOST_CANNOT_PLAY')
   }
   const existing = await getParticipant(session.id, studentSub)
   if (session.rosterLockedAt && !existing) {
@@ -136,10 +138,7 @@ export async function joinJeopardySession(
   }
   const names = dedupeDisplayNames([
     ...roster.map((row) => row.displayName),
-    jeopardyDisplayNameFromIdentity({
-      givenName: claimGivenName(identity),
-      fallbackIndex: roster.length + 1,
-    }),
+    jeopardyJoinDisplayName(identity, roster.length + 1),
   ])
   const displayName = names[names.length - 1] ?? `Student ${roster.length + 1}`
   const bumped: SessionRow = {

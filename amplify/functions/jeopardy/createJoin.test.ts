@@ -18,22 +18,55 @@ test('host cannot join own session as a player', async () => {
     await assert.rejects(
       () => joinJeopardySession(hostIdentity(), 'ABCDEF'),
       (error: unknown) =>
-        error instanceof JeopardyError && error.code === 'STAFF_CANNOT_PLAY',
+        error instanceof JeopardyError && error.code === 'HOST_CANNOT_PLAY',
     )
   })
 })
 
-test('another bank-reviewer cannot join as a player', async () => {
+test('join uses SAML/Cognito name claims for displayName', async () => {
   await withMemory(async (mem) => {
     seedLobbySession(mem)
+    await joinJeopardySession(
+      {
+        sub: 'student-saml',
+        claims: { name: 'Jordan Smith', email: 'jordan@school.edu' },
+      },
+      'ABCDEF',
+    )
+    const row = mem.participants.get(
+      mem.participantKey('session-1', 'student-saml'),
+    )
+    assert.equal(row?.displayName, 'Jordan')
+  })
+})
+
+test('non-host bank-reviewer can join lobby as a player', async () => {
+  await withMemory(async (mem) => {
+    seedLobbySession(mem)
+    const event = await joinJeopardySession(
+      { sub: 'reviewer-2', groups: ['bank-reviewers'] },
+      'ABCDEF',
+    )
+    assert.equal(event.eventType, 'player_joined')
+    const row = mem.participants.get(mem.participantKey('session-1', 'reviewer-2'))
+    assert.ok(row)
+    assert.equal(row?.studentSub, 'reviewer-2')
+  })
+})
+
+test('co-host of session cannot join as a player', async () => {
+  await withMemory(async (mem) => {
+    seedLobbySession(mem, {
+      coHostSubsJson: JSON.stringify(['co-host-sub']),
+    })
     await assert.rejects(
       () =>
         joinJeopardySession(
-          { sub: 'reviewer-2', groups: ['bank-reviewers'] },
+          { sub: 'co-host-sub', groups: ['bank-reviewers'] },
           'ABCDEF',
         ),
       (error: unknown) =>
-        error instanceof JeopardyError && error.code === 'STAFF_CANNOT_PLAY',
+        error instanceof JeopardyError && error.code === 'HOST_CANNOT_PLAY',
     )
   })
 })
