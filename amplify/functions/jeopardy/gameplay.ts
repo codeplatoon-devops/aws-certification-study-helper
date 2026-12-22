@@ -41,6 +41,7 @@ import {
   getSubmission,
   joinCodeTableName,
   getBankRow,
+  updateBankRow,
   listParticipants,
   listRounds,
   participantTableName,
@@ -54,6 +55,17 @@ import {
   updateParticipantSeen,
 } from './repo.ts'
 import { tiebreakSubsAfterReveal } from '../../../shared/jeopardy/tiebreakResolve.ts'
+import {
+  appendJeopardyFlagToNotes,
+  parseReviewFlagJson,
+} from '../../../shared/jeopardy/bankFlag.ts'
+import {
+  clampJeopardyTimerDurationSec,
+  computeRoundEndsAt,
+  isPastRoundDeadline,
+  normalizeJeopardyTimerEnabled,
+  sessionTimerConfig,
+} from '../../../shared/jeopardy/timer.ts'
 import {
   assertOnRoster,
   assertSessionExists,
@@ -160,6 +172,136 @@ export async function setJeopardyRoundSetup(
   return sessionEvent(next, 'round_setup')
 }
 
+export async function configureJeopardyTimer(
+  identity: BankIdentity | null | undefined,
+  args: Record<string, unknown>,
+) {
+  const sessionId = requireString(args, 'sessionId')
+  const expected = requireInt(args, 'expectedStateVersion')
+  const session = await getSession(sessionId)
+  assertSessionFound(session)
+  requireHost(identity, session!)
+  if (session!.phase !== 'lobby' && session!.phase !== 'setup') {
+    throw new Error('Timer settings can only change in the lobby or between rounds')
+  }
+  if (session!.status === 'finished') {
+    throw new JeopardyError('SESSION_FINISHED')
+  }
+  const timerEnabled =
+    args.timerEnabled === undefined
+      ? sessionTimerConfig(session!).timerEnabled
+      : normalizeJeopardyTimerEnabled(args.timerEnabled)
+  const durationRaw =
+    args.timerDurationSec === undefined
+      ? sessionTimerConfig(session!).timerDurationSec
+      : clampJeopardyTimerDurationSec(requireInt(args, 'timerDurationSec'))
+  const next = bumpSession(
+    session!,
+    { timerEnabled, timerDurationSec: durationRaw },
+    expected,
+  )
+  await transact({
+    TransactItems: [
+      {
+        Update: {
+          TableName: sessionTableName(),
+          Key: { id: sessionId },
+          UpdateExpression:
+            'SET timerEnabled = :enabled, timerDurationSec = :dur, stateVersion = :next',
+          ConditionExpression: 'stateVersion = :expected',
+          ExpressionAttributeValues: {
+            ':enabled': timerEnabled,
+            ':dur': durationRaw,
+            ':next': next.stateVersion,
+            ':expected': expected,
+          },
+        },
+      },
+    ],
+  })
+  return sessionEvent(next, 'timer_configured')
+}
+
+export async function flagJeopardyQuestion(
+  identity: BankIdentity | null | undefined,
+  args: Record<string, unknown>,
+) {
+  const sessionId = requireString(args, 'sessionId')
+  const expected = requireInt(args, 'expectedStateVersion')
+  const noteRaw = typeof args.note === 'string' ? args.note.trim() : ''
+  const note = noteRaw.slice(0, 500) || 'Flagged during Jeopardy'
+  const session = await getSession(sessionId)
+  assertSessionFound(session)
+  const hostSub = requireHost(identity, session!)
+  const phase = session!.phase
+  if (phase !== 'open' && phase !== 'discuss' && phase !== 'reveal') {
+    throw new Error('Flag is only available during an active question')
+  }
+  const roundNumber = session!.currentRound ?? 0
+  const round = await getRound(sessionId, roundNumber)
+  if (!round?.bankItemId) throw new Error('No question to flag')
+  const flag = {
+    note,
+    flaggedAt: new Date().toISOString(),
+    flaggedBy: hostSub,
+    sessionId,
+    roundNumber,
+  }
+  const next = bumpSession(session!, {}, expected)
+  const flagJson = JSON.stringify(flag)
+  await transact({
+    TransactItems: [
+      {
+        Update: {
+          TableName: roundTableName(),
+          Key: { sessionId, roundNumber },
+          UpdateExpression: 'SET reviewFlagJson = :flag',
+          ConditionExpression: 'attribute_exists(roundNumber)',
+          ExpressionAttributeValues: { ':flag': flagJson },
+        },
+      },
+      {
+        Update: {
+          TableName: sessionTableName(),
+          Key: { id: sessionId },
+          UpdateExpression: 'SET stateVersion = :next',
+          ConditionExpression: 'stateVersion = :expected',
+          ExpressionAttributeValues: {
+            ':next': next.stateVersion,
+            ':expected': expected,
+          },
+        },
+      },
+    ],
+  })
+  if (phase === 'reveal' && !round.voided) {
+    try {
+      await applyReviewFlagToBankItem({ ...round, reviewFlagJson: flagJson })
+    } catch (error) {
+      console.error('jeopardy bank review flag failed after reveal-phase flag', {
+        bankItemId: round.bankItemId,
+        message: error instanceof Error ? error.message : String(error),
+      })
+    }
+  }
+  return sessionEvent(next, 'question_flagged')
+}
+
+async function applyReviewFlagToBankItem(round: RoundRow): Promise<void> {
+  const flag = parseReviewFlagJson(round.reviewFlagJson)
+  if (!flag || !round.bankItemId) return
+  const bankRow = await getBankRow(round.bankItemId)
+  const stored = bankRow ? toStoredBank(bankRow) : null
+  if (!stored) return
+  const notes = appendJeopardyFlagToNotes(stored.notes, flag)
+  await updateBankRow(round.bankItemId, {
+    status: 'needs_edit',
+    notes,
+    reviewedBy: flag.flaggedBy,
+    updatedAt: flag.flaggedAt,
+  })
+}
+
 async function eligibleSubsForRound(
   session: SessionRow,
   round: RoundRow | null,
@@ -264,6 +406,11 @@ async function openRound(session: SessionRow, expected: number) {
   const used = [...usedBankIds(session), bankItem.id]
   const eligible = isTiebreaker ? tiebreakSubs(session) : undefined
   const now = new Date().toISOString()
+  const timer = sessionTimerConfig(session)
+  const roundEndsAt =
+    timer.timerEnabled && timer.timerDurationSec > 0
+      ? computeRoundEndsAt(now, timer.timerDurationSec)
+      : undefined
   const round: RoundRow = {
     sessionId: session.id,
     roundNumber,
@@ -276,6 +423,7 @@ async function openRound(session: SessionRow, expected: number) {
     keyJson: JSON.stringify(keyJson),
     phase: 'open',
     openedAt: now,
+    ...(roundEndsAt ? { roundEndsAt } : {}),
   }
   const next = bumpSession(
     session,
@@ -362,6 +510,9 @@ async function persistLockedVoteCounts(
 }
 
 async function lockAnswers(session: SessionRow, expected: number) {
+  const latest = await getSession(session.id)
+  if (!latest) throw new JeopardyError('SESSION_NOT_FOUND')
+  session = latest
   const round = await getRound(session.id, session.currentRound ?? 0)
   if (!round) throw new Error('Round not open')
   const question = parseQuestionJson(round.questionJson)
@@ -407,8 +558,9 @@ async function lockAnswers(session: SessionRow, expected: number) {
     })
     lockedSession = next
   } else if (session.phase === 'discuss' && round.phase === 'discuss') {
-    // First lock already closed answers. Finish or rewrite vote counts.
     lockedSession = session
+  } else if (session.phase === 'reveal' || session.phase === 'setup') {
+    return sessionEvent(session, 'answers_locked')
   } else {
     throw new Error('Lock requires open phase')
   }
@@ -605,6 +757,19 @@ async function revealRound(session: SessionRow, expected: number) {
     })
   }
   await transact({ TransactItems: transactItems })
+  if (!voided) {
+    const freshRound = await getRound(session.id, roundNumber)
+    if (freshRound?.reviewFlagJson) {
+      try {
+        await applyReviewFlagToBankItem(freshRound)
+      } catch (error) {
+        console.error('jeopardy bank review flag failed after reveal', {
+          bankItemId: freshRound.bankItemId,
+          message: error instanceof Error ? error.message : String(error),
+        })
+      }
+    }
+  }
   return sessionEvent(next, eventType)
 }
 
@@ -813,6 +978,10 @@ export async function submitJeopardyAnswer(
     const existing = await getSubmission(sessionId, roundNumber, studentSub)
     throw new JeopardyError('ANSWERS_LOCKED', existing?.answerJson ?? '[]')
   }
+  if (isPastRoundDeadline(round.roundEndsAt)) {
+    const existing = await getSubmission(sessionId, roundNumber, studentSub)
+    throw new JeopardyError('ANSWERS_LOCKED', existing?.answerJson ?? '[]')
+  }
   const eligible = await eligibleSubsForRound(session!, round)
   if (eligible && !eligible.includes(studentSub)) {
     throw new JeopardyError('NOT_ON_ROSTER')
@@ -954,6 +1123,7 @@ export async function getJeopardyState(
   const session = await getSession(sessionId)
   assertSessionExists(session)
   const host = isSessionHost(identity, session!.hostSub, coHosts(session!))
+  const timer = sessionTimerConfig(session!)
   const participant = await getParticipant(sessionId, sub)
   if (!host && !participant) throw new JeopardyError('NOT_ON_ROSTER')
   if (participant) {
@@ -1033,6 +1203,31 @@ export async function getJeopardyState(
     renameSub?: string
     isWinner?: boolean
     hidden?: boolean
+    roundsAnswered?: number
+    roundsCorrect?: number
+  }
+  const accuracyBySub = new Map<string, { answered: number; correct: number }>()
+  if (session!.status === 'finished') {
+    const voidedRounds = new Set(
+      (await listRounds(sessionId))
+        .filter((row) => row.voided)
+        .map((row) => row.roundNumber),
+    )
+    for (const row of roster) {
+      const subs = await querySubmissionsForStudent(sessionId, row.studentSub)
+      let answered = 0
+      let correct = 0
+      for (const submission of subs) {
+        if (!submission.answerJson) continue
+        const roundNo = Number(submission.roundStudent.slice(0, 4))
+        if (voidedRounds.has(roundNo)) continue
+        const indexes = parseAnswerIndexes(submission.answerJson)
+        if (indexes.length === 0) continue
+        answered += 1
+        if (submission.correct) correct += 1
+      }
+      accuracyBySub.set(row.studentSub, { answered, correct })
+    }
   }
   const winnerSet = new Set(
     session!.status === 'finished' ? winnerSubs(session!) : [],
@@ -1052,6 +1247,11 @@ export async function getJeopardyState(
       hidden: Boolean(row.hidden),
     }
     if (host) entry.renameSub = row.studentSub
+    const accuracy = accuracyBySub.get(row.studentSub)
+    if (accuracy) {
+      entry.roundsAnswered = accuracy.answered
+      entry.roundsCorrect = accuracy.correct
+    }
     if (round && session!.phase === 'open') {
       const inEligible = eligibleSubs
         ? eligibleSubs.includes(row.studentSub)
@@ -1091,6 +1291,8 @@ export async function getJeopardyState(
     pendingDomainNumber: host ? session!.pendingDomainNumber : undefined,
     pendingPointValue: host ? session!.pendingPointValue : undefined,
     pendingRoundSetup: host ? Boolean(session!.pendingRoundSetupAt) : undefined,
+    timerEnabled: host ? timer.timerEnabled : undefined,
+    timerDurationSec: host ? timer.timerDurationSec : undefined,
     roundProgress,
     submittedCount,
     eligibleCount: activeRoster.length,
@@ -1109,6 +1311,15 @@ export async function getJeopardyState(
           question: question && !host ? { ...question, id: '' } : question,
           reveal: key,
           voteCounts,
+          roundEndsAt:
+            session!.phase === 'open' ? round.roundEndsAt ?? undefined : undefined,
+          roundTimerDurationSec:
+            session!.phase === 'open' && round.roundEndsAt
+              ? timer.timerDurationSec
+              : undefined,
+          flaggedForReview: host
+            ? Boolean(parseReviewFlagJson(round.reviewFlagJson))
+            : undefined,
         }
       : null,
     myAnswer:

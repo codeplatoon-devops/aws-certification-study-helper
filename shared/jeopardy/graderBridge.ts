@@ -9,6 +9,10 @@ export type RoundKeyJson = {
   correctAnswerTexts: string[]
   explanation: string
   sourceUrl?: string
+  whyCorrect?: string
+  learningSummary?: string
+  /** Per displayed option index — omitted or null when unknown. */
+  optionBreakdown?: (string | null)[]
 }
 
 export function parseAnswerIndexes(raw: unknown): number[] {

@@ -331,6 +331,39 @@ export async function getBankRow(id: string): Promise<Record<string, unknown> | 
   return result.Item ?? null
 }
 
+export async function updateBankRow(
+  id: string,
+  patch: Record<string, unknown>,
+): Promise<void> {
+  if (memoryJeopardyBackend()) {
+    const { memoryUpdateBankRow } = await import('./memoryBackend.ts')
+    await memoryUpdateBankRow(id, patch)
+    return
+  }
+  const names: Record<string, string> = {}
+  const values: Record<string, unknown> = {}
+  const parts: string[] = []
+  let index = 0
+  for (const [key, value] of Object.entries(patch)) {
+    const attr = `#k${index}`
+    const val = `:v${index}`
+    names[attr] = key
+    values[val] = value
+    parts.push(`${attr} = ${val}`)
+    index += 1
+  }
+  await client.send(
+    new UpdateCommand({
+      TableName: bankTableName(),
+      Key: { id },
+      UpdateExpression: `SET ${parts.join(', ')}`,
+      ExpressionAttributeNames: names,
+      ExpressionAttributeValues: values,
+      ConditionExpression: 'attribute_exists(id)',
+    }),
+  )
+}
+
 export async function incrementFailedJoin(
   studentSub: string,
   nowMs: number,

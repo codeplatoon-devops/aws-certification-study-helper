@@ -215,7 +215,7 @@ jeopardyJoinCodeTable.grantReadWriteData(jeopardyLambda)
 jeopardyParticipantTable.grantReadWriteData(jeopardyLambda)
 jeopardyRoundTable.grantReadWriteData(jeopardyLambda)
 jeopardySubmissionTable.grantReadWriteData(jeopardyLambda)
-bankTable.grantReadData(jeopardyLambda)
+bankTable.grantReadWriteData(jeopardyLambda)
 jeopardyLambda.addToRolePolicy(
   new PolicyStatement({
     actions: ['dynamodb:Query'],

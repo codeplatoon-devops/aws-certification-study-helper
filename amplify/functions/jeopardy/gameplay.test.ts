@@ -6,6 +6,8 @@ import { parseKeyJson } from './sessionModel.ts'
 import { roundStudentKey } from '../../../shared/jeopardy/roundKeys.ts'
 import {
   advanceJeopardySession,
+  configureJeopardyTimer,
+  flagJeopardyQuestion,
   getJeopardyDomainBoard,
   getJeopardyState,
   renameJeopardyParticipant,
@@ -764,6 +766,136 @@ test('reveal refuses a participant already graded for the round', async () => {
       }),
     )
     assert.equal(mem.sessions.get(session.id)!.phase, 'discuss')
+  })
+})
+
+test('configureJeopardyTimer persists timer settings in lobby', async () => {
+  await withMemory(async (mem) => {
+    seedLobbySession(mem, {
+      status: 'lobby',
+      phase: 'lobby',
+      stateVersion: 0,
+      timerEnabled: true,
+      timerDurationSec: 60,
+    })
+    const event = await configureJeopardyTimer(hostIdentity(), {
+      sessionId: 'session-1',
+      timerEnabled: false,
+      timerDurationSec: 30,
+      expectedStateVersion: 0,
+    })
+    assert.equal(event.eventType, 'timer_configured')
+    const row = mem.sessions.get('session-1')!
+    assert.equal(row.timerEnabled, false)
+    assert.equal(row.timerDurationSec, 30)
+  })
+})
+
+test('submit after roundEndsAt returns ANSWERS_LOCKED', async () => {
+  await withMemory(async (mem) => {
+    const session = seedLobbySession(mem, {
+      status: 'active',
+      phase: 'open',
+      currentRound: 1,
+      stateVersion: 2,
+    })
+    seedParticipant(mem, {
+      sessionId: session.id,
+      studentSub: 'student-a',
+      displayName: 'A',
+      score: 0,
+      currentStreak: 0,
+      bestStreak: 0,
+    })
+    const round = seedDiscussTiebreakerRound(mem, session, bankItem, [])
+    mem.rounds.set(mem.roundKey(session.id, 1), {
+      ...round,
+      isTiebreaker: false,
+      phase: 'open',
+      pointValue: 1,
+      roundEndsAt: '2020-01-01T00:00:00.000Z',
+    })
+    await assert.rejects(
+      () =>
+        submitJeopardyAnswer(studentIdentity('student-a'), {
+          sessionId: session.id,
+          answerIndexesJson: '[1]',
+        }),
+      (error: unknown) =>
+        error instanceof JeopardyError && error.code === 'ANSWERS_LOCKED',
+    )
+  })
+})
+
+test('flagJeopardyQuestion is host-only and stores review flag on round', async () => {
+  await withMemory(async (mem) => {
+    const session = seedLobbySession(mem, {
+      status: 'active',
+      phase: 'open',
+      currentRound: 1,
+      stateVersion: 2,
+    })
+    seedParticipant(mem, {
+      sessionId: session.id,
+      studentSub: 'student-a',
+      displayName: 'A',
+      score: 0,
+      currentStreak: 0,
+      bestStreak: 0,
+    })
+    const round = seedDiscussTiebreakerRound(mem, session, bankItem, [])
+    mem.rounds.set(mem.roundKey(session.id, 1), {
+      ...round,
+      isTiebreaker: false,
+      phase: 'open',
+      bankItemId: bankItem.id,
+    })
+    await assert.rejects(
+      () =>
+        flagJeopardyQuestion(studentIdentity('student-a'), {
+          sessionId: session.id,
+          note: 'bad',
+          expectedStateVersion: 2,
+        }),
+      (error: unknown) =>
+        error instanceof JeopardyError && error.code === 'FORBIDDEN',
+    )
+    await flagJeopardyQuestion(hostIdentity(), {
+      sessionId: session.id,
+      note: 'Stem typo',
+      expectedStateVersion: 2,
+    })
+    const stored = mem.rounds.get(mem.roundKey(session.id, 1))!
+    assert.match(String(stored.reviewFlagJson ?? ''), /Stem typo/)
+    const hostView = await getJeopardyState(hostIdentity(), session.id)
+    assert.equal(hostView.round?.flaggedForReview, true)
+  })
+})
+
+test('flag during reveal phase applies bank needs_edit immediately', async () => {
+  await withMemory(async (mem) => {
+    seedValidBank(mem, bankItem)
+    const session = seedLobbySession(mem, {
+      status: 'active',
+      phase: 'reveal',
+      currentRound: 1,
+      stateVersion: 2,
+    })
+    const round = seedDiscussTiebreakerRound(mem, session, bankItem, [])
+    mem.rounds.set(mem.roundKey(session.id, 1), {
+      ...round,
+      isTiebreaker: false,
+      phase: 'reveal',
+      bankItemId: bankItem.id,
+    })
+    await flagJeopardyQuestion(hostIdentity(), {
+      sessionId: session.id,
+      note: 'Bad choice wording',
+      expectedStateVersion: 2,
+    })
+    const row = mem.bankRows.get(bankItem.id)!
+    assert.equal(row.status, 'needs_edit')
+    assert.match(String(row.notes ?? ''), /Bad choice wording/)
   })
 })
 

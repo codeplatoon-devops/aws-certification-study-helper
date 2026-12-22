@@ -4,6 +4,8 @@ import { normalizeBankIdentity } from '../../../shared/jeopardy/identityClaims.t
 import { createJeopardySession, joinJeopardySession } from './createJoin.ts'
 import {
   advanceJeopardySession,
+  configureJeopardyTimer,
+  flagJeopardyQuestion,
   getJeopardyDomainBoard,
   getJeopardyMissedReview,
   getJeopardyState,
@@ -87,6 +89,10 @@ export const handler = async (event: AppSyncEvent) => {
         )
       case 'renameJeopardyParticipant':
         return await renameJeopardyParticipant(identity, args)
+      case 'configureJeopardyTimer':
+        return await configureJeopardyTimer(identity, args)
+      case 'flagJeopardyQuestion':
+        return await flagJeopardyQuestion(identity, args)
       default:
         throw new Error(`Unknown field ${name}`)
     }
