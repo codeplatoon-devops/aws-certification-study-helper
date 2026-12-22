@@ -46,20 +46,20 @@ test('buildPresentedRevealBundle follows shuffled options by text', () => {
   assert.equal(bundle.optionBreakdown[1], null)
 })
 
-test('buildPresentedRevealBundle keeps lettered summary general after shuffle', () => {
+test('buildPresentedRevealBundle maps per-option wrong notes by text only after shuffle', () => {
   const bundle = buildPresentedRevealBundle(
     {
-      options: ['Wrong-A', 'Correct', 'Wrong-C'],
-      correctIndexes: [1],
-      explanations: ['Why A is incorrect: refers to stored choice A, not display slot.'],
+      options: ['Alpha', 'Beta', 'Gamma', 'Delta'],
+      correctIndexes: [0],
+      explanations: ['ea', 'eb', 'note-for-gamma', 'ed'],
     },
-    ['Correct', 'Wrong-C', 'Wrong-A'],
-    [0],
+    ['Delta', 'Gamma', 'Beta', 'Alpha'],
+    [3],
   )
-  assert.equal(bundle.optionBreakdown[0], null)
-  assert.equal(bundle.optionBreakdown[1], null)
-  assert.equal(bundle.optionBreakdown[2], null)
-  assert.match(bundle.learningSummary, /Why A is incorrect/)
+  assert.equal(bundle.optionBreakdown[3], null)
+  assert.equal(bundle.optionBreakdown[1], 'note-for-gamma')
+  assert.equal(bundle.optionBreakdown[0], 'ed')
+  assert.equal(bundle.optionBreakdown[2], 'eb')
 })
 
 test('buildRevealExplanationBundle uses single blob for learning summary', () => {
