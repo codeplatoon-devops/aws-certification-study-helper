@@ -194,12 +194,14 @@ export function JeopardyLandingPage() {
             <div className="flex gap-2">
               <Button
                 variant={cert === 'clf' ? 'default' : 'outline'}
+                aria-pressed={cert === 'clf'}
                 onClick={() => setCert('clf')}
               >
                 CLF-C02
               </Button>
               <Button
                 variant={cert === 'aif' ? 'default' : 'outline'}
+                aria-pressed={cert === 'aif'}
                 onClick={() => setCert('aif')}
               >
                 AIF-C01

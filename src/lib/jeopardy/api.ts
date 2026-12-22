@@ -175,11 +175,13 @@ export async function renameJeopardyParticipant(input: {
 }
 
 export type JeopardyTournamentHub = {
+  viewerIsLeadHost: boolean
   tournament: {
     id: string
     title: string
     cert: 'clf' | 'aif'
     status: string
+    leadHostSub: string
     advancePerRoom: number
     deckMode: string
     deckSeed: string
@@ -193,6 +195,7 @@ export type JeopardyTournamentHub = {
     roomLabel: string
     joinCode?: string
     taSub: string
+    taClaimed: boolean
     status: string
     phase: string
     playerCount: number
@@ -226,6 +229,19 @@ export async function createJeopardyTournament(input: {
   const payload = parseJsonPayload<{ tournamentId?: string }>(data)
   if (!payload.tournamentId) throw new Error('Missing tournamentId')
   return { tournamentId: payload.tournamentId }
+}
+
+export async function claimTournamentRoom(input: {
+  tournamentId: string
+  sessionId: string
+}): Promise<{ sessionId: string; taSub: string; joinCode?: string }> {
+  const claim = requireFn(
+    dataClient.mutations.claimTournamentRoom,
+    'Claim tournament heat room',
+  )
+  const { data, errors } = await claim(input)
+  throwIfErrors(errors, data)
+  return parseJsonPayload(data)
 }
 
 export async function createTournamentRoom(input: {

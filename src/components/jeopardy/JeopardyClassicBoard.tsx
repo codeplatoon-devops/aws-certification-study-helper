@@ -60,11 +60,14 @@ export function JeopardyClassicBoard({
                   cell.dollarValue,
                   doubleJeopardy ? 2 : 1,
                 )
+                const tileLabel = `${title}, $${dollars}${cell.depleted ? ', used' : isSelected ? ', selected' : ''}`
                 return (
                   <button
                     key={cell.tierIndex}
                     type="button"
                     disabled={cell.depleted}
+                    aria-label={tileLabel}
+                    aria-pressed={isSelected && !cell.depleted}
                     onClick={() => onPick(cell.domainKey, cell.tierIndex)}
                     className={cn(
                       'jeopardy-tile flex min-h-[clamp(4.5rem,11vh,9rem)] flex-1 items-center justify-center rounded-sm border-2 font-bold tabular-nums transition',
