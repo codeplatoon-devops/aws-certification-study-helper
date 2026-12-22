@@ -223,6 +223,7 @@ test('attack 7: students cannot tamper setup or call host advance/rename', async
         setJeopardyRoundSetup(studentIdentity('student-a'), {
           sessionId: 'session-1',
           domainNumber: 1,
+          tierIndex: 0,
           pointValue: 99,
           expectedStateVersion: 2,
         }),

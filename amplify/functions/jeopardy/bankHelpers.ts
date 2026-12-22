@@ -38,6 +38,19 @@ export function toStoredBank(row: Record<string, unknown>): StoredBankItem | nul
   const options = asStringArray(row.optionsJson)
   const correctIndexes = asIndexArray(row.correctIndexesJson)
   if (options.length < 2 || correctIndexes.length < 1) return null
+  let wrongOptionReasons: Record<string, string> | undefined
+  if (typeof row.wrongOptionReasonsJson === 'string' && row.wrongOptionReasonsJson.trim()) {
+    try {
+      const parsed = JSON.parse(row.wrongOptionReasonsJson) as unknown
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        wrongOptionReasons = Object.fromEntries(
+          Object.entries(parsed as Record<string, unknown>).map(([k, v]) => [String(k), String(v)]),
+        )
+      }
+    } catch {
+      wrongOptionReasons = undefined
+    }
+  }
   return {
     id: String(row.id),
     cert,
@@ -46,6 +59,11 @@ export function toStoredBank(row: Record<string, unknown>): StoredBankItem | nul
     correctIndexes,
     multiSelect: correctIndexes.length > 1,
     explanations: asStringArray(row.explanationsJson),
+    whyCorrect:
+      typeof row.whyCorrect === 'string' && row.whyCorrect.trim()
+        ? row.whyCorrect.trim()
+        : undefined,
+    wrongOptionReasons,
     tags: asStringArray(row.tagsJson),
     domainNumber: domainNumberForItem({
       cert,

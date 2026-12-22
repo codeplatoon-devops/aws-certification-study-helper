@@ -2,7 +2,8 @@
 export function mainRoundRevealOutcome(input: {
   correct: boolean
   submitted: boolean
-  pointValue: number
+  /** Dollar clue value for this round (e.g. 100–1000). Wrong answers never deduct. */
+  clueValue: number
   currentStreak: number
   bestStreak: number
 }): {
@@ -21,7 +22,7 @@ export function mainRoundRevealOutcome(input: {
       lastRoundDelta: 0,
     }
   }
-  const pointsAwarded = input.pointValue
+  const pointsAwarded = input.clueValue
   const currentStreak = input.currentStreak + 1
   const bestStreak = Math.max(input.bestStreak, currentStreak)
   return {

@@ -25,7 +25,7 @@ export function parseInlineOptionSections(
   const cleaned = sanitizeBankText(text).trim()
   if (!cleaned) return out
   const patterns = [
-    /(?:Why\s+)?(?:choice\s+|option\s+)?([A-H])\s*(?:is|are)\s+(?:incorrect|wrong|not correct)[^.]*[.:]\s*([\s\S]*?)(?=(?:Why\s+)?(?:choice\s+|option\s+)?[A-H]\s*(?:is|are)\s+(?:incorrect|wrong|not correct)|$)/gi,
+    /(?:Why\s+)?(?:choice\s+|option\s+)?([A-H])\s*(?:is|are)\s+(?:incorrect|wrong|not correct)\s*[:.]\s*([\s\S]*?)(?=(?:Why\s+)?(?:choice\s+|option\s+)?[A-H]\s*(?:is|are)\s+(?:incorrect|wrong|not correct)|$)/gi,
     /(?:^|\n)\s*([A-H])[.)]\s*(?:incorrect|wrong)\s*[:\-—]\s*([\s\S]*?)(?=(?:^|\n)\s*[A-H][.)]\s*(?:incorrect|wrong)|$)/gim,
   ]
   for (const pattern of patterns) {
@@ -44,12 +44,30 @@ export function parseInlineOptionSections(
 }
 
 export function buildRevealExplanationBundle(
-  item: Pick<StoredBankItem, 'options' | 'correctIndexes' | 'explanations'>,
+  item: Pick<
+    StoredBankItem,
+    'options' | 'correctIndexes' | 'explanations' | 'whyCorrect' | 'wrongOptionReasons'
+  >,
   displayedOptions: readonly string[],
   displayedCorrectIndexes: readonly number[],
 ): RevealExplanationBundle {
   const optionCount = displayedOptions.length
   const correctSet = new Set(displayedCorrectIndexes)
+  const structuredWhy = sanitizeBankText(item.whyCorrect ?? '').trim()
+  const wrongByText = item.wrongOptionReasons ?? {}
+  if (structuredWhy || Object.keys(wrongByText).length > 0) {
+    const optionBreakdown: (string | null)[] = displayedOptions.map((text, index) => {
+      if (correctSet.has(index)) return null
+      return wrongByText[optionTextKey(text)] ?? null
+    })
+    const learningSummary = structuredWhy
+    return {
+      whyCorrect: structuredWhy,
+      learningSummary,
+      optionBreakdown,
+    }
+  }
+
   const explanations = item.explanations.map((row) => sanitizeBankText(row).trim()).filter(Boolean)
 
   const optionBreakdown: (string | null)[] = Array.from({ length: optionCount }, () => null)
@@ -127,7 +145,10 @@ function optionTextKey(text: string): string {
  * Lettered inline sections are parsed against the presented layout.
  */
 export function buildPresentedRevealBundle(
-  stored: Pick<StoredBankItem, 'options' | 'correctIndexes' | 'explanations'>,
+  stored: Pick<
+    StoredBankItem,
+    'options' | 'correctIndexes' | 'explanations' | 'whyCorrect' | 'wrongOptionReasons'
+  >,
   presentedOptions: readonly string[],
   presentedCorrectIndexes: readonly number[],
 ): RevealExplanationBundle {
@@ -138,6 +159,9 @@ export function buildPresentedRevealBundle(
   )
   const correctSet = new Set(presentedCorrectIndexes)
   const wrongByStoredText = new Map<string, string>()
+  for (const [text, note] of Object.entries(stored.wrongOptionReasons ?? {})) {
+    if (note) wrongByStoredText.set(optionTextKey(text), note)
+  }
   for (let index = 0; index < stored.options.length; index += 1) {
     const note = storedBundle.optionBreakdown[index]
     if (note) wrongByStoredText.set(optionTextKey(stored.options[index] ?? ''), note)

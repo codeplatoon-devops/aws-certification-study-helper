@@ -15,6 +15,7 @@ export type SessionRow = {
   currentRound?: number
   usedBankItemIdsJson?: string
   pendingDomainNumber?: number
+  pendingTierIndex?: number
   pendingPointValue?: number
   tiebreakSubsJson?: string
   tiebreakChoicePending?: boolean
@@ -47,6 +48,7 @@ export type RoundRow = {
   roundNumber: number
   domainNumber?: number
   pointValue: number
+  clueValue?: number
   isTiebreaker: boolean
   eligibleSubsJson?: string
   bankItemId?: string

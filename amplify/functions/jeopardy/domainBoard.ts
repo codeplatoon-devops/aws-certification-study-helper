@@ -28,17 +28,11 @@ export async function buildDomainBoard(
     }
   }
   const domains = CERT_DOMAINS.filter((d) => d.track === session.cert)
-  const entries: DomainBoardEntry[] = domains.map((domain) => ({
+  return domains.map((domain) => ({
     domainNumber: domain.number,
     label: domain.title,
     remaining: counts.get(domain.number) ?? 0,
   }))
-  entries.push({
-    domainNumber: null,
-    label: 'Untagged',
-    remaining: counts.get('untagged') ?? 0,
-  })
-  return entries
 }
 
 export async function loadValidBankItems(

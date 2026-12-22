@@ -21,6 +21,7 @@ export type JeopardyRoundState = {
   roundNumber: number
   domainNumber?: number
   pointValue: number
+  clueValue?: number
   isTiebreaker: boolean
   voided: boolean
   question: StudentBankQuestion | null
@@ -45,6 +46,7 @@ export type JeopardyViewerState = {
   currentRound: number
   isHost: boolean
   pendingDomainNumber?: number
+  pendingTierIndex?: number
   pendingPointValue?: number
   pendingRoundSetup?: boolean
   timerEnabled?: boolean
@@ -81,5 +83,8 @@ export type MissedReviewItem = {
   yourAnswerTexts?: string[]
   correctAnswerTexts: string[]
   explanation: string
+  whyCorrect?: string
+  optionBreakdown?: (string | null)[]
+  correctDisplayedIndexes?: number[]
   sourceUrl?: string
 }

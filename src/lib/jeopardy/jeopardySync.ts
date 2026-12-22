@@ -63,10 +63,11 @@ export function hostCanOpenMainRound(
   allDry: boolean,
   status: string,
   selectedDomain: number | null,
+  selectedTier: number | null,
 ): boolean {
   if (status === 'tiebreak') return true
   if (allDry) return false
-  return selectedDomain != null
+  return selectedDomain != null && selectedTier != null
 }
 
 export function isNewerPing(

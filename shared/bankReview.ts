@@ -60,6 +60,8 @@ export function isBankStatus(value: string): value is BankStatus {
   return (BANK_STATUSES as readonly string[]).includes(value)
 }
 
+export type WrongOptionReasonsMap = Record<string, string>
+
 export type StoredBankItem = {
   id: string
   cert: 'clf' | 'aif'
@@ -68,6 +70,9 @@ export type StoredBankItem = {
   correctIndexes: number[]
   multiSelect: boolean
   explanations: string[]
+  /** Optional structured reveal rationale (preferred over legacy explanations). */
+  whyCorrect?: string
+  wrongOptionReasons?: WrongOptionReasonsMap
   tags: string[]
   domainNumber: number | null
   status: BankStatus

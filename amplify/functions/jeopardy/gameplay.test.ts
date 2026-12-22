@@ -249,6 +249,7 @@ test('tie pending blocks main round setup', async () => {
         setJeopardyRoundSetup(hostIdentity(), {
           sessionId: 'session-1',
           domainNumber: 1,
+          tierIndex: 0,
           pointValue: 1,
           expectedStateVersion: 2,
         }),
@@ -896,6 +897,101 @@ test('flag during reveal phase applies bank needs_edit immediately', async () =>
     const row = mem.bankRows.get(bankItem.id)!
     assert.equal(row.status, 'needs_edit')
     assert.match(String(row.notes ?? ''), /Bad choice wording/)
+  })
+})
+
+test('setJeopardyRoundSetup rejects untagged domainNumber -1', async () => {
+  await withMemory(async (mem) => {
+    seedLobbySession(mem, { status: 'active', phase: 'setup', stateVersion: 1 })
+    seedValidBank(mem, {
+      id: 'aif:aip.csv:1',
+      cert: 'aif',
+      stem: 'Q',
+      options: ['A', 'B'],
+      correctIndexes: [0],
+      multiSelect: false,
+      explanations: [],
+      tags: [],
+      domainNumber: 1,
+      status: 'valid',
+    })
+    await assert.rejects(
+      () =>
+        setJeopardyRoundSetup(hostIdentity(), {
+          sessionId: 'session-1',
+          domainNumber: -1,
+          tierIndex: 0,
+          pointValue: 1,
+          expectedStateVersion: 1,
+        }),
+      (error: unknown) =>
+        error instanceof JeopardyError && error.code === 'FORBIDDEN',
+    )
+  })
+})
+
+test('openMainRound awards clue dollars on correct reveal', async () => {
+  await withMemory(async (mem) => {
+    const session = seedLobbySession(mem, {
+      cert: 'aif',
+      status: 'active',
+      phase: 'setup',
+      stateVersion: 2,
+      rosterLockedAt: new Date().toISOString(),
+      currentRound: 0,
+    })
+    seedParticipant(mem, {
+      sessionId: session.id,
+      studentSub: 'student-a',
+      displayName: 'A',
+      score: 0,
+      currentStreak: 0,
+      bestStreak: 0,
+    })
+    const item: StoredBankItem = {
+      id: 'aif:aip.csv:42',
+      cert: 'aif',
+      stem: 'Pick ML platform',
+      options: ['Amazon SageMaker AI.', 'Amazon S3.'],
+      correctIndexes: [0],
+      multiSelect: false,
+      explanations: ['SageMaker is the ML platform.'],
+      tags: [],
+      domainNumber: 1,
+      status: 'valid',
+    }
+    seedValidBank(mem, item)
+    await advanceJeopardySession(hostIdentity(), {
+      sessionId: session.id,
+      action: 'openMainRound',
+      domainNumber: 1,
+      tierIndex: 3,
+      pointValue: 2,
+      expectedStateVersion: 2,
+    })
+    await submitJeopardyAnswer(studentIdentity('student-a'), {
+      sessionId: session.id,
+      answerIndexesJson: '[0]',
+    })
+    const discussSession = mem.sessions.get(session.id)!
+    await advanceJeopardySession(hostIdentity(), {
+      sessionId: session.id,
+      action: 'lock',
+      expectedStateVersion: discussSession.stateVersion,
+    })
+    const lockedSession = mem.sessions.get(session.id)!
+    await advanceJeopardySession(hostIdentity(), {
+      sessionId: session.id,
+      action: 'reveal',
+      expectedStateVersion: lockedSession.stateVersion,
+    })
+    const participant = mem.participants.get(
+      mem.participantKey(session.id, 'student-a'),
+    )
+    assert.equal(participant?.score, 800)
+    assert.equal(participant?.lastRoundDelta, 800)
+    const state = await getJeopardyState(studentIdentity('student-a'), session.id)
+    assert.equal(state.round?.clueValue, 800)
   })
 })
 

@@ -89,10 +89,11 @@ test('Hub connection state uses PascalCase event and disrupted states', () => {
 })
 
 test('allDry setup blocks Open round', () => {
-  assert.equal(hostCanOpenMainRound(true, 'active', 1), false)
-  assert.equal(hostCanOpenMainRound(true, 'active', null), false)
-  assert.equal(hostCanOpenMainRound(false, 'active', 1), true)
-  assert.equal(hostCanOpenMainRound(true, 'tiebreak', null), true)
+  assert.equal(hostCanOpenMainRound(true, 'active', 1, 0), false)
+  assert.equal(hostCanOpenMainRound(true, 'active', null, 0), false)
+  assert.equal(hostCanOpenMainRound(true, 'active', 1, null), false)
+  assert.equal(hostCanOpenMainRound(false, 'active', 1, 2), true)
+  assert.equal(hostCanOpenMainRound(true, 'tiebreak', null, null), true)
 })
 
 test('cursor would not advance on stale snapshot version', () => {

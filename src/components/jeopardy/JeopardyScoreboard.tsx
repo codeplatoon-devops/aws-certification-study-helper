@@ -3,6 +3,10 @@ import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { rankStandings } from '@/lib/jeopardy/ranking'
 import type { JeopardyViewerState } from '@/lib/jeopardy/types'
+import {
+  formatJeopardyDollars,
+  formatJeopardyScoreDelta,
+} from '../../../shared/jeopardy/clueValue.ts'
 
 type Props = {
   state: JeopardyViewerState
@@ -14,9 +18,7 @@ type Props = {
 }
 
 function deltaLabel(delta: number): string {
-  if (delta >= 2) return '+2'
-  if (delta === 1) return '+1'
-  return '0'
+  return formatJeopardyScoreDelta(delta)
 }
 
 function ScoreboardList({
@@ -63,7 +65,7 @@ function ScoreboardList({
               <span className="text-xs font-semibold tabular-nums">{row.currentStreak}</span>
             </span>
           ) : null}
-          <span className="font-semibold tabular-nums">{row.score}</span>
+          <span className="font-semibold tabular-nums">{formatJeopardyDollars(row.score)}</span>
           {showDelta ? (
             <span className="text-muted-foreground w-8 text-right text-xs tabular-nums">
               {deltaLabel(row.lastRoundDelta)}
@@ -128,7 +130,7 @@ export function JeopardyScoreboardSidebar(props: Props) {
         <h2 className="text-sm font-semibold tracking-tight">Scoreboard</h2>
         {state.round?.pointValue === 2 ? (
           <Badge variant="secondary" className="font-bold">
-            2×
+            Double Jeopardy
           </Badge>
         ) : null}
       </div>
@@ -163,7 +165,7 @@ export function JeopardyScoreboardMobileBar({
         <span>
           {you ? (
             <>
-              You: <strong>{you.rankLabel}</strong> · {you.score} pts
+              You: <strong>{you.rankLabel}</strong> · {formatJeopardyDollars(you.score)}
             </>
           ) : (
             'Standings'
@@ -171,7 +173,7 @@ export function JeopardyScoreboardMobileBar({
         </span>
         {leader ? (
           <span className="text-muted-foreground truncate">
-            Leader: {leader.displayName} ({leader.score})
+            Leader: {leader.displayName} ({formatJeopardyDollars(leader.score)})
           </span>
         ) : null}
       </button>
