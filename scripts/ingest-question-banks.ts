@@ -27,6 +27,7 @@ import {
   DEFAULT_SOURCE_REPO,
   type ExistingBankSnapshot,
   type IngestSeedItem,
+  certFromCollectDirectory,
   inferCertFromPath,
   loadManifestIngestMaps,
   mergeUpsertItem,
@@ -150,8 +151,7 @@ function collectFromDir(
             ? 'clf'
             : null) ??
         inferred ??
-        (dir.includes(`${path.sep}clf${path.sep}`) ? 'clf' : null) ??
-        (dir.includes(`${path.sep}aif${path.sep}`) ? 'aif' : null)
+        certFromCollectDirectory(dir)
 
       if (!rowCert) {
         failed += 1
@@ -192,7 +192,7 @@ async function loadExisting(
     } = {
       Keys: ids.slice(i, i + 100).map((id) => ({ id })),
       ProjectionExpression:
-        'id, #st, reviewedBy, notes, currencyValidatedAt, currencyModel, sourceUrl, createdAt, stem, optionsJson, correctIndexesJson, explanationsJson',
+          'id, #st, reviewedBy, notes, currencyValidatedAt, currencyModel, sourceUrl, createdAt, domainNumber, stem, optionsJson, correctIndexesJson, explanationsJson',
       ExpressionAttributeNames: { '#st': 'status' },
     }
     for (let attempt = 0; attempt < 5 && batchRequest.Keys.length > 0; attempt += 1) {
@@ -268,6 +268,9 @@ async function writeItems(
         }),
       )
       pending = (result.UnprocessedItems?.[tableName] ?? []) as typeof pending
+      if (pending.length) {
+        await new Promise((resolve) => setTimeout(resolve, 50 * 2 ** attempt))
+      }
     }
     if (pending.length) {
       throw new Error(`DynamoDB left ${pending.length} items unprocessed`)

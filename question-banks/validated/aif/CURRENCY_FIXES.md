@@ -13,7 +13,7 @@ Upstream `aip.csv` rows flagged `needs_edit` in `manifest.json`. Ingest replacem
 | `aif:aip.csv:181` | Same | SageMaker AI |
 | `aif:aip.csv:187` | Same | SageMaker AI |
 | `aif:aip.csv:128` | **Amazon CloudWatch Events** | **Amazon EventBridge** |
-| `aif:aip.csv:145` | **AWS Data Pipeline** (maintenance) | **AWS Glue** / event-driven orchestration |
+| `aif:aip.csv:145` | **AWS Data Pipeline** (maintenance) | Plausible distractor **AWS Glue Studio** (answer key unchanged) |
 | `aif:aip.csv:99` | **AWS Personal Health Dashboard** | **AWS Health** |
 
-After ingest, set manifest status to `valid` for these ids and re-run `npm run validate:banks`.
+These ids are already `valid` in `manifest.json` with `ingestFile: aif-currency-patches-2026.csv`. After merge, run `npm run validate:banks` and ingest with `--status-from-manifest`.

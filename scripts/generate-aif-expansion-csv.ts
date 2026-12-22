@@ -39,7 +39,7 @@ const rows: Row[] = [
       'A certification that guarantees a model is free of bias.',
     ],
     explanation:
-      'AI systems learn patterns from data to automate perception, language, and decision tasks. AWS offers managed services and tools rather than one fixed model or hardware swap.',
+      'Artificial intelligence is software that performs perception, reasoning, or language tasks that historically needed human judgment. AWS provides services and frameworks to build such systems; it is not a single model, hardware swap, or bias-free guarantee.',
     tags: ['ai-fundamentals'],
   },
   {
@@ -251,11 +251,11 @@ const domain2: Row[] = [
   },
   {
     domain: 2,
-    stem: 'Which AWS service provides a low-code generative AI app builder aimed at experimenting with prompts and models?',
-    correct: ['PartyRock, an Amazon Bedrock playground experience.'],
-    wrong: ['AWS Control Tower.', 'AWS Organizations SCP editor.', 'Amazon Inspector classic network reachability only.'],
+    stem: 'Which AWS experience lets builders prototype generative AI apps with prompts and foundation models with minimal code?',
+    correct: ['PartyRock (built on Amazon Bedrock).'],
+    wrong: ['AWS Control Tower landing zones.', 'AWS Organizations consolidated billing only.', 'Amazon Inspector EC2 vulnerability scans only.'],
     explanation:
-      'PartyRock helps learners prototype generative apps with Bedrock models. Control Tower and Organizations govern accounts; Inspector assesses security posture.',
+      'PartyRock is a hands-on Bedrock playground for experimenting with generative workflows. Control Tower and Organizations govern accounts; Inspector scans workloads for vulnerabilities.',
     tags: ['partyrock', 'bedrock'],
   },
   {
@@ -324,7 +324,7 @@ const domain2: Row[] = [
     domain: 2,
     stem: 'Which Amazon Titan model family member is commonly used to generate text embeddings on AWS?',
     correct: ['Amazon Titan Text Embeddings.'],
-    wrong: ['Amazon Titan SMTP relay.', 'Amazon Titan EC2 AMI.', 'Amazon Titan VPC endpoint only.'],
+    wrong: ['Amazon Titan Image Generator for photo tagging.', 'Amazon Titan Express for batch ETL only.', 'AWS IAM Identity Center as an embedding API.'],
     explanation:
       'Titan Text Embeddings produces vectors for search and RAG. The distractors are fabricated non-products.',
     tags: ['titan', 'embeddings', 'bedrock'],
@@ -354,16 +354,16 @@ const domain2: Row[] = [
   },
   {
     domain: 2,
-    stem: 'What is the primary risk of exposing an unauthenticated Amazon Bedrock proxy on the public internet?',
-    correct: ['Unauthorized inference usage and uncontrolled cost from abusive traffic.'],
+    stem: 'Which capability best distinguishes generative AI from most discriminative machine learning models?',
+    correct: ['It can synthesize new content such as text or images from prompts or multimodal inputs.'],
     wrong: [
-      'Automatic deletion of all S3 buckets in the account.',
-      'Immediate revocation of every IAM user password.',
-      'Forced migration to a different AWS Region.',
+      'It can only output a single numeric score with no natural language.',
+      'It never uses transformer-based architectures.',
+      'It requires every prediction to match a fixed lookup table.',
     ],
     explanation:
-      'Public model endpoints without auth can be abused for spend and data exfiltration via prompts. They do not auto-delete buckets or force Region moves.',
-    tags: ['genai', 'security'],
+      'Generative models produce novel outputs (text, images, code) conditioned on inputs. Discriminative models typically classify or score; transformers and learned weights are common in both.',
+    tags: ['genai', 'foundation-models'],
   },
   {
     domain: 2,
@@ -425,16 +425,16 @@ const domain2: Row[] = [
   },
   {
     domain: 2,
-    stem: 'How does Amazon Bedrock Guardrails help responsible deployment?',
-    correct: ['It filters harmful content, denied topics, and sensitive information in model inputs and outputs.'],
+    stem: 'What does top-p (nucleus) sampling control during text generation?',
+    correct: ['It limits next-token choices to the smallest set whose cumulative probability exceeds a threshold p, balancing diversity and coherence.'],
     wrong: [
-      'It automatically fine-tunes every model weekly.',
-      'It replaces all human review requirements globally.',
-      'It deletes customer KMS keys after each request.',
+      'The maximum S3 object size for prompt uploads.',
+      'The number of IAM roles attached to a Bedrock agent.',
+      'Whether Amazon VPC flow logs are enabled.',
     ],
     explanation:
-      'Guardrails apply policy-based filters on prompts and responses. They do not auto-fine-tune models, remove human oversight, or manage KMS deletion.',
-    tags: ['guardrails', 'bedrock'],
+      'Top-p sampling adjusts how many likely tokens are considered at each step. S3 limits, IAM role counts, and VPC flow logs are unrelated inference parameters.',
+    tags: ['genai', 'inference'],
   },
   {
     domain: 2,
@@ -477,12 +477,12 @@ const domain2: Row[] = [
   },
   {
     domain: 2,
-    stem: 'Which elements belong in a generative AI threat model for a customer-facing chatbot? (Choose TWO)',
-    correct: ['Prompt injection attempts that exfiltrate secrets.', 'Excessive agency if agents call unscoped APIs.'],
-    wrong: ['Choosing an S3 bucket name.', 'Printing IAM access keys in CloudFormation templates.'],
+    stem: 'Which statements describe characteristics of transformer-based large language models? (Choose TWO)',
+    correct: ['They use self-attention to relate tokens across long contexts.', 'They are pretrained on large corpora and adapted with prompts or fine-tuning.'],
+    wrong: ['They require every task to be hard-coded as fixed SQL queries.', 'They can only run on a single CPU core with no parallelism.'],
     explanation:
-      'Prompt injection and over-permissioned agents are AI-specific risks. Bucket naming and hardcoding keys are general security anti-patterns.',
-    tags: ['genai', 'security'],
+      'Transformers capture long-range dependencies via attention and benefit from large-scale pretraining. They are not limited to SQL rules or single-core execution.',
+    tags: ['genai', 'llm', 'transformers'],
     choose: 2,
   },
 ]
@@ -518,7 +518,7 @@ const domain3: Row[] = [
     domain: 3,
     stem: 'When selecting a foundation model for summarization, which criteria matter most? (Choose TWO)',
     correct: ['Supported context length for your documents.', 'Quality and cost trade-offs for summarization tasks.'],
-    wrong: ['The model color theme in the console.', 'Whether the S3 bucket name contains the word "prod".'],
+    wrong: ['The alphabetical order of service names in the IAM console.', 'The default VPC CIDR block for the Region.'],
     explanation:
       'Context window and quality/cost drive summarization fit. Console styling and bucket naming are irrelevant.',
     tags: ['model-selection', 'bedrock'],
@@ -565,13 +565,16 @@ const domain3: Row[] = [
   },
   {
     domain: 3,
-    stem: 'A team needs to redact PII before sending support tickets to a model. Which AWS services can help? (Choose TWO)',
-    correct: ['Amazon Comprehend for PII entity detection.', 'AWS Lambda to transform text before calling Bedrock.'],
-    wrong: ['AWS Snowball Edge device shipping.', 'Amazon GameSparks.'],
+    stem: 'Which Amazon Bedrock resource stores chunked document embeddings used for retrieval-augmented generation?',
+    correct: ['A Knowledge Base for Amazon Bedrock connected to a vector store.'],
+    wrong: [
+      'An Amazon S3 bucket lifecycle rule without indexing.',
+      'An AWS KMS grant that encrypts prompts only.',
+      'An IAM SAML identity provider metadata document.',
+    ],
     explanation:
-      'Comprehend detects PII; Lambda can scrub or mask before inference. Snowball and GameSparks are unrelated.',
-    tags: ['comprehend', 'bedrock', 'pii'],
-    choose: 2,
+      'Knowledge Bases chunk source data, embed chunks, and index vectors for retrieval. S3 lifecycle rules, KMS grants, and SAML metadata do not provide managed RAG storage.',
+    tags: ['knowledge-bases', 'rag', 'bedrock'],
   },
   {
     domain: 3,
@@ -658,18 +661,21 @@ const domain3: Row[] = [
   },
   {
     domain: 3,
-    stem: 'A legal team wants models to refuse contracts advice outside approved playbooks. What should you configure? (Choose TWO)',
-    correct: ['Amazon Bedrock Guardrails denied topics.', 'System prompts that scope the assistant to approved playbooks.'],
-    wrong: ['Disable all logging and audits.', 'Grant models IAM AdministratorAccess.'],
+    stem: 'In Agents for Amazon Bedrock, what is the purpose of an action group?',
+    correct: ['It defines tools and OpenAPI schemas the agent can invoke to complete tasks against your APIs.'],
+    wrong: [
+      'It stores foundation model weights for offline training only.',
+      'It replaces Amazon Bedrock Guardrails automatically.',
+      'It encrypts all S3 buckets with a default CMK.',
+    ],
     explanation:
-      'Guardrails and scoped system prompts enforce boundaries. Disabling audit trails or admin IAM violates governance.',
-    tags: ['guardrails', 'prompting'],
-    choose: 2,
+      'Action groups expose structured tools to agents. They do not host model weights, remove guardrails, or manage default bucket encryption.',
+    tags: ['agents', 'bedrock'],
   },
   {
     domain: 3,
-    stem: 'How does Amazon Kendra differ from a custom OpenSearch vector index for enterprise search?',
-    correct: ['Kendra provides managed enterprise search with connectors and relevance tuning; OpenSearch offers flexible self-managed vector and text search.'],
+    stem: 'How does Amazon Kendra differ from using Amazon OpenSearch Service as a vector store for RAG?',
+    correct: ['Kendra is a managed enterprise search service with connectors and relevance tuning; OpenSearch Service is often customer-managed and flexible for custom vector plus keyword search.'],
     wrong: [
       'Kendra only stores binary executables.',
       'OpenSearch cannot index text.',
@@ -708,16 +714,16 @@ const domain3: Row[] = [
   },
   {
     domain: 3,
-    stem: 'An app must call Bedrock from a private VPC without public internet. What networking pattern applies?',
-    correct: ['Use interface VPC endpoints for Amazon Bedrock with appropriate security groups and route tables.'],
+    stem: 'Which Amazon Bedrock capability runs automated model evaluation jobs against your own prompt datasets?',
+    correct: ['Model evaluation jobs in Amazon Bedrock.'],
     wrong: [
-      'Publish the model API key in the mobile app binary.',
-      'Disable TLS to improve latency.',
-      'Require users to SSH into an EC2 instance for every question.',
+      'AWS Trusted Advisor checks only.',
+      'Amazon S3 Storage Lens dashboards only.',
+      'AWS Budgets cost anomaly detection without model metrics.',
     ],
     explanation:
-      'Private VPC endpoints keep traffic on the AWS network. Exposed keys, plaintext TLS, and SSH-per-question are unsafe or impractical.',
-    tags: ['networking', 'bedrock'],
+      'Bedrock model evaluation compares models on your datasets with built-in and custom metrics. Trusted Advisor, Storage Lens, and Budgets alone do not score generative outputs.',
+    tags: ['bedrock', 'evaluation'],
   },
   {
     domain: 3,
@@ -730,20 +736,20 @@ const domain3: Row[] = [
   },
   {
     domain: 3,
-    stem: 'What should you log to audit generative answers shown to customers?',
-    correct: ['Prompt metadata, model ID, retrieved source IDs, and output hash or text according to privacy policy.'],
+    stem: 'When tuning chunk size for a Bedrock Knowledge Base, what does increasing chunk size typically affect?',
+    correct: ['Retrieval returns longer passages with more local context but may miss precise facts that span fewer sentences.'],
     wrong: [
-      'End-user passwords in plain text.',
-      'Every KMS plaintext data key.',
-      'Nothing, because logging is prohibited for AI.',
+      'It disables the embedding model automatically.',
+      'It forces the vector index to store only binary files.',
+      'It removes the need for any prompt instructions.',
     ],
     explanation:
-      'Audit trails support investigations while respecting privacy. Passwords and plaintext data keys must not be logged; responsible AI still needs traceability.',
-    tags: ['governance', 'bedrock'],
+      'Larger chunks carry more surrounding context per hit but can blend unrelated sentences; embedding and prompts remain required.',
+    tags: ['knowledge-bases', 'rag'],
   },
   {
     domain: 3,
-    stem: 'A image-generation use case needs a managed API on Bedrock. What should you verify first?',
+    stem: 'An image-generation use case needs a managed API on Bedrock. What should you verify first?',
     correct: ['That the chosen Bedrock image model is enabled in the account Region and allowed by your use policy.'],
     wrong: [
       'That EC2 Classic is available.',

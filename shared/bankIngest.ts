@@ -54,12 +54,21 @@ export function parseBankId(raw: string): { cert: CertTrack; sourceFile: string;
 }
 
 export function inferCertFromPath(dir: string, fileName: string): CertTrack | null {
+  const fromDir = certFromCollectDirectory(dir)
+  if (fromDir) return fromDir
   const parts = dir.replace(/\\/g, '/').toLowerCase()
   if (parts.includes('/incoming/aif/') || parts.endsWith('/incoming/aif')) return 'aif'
   if (parts.includes('/incoming/clf/') || parts.endsWith('/incoming/clf')) return 'clf'
   if (fileName.toLowerCase().startsWith('aif-') || fileName.toLowerCase().includes('-aif-')) return 'aif'
   if (fileName.toLowerCase().startsWith('clf-') || fileName.toLowerCase().includes('-clf-')) return 'clf'
   return null
+}
+
+/** Cert from upstream/incoming directory path (handles `.../upstream/aif` with no trailing slash). */
+export function certFromCollectDirectory(dir: string): CertTrack | null {
+  const normalized = dir.replace(/\\/g, '/').toLowerCase()
+  const match = normalized.match(/\/(aif|clf)(?:\/|$)/)
+  return match ? (match[1] as CertTrack) : null
 }
 
 export function domainNumberFromBankRow(
@@ -278,6 +287,7 @@ export type ExistingBankSnapshot = {
   currencyModel?: string
   sourceUrl?: string
   createdAt?: string
+  domainNumber?: number
   stem?: string
   optionsJson?: string
   correctIndexesJson?: string
@@ -325,11 +335,19 @@ export function mergeUpsertItem(
   if (mode === 'reset-reviews' || !existing) {
     return incoming
   }
-  const bothValid = existing.status === 'valid' && incoming.status === 'valid'
+  let status = incoming.status
+  if (existing.status === 'valid' && status === 'pending_review') {
+    status = 'valid'
+  }
+  const bothValid = existing.status === 'valid' && status === 'valid'
   const sameContent = contentUnchanged(incoming, existing)
   const merged: MergedIngestItem = {
     ...incoming,
+    status,
     notes: incoming.notes ?? existing.notes,
+    domainNumber:
+      incoming.domainNumber ??
+      (typeof existing.domainNumber === 'number' ? existing.domainNumber : null),
   }
   if (existing.createdAt) merged.createdAt = existing.createdAt
   if (bothValid && sameContent) {

@@ -270,7 +270,7 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 128,
-      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md.",
+      "notes": "Spot-check 2026-12-22. Renamed to Amazon EventBridge. Amazon CloudWatch Events Source: https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html",
       "ingestFile": "aif-currency-patches-2026.csv"
     },
     {
@@ -406,7 +406,7 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 145,
-      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md.",
+      "notes": "Spot-check 2026-12-22. Closed to new customers and in maintenance mode. AWS Data Pipeline Source: https://docs.aws.amazon.com/datapipeline/latest/DeveloperGuide/what-is-datapipeline.html",
       "ingestFile": "aif-currency-patches-2026.csv"
     },
     {
@@ -443,7 +443,7 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 15,
-      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md.",
+      "notes": "Spot-check 2026-12-22. Renamed to Amazon SageMaker AI. Amazon SageMaker Source: https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
       "ingestFile": "aif-currency-patches-2026.csv"
     },
     {
@@ -693,7 +693,7 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 181,
-      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md.",
+      "notes": "Spot-check 2026-12-22. Renamed to Amazon SageMaker AI. Amazon SageMaker Source: https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
       "ingestFile": "aif-currency-patches-2026.csv"
     },
     {
@@ -737,7 +737,7 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 187,
-      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md.",
+      "notes": "Spot-check 2026-12-22. Renamed to Amazon SageMaker AI. Amazon SageMaker Source: https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
       "ingestFile": "aif-currency-patches-2026.csv"
     },
     {
@@ -826,7 +826,7 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 21,
-      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md.",
+      "notes": "Spot-check 2026-12-22. Renamed to Amazon SageMaker AI. Amazon SageMaker Source: https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
       "ingestFile": "aif-currency-patches-2026.csv"
     },
     {
@@ -899,7 +899,7 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 3,
-      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md.",
+      "notes": "Spot-check 2026-12-22. Renamed to Amazon SageMaker AI. Amazon SageMaker Source: https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
       "ingestFile": "aif-currency-patches-2026.csv"
     },
     {
@@ -1039,7 +1039,7 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 46,
-      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md.",
+      "notes": "Spot-check 2026-12-22. Renamed to Amazon SageMaker AI. Amazon SageMaker Source: https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
       "ingestFile": "aif-currency-patches-2026.csv"
     },
     {
@@ -1390,7 +1390,7 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 9,
-      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md.",
+      "notes": "Spot-check 2026-12-22. Renamed to Amazon SageMaker AI. Amazon SageMaker Source: https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
       "ingestFile": "aif-currency-patches-2026.csv"
     },
     {
@@ -1471,7 +1471,7 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 99,
-      "notes": "Currency patch 2026-12 from question-banks/incoming/aif-currency-patches-2026.csv. See question-banks/validated/aif/CURRENCY_FIXES.md.",
+      "notes": "Spot-check 2026-12-22. Renamed to AWS Health. AWS Personal Health Dashboard Source: https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html",
       "ingestFile": "aif-currency-patches-2026.csv"
     },
     {
@@ -1496,7 +1496,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 3,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Spot-check 2026-12-22. Renamed to Amazon SageMaker AI. Amazon SageMaker Source: https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
+      "ingestFile": "aif-currency-patches-2026.csv"
     },
     {
       "cert": "aif",
@@ -1544,7 +1545,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 9,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Spot-check 2026-12-22. Renamed to Amazon SageMaker AI. Amazon SageMaker Source: https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
+      "ingestFile": "aif-currency-patches-2026.csv"
     },
     {
       "cert": "aif",
@@ -1592,7 +1594,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 15,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Spot-check 2026-12-22. Renamed to Amazon SageMaker AI. Amazon SageMaker Source: https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
+      "ingestFile": "aif-currency-patches-2026.csv"
     },
     {
       "cert": "aif",
@@ -1640,7 +1643,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 21,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Spot-check 2026-12-22. Renamed to Amazon SageMaker AI. Amazon SageMaker Source: https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
+      "ingestFile": "aif-currency-patches-2026.csv"
     },
     {
       "cert": "aif",
@@ -1840,7 +1844,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 46,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Spot-check 2026-12-22. Renamed to Amazon SageMaker AI. Amazon SageMaker Source: https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
+      "ingestFile": "aif-currency-patches-2026.csv"
     },
     {
       "cert": "aif",

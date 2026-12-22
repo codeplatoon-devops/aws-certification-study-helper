@@ -3,6 +3,7 @@ import { describe, test } from 'node:test'
 import {
   bankItemId,
   domainNumberFromBankRow,
+  certFromCollectDirectory,
   inferCertFromPath,
   loadManifestIngestMaps,
   manifestStatusForIngest,
@@ -34,6 +35,21 @@ describe('bankIngest', () => {
   test('inferCertFromPath uses folder and file prefix', () => {
     assert.equal(inferCertFromPath('/repo/question-banks/incoming/aif', 'x.csv'), 'aif')
     assert.equal(inferCertFromPath('/repo/question-banks/incoming', 'aif-pack.csv'), 'aif')
+  })
+
+  test('certFromCollectDirectory matches upstream dirs without trailing slash', () => {
+    assert.equal(
+      certFromCollectDirectory('/repo/question-banks/upstream/aif'),
+      'aif',
+    )
+    assert.equal(
+      certFromCollectDirectory('/repo/question-banks/upstream/clf'),
+      'clf',
+    )
+    assert.equal(
+      inferCertFromPath('/repo/question-banks/upstream/aif/aip.csv', 'aip.csv'),
+      'aif',
+    )
   })
 
   test('rowToSeedItem respects bank_id when ingestFile authorizes manifest status', () => {
@@ -227,6 +243,56 @@ describe('bankIngest', () => {
     assert.equal(merged.currencyValidatedAt, undefined)
     assert.equal(merged.reviewedBy, undefined)
     assert.equal(merged.stem, 'New stem')
+  })
+
+  test('mergeUpsertItem never downgrades valid to pending_review on upsert', () => {
+    const incoming = {
+      id: 'aif:a.csv:1',
+      cert: 'aif' as const,
+      sourceFile: 'a.csv',
+      questionNumber: 1,
+      stem: 'Stem',
+      optionsJson: '[]',
+      correctIndexesJson: '[0]',
+      multiSelect: false,
+      explanationsJson: '[]',
+      tagsJson: '[]',
+      status: 'pending_review' as const,
+      domainNumber: null,
+      sourceRepo: 'r',
+      sourceCommit: 'c',
+    }
+    const merged = mergeUpsertItem(
+      incoming,
+      { id: 'aif:a.csv:1', status: 'valid' },
+      'upsert',
+    )
+    assert.equal(merged.status, 'valid')
+  })
+
+  test('mergeUpsertItem preserves existing domainNumber when incoming is null', () => {
+    const incoming = {
+      id: 'aif:a.csv:1',
+      cert: 'aif' as const,
+      sourceFile: 'a.csv',
+      questionNumber: 1,
+      stem: 'Stem',
+      optionsJson: '[]',
+      correctIndexesJson: '[0]',
+      multiSelect: false,
+      explanationsJson: '[]',
+      tagsJson: '[]',
+      status: 'valid' as const,
+      domainNumber: null,
+      sourceRepo: 'r',
+      sourceCommit: 'c',
+    }
+    const merged = mergeUpsertItem(
+      incoming,
+      { id: 'aif:a.csv:1', status: 'valid', domainNumber: 3 },
+      'upsert',
+    )
+    assert.equal(merged.domainNumber, 3)
   })
 
   test('mergeUpsertItem reset-reviews drops existing metadata', () => {
