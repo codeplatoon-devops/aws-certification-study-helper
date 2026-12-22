@@ -13,9 +13,7 @@ import {
   abandonOrphanJeopardySession,
   createJeopardySessionRecord,
   HEAT_ROOM_CAPACITY_ERROR,
-  throwIfHeatRoomCapacityFull,
 } from './createJoin.ts'
-import { isConditionalCheckFailed } from '../../../shared/jeopardy/dynamoErrors.ts'
 import { requireSub } from './identity.ts'
 import {
   getTournament,
@@ -147,45 +145,36 @@ export async function createTournamentRoom(
     coHostsForHeatRoom(tournament, tournament.leadHostSub),
   )
   const now = new Date().toISOString()
-  let session
-  const heatCapacityTransact = [
+  const session = await createJeopardySessionRecord(
     {
-      Update: {
-        TableName: tournamentTableName(),
-        Key: { id: tournamentId },
-        UpdateExpression:
-          'SET heatRoomsOpened = if_not_exists(heatRoomsOpened, :zero) + :one, updatedAt = :now, stateVersion = stateVersion + :one',
-        ConditionExpression:
-          '(attribute_not_exists(heatRoomsOpened) OR heatRoomsOpened < roomCount)',
-        ExpressionAttributeValues: {
-          ':zero': 0,
-          ':one': 1,
-          ':now': now,
+      hostSub: taSub,
+      cert: tournament.cert,
+      coHostSubsJson,
+      tournamentId,
+      roomRole: 'heat',
+      roomLabel,
+      taSub,
+      deckSeed: tournament.deckSeed,
+      deckMode: tournament.deckMode,
+    },
+    [
+      {
+        Update: {
+          TableName: tournamentTableName(),
+          Key: { id: tournamentId },
+          UpdateExpression:
+            'SET heatRoomsOpened = if_not_exists(heatRoomsOpened, :zero) + :one, updatedAt = :now, stateVersion = stateVersion + :one',
+          ConditionExpression:
+            '(attribute_not_exists(heatRoomsOpened) OR heatRoomsOpened < roomCount)',
+          ExpressionAttributeValues: {
+            ':zero': 0,
+            ':one': 1,
+            ':now': now,
+          },
         },
       },
-    },
-  ] as const
-  try {
-    session = await createJeopardySessionRecord(
-      {
-        hostSub: taSub,
-        cert: tournament.cert,
-        coHostSubsJson,
-        tournamentId,
-        roomRole: 'heat',
-        roomLabel,
-        taSub,
-        deckSeed: tournament.deckSeed,
-        deckMode: tournament.deckMode,
-      },
-      [...heatCapacityTransact],
-    )
-  } catch (error) {
-    if (isConditionalCheckFailed(error)) {
-      await throwIfHeatRoomCapacityFull([...heatCapacityTransact])
-    }
-    throw error
-  }
+    ],
+  )
   return {
     tournamentId,
     sessionId: session.id,

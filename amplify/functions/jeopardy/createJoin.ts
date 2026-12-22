@@ -6,7 +6,10 @@ import {
   jeopardyJoinDisplayName,
   normalizeBankIdentity,
 } from '../../../shared/jeopardy/identityClaims.ts'
-import { isConditionalCheckFailed } from '../../../shared/jeopardy/dynamoErrors.ts'
+import {
+  isConditionalCheckFailed,
+  isTransactItemConditionalFailure,
+} from '../../../shared/jeopardy/dynamoErrors.ts'
 import { JeopardyError } from '../../../shared/jeopardy/errors.ts'
 import { generateJoinCode, normalizeJoinCode } from '../../../shared/jeopardy/joinCode.ts'
 import { hostCannotJoinAsPlayer } from '../../../shared/jeopardy/auth.ts'
@@ -62,6 +65,23 @@ async function recordFailedJoin(studentSub: string, now: number): Promise<void> 
 
 export const HEAT_ROOM_CAPACITY_ERROR = 'Maximum heat rooms reached for this tournament'
 
+export const CREATE_SESSION_JOIN_CODE_ITEM_INDEX = 1
+
+const CREATE_SESSION_BASE_ITEM_COUNT = 2
+
+export function heatCapacityTransactItemIndex(
+  extra?: TransactWriteCommandInput['TransactItems'],
+): number | null {
+  for (let index = 0; index < (extra?.length ?? 0); index += 1) {
+    const item = extra![index]!
+    if (!('Update' in item) || !item.Update) continue
+    if (item.Update.ConditionExpression?.includes('heatRoomsOpened')) {
+      return CREATE_SESSION_BASE_ITEM_COUNT + index
+    }
+  }
+  return null
+}
+
 function heatRoomCapacityTournamentId(
   extra?: TransactWriteCommandInput['TransactItems'],
 ): string | null {
@@ -91,6 +111,31 @@ export async function throwIfHeatRoomCapacityFull(
     (tournament.heatRoomsOpened ?? 0) >= tournament.roomCount
   ) {
     throw new Error(HEAT_ROOM_CAPACITY_ERROR)
+  }
+}
+
+export async function resolveCreateSessionRecordTransactFailure(
+  error: unknown,
+  extraTransactItems?: TransactWriteCommandInput['TransactItems'],
+): Promise<void> {
+  const capacityIndex = heatCapacityTransactItemIndex(extraTransactItems)
+  if (
+    capacityIndex != null &&
+    isTransactItemConditionalFailure(error, capacityIndex)
+  ) {
+    throw new Error(HEAT_ROOM_CAPACITY_ERROR)
+  }
+  if (
+    isTransactItemConditionalFailure(
+      error,
+      CREATE_SESSION_JOIN_CODE_ITEM_INDEX,
+    )
+  ) {
+    return
+  }
+  if (!isConditionalCheckFailed(error)) throw error
+  if (capacityIndex != null) {
+    await throwIfHeatRoomCapacityFull(extraTransactItems)
   }
 }
 
@@ -188,8 +233,10 @@ export async function createJeopardySessionRecord(
       await transact({ TransactItems: transactItems })
       return session
     } catch (error) {
-      if (!isConditionalCheckFailed(error)) throw error
-      await throwIfHeatRoomCapacityFull(extraTransactItems)
+      await resolveCreateSessionRecordTransactFailure(
+        error,
+        extraTransactItems,
+      )
     }
   }
   throw new Error('Could not reserve a join code')

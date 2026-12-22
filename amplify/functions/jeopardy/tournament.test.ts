@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { test } from 'node:test'
+import { mock, test } from 'node:test'
 import { createJeopardySession } from './createJoin.ts'
 import { joinJeopardySession } from './createJoin.ts'
 import { getJeopardyState, submitJeopardyAnswer } from './gameplay.ts'
@@ -13,6 +13,9 @@ import {
 import { hostIdentity, studentIdentity, withMemory } from './testHarness.ts'
 import { memoryJeopardyBackend } from './memoryBackend.ts'
 import { pickMirroredBankForCell } from './domainBoard.ts'
+import { HEAT_ROOM_CAPACITY_ERROR } from './createJoin.ts'
+import type { TransactWriteCommandInput } from '@aws-sdk/lib-dynamodb'
+import * as repo from './repo.ts'
 import type { StoredBankItem } from '../../../shared/bankReview.ts'
 
 test('tournament flow: heats, leaderboard, qualifiers, finals spectator', async () => {
@@ -114,6 +117,90 @@ test('mirrored deck uses same bank item for same cell', () => {
   const used = new Set<string>(['b1'])
   const pick3 = pickMirroredBankForCell(items, 'clf', 'abc123', 1, 0, 1, used)
   assert.equal(pick3?.id, 'b2')
+})
+
+test('createTournamentRoom reports capacity only when tournament is full', async () => {
+  await withMemory(async () => {
+    const host = hostIdentity('lead-capacity')
+    const created = await createJeopardyTournament(host, {
+      title: 'Capacity',
+      cert: 'clf',
+      advancePerRoom: 1,
+      roomCount: 1,
+    })
+    const tournamentId = created.tournamentId as string
+    await createTournamentRoom(host, {
+      tournamentId,
+      roomLabel: 'Room 1',
+    })
+    await assert.rejects(
+      () =>
+        createTournamentRoom(host, {
+          tournamentId,
+          roomLabel: 'Room 2',
+        }),
+      (error: unknown) => {
+        assert.equal(
+          error instanceof Error ? error.message : String(error),
+          HEAT_ROOM_CAPACITY_ERROR,
+        )
+        return true
+      },
+    )
+  })
+})
+
+test('createTournamentRoom does not remap throttling to capacity error', async () => {
+  await withMemory(async () => {
+    const host = hostIdentity('lead-throttle')
+    const created = await createJeopardyTournament(host, {
+      title: 'Throttle',
+      cert: 'clf',
+      advancePerRoom: 1,
+      roomCount: 3,
+    })
+    const tournamentId = created.tournamentId as string
+    const throttle = Object.assign(new Error('Rate exceeded'), {
+      name: 'ProvisionedThroughputExceededException',
+    })
+    const originalTransact = repo.transact
+    const transactSpy = mock.method(
+      repo,
+      'transact',
+      async (input: TransactWriteCommandInput) => {
+      const touchesHeatCapacity = input.TransactItems?.some(
+        (item: NonNullable<TransactWriteCommandInput['TransactItems']>[number]) =>
+          'Update' in item &&
+          Boolean(item.Update?.TableName?.includes('Tournament')) &&
+          Boolean(item.Update?.ConditionExpression?.includes('heatRoomsOpened')),
+      )
+      if (touchesHeatCapacity) throw throttle
+      return originalTransact(input)
+    },
+    )
+    try {
+      await assert.rejects(
+        () =>
+          createTournamentRoom(host, {
+            tournamentId,
+            roomLabel: 'Room A',
+          }),
+        (error: unknown) => {
+          assert.notEqual(
+            error instanceof Error ? error.message : String(error),
+            HEAT_ROOM_CAPACITY_ERROR,
+          )
+          assert.equal(
+            (error as Error).name,
+            'ProvisionedThroughputExceededException',
+          )
+          return true
+        },
+      )
+    } finally {
+      transactSpy.mock.restore()
+    }
+  })
 })
 
 test('standalone session create regression', async () => {

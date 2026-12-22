@@ -243,12 +243,28 @@ function assertNoUnusedExpressionFields(
   }
 }
 
+function throwMemoryTransactionCanceled(
+  failedIndex: number,
+  itemCount: number,
+): never {
+  const reasons = Array.from({ length: itemCount }, (_, index) => ({
+    Code: index === failedIndex ? 'ConditionalCheckFailed' : 'None',
+  }))
+  const error = new Error('Transaction cancelled')
+  Object.assign(error, {
+    name: 'TransactionCanceledException',
+    CancellationReasons: reasons,
+  })
+  throw error
+}
+
 export async function memoryTransact(
   input: TransactWriteCommandInput,
 ): Promise<void> {
   const mem = backend()
   const items = input.TransactItems ?? []
-  for (const item of items) {
+  for (let itemIndex = 0; itemIndex < items.length; itemIndex += 1) {
+    const item = items[itemIndex]!
     const op =
       ('ConditionCheck' in item && item.ConditionCheck) ||
       ('Update' in item && item.Update) ||
@@ -265,7 +281,8 @@ export async function memoryTransact(
       ),
     )
   }
-  const snapshots = items.map((item) => {
+  for (let itemIndex = 0; itemIndex < items.length; itemIndex += 1) {
+    const item = items[itemIndex]!
     if ('ConditionCheck' in item && item.ConditionCheck) {
       const check = item.ConditionCheck
       const key = check.Key as Record<string, string>
@@ -285,7 +302,7 @@ export async function memoryTransact(
           check.ExpressionAttributeValues,
         )
       ) {
-        throw new Error('ConditionalCheckFailed')
+        throwMemoryTransactionCanceled(itemIndex, items.length)
       }
     }
     if ('Update' in item && item.Update?.ConditionExpression) {
@@ -313,7 +330,7 @@ export async function memoryTransact(
           update.ExpressionAttributeValues,
         )
       ) {
-        throw new Error('ConditionalCheckFailed')
+        throwMemoryTransactionCanceled(itemIndex, items.length)
       }
     }
     if ('Put' in item && item.Put) {
@@ -333,7 +350,12 @@ export async function memoryTransact(
           mem.submissionKey(String(row.sessionId), String(row.roundStudent)),
         ) as unknown as Record<string, unknown>
       }
-      if (put.TableName?.includes('Session') && row.id) {
+      if (put.TableName?.includes('JoinCode') && row.joinCode) {
+        existing = mem.joinCodes.get(String(row.joinCode)) as unknown as Record<
+          string,
+          unknown
+        >
+      } else if (put.TableName?.includes('Session') && row.id) {
         existing = mem.sessions.get(String(row.id)) as unknown as Record<string, unknown>
       } else if (
         put.TableName?.includes('TournamentEntry') &&
@@ -353,13 +375,11 @@ export async function memoryTransact(
             put.ExpressionAttributeValues,
           )
         ) {
-          throw new Error('ConditionalCheckFailed')
+          throwMemoryTransactionCanceled(itemIndex, items.length)
         }
       }
     }
-    return null
-  })
-  void snapshots
+  }
   for (const item of items) {
     if ('Put' in item && item.Put) {
       const put = item.Put
