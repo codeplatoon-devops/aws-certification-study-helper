@@ -89,10 +89,25 @@ test('Hub connection state uses PascalCase event and disrupted states', () => {
 })
 
 test('allDry setup blocks Open round', () => {
+  const pending = {
+    pendingRoundSetup: true,
+    pendingDomainNumber: 1,
+    pendingTierIndex: 2,
+    pendingPointValue: 1,
+    doubleJeopardy: false,
+  }
   assert.equal(hostCanOpenMainRound(true, 'active', 1, 0), false)
   assert.equal(hostCanOpenMainRound(true, 'active', null, 0), false)
   assert.equal(hostCanOpenMainRound(true, 'active', 1, null), false)
-  assert.equal(hostCanOpenMainRound(false, 'active', 1, 2), true)
+  assert.equal(hostCanOpenMainRound(false, 'active', 1, 2), false)
+  assert.equal(
+    hostCanOpenMainRound(false, 'active', 1, 2, {
+      ...pending,
+      pendingTierIndex: 0,
+    }),
+    false,
+  )
+  assert.equal(hostCanOpenMainRound(false, 'active', 1, 2, pending), true)
   assert.equal(hostCanOpenMainRound(true, 'tiebreak', null, null), true)
 })
 

@@ -120,18 +120,25 @@ export function JeopardyRoomPage() {
   }, [state?.phase, state?.tiebreakChoicePending, state?.isHost, state?.stateVersion, loadBoard])
 
   useEffect(() => {
-    if (!state?.isHost || !state.pendingRoundSetup) return
-    setSelectedDomain(state.pendingDomainNumber ?? null)
-    setSelectedBoardTier(
-      typeof state.pendingTierIndex === 'number' ? state.pendingTierIndex : null,
-    )
-    setDoubleJeopardy(state.pendingPointValue === 2)
+    if (!state?.isHost || state.phase !== 'setup') return
+    if (state.pendingRoundSetup) {
+      setSelectedDomain(state.pendingDomainNumber ?? null)
+      setSelectedBoardTier(
+        typeof state.pendingTierIndex === 'number' ? state.pendingTierIndex : null,
+      )
+      setDoubleJeopardy(state.pendingPointValue === 2)
+      return
+    }
+    setSelectedDomain(null)
+    setSelectedBoardTier(null)
   }, [
     state?.isHost,
+    state?.phase,
     state?.pendingRoundSetup,
     state?.pendingDomainNumber,
     state?.pendingTierIndex,
     state?.pendingPointValue,
+    state?.stateVersion,
   ])
 
   useEffect(() => {
@@ -282,6 +289,7 @@ export function JeopardyRoomPage() {
           timerDurationSec={timerDurationSec}
           persistTimerSettings={persistTimerSettings}
           hostAction={hostAction}
+          hostRosterMutation={hostRosterMutation}
           actionError={actionError}
           missed={missed}
           missedLoading={missedLoading}
@@ -504,6 +512,7 @@ function RoomMain(props: {
   selectedDomain: number | null
   setSelectedDomain: (v: number | null) => void
   hostAction: (runner: () => Promise<unknown>) => Promise<void>
+  hostRosterMutation: <T>(run: (stateVersion: number) => Promise<T>) => Promise<T>
   actionError: string | null
   missed: MissedReviewItem[] | null
   missedLoading: boolean
@@ -622,6 +631,7 @@ function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
     timerDurationSec,
     persistTimerSettings,
     hostAction,
+    hostRosterMutation,
     sessionId,
     projectorMode,
   } = props
@@ -691,13 +701,15 @@ function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
               setSelectedDomain(domainKey)
               setSelectedBoardTier(tierIndex)
               void hostAction(() =>
-                setJeopardyRoundSetup({
-                  sessionId,
-                  domainNumber: domainKey,
-                  tierIndex,
-                  pointValue: doubleJeopardy ? 2 : 1,
-                  expectedStateVersion: state.stateVersion,
-                }),
+                hostRosterMutation((stateVersion) =>
+                  setJeopardyRoundSetup({
+                    sessionId,
+                    domainNumber: domainKey,
+                    tierIndex,
+                    pointValue: doubleJeopardy ? 2 : 1,
+                    expectedStateVersion: stateVersion,
+                  }),
+                ),
               )
             }}
           />
@@ -720,7 +732,22 @@ function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
               type="checkbox"
               checked={doubleJeopardy}
               disabled={state.status === 'tiebreak'}
-              onChange={(e) => setDoubleJeopardy(e.target.checked)}
+              onChange={(e) => {
+                const next = e.target.checked
+                setDoubleJeopardy(next)
+                if (selectedDomain == null || selectedBoardTier == null) return
+                void hostAction(() =>
+                  hostRosterMutation((stateVersion) =>
+                    setJeopardyRoundSetup({
+                      sessionId,
+                      domainNumber: selectedDomain,
+                      tierIndex: selectedBoardTier,
+                      pointValue: next ? 2 : 1,
+                      expectedStateVersion: stateVersion,
+                    }),
+                  ),
+                )
+              }}
             />
             Double Jeopardy (2× points)
           </label>
@@ -754,6 +781,13 @@ function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
                 state.status,
                 selectedDomain,
                 selectedBoardTier,
+                {
+                  pendingRoundSetup: Boolean(state.pendingRoundSetup),
+                  pendingDomainNumber: state.pendingDomainNumber,
+                  pendingTierIndex: state.pendingTierIndex,
+                  pendingPointValue: state.pendingPointValue,
+                  doubleJeopardy,
+                },
               )
             }
             onClick={() => {
@@ -769,14 +803,16 @@ function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
               }
               if (selectedDomain == null || selectedBoardTier == null) return
               void hostAction(() =>
-                advanceJeopardySession({
-                  sessionId,
-                  action: 'openMainRound',
-                  domainNumber: selectedDomain,
-                  tierIndex: selectedBoardTier,
-                  pointValue: doubleJeopardy ? 2 : 1,
-                  expectedStateVersion: state.stateVersion,
-                }),
+                hostRosterMutation((stateVersion) =>
+                  advanceJeopardySession({
+                    sessionId,
+                    action: 'openMainRound',
+                    domainNumber: selectedDomain,
+                    tierIndex: selectedBoardTier,
+                    pointValue: doubleJeopardy ? 2 : 1,
+                    expectedStateVersion: stateVersion,
+                  }),
+                ),
               )
             }}
           >

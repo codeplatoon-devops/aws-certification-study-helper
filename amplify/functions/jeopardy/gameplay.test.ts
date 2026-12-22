@@ -961,13 +961,21 @@ test('openMainRound awards clue dollars on correct reveal', async () => {
       status: 'valid',
     }
     seedValidBank(mem, item)
+    await setJeopardyRoundSetup(hostIdentity(), {
+      sessionId: session.id,
+      domainNumber: 1,
+      tierIndex: 3,
+      pointValue: 2,
+      expectedStateVersion: 2,
+    })
+    const afterSetup = mem.sessions.get(session.id)!
     await advanceJeopardySession(hostIdentity(), {
       sessionId: session.id,
       action: 'openMainRound',
       domainNumber: 1,
       tierIndex: 3,
       pointValue: 2,
-      expectedStateVersion: 2,
+      expectedStateVersion: afterSetup.stateVersion,
     })
     const openedRound = mem.rounds.get(mem.roundKey(session.id, 1))!
     const roundKey = parseKeyJson(openedRound.keyJson)!

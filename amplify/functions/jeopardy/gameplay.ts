@@ -125,6 +125,26 @@ async function assertDomainHasQuestions(
   }
 }
 
+function assertPendingMainRoundSetup(
+  session: SessionRow,
+  domainNumber: number,
+  tierIndex: number,
+  pointValue: number,
+) {
+  if (!session.pendingRoundSetupAt) {
+    throw new Error('Pick a domain on the board before opening a round')
+  }
+  if (session.pendingDomainNumber !== domainNumber) {
+    throw new Error('Board selection does not match pending setup')
+  }
+  if ((session.pendingTierIndex ?? 0) !== tierIndex) {
+    throw new Error('Board selection does not match pending setup')
+  }
+  if ((session.pendingPointValue ?? 1) !== pointValue) {
+    throw new Error('Point value does not match pending setup')
+  }
+}
+
 export async function getJeopardyDomainBoard(
   identity: BankIdentity | null | undefined,
   sessionId: string,
@@ -429,12 +449,13 @@ async function openMainRound(
   const tierIndex = requireTierIndex(args)
   const pointValue = requireInt(args, 'pointValue') === 2 ? 2 : 1
   await assertDomainHasQuestions(session, domainKey)
+  assertPendingMainRoundSetup(session, domainKey, tierIndex, pointValue)
   return persistOpenRound(session, expected, {
     isTiebreaker: false,
     domainPick: domainKey,
     pointValue,
     tierIndex,
-    requirePendingSetup: false,
+    requirePendingSetup: true,
   })
 }
 

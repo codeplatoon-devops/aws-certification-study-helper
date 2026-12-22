@@ -64,10 +64,23 @@ export function hostCanOpenMainRound(
   status: string,
   selectedDomain: number | null,
   selectedTier: number | null,
+  pending?: {
+    pendingRoundSetup: boolean
+    pendingDomainNumber?: number | null
+    pendingTierIndex?: number | null
+    pendingPointValue?: number
+    doubleJeopardy: boolean
+  },
 ): boolean {
   if (status === 'tiebreak') return true
   if (allDry) return false
-  return selectedDomain != null && selectedTier != null
+  if (selectedDomain == null || selectedTier == null) return false
+  if (!pending?.pendingRoundSetup) return false
+  return (
+    pending.pendingDomainNumber === selectedDomain &&
+    pending.pendingTierIndex === selectedTier &&
+    (pending.pendingPointValue ?? 1) === (pending.doubleJeopardy ? 2 : 1)
+  )
 }
 
 export function isNewerPing(

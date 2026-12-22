@@ -38,6 +38,7 @@ async function main() {
         Key: { id },
         UpdateExpression:
           'SET whyCorrect = :why, wrongOptionReasonsJson = :wrong',
+        ConditionExpression: 'attribute_exists(id)',
         ExpressionAttributeValues: {
           ':why': entry.whyCorrect,
           ':wrong': JSON.stringify(entry.wrongOptionReasons),
