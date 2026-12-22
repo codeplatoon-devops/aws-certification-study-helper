@@ -127,6 +127,35 @@ export async function submitJeopardyAnswer(input: {
   return data as JeopardyEventPing
 }
 
+export async function configureJeopardyTimer(input: {
+  sessionId: string
+  timerEnabled?: boolean
+  timerDurationSec?: number
+  expectedStateVersion: number
+}): Promise<JeopardyEventPing> {
+  const configure = requireFn(
+    dataClient.mutations.configureJeopardyTimer,
+    'Jeopardy timer settings',
+  )
+  const { data, errors } = await configure(input)
+  throwIfErrors(errors, data)
+  return data as JeopardyEventPing
+}
+
+export async function flagJeopardyQuestion(input: {
+  sessionId: string
+  note?: string
+  expectedStateVersion: number
+}): Promise<JeopardyEventPing> {
+  const flag = requireFn(
+    dataClient.mutations.flagJeopardyQuestion,
+    'Jeopardy question flag',
+  )
+  const { data, errors } = await flag(input)
+  throwIfErrors(errors, data)
+  return data as JeopardyEventPing
+}
+
 export async function renameJeopardyParticipant(input: {
   sessionId: string
   studentSub: string

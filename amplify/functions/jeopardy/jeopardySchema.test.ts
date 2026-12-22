@@ -39,14 +39,10 @@ test('JeopardySubmission GSI is not exposed as a GraphQL query', () => {
   )
 })
 
-test('backend wires jeopardy tables with read-only bank access', () => {
+test('backend wires jeopardy tables including bank review flag writes', () => {
   const backend = read('../../backend.ts')
   assert.match(backend, /jeopardySessionTable\.grantReadWriteData/)
-  assert.match(backend, /bankTable\.grantReadData\(jeopardyLambda\)/)
+  assert.match(backend, /bankTable\.grantReadWriteData\(jeopardyLambda\)/)
   assert.match(backend, /profileTable\.grantReadData\(jeopardyLambda\)/)
   assert.match(backend, /STUDENT_PROFILE_TABLE_NAME/)
-  assert.equal(
-    backend.includes('bankTable.grantReadWriteData(jeopardyLambda)'),
-    false,
-  )
 })

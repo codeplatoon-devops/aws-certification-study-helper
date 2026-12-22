@@ -13,12 +13,26 @@ import {
 } from '@/components/jeopardy/JeopardyScoreboard'
 import {
   advanceJeopardySession,
+  configureJeopardyTimer,
   fetchJeopardyDomainBoard,
   fetchJeopardyMissedReview,
+  flagJeopardyQuestion,
   renameJeopardyParticipant,
   setJeopardyRoundSetup,
   submitJeopardyAnswer,
 } from '@/lib/jeopardy/api'
+import { JeopardyClassicBoard } from '@/components/jeopardy/JeopardyClassicBoard'
+import { JeopardyPodiumFinish } from '@/components/jeopardy/JeopardyPodium'
+import { JeopardyReadOnlyChoices } from '@/components/jeopardy/JeopardyReadOnlyChoices'
+import { JeopardyRevealPanel } from '@/components/jeopardy/JeopardyRevealPanel'
+import { JeopardyRoundTimer } from '@/components/jeopardy/JeopardyRoundTimer'
+import { JeopardyTimerSettings } from '@/components/jeopardy/JeopardyTimerSettings'
+import { displayDollarAmount } from '../../shared/jeopardy/boardGrid.ts'
+import {
+  clampJeopardyTimerDurationSec,
+  isPastRoundDeadline,
+  sessionTimerConfig,
+} from '../../shared/jeopardy/timer.ts'
 import { burstConfetti } from '@/lib/jeopardy/confetti'
 import { jeopardyErrorLabel, parseJeopardyError } from '@/lib/jeopardy/parseError'
 import {
@@ -47,6 +61,9 @@ export function JeopardyRoomPage() {
   const [domainBoard, setDomainBoard] = useState<DomainBoardEntry[]>([])
   const [doubleJeopardy, setDoubleJeopardy] = useState(false)
   const [selectedDomain, setSelectedDomain] = useState<number | null>(null)
+  const [selectedBoardTier, setSelectedBoardTier] = useState<number | null>(null)
+  const [timerEnabled, setTimerEnabled] = useState(true)
+  const [timerDurationSec, setTimerDurationSec] = useState(60)
   const [missed, setMissed] = useState<MissedReviewItem[] | null>(null)
   const [missedLoading, setMissedLoading] = useState(false)
   const [missedError, setMissedError] = useState<string | null>(null)
@@ -109,6 +126,16 @@ export function JeopardyRoomPage() {
   ])
 
   useEffect(() => {
+    if (!state?.isHost) return
+    const timer = sessionTimerConfig({
+      timerEnabled: state.timerEnabled,
+      timerDurationSec: state.timerDurationSec,
+    })
+    setTimerEnabled(timer.timerEnabled)
+    setTimerDurationSec(timer.timerDurationSec)
+  }, [state?.isHost, state?.timerEnabled, state?.timerDurationSec])
+
+  useEffect(() => {
     if (state?.status !== 'finished' || state.isHost) return
     if (missed !== null || missedLoading) return
     setMissedLoading(true)
@@ -151,6 +178,36 @@ export function JeopardyRoomPage() {
       )
     }
   }
+
+  const persistTimerSettings = useCallback(
+    async (patch: { timerEnabled?: boolean; timerDurationSec?: number }) => {
+      if (!sessionId || !state?.isHost) return
+      const nextEnabled = patch.timerEnabled ?? timerEnabled
+      const nextDuration = clampJeopardyTimerDurationSec(
+        patch.timerDurationSec ?? timerDurationSec,
+      )
+      setTimerEnabled(nextEnabled)
+      setTimerDurationSec(nextDuration)
+      await hostAction(() =>
+        hostRosterMutation((version) =>
+          configureJeopardyTimer({
+            sessionId,
+            timerEnabled: nextEnabled,
+            timerDurationSec: nextDuration,
+            expectedStateVersion: version,
+          }),
+        ),
+      )
+    },
+    [
+      sessionId,
+      state?.isHost,
+      timerEnabled,
+      timerDurationSec,
+      hostAction,
+      hostRosterMutation,
+    ],
+  )
 
   if (loading && !state) {
     return (
@@ -210,6 +267,11 @@ export function JeopardyRoomPage() {
           setDoubleJeopardy={setDoubleJeopardy}
           selectedDomain={selectedDomain}
           setSelectedDomain={setSelectedDomain}
+          selectedBoardTier={selectedBoardTier}
+          setSelectedBoardTier={setSelectedBoardTier}
+          timerEnabled={timerEnabled}
+          timerDurationSec={timerDurationSec}
+          persistTimerSettings={persistTimerSettings}
           hostAction={hostAction}
           actionError={actionError}
           missed={missed}
@@ -218,6 +280,7 @@ export function JeopardyRoomPage() {
           muted={muted}
           sessionId={sessionId}
           refetch={refetch}
+          projectorMode={projectorMode}
         />
       </div>
 
@@ -368,6 +431,15 @@ function RoomMain(props: {
   muted: boolean
   sessionId: string
   refetch: () => Promise<void>
+  projectorMode: boolean
+  selectedBoardTier: number | null
+  setSelectedBoardTier: (v: number | null) => void
+  timerEnabled: boolean
+  timerDurationSec: number
+  persistTimerSettings: (patch: {
+    timerEnabled?: boolean
+    timerDurationSec?: number
+  }) => Promise<void>
   className?: string
 }) {
   const { state, actionError, className } = props
@@ -394,7 +466,18 @@ function LobbyPhase({
   state,
   hostAction,
   sessionId,
-}: Pick<Parameters<typeof RoomMain>[0], 'state' | 'hostAction' | 'sessionId'>) {
+  timerEnabled,
+  timerDurationSec,
+  persistTimerSettings,
+}: Pick<
+  Parameters<typeof RoomMain>[0],
+  | 'state'
+  | 'hostAction'
+  | 'sessionId'
+  | 'timerEnabled'
+  | 'timerDurationSec'
+  | 'persistTimerSettings'
+>) {
   const count = state.standings.length
   return (
     <Card>
@@ -411,6 +494,18 @@ function LobbyPhase({
           <p className="text-muted-foreground text-sm">Waiting for the host to start…</p>
         )}
         <p>{count} player{count === 1 ? '' : 's'} on the roster</p>
+        {state.isHost ? (
+          <JeopardyTimerSettings
+            timerEnabled={timerEnabled}
+            timerDurationSec={timerDurationSec}
+            onToggle={(enabled) => void persistTimerSettings({ timerEnabled: enabled })}
+            onDuration={(sec) =>
+              void persistTimerSettings({
+                timerDurationSec: clampJeopardyTimerDurationSec(sec),
+              })
+            }
+          />
+        ) : null}
         {state.isHost ? (
           <Button
             onClick={() => {
@@ -433,7 +528,22 @@ function LobbyPhase({
 }
 
 function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
-  const { state, domainBoard, allDry, doubleJeopardy, setDoubleJeopardy, selectedDomain, setSelectedDomain, hostAction, sessionId } = props
+  const {
+    state,
+    domainBoard,
+    allDry,
+    doubleJeopardy,
+    setDoubleJeopardy,
+    selectedDomain,
+    setSelectedDomain,
+    selectedBoardTier,
+    setSelectedBoardTier,
+    timerEnabled,
+    timerDurationSec,
+    persistTimerSettings,
+    hostAction,
+    sessionId,
+  } = props
   if (state.tiebreakChoicePending && state.isHost) {
     return (
       <Card>
@@ -489,13 +599,30 @@ function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
             </AlertDescription>
           </Alert>
         ) : (
-          <DomainBoardPicker
+          <JeopardyClassicBoard
             board={domainBoard}
             cert={state.cert}
-            selected={selectedDomain}
-            onSelect={setSelectedDomain}
+            selectedDomain={selectedDomain}
+            selectedTier={selectedBoardTier}
+            doubleJeopardy={doubleJeopardy}
+            onPick={(domainKey, tierIndex) => {
+              setSelectedDomain(domainKey)
+              setSelectedBoardTier(tierIndex)
+            }}
           />
         )}
+        {state.isHost ? (
+          <JeopardyTimerSettings
+            timerEnabled={timerEnabled}
+            timerDurationSec={timerDurationSec}
+            onToggle={(enabled) => void persistTimerSettings({ timerEnabled: enabled })}
+            onDuration={(sec) =>
+              void persistTimerSettings({
+                timerDurationSec: clampJeopardyTimerDurationSec(sec),
+              })
+            }
+          />
+        ) : null}
         {!state.round?.isTiebreaker && state.status !== 'tiebreak' ? (
           <label className="flex items-center gap-2 text-sm">
             <input
@@ -568,50 +695,47 @@ function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
   )
 }
 
-function DomainBoardPicker({
-  board,
-  cert,
-  selected,
-  onSelect,
-}: {
-  board: DomainBoardEntry[]
-  cert: 'clf' | 'aif'
-  selected: number | null
-  onSelect: (value: number | null) => void
-}) {
-  return (
-    <div className="grid gap-2 sm:grid-cols-2">
-      {board.map((entry) => {
-        const domainKey =
-          entry.domainNumber == null ? UNTAGGED_DOMAIN_NUMBER : entry.domainNumber
-        const disabled = entry.remaining <= 0
-        const label =
-          entry.domainNumber == null
-            ? entry.label
-            : findDomain(cert, entry.domainNumber)?.title ?? entry.label
-        return (
-          <Button
-            key={String(domainKey)}
-            variant={selected === domainKey ? 'default' : 'outline'}
-            disabled={disabled}
-            className="h-auto justify-between py-3"
-            onClick={() => onSelect(domainKey)}
-          >
-            <span className="text-left text-sm">{label}</span>
-            <Badge variant="secondary">{entry.remaining}</Badge>
-          </Button>
-        )
-      })}
-    </div>
-  )
-}
-
 function OpenPhase(props: Parameters<typeof RoomMain>[0]) {
-  const { state, hostAction, sessionId, refetch } = props
+  const { state, hostAction, sessionId, refetch, projectorMode, timerDurationSec } = props
   const q = state.round?.question
+  const roundEndsAt = state.round?.roundEndsAt
+  const durationSec = state.round?.roundTimerDurationSec ?? timerDurationSec
   return (
-    <QuestionCard state={state} q={q}>
-      <StudentAnswerPanel state={state} sessionId={sessionId} refetch={refetch} />
+    <QuestionCard state={state} q={q} projectorMode={projectorMode} boardTier={null}>
+      {roundEndsAt ? (
+        <JeopardyRoundTimer
+          roundEndsAt={roundEndsAt}
+          durationSec={durationSec}
+          projectorMode={projectorMode}
+          onExpired={
+            state.isHost
+              ? () => {
+                  void hostAction(() =>
+                    advanceJeopardySession({
+                      sessionId,
+                      action: 'lock',
+                      expectedStateVersion: state.stateVersion,
+                    }),
+                  )
+                }
+              : undefined
+          }
+        />
+      ) : null}
+      {state.isHost && q ? (
+        <JeopardyReadOnlyChoices
+          options={q.options}
+          multi={q.type === 'multi_select'}
+          projectorMode={projectorMode}
+        />
+      ) : null}
+      <StudentAnswerPanel
+        state={state}
+        sessionId={sessionId}
+        refetch={refetch}
+        roundEndsAt={roundEndsAt}
+      />
+      <HostFlagQuestion state={state} sessionId={sessionId} hostAction={hostAction} />
       {state.isHost ? (
         <div className="flex flex-wrap items-center gap-2">
           {state.roundProgress ? (
@@ -643,12 +767,20 @@ function OpenPhase(props: Parameters<typeof RoomMain>[0]) {
 }
 
 function DiscussPhase(props: Parameters<typeof RoomMain>[0]) {
-  const { state, hostAction, sessionId } = props
+  const { state, hostAction, sessionId, projectorMode } = props
   const votes = state.round?.voteCounts ?? []
   const q = state.round?.question
   return (
-    <QuestionCard state={state} q={q}>
+    <QuestionCard state={state} q={q} projectorMode={projectorMode} boardTier={null}>
+      {state.isHost && q ? (
+        <JeopardyReadOnlyChoices
+          options={q.options}
+          multi={q.type === 'multi_select'}
+          projectorMode={projectorMode}
+        />
+      ) : null}
       <VoteBreakdown options={q?.options ?? []} votes={votes} />
+      <HostFlagQuestion state={state} sessionId={sessionId} hostAction={hostAction} />
       {state.isHost ? (
         <Button
           onClick={() =>
@@ -671,7 +803,7 @@ function DiscussPhase(props: Parameters<typeof RoomMain>[0]) {
 }
 
 function RevealPhase(props: Parameters<typeof RoomMain>[0]) {
-  const { state, hostAction, sessionId } = props
+  const { state, hostAction, sessionId, projectorMode } = props
   const q = state.round?.question
   const reveal = state.round?.reveal
   if (state.round?.voided) {
@@ -690,10 +822,16 @@ function RevealPhase(props: Parameters<typeof RoomMain>[0]) {
     )
   }
   return (
-    <QuestionCard state={state} q={q}>
+    <QuestionCard state={state} q={q} projectorMode={projectorMode} boardTier={null}>
       {reveal ? (
-        <RevealBlock reveal={reveal} options={q?.options ?? []} />
+        <JeopardyRevealPanel
+          reveal={reveal}
+          options={q?.options ?? []}
+          voteCounts={state.round?.voteCounts}
+          projectorMode={projectorMode}
+        />
       ) : null}
+      <HostFlagQuestion state={state} sessionId={sessionId} hostAction={hostAction} />
       {state.isHost ? (
         <HostRevealNav state={state} sessionId={sessionId} hostAction={hostAction} />
       ) : null}
@@ -702,18 +840,10 @@ function RevealPhase(props: Parameters<typeof RoomMain>[0]) {
 }
 
 function FinishedPhase(props: Parameters<typeof RoomMain>[0]) {
-  const { state, missed, missedLoading, missedError } = props
-  const winners = state.standings.filter((row) => row.isWinner)
+  const { state, missed, missedLoading, missedError, projectorMode } = props
   return (
     <div className="space-y-4">
-      <Alert className="border-amber-400/50 bg-amber-500/10">
-        <AlertTitle>Game finished</AlertTitle>
-        <AlertDescription>
-          {winners.length
-            ? `Winner${winners.length > 1 ? 's' : ''}: ${winners.map((w) => w.displayName).join(', ')}`
-            : 'Final standings are below.'}
-        </AlertDescription>
-      </Alert>
+      <JeopardyPodiumFinish standings={state.standings} projectorMode={projectorMode} />
       {!state.isHost ? (
         <MissedReviewPanel items={missed} loading={missedLoading} error={missedError} />
       ) : null}
@@ -725,10 +855,14 @@ function QuestionCard({
   state,
   q,
   children,
+  projectorMode,
+  boardTier,
 }: {
   state: NonNullable<ReturnType<typeof useJeopardySync>['state']>
   q: NonNullable<NonNullable<typeof state.round>['question']> | null | undefined
   children?: ReactNode
+  projectorMode?: boolean
+  boardTier: number | null
 }) {
   if (!q) return <p className="text-muted-foreground">No question loaded.</p>
   const domain =
@@ -736,19 +870,75 @@ function QuestionCard({
       ? findDomain(state.cert, state.round.domainNumber)?.title
       : state.round?.isTiebreaker
         ? 'Tiebreaker'
+        : 'Clue'
+  const tierDollar =
+    boardTier != null
+      ? displayDollarAmount(
+          [100, 200, 300, 400, 500][boardTier] ?? 100,
+          state.round?.pointValue === 2 ? 2 : 1,
+        )
+      : state.round?.pointValue === 2
+        ? 'DOUBLE JEOPARDY'
         : null
   return (
-    <Card>
-      <CardHeader className="gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          {domain ? <Badge variant="outline">{domain}</Badge> : null}
-          {state.round?.pointValue === 2 ? <Badge>2× Double Jeopardy</Badge> : null}
+    <Card className="overflow-hidden border-[#0a1a6b]/40 shadow-lg">
+      <div className="bg-[#060CE9] px-4 py-2 text-center text-sm font-bold uppercase tracking-wide text-white">
+        {domain}
+      </div>
+      <CardHeader className="gap-2 text-center">
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {tierDollar != null ? (
+            <Badge className="bg-amber-500 text-[#0a1a6b] hover:bg-amber-500">
+              {typeof tierDollar === 'number' ? `$${tierDollar}` : tierDollar}
+            </Badge>
+          ) : null}
+          {state.round?.pointValue === 2 ? <Badge variant="secondary">2× points</Badge> : null}
           {state.round?.isTiebreaker ? <Badge variant="secondary">Tiebreaker</Badge> : null}
         </div>
-        <CardTitle className="text-xl leading-snug">{q.stem}</CardTitle>
+        <CardTitle className={cn('leading-snug', projectorMode ? 'text-2xl' : 'text-xl')}>
+          {q.stem}
+        </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">{children}</CardContent>
     </Card>
+  )
+}
+
+function HostFlagQuestion({
+  state,
+  sessionId,
+  hostAction,
+}: {
+  state: NonNullable<ReturnType<typeof useJeopardySync>['state']>
+  sessionId: string
+  hostAction: (runner: () => Promise<unknown>) => Promise<void>
+}) {
+  if (!state.isHost) return null
+  if (state.phase !== 'open' && state.phase !== 'discuss' && state.phase !== 'reveal') {
+    return null
+  }
+  if (state.round?.flaggedForReview) {
+    return <Badge variant="outline">Flagged for review</Badge>
+  }
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      onClick={() => {
+        const note = window.prompt('Optional note for reviewers (stem, choices, key, etc.)')
+        if (note === null) return
+        void hostAction(() =>
+          flagJeopardyQuestion({
+            sessionId,
+            note: note.trim() || undefined,
+            expectedStateVersion: state.stateVersion,
+          }),
+        )
+      }}
+    >
+      Flag for review
+    </Button>
   )
 }
 
@@ -777,37 +967,6 @@ function VoteBreakdown({
         </li>
       ))}
     </ul>
-  )
-}
-
-function RevealBlock({
-  reveal,
-  options,
-}: {
-  reveal: NonNullable<NonNullable<ReturnType<typeof useJeopardySync>['state']>['round']>['reveal']
-  options: string[]
-}) {
-  if (!reveal) return null
-  return (
-    <div className="space-y-2 rounded-md border border-green-500/40 bg-green-500/5 p-3">
-      <p className="font-semibold">Correct answer</p>
-      <ul className="list-disc pl-5">
-        {reveal.correctDisplayedIndexes.map((idx) => (
-          <li key={idx}>{options[idx]}</li>
-        ))}
-      </ul>
-      <p className="text-sm">{reveal.explanation}</p>
-      {reveal.sourceUrl ? (
-        <a
-          href={reveal.sourceUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="text-primary text-sm underline"
-        >
-          Official reference
-        </a>
-      ) : null}
-    </div>
   )
 }
 
@@ -862,10 +1021,12 @@ function StudentAnswerPanel({
   state,
   sessionId,
   refetch,
+  roundEndsAt,
 }: {
   state: NonNullable<ReturnType<typeof useJeopardySync>['state']>
   sessionId: string
   refetch: () => Promise<void>
+  roundEndsAt?: string
 }) {
   const roundNumber = state.round?.roundNumber ?? 0
   const q = state.round?.question
@@ -877,10 +1038,12 @@ function StudentAnswerPanel({
     () => (state.myAnswer?.length ? state.myAnswer.join(',') : ''),
     [state.myAnswer],
   )
+  const timerExpired = roundEndsAt ? isPastRoundDeadline(roundEndsAt) : false
   const canAnswer =
     state.phase === 'open' &&
     state.mySubmissionStatus !== 'watching' &&
-    !state.isHost
+    !state.isHost &&
+    !timerExpired
 
   useEffect(() => {
     setSelected([])
@@ -979,7 +1142,7 @@ function StudentAnswerPanel({
         </ul>
       )}
       {canAnswer ? (
-        <Button disabled={selected.length === 0} onClick={() => void onSubmit()}>
+        <Button disabled={selected.length === 0 || timerExpired} onClick={() => void onSubmit()}>
           {state.mySubmissionStatus === 'submitted' ? 'Update answer' : 'Submit'}
         </Button>
       ) : (

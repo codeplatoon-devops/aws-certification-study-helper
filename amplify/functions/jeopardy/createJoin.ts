@@ -9,6 +9,10 @@ import {
 import { JeopardyError } from '../../../shared/jeopardy/errors.ts'
 import { generateJoinCode, normalizeJoinCode } from '../../../shared/jeopardy/joinCode.ts'
 import { hostCannotJoinAsPlayer } from '../../../shared/jeopardy/auth.ts'
+import {
+  JEOPARDY_TIMER_DEFAULT_ENABLED,
+  JEOPARDY_TIMER_DEFAULT_SEC,
+} from '../../../shared/jeopardy/timer.ts'
 import { coHosts } from './sessionModel.ts'
 import type { BankIdentity } from '../../../shared/bankReview.ts'
 import { sessionEvent } from './events.ts'
@@ -72,6 +76,8 @@ export async function createJeopardySession(
       rosterCount: 0,
       createdAt,
       usedBankItemIdsJson: '[]',
+      timerEnabled: JEOPARDY_TIMER_DEFAULT_ENABLED,
+      timerDurationSec: JEOPARDY_TIMER_DEFAULT_SEC,
     }
     try {
       await transact({

@@ -6,6 +6,7 @@ import {
 } from '../bankReview.ts'
 import { sanitizeBankText } from '../questionBank.ts'
 import type { RoundKeyJson } from './graderBridge.ts'
+import { buildRevealExplanationBundle } from './revealExplanations.ts'
 
 export function openRoundSnapshot(
   item: StoredBankItem,
@@ -36,10 +37,18 @@ export function openRoundSnapshot(
   )
   const explanation = sanitizeBankText(presented.explanations[0] ?? '')
   const sourceUrl = bankItemSourceUrl(presented)
+  const revealDetail = buildRevealExplanationBundle(
+    presented,
+    presented.options,
+    correctDisplayedIndexes,
+  )
   const keyJson: RoundKeyJson = {
     correctDisplayedIndexes,
     correctAnswerTexts,
-    explanation,
+    explanation: revealDetail.whyCorrect || explanation,
+    whyCorrect: revealDetail.whyCorrect || explanation,
+    learningSummary: revealDetail.learningSummary || explanation,
+    optionBreakdown: revealDetail.optionBreakdown,
     ...(sourceUrl ? { sourceUrl } : {}),
   }
   return { questionJson, keyJson }

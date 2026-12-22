@@ -433,6 +433,8 @@ const schema = a.schema({
       stateVersion: a.integer().required(),
       rosterCount: a.integer(),
       pendingRoundSetupAt: a.datetime(),
+      timerEnabled: a.boolean(),
+      timerDurationSec: a.integer(),
       createdAt: a.datetime().required(),
       finishedAt: a.datetime(),
     })
@@ -484,6 +486,8 @@ const schema = a.schema({
       openedAt: a.datetime(),
       lockedAt: a.datetime(),
       revealedAt: a.datetime(),
+      roundEndsAt: a.datetime(),
+      reviewFlagJson: a.string(),
     })
     .identifier(['sessionId', 'roundNumber'])
     .authorization((allow) => [allow.group('bank-reviewers')])
@@ -591,6 +595,29 @@ const schema = a.schema({
     .authorization((allow) => [allow.group('bank-reviewers')])
     .handler(a.handler.function(jeopardy)),
 
+  configureJeopardyTimer: a
+    .mutation()
+    .arguments({
+      sessionId: a.string().required(),
+      timerEnabled: a.boolean(),
+      timerDurationSec: a.integer(),
+      expectedStateVersion: a.integer().required(),
+    })
+    .returns(a.ref('JeopardyEvent'))
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(jeopardy)),
+
+  flagJeopardyQuestion: a
+    .mutation()
+    .arguments({
+      sessionId: a.string().required(),
+      note: a.string(),
+      expectedStateVersion: a.integer().required(),
+    })
+    .returns(a.ref('JeopardyEvent'))
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(jeopardy)),
+
   onJeopardySessionEvent: a
     .subscription()
     .for([
@@ -600,6 +627,8 @@ const schema = a.schema({
       a.ref('advanceJeopardySession'),
       a.ref('submitJeopardyAnswer'),
       a.ref('renameJeopardyParticipant'),
+      a.ref('configureJeopardyTimer'),
+      a.ref('flagJeopardyQuestion'),
     ])
     .arguments({ sessionId: a.string().required() })
     .authorization((allow) => [allow.authenticated()])

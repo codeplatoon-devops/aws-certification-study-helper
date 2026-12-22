@@ -13,6 +13,8 @@ export type JeopardyStanding = {
   renameSub?: string
   isWinner?: boolean
   hidden?: boolean
+  roundsAnswered?: number
+  roundsCorrect?: number
 }
 
 export type JeopardyRoundState = {
@@ -24,6 +26,9 @@ export type JeopardyRoundState = {
   question: StudentBankQuestion | null
   reveal: RoundKeyJson | null
   voteCounts: number[] | null
+  roundEndsAt?: string
+  roundTimerDurationSec?: number
+  flaggedForReview?: boolean
 }
 
 export type JeopardyViewerState = {
@@ -42,6 +47,8 @@ export type JeopardyViewerState = {
   pendingDomainNumber?: number
   pendingPointValue?: number
   pendingRoundSetup?: boolean
+  timerEnabled?: boolean
+  timerDurationSec?: number
   roundProgress?: { submitted: number; eligible: number }
   submittedCount?: number
   eligibleCount?: number

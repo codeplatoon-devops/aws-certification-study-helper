@@ -22,6 +22,8 @@ export type SessionRow = {
   stateVersion: number
   rosterCount?: number
   pendingRoundSetupAt?: string
+  timerEnabled?: boolean
+  timerDurationSec?: number
   createdAt: string
   finishedAt?: string
 }
@@ -56,6 +58,8 @@ export type RoundRow = {
   openedAt?: string
   lockedAt?: string
   revealedAt?: string
+  roundEndsAt?: string
+  reviewFlagJson?: string
 }
 
 export type SubmissionRow = {

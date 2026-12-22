@@ -363,6 +363,12 @@ export async function memoryTransact(
         if (update.UpdateExpression?.includes('voteCountsJson')) {
           next.voteCountsJson = String(values[':votes'])
         }
+        if (update.UpdateExpression?.includes('reviewFlagJson')) {
+          next.reviewFlagJson = String(values[':flag'])
+        }
+        if (update.UpdateExpression?.includes('roundEndsAt')) {
+          next.roundEndsAt = String(values[':ends'])
+        }
         mem.rounds.set(rk, next)
       } else if (update.TableName?.includes('Participant')) {
         const pk = mem.participantKey(String(key.sessionId), String(key.studentSub))
@@ -501,6 +507,15 @@ export async function memoryGetBankRow(
   id: string,
 ): Promise<Record<string, unknown> | null> {
   return backend().bankRows.get(id) ?? null
+}
+
+export async function memoryUpdateBankRow(
+  id: string,
+  patch: Record<string, unknown>,
+): Promise<void> {
+  const existing = backend().bankRows.get(id)
+  if (!existing) throw new Error('Bank item missing')
+  backend().bankRows.set(id, { ...existing, ...patch })
 }
 
 export async function memoryIncrementFailedJoin(
