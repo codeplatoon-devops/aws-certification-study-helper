@@ -19,10 +19,10 @@ async function main() {
   if (!dryRun && !table) {
     throw new Error('Set BANK_ITEM_TABLE_NAME or pass --dry-run')
   }
-  const explanations = JSON.parse(fs.readFileSync(explanationsPath, 'utf8')) as Record<
-    string,
-    { whyCorrect: string; wrongOptionReasons: Record<string, string> }
-  >
+  const parsed = JSON.parse(fs.readFileSync(explanationsPath, 'utf8')) as {
+    items?: Record<string, { whyCorrect: string; wrongOptionReasons: Record<string, string> }>
+  }
+  const explanations = parsed.items ?? {}
   const client = table
     ? DynamoDBDocumentClient.from(new DynamoDBClient({}))
     : null
