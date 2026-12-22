@@ -172,28 +172,37 @@ export function JeopardyRoomPage() {
     [sessionId],
   )
 
-  const hostAction = async (runner: () => Promise<unknown>) => {
-    setActionError(null)
-    unlockJeopardyAudio()
-    try {
-      await runner()
-      await refetch({ silent: true })
-    } catch (err) {
-      const code = parseJeopardyError(err)
-      await refetch({ silent: true })
-      if (code === 'STATE_VERSION_CONFLICT') {
-        setActionError(jeopardyErrorLabel('STATE_VERSION_CONFLICT'))
-        return
-      }
-      setActionError(
-        code
-          ? jeopardyErrorLabel(code)
-          : err instanceof Error
-            ? err.message
-            : 'Action failed',
-      )
-    }
-  }
+  const hostActionTail = useRef(Promise.resolve())
+
+  const hostAction = useCallback(
+    async (runner: () => Promise<unknown>) => {
+      setActionError(null)
+      unlockJeopardyAudio()
+      const work = hostActionTail.current.then(async () => {
+        try {
+          await runner()
+          await refetch({ silent: true })
+        } catch (err) {
+          const code = parseJeopardyError(err)
+          await refetch({ silent: true })
+          if (code === 'STATE_VERSION_CONFLICT') {
+            setActionError(jeopardyErrorLabel('STATE_VERSION_CONFLICT'))
+            return
+          }
+          setActionError(
+            code
+              ? jeopardyErrorLabel(code)
+              : err instanceof Error
+                ? err.message
+                : 'Action failed',
+          )
+        }
+      })
+      hostActionTail.current = work.catch(() => {})
+      await work
+    },
+    [refetch],
+  )
 
   const persistTimerSettings = useCallback(
     async (patch: { timerEnabled?: boolean; timerDurationSec?: number }) => {
@@ -635,6 +644,24 @@ function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
     sessionId,
     projectorMode,
   } = props
+  const [setupSaving, setSetupSaving] = useState(false)
+  const persistTileSetup = useCallback(
+    (domainKey: number, tierIndex: number, pointValue: 1 | 2) => {
+      setSetupSaving(true)
+      void hostAction(() =>
+        hostRosterMutation((version) =>
+          setJeopardyRoundSetup({
+            sessionId,
+            domainNumber: domainKey,
+            tierIndex,
+            pointValue,
+            expectedStateVersion: version,
+          }),
+        ),
+      ).finally(() => setSetupSaving(false))
+    },
+    [hostAction, hostRosterMutation, sessionId],
+  )
   if (state.tiebreakChoicePending && state.isHost) {
     return (
       <Card>
@@ -700,17 +727,7 @@ function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
             onPick={(domainKey, tierIndex) => {
               setSelectedDomain(domainKey)
               setSelectedBoardTier(tierIndex)
-              void hostAction(() =>
-                hostRosterMutation((stateVersion) =>
-                  setJeopardyRoundSetup({
-                    sessionId,
-                    domainNumber: domainKey,
-                    tierIndex,
-                    pointValue: doubleJeopardy ? 2 : 1,
-                    expectedStateVersion: stateVersion,
-                  }),
-                ),
-              )
+              persistTileSetup(domainKey, tierIndex, doubleJeopardy ? 2 : 1)
             }}
           />
         )}
@@ -735,18 +752,9 @@ function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
               onChange={(e) => {
                 const next = e.target.checked
                 setDoubleJeopardy(next)
-                if (selectedDomain == null || selectedBoardTier == null) return
-                void hostAction(() =>
-                  hostRosterMutation((stateVersion) =>
-                    setJeopardyRoundSetup({
-                      sessionId,
-                      domainNumber: selectedDomain,
-                      tierIndex: selectedBoardTier,
-                      pointValue: next ? 2 : 1,
-                      expectedStateVersion: stateVersion,
-                    }),
-                  ),
-                )
+                if (selectedDomain != null && selectedBoardTier != null) {
+                  persistTileSetup(selectedDomain, selectedBoardTier, next ? 2 : 1)
+                }
               }}
             />
             Double Jeopardy (2× points)
@@ -781,13 +789,16 @@ function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
                 state.status,
                 selectedDomain,
                 selectedBoardTier,
-                {
-                  pendingRoundSetup: Boolean(state.pendingRoundSetup),
-                  pendingDomainNumber: state.pendingDomainNumber,
-                  pendingTierIndex: state.pendingTierIndex,
-                  pendingPointValue: state.pendingPointValue,
-                  doubleJeopardy,
-                },
+                doubleJeopardy,
+                state.pendingRoundSetup
+                  ? {
+                      ready: true,
+                      domain: state.pendingDomainNumber,
+                      tier: state.pendingTierIndex,
+                      pointValue: state.pendingPointValue,
+                    }
+                  : undefined,
+                setupSaving,
               )
             }
             onClick={() => {

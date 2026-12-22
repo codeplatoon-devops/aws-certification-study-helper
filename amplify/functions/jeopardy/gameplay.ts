@@ -448,6 +448,7 @@ async function openMainRound(
   )
   const tierIndex = requireTierIndex(args)
   const pointValue = requireInt(args, 'pointValue') === 2 ? 2 : 1
+  assertPendingSetupMatches(session, domainKey, tierIndex, pointValue)
   await assertDomainHasQuestions(session, domainKey)
   assertPendingMainRoundSetup(session, domainKey, tierIndex, pointValue)
   return persistOpenRound(session, expected, {
@@ -457,6 +458,28 @@ async function openMainRound(
     tierIndex,
     requirePendingSetup: true,
   })
+}
+
+function assertPendingSetupMatches(
+  session: SessionRow,
+  domainKey: number,
+  tierIndex: number,
+  pointValue: number,
+) {
+  if (!session.pendingRoundSetupAt) {
+    throw new Error('Pick a domain on the board before opening a round')
+  }
+  if (session.pendingDomainNumber !== domainKey) {
+    throw new Error('Board selection changed — pick a tile again before opening')
+  }
+  if (session.pendingTierIndex !== tierIndex) {
+    throw new Error('Board selection changed — pick a tile again before opening')
+  }
+  if ((session.pendingPointValue ?? 1) !== pointValue) {
+    throw new Error(
+      'Point value changed — update Double Jeopardy and wait for save, or pick a tile again',
+    )
+  }
 }
 
 async function openRound(session: SessionRow, expected: number) {

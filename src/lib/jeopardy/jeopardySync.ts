@@ -58,29 +58,33 @@ export function shouldRunForwardEffects(
   )
 }
 
+export type HostPendingSetup = {
+  ready: boolean
+  domain: number | undefined
+  tier: number | undefined
+  pointValue: number | undefined
+}
+
 /** Host setup: never open a main round when every domain bucket is dry. */
 export function hostCanOpenMainRound(
   allDry: boolean,
   status: string,
   selectedDomain: number | null,
   selectedTier: number | null,
-  pending?: {
-    pendingRoundSetup: boolean
-    pendingDomainNumber?: number | null
-    pendingTierIndex?: number | null
-    pendingPointValue?: number
-    doubleJeopardy: boolean
-  },
+  doubleJeopardy: boolean,
+  pending: HostPendingSetup | undefined,
+  setupSaving: boolean,
 ): boolean {
   if (status === 'tiebreak') return true
   if (allDry) return false
+  if (setupSaving) return false
   if (selectedDomain == null || selectedTier == null) return false
-  if (!pending?.pendingRoundSetup) return false
-  return (
-    pending.pendingDomainNumber === selectedDomain &&
-    pending.pendingTierIndex === selectedTier &&
-    (pending.pendingPointValue ?? 1) === (pending.doubleJeopardy ? 2 : 1)
-  )
+  if (!pending?.ready) return false
+  if (pending.domain !== selectedDomain) return false
+  if (pending.tier !== selectedTier) return false
+  const localPoint = doubleJeopardy ? 2 : 1
+  if ((pending.pointValue ?? 1) !== localPoint) return false
+  return true
 }
 
 export function isNewerPing(
