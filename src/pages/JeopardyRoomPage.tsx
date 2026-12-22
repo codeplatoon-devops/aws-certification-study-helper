@@ -72,6 +72,18 @@ export function JeopardyRoomPage() {
   const [missed, setMissed] = useState<MissedReviewItem[] | null>(null)
   const [missedLoading, setMissedLoading] = useState(false)
   const [missedError, setMissedError] = useState<string | null>(null)
+  const setupSaveInflightRef = useRef(0)
+  const [setupSaving, setSetupSaving] = useState(false)
+
+  const beginSetupSave = useCallback(() => {
+    setupSaveInflightRef.current += 1
+    setSetupSaving(true)
+  }, [])
+
+  const endSetupSave = useCallback(() => {
+    setupSaveInflightRef.current = Math.max(0, setupSaveInflightRef.current - 1)
+    setSetupSaving(setupSaveInflightRef.current > 0)
+  }, [])
 
   useEffect(() => {
     if (!sessionId || state?.sessionId !== sessionId) return
@@ -121,6 +133,7 @@ export function JeopardyRoomPage() {
 
   useEffect(() => {
     if (!state?.isHost || state.phase !== 'setup') return
+    if (setupSaveInflightRef.current > 0) return
     if (state.pendingRoundSetup) {
       setSelectedDomain(state.pendingDomainNumber ?? null)
       setSelectedBoardTier(
@@ -299,6 +312,9 @@ export function JeopardyRoomPage() {
           persistTimerSettings={persistTimerSettings}
           hostAction={hostAction}
           hostRosterMutation={hostRosterMutation}
+          setupSaving={setupSaving}
+          beginSetupSave={beginSetupSave}
+          endSetupSave={endSetupSave}
           actionError={actionError}
           missed={missed}
           missedLoading={missedLoading}
@@ -538,6 +554,9 @@ function RoomMain(props: {
     timerEnabled?: boolean
     timerDurationSec?: number
   }) => Promise<void>
+  setupSaving: boolean
+  beginSetupSave: () => void
+  endSetupSave: () => void
   className?: string
 }) {
   const { state, actionError, className } = props
@@ -641,13 +660,15 @@ function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
     persistTimerSettings,
     hostAction,
     hostRosterMutation,
+    setupSaving,
+    beginSetupSave,
+    endSetupSave,
     sessionId,
     projectorMode,
   } = props
-  const [setupSaving, setSetupSaving] = useState(false)
   const persistTileSetup = useCallback(
     (domainKey: number, tierIndex: number, pointValue: 1 | 2) => {
-      setSetupSaving(true)
+      beginSetupSave()
       void hostAction(() =>
         hostRosterMutation((version) =>
           setJeopardyRoundSetup({
@@ -658,9 +679,9 @@ function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
             expectedStateVersion: version,
           }),
         ),
-      ).finally(() => setSetupSaving(false))
+      ).finally(() => endSetupSave())
     },
-    [hostAction, hostRosterMutation, sessionId],
+    [beginSetupSave, endSetupSave, hostAction, hostRosterMutation, sessionId],
   )
   if (state.tiebreakChoicePending && state.isHost) {
     return (
