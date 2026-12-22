@@ -7,11 +7,25 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { createJeopardyTournament } from '@/lib/jeopardy/api'
+import {
+  normalizeTournamentAdvancePerRoom,
+  normalizeTournamentRoomCount,
+  TOURNAMENT_ADVANCE_PER_ROOM_DEFAULT,
+  TOURNAMENT_ADVANCE_PER_ROOM_MAX,
+  TOURNAMENT_ADVANCE_PER_ROOM_MIN,
+  TOURNAMENT_ROOM_COUNT_DEFAULT,
+  TOURNAMENT_ROOM_COUNT_MAX,
+  TOURNAMENT_ROOM_COUNT_MIN,
+} from '../../shared/jeopardy/tournamentCreateOptions.ts'
 
 export function JeopardyTournamentLandingPage() {
   const navigate = useNavigate()
   const [title, setTitle] = useState('TA Tournament')
   const [cert, setCert] = useState<'clf' | 'aif'>('clf')
+  const [advancePerRoom, setAdvancePerRoom] = useState(
+    TOURNAMENT_ADVANCE_PER_ROOM_DEFAULT,
+  )
+  const [roomCount, setRoomCount] = useState(TOURNAMENT_ROOM_COUNT_DEFAULT)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [tournamentId, setTournamentId] = useState('')
@@ -23,9 +37,9 @@ export function JeopardyTournamentLandingPage() {
       const created = await createJeopardyTournament({
         title: title.trim() || 'TA Tournament',
         cert,
-        advancePerRoom: 2,
+        advancePerRoom: normalizeTournamentAdvancePerRoom(advancePerRoom),
         deckMode: 'mirrored',
-        roomCount: 4,
+        roomCount: normalizeTournamentRoomCount(roomCount),
       })
       navigate(`/jeopardy/tournament/${created.tournamentId}`)
     } catch (e) {
@@ -67,6 +81,7 @@ export function JeopardyTournamentLandingPage() {
               <Button
                 type="button"
                 variant={cert === 'clf' ? 'default' : 'outline'}
+                aria-pressed={cert === 'clf'}
                 onClick={() => setCert('clf')}
               >
                 CLF
@@ -74,11 +89,38 @@ export function JeopardyTournamentLandingPage() {
               <Button
                 type="button"
                 variant={cert === 'aif' ? 'default' : 'outline'}
+                aria-pressed={cert === 'aif'}
                 onClick={() => setCert('aif')}
               >
                 AIF
               </Button>
             </div>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="advance-per-room">Top N advancing per room</Label>
+            <Input
+              id="advance-per-room"
+              type="number"
+              min={TOURNAMENT_ADVANCE_PER_ROOM_MIN}
+              max={TOURNAMENT_ADVANCE_PER_ROOM_MAX}
+              value={advancePerRoom}
+              onChange={(e) =>
+                setAdvancePerRoom(normalizeTournamentAdvancePerRoom(Number(e.target.value)))
+              }
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="room-count">Number of TA rooms</Label>
+            <Input
+              id="room-count"
+              type="number"
+              min={TOURNAMENT_ROOM_COUNT_MIN}
+              max={TOURNAMENT_ROOM_COUNT_MAX}
+              value={roomCount}
+              onChange={(e) =>
+                setRoomCount(normalizeTournamentRoomCount(Number(e.target.value)))
+              }
+            />
           </div>
           {error ? <p className="text-destructive text-sm">{error}</p> : null}
           <Button className="w-full" disabled={busy} onClick={() => void onCreate()}>

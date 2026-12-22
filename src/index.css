@@ -6,7 +6,7 @@
 /* Fluent 2 ships light and dark in one file. `.e-dark-mode` selects the dark tokens. */
 @import "@syncfusion/ej2-fluent2-theme/styles/grid/index.css";
 @import "@syncfusion/ej2-fluent2-theme/styles/chat-ui/index.css";
-@import "@syncfusion/ej2-fluent2-theme/styles/tooltip/index.css";
+@import "@syncfusion/ej2-fluent2-theme/styles/grid-chart/grid-chart.css";
 
 @custom-variant dark (&:is(.dark *));
 

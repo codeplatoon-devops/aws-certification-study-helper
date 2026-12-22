@@ -96,12 +96,17 @@ export function JeopardyClassicBoard({
                   doubleJeopardy ? 2 : 1,
                 )
                 const cleared = cell.cleared
+                const tileLabel = cleared
+                  ? `${title}, cleared`
+                  : `${title}, $${dollars}${isSelected ? ', selected' : ''}`
                 return (
                   <button
                     key={cell.tierIndex}
                     type="button"
                     disabled={readOnly || cleared || !cell.pickable}
                     aria-disabled={readOnly || cleared || !cell.pickable}
+                    aria-label={tileLabel}
+                    aria-pressed={isSelected && !cleared}
                     onClick={() => {
                       if (readOnly || cleared || !cell.pickable) return
                       onPick(cell.domainKey, cell.tierIndex)
