@@ -250,8 +250,9 @@ async function writeItems(
   for (let i = 0; i < merged.length; i += 25) {
     const chunk = merged.slice(i, i + 25)
     let pending = chunk.map((item) => {
+      const { allowExistingValidPreserve: _preserve, ...bankFields } = item
       const row: Record<string, unknown> = {
-        ...item,
+        ...bankFields,
         __typename: 'BankItem',
         createdAt: item.createdAt ?? now,
         updatedAt: now,
