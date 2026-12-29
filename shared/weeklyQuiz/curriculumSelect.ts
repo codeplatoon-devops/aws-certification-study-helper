@@ -1,0 +1,35 @@
+export type CurriculumFile = {
+  relativePath: string
+  day: string
+  included: boolean
+  skipReason?: string
+}
+
+const SKIP_NAME =
+  /(^|\/)(solutions?|answer[-_ ]?keys?|instructor|quiz.*\.csv|.*\.csv)$/i
+const SKIP_DIR = /(^|\/)(solutions?|answer[-_]?keys?|instructor[-_]?only)(\/|$)/i
+
+export function classifyCurriculumPath(relativePath: string, day: string): CurriculumFile {
+  const path = relativePath.replace(/\\/g, '/')
+  if (SKIP_DIR.test(path) || SKIP_NAME.test(path)) {
+    return { relativePath: path, day, included: false, skipReason: 'solutions, keys, or instructor-only' }
+  }
+  if (path.toLowerCase().endsWith('.csv')) {
+    return { relativePath: path, day, included: false, skipReason: 'quiz csv' }
+  }
+  const allowed =
+    path.toLowerCase().endsWith('.md') ||
+    path.toLowerCase().endsWith('.txt') ||
+    /(^|\/)readme\.md$/i.test(path)
+  if (!allowed) {
+    return { relativePath: path, day, included: false, skipReason: 'not a lesson or lab brief' }
+  }
+  return { relativePath: path, day, included: true }
+}
+
+export function emptyDayNotice(day: string, files: readonly CurriculumFile[]): string | null {
+  const dayFiles = files.filter((file) => file.day === day)
+  if (dayFiles.length === 0) return `${day} has no files`
+  if (dayFiles.every((file) => !file.included)) return `${day} has no includable lesson files`
+  return null
+}

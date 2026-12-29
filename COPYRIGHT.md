@@ -25,6 +25,14 @@ The product owner asked to finish class-materials retrieval for the Foxtrot clas
 
 Keep these out of the corpus: answer keys, keyed quizzes and CSVs, practice-exam labs, Skill Builder labs, instructor labs, challenge solutions, and the rest of the AICO engineering modules. Lesson bodies stay in gitignored `study-materials/` and `course-context/`. Do not commit copyrighted lesson text.
 
+## Foxtrot weekly curriculum quiz (2026-12-29)
+
+The product owner authorized storing AICO curriculum in AWS and sending it to Amazon Bedrock to draft weekly quizzes that evaluate student understanding. These quizzes are not official grades.
+
+Foxtrot quizzes start at Week 7. Weeks 1–6 are for the next cohort. Weeks 05 and 06 remain in the tutor corpus as above.
+
+Keep these out of quiz generation: answer keys, keyed quizzes and CSVs, instructor-only files, and challenge solutions. Uploaded lesson files stay in the private study-materials bucket under `weekly-quiz-curriculum/`. Do not commit copyrighted lesson text.
+
 ## Provenance
 
 Upstream bank candidates:
