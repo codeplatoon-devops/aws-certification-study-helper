@@ -4,6 +4,8 @@ export type JeopardyReviewFlag = {
   flaggedBy: string
   sessionId: string
   roundNumber: number
+  bankItemId?: string
+  permanentLabel?: string
 }
 
 export function parseReviewFlagJson(raw: unknown): JeopardyReviewFlag | null {
@@ -26,7 +28,8 @@ export function parseReviewFlagJson(raw: unknown): JeopardyReviewFlag | null {
 }
 
 export function formatJeopardyReviewFlagLine(flag: JeopardyReviewFlag, maxLength = 1000): string {
-  const prefix = `JeopardyReview (session ${flag.sessionId} round ${flag.roundNumber}, ${flag.flaggedAt}): `
+  const cite = flag.permanentLabel ? ` ${flag.permanentLabel}` : ''
+  const prefix = `JeopardyReview${cite} (session ${flag.sessionId} round ${flag.roundNumber}, ${flag.flaggedAt}): `
   const room = Math.max(0, maxLength - prefix.length)
   const noteBody = flag.note.trim().slice(0, room)
   return `${prefix}${noteBody}`

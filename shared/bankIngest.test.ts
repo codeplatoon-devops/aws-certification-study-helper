@@ -11,6 +11,20 @@ import {
   parseBankId,
   rowToSeedItem,
 } from './bankIngest.ts'
+import { emptyRegistry } from './permanentNumberRegistry.ts'
+
+function registryWith(...entries: Array<[string, number]>) {
+  const registry = emptyRegistry()
+  for (const [bankId, permanentNumber] of entries) {
+    const cert = bankId.startsWith('aif:') ? 'aif' : 'clf'
+    registry.tracks[cert].byBankId[bankId] = permanentNumber
+    registry.tracks[cert].nextNumber = Math.max(
+      registry.tracks[cert].nextNumber,
+      permanentNumber + 1,
+    )
+  }
+  return registry
+}
 
 describe('bankIngest', () => {
   test('bankItemId and parseBankId round-trip', () => {
@@ -83,6 +97,7 @@ describe('bankIngest', () => {
       sourceCommit: 'abc',
       defaultStatus: 'pending_review',
       manifest: maps,
+      permanentRegistry: registryWith(['aif:aip.csv:3', 99]),
     })
     assert.equal(result.ok, true)
     if (!result.ok) return
@@ -113,6 +128,7 @@ describe('bankIngest', () => {
       sourceCommit: 'abc',
       defaultStatus: 'pending_review',
       manifest: maps,
+      permanentRegistry: registryWith(['aif:aip.csv:3', 99]),
     })
     assert.equal(result.ok, false)
   })
@@ -163,6 +179,7 @@ describe('bankIngest', () => {
         sourceCommit: 'c',
         defaultStatus: 'pending_review',
         manifest: maps,
+        permanentRegistry: registryWith(['clf:evil.csv:3', 1], ['aif:aip.csv:3', 99]),
       },
     )
     assert.equal(result.ok, false)
@@ -198,9 +215,71 @@ describe('bankIngest', () => {
         sourceCommit: 'c',
         defaultStatus: 'pending_review',
         manifest: maps,
+        permanentRegistry: registryWith(['aif:aip.csv:3', 99]),
       },
     )
     assert.equal(result.ok, false)
+  })
+
+  test('rowToSeedItem does not allocate when validation fails', () => {
+    const registry = registryWith(['aif:patches.csv:1', 1])
+    const before = registry.tracks.aif.nextNumber
+    const mutations: number[] = []
+    const result = rowToSeedItem(
+      {
+        question_number: '2',
+        question: 'Stem?',
+        correct_choices: '["A."]',
+        incorrect_choices: '["B.", "C.", "D."]',
+        metadata: '{}',
+        explanations: '[]',
+        tags: '[]',
+        cert: 'aif',
+        permanent_number: '1',
+      },
+      {
+        cert: 'aif',
+        sourceFile: 'patches.csv',
+        sourceRepo: 'r',
+        sourceCommit: 'c',
+        defaultStatus: 'pending_review',
+        permanentRegistry: registry,
+        allocateMissingPermanent: true,
+        onRegistryMutated: () => mutations.push(1),
+      },
+    )
+    assert.equal(result.ok, false)
+    assert.equal(mutations.length, 0)
+    assert.equal(registry.tracks.aif.nextNumber, before)
+    assert.equal(registry.tracks.aif.byBankId['aif:patches.csv:2'], undefined)
+  })
+
+  test('rowToSeedItem rejects CSV permanent_number that disagrees with registry', () => {
+    const result = rowToSeedItem(
+      {
+        question_number: '1',
+        question: 'Stem?',
+        correct_choices: '["A."]',
+        incorrect_choices: '["B.", "C.", "D."]',
+        metadata: '{}',
+        explanations: '[]',
+        tags: '[]',
+        cert: 'aif',
+        permanent_number: '99',
+      },
+      {
+        cert: 'aif',
+        sourceFile: 'patches.csv',
+        sourceRepo: 'r',
+        sourceCommit: 'c',
+        defaultStatus: 'pending_review',
+        permanentRegistry: registryWith(['aif:patches.csv:1', 1]),
+        allocateMissingPermanent: false,
+      },
+    )
+    assert.equal(result.ok, false)
+    if (result.ok) return
+    assert.match(result.reason, /disagrees with registry/)
   })
 
   test('rowToSeedItem rejects malformed bank_id', () => {
@@ -222,9 +301,36 @@ describe('bankIngest', () => {
         sourceRepo: 'r',
         sourceCommit: 'c',
         defaultStatus: 'pending_review',
+        permanentRegistry: registryWith(['aif:pack.csv:1', 1]),
       },
     )
     assert.equal(result.ok, false)
+  })
+
+  test('mergeUpsertItem preserves existing permanentNumber on upsert', () => {
+    const incoming = {
+      id: 'aif:a.csv:1',
+      cert: 'aif' as const,
+      sourceFile: 'a.csv',
+      questionNumber: 1,
+      permanentNumber: 50,
+      stem: 'Stem',
+      optionsJson: '[]',
+      correctIndexesJson: '[0]',
+      multiSelect: false,
+      explanationsJson: '[]',
+      tagsJson: '[]',
+      status: 'valid' as const,
+      domainNumber: null,
+      sourceRepo: 'r',
+      sourceCommit: 'c',
+    }
+    const merged = mergeUpsertItem(
+      incoming,
+      { id: 'aif:a.csv:1', status: 'valid', permanentNumber: 42 },
+      'upsert',
+    )
+    assert.equal(merged.permanentNumber, 42)
   })
 
   test('mergeUpsertItem keeps reviewer metadata and sourceUrl for valid rows', () => {
@@ -233,6 +339,7 @@ describe('bankIngest', () => {
       cert: 'aif' as const,
       sourceFile: 'a.csv',
       questionNumber: 1,
+      permanentNumber: 1,
       stem: 'New stem',
       optionsJson: '[]',
       correctIndexesJson: '[0]',
@@ -274,6 +381,7 @@ describe('bankIngest', () => {
       cert: 'aif' as const,
       sourceFile: 'a.csv',
       questionNumber: 1,
+      permanentNumber: 1,
       stem: 'New stem',
       optionsJson: '["A."]',
       correctIndexesJson: '[0]',
@@ -312,6 +420,7 @@ describe('bankIngest', () => {
       cert: 'aif' as const,
       sourceFile: 'a.csv',
       questionNumber: 1,
+      permanentNumber: 1,
       stem: 'Stem',
       optionsJson: '[]',
       correctIndexesJson: '[0]',
@@ -337,6 +446,7 @@ describe('bankIngest', () => {
       cert: 'aif' as const,
       sourceFile: 'evil.csv',
       questionNumber: 1,
+      permanentNumber: 1,
       stem: 'Hijack',
       optionsJson: '[]',
       correctIndexesJson: '[0]',
@@ -363,6 +473,7 @@ describe('bankIngest', () => {
       cert: 'aif' as const,
       sourceFile: 'a.csv',
       questionNumber: 1,
+      permanentNumber: 1,
       stem: 'Stem',
       optionsJson: '[]',
       correctIndexesJson: '[0]',
@@ -388,6 +499,7 @@ describe('bankIngest', () => {
       cert: 'aif' as const,
       sourceFile: 'a.csv',
       questionNumber: 1,
+      permanentNumber: 1,
       stem: 'Stem',
       optionsJson: '[]',
       correctIndexesJson: '[0]',

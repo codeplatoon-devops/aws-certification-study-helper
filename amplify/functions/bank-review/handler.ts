@@ -147,6 +147,8 @@ function toStored(row: Record<string, unknown>): StoredBankItem | null {
     sourceFile: typeof row.sourceFile === 'string' ? row.sourceFile : undefined,
     questionNumber:
       typeof row.questionNumber === 'number' ? row.questionNumber : undefined,
+    permanentNumber:
+      typeof row.permanentNumber === 'number' ? row.permanentNumber : undefined,
     notes: typeof row.notes === 'string' ? row.notes : '',
     sourceUrl: typeof row.sourceUrl === 'string' ? row.sourceUrl : undefined,
     currencyValidatedAt:

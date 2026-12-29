@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { PermanentQuestionBadge } from '@/components/bank/PermanentQuestionBadge'
 import { DomainFeedback } from '@/components/DomainFeedback'
 import { ExamBreakdown } from '@/components/ExamBreakdown'
 import { dataClient } from '@/lib/amplifyData'
@@ -83,6 +84,7 @@ type Question = {
   /** Present when the bank item already has an explicit domain. */
   domainNumber?: number | null
   tags?: string[]
+  permanentLabel?: string
 }
 
 type KeyAudit = { verified: number; removed: number; requested?: number }
@@ -124,6 +126,7 @@ function withoutAnswerKey(question: Question): Question {
     options: question.options,
     domainNumber: question.domainNumber,
     tags: question.tags,
+    permanentLabel: question.permanentLabel,
   }
 }
 
@@ -1362,6 +1365,9 @@ export function PracticeTestPage() {
           ).map((q, index) => (
             <Card key={q.id}>
               <CardHeader>
+                <div className="flex flex-wrap items-center gap-2">
+                  <PermanentQuestionBadge label={q.permanentLabel} />
+                </div>
                 <CardTitle className="text-base">
                   {index + 1}. {q.stem}
                 </CardTitle>
@@ -1590,6 +1596,9 @@ export function PracticeTestPage() {
             return (
               <Card key={q.id}>
                 <CardHeader>
+                  <div className="mb-1 flex flex-wrap items-center gap-2">
+                    <PermanentQuestionBadge label={q.permanentLabel} />
+                  </div>
                   <CardTitle className="text-base">{q.stem}</CardTitle>
                   <CardDescription>
                     Your answer: {given || '—'}

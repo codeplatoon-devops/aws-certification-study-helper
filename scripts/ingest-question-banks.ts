@@ -33,6 +33,11 @@ import {
   mergeUpsertItem,
   rowToSeedItem,
 } from '../shared/bankIngest.ts'
+import {
+  defaultRegistryPath,
+  loadPermanentNumberRegistry,
+  savePermanentNumberRegistry,
+} from '../shared/permanentNumberRegistry.ts'
 import { parseCsv, type BankCsvRow, type BankItemStatus } from '../shared/questionBank.ts'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -122,6 +127,10 @@ function loadManifestMaps(cert: 'clf' | 'aif') {
 
 type CollectResult = { items: IngestSeedItem[]; failed: number; files: number }
 
+const permanentRegistryPath = defaultRegistryPath(root)
+const permanentRegistry = loadPermanentNumberRegistry(permanentRegistryPath)
+let permanentRegistryMutated = false
+
 function collectFromDir(
   dir: string,
   mode: 'upstream' | 'incoming',
@@ -161,12 +170,17 @@ function collectFromDir(
       const manifestMaps = rowCert === 'aif' ? aifManifest : clfManifest
 
       const built = rowToSeedItem(row as BankCsvRow, {
+        permanentRegistry,
         cert: rowCert,
         sourceFile: fileName,
         sourceRepo: mode === 'upstream' ? upstreamSourceRepo : DEFAULT_SOURCE_REPO,
         sourceCommit: mode === 'upstream' ? upstreamCommit : gitSourceCommit(),
         defaultStatus,
         manifest: statusFromManifest ? manifestMaps : undefined,
+        allocateMissingPermanent: mode === 'upstream' || !statusFromManifest,
+        onRegistryMutated: () => {
+          permanentRegistryMutated = true
+        },
       })
       if (!built.ok) {
         failed += 1
@@ -192,7 +206,7 @@ async function loadExisting(
     } = {
       Keys: ids.slice(i, i + 100).map((id) => ({ id })),
       ProjectionExpression:
-          'id, #st, reviewedBy, notes, currencyValidatedAt, currencyModel, sourceUrl, createdAt, domainNumber, stem, optionsJson, correctIndexesJson, explanationsJson',
+          'id, permanentNumber, #st, reviewedBy, notes, currencyValidatedAt, currencyModel, sourceUrl, createdAt, domainNumber, stem, optionsJson, correctIndexesJson, explanationsJson',
       ExpressionAttributeNames: { '#st': 'status' },
     }
     for (let attempt = 0; attempt < 5 && batchRequest.Keys.length > 0; attempt += 1) {
@@ -367,12 +381,23 @@ if (write) {
     )
   }
   if (dryRun) {
+    if (permanentRegistryMutated) {
+      console.warn(
+        'dry-run: would update permanent-number-registry.json immediately before DynamoDB write',
+      )
+    }
     console.log(`dry-run: would write ${items.length} item(s)`)
     process.exit(0)
   }
   const table = process.env.BANK_ITEM_TABLE_NAME?.trim()
   if (!table) throw new Error('Set BANK_ITEM_TABLE_NAME')
   const mode = wantsIncoming ? 'upsert' : 'reset-reviews'
+  // Persist new cites before chunked writes so a partial BatchWrite cannot reuse numbers.
+  if (permanentRegistryMutated) {
+    permanentRegistry.generatedAt = new Date().toISOString()
+    savePermanentNumberRegistry(permanentRegistryPath, permanentRegistry)
+    console.log(`updated ${path.relative(root, permanentRegistryPath)}`)
+  }
   await writeItems(table, items, mode)
   console.log(`wrote ${items.length} item(s) (${mode})`)
 }

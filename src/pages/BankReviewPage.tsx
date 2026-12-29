@@ -19,7 +19,10 @@ import {
   applyAnswerSelection,
   repairStoredChoices,
 } from '../../shared/bankReview.ts'
+import { PermanentQuestionBadge } from '@/components/bank/PermanentQuestionBadge'
 import type { CertTrackId } from '../../shared/domains.ts'
+import { formatPermanentQuestionLabel } from '../../shared/permanentQuestionNumber.ts'
+import type { CertTrack } from '../../shared/questionBank.ts'
 
 type ReviewItem = {
   id: string
@@ -33,6 +36,7 @@ type ReviewItem = {
   status: string
   sourceFile?: string
   questionNumber?: number
+  permanentNumber?: number
   notes?: string
 }
 
@@ -280,11 +284,21 @@ export function BankReviewPage() {
         return (
           <Card key={item.id}>
             <CardHeader>
+              <div className="flex flex-wrap items-center gap-2">
+                {item.permanentNumber != null ? (
+                  <PermanentQuestionBadge
+                    label={formatPermanentQuestionLabel(
+                      item.cert as CertTrack,
+                      item.permanentNumber,
+                    )}
+                  />
+                ) : null}
+              </div>
               <CardTitle className="text-base">{item.stem}</CardTitle>
               <CardDescription>
                 {item.cert.toUpperCase()}
                 {item.sourceFile ? ` · ${item.sourceFile}` : ''}
-                {item.questionNumber ? ` · #${item.questionNumber}` : ''}
+                {item.questionNumber ? ` · file #${item.questionNumber}` : ''}
                 {mode === 'multi' ? ' · Choose more than one' : ''}
               </CardDescription>
             </CardHeader>

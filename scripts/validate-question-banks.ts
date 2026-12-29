@@ -12,6 +12,11 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
+  defaultRegistryPath,
+  loadPermanentNumberRegistry,
+  validatePermanentNumberRegistry,
+} from '../shared/permanentNumberRegistry.ts'
+import {
   assertRequiredHeaders,
   parseBankRow,
   parseCsv,
@@ -72,6 +77,29 @@ for (const dir of targets) {
       }
     }
   }
+}
+
+const registryPath = defaultRegistryPath(root)
+if (fs.existsSync(registryPath)) {
+  const registry = loadPermanentNumberRegistry(registryPath)
+  const manifestHints: Array<{ id: string; permanent_number?: number }> = []
+  for (const cert of ['clf', 'aif']) {
+    const manifestPath = path.join(root, 'question-banks/validated', cert, 'manifest.json')
+    if (!fs.existsSync(manifestPath)) continue
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
+    for (const item of manifest.items ?? []) {
+      if (item.id) manifestHints.push(item)
+    }
+  }
+  for (const issue of validatePermanentNumberRegistry(registry, manifestHints)) {
+    failures += 1
+    console.error(
+      `FAIL permanent registry${issue.bankId ? ` ${issue.bankId}` : ''}: ${issue.reason}`,
+    )
+  }
+} else {
+  failures += 1
+  console.error('FAIL missing question-banks/permanent-number-registry.json')
 }
 
 // Manifest drawable gate: validated manifests must not list non-valid as implied published

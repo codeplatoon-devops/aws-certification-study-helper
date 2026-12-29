@@ -21,6 +21,7 @@ import {
   setJeopardyRoundSetup,
   submitJeopardyAnswer,
 } from '@/lib/jeopardy/api'
+import { PermanentQuestionBadge } from '@/components/bank/PermanentQuestionBadge'
 import { JeopardyClassicBoard } from '@/components/jeopardy/JeopardyClassicBoard'
 import { JeopardyPodiumFinish } from '@/components/jeopardy/JeopardyPodium'
 import { JeopardyReadOnlyChoices } from '@/components/jeopardy/JeopardyReadOnlyChoices'
@@ -1302,6 +1303,7 @@ function QuestionCard({
       </div>
       <CardHeader className="gap-2 text-center">
         <div className="flex flex-wrap items-center justify-center gap-2">
+          <PermanentQuestionBadge label={q.permanentLabel} className="border-white/40 text-white/90" />
           {clueDollars ? (
             <Badge className="bg-amber-500 text-[#0a1a6b] hover:bg-amber-500">
               {clueDollars}

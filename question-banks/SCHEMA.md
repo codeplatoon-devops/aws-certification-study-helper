@@ -4,7 +4,8 @@ Canonical columns (match [aico-instructor-resources](https://github.com/codeplat
 
 | Column | Required | Description |
 | --- | --- | --- |
-| `question_number` | yes | Integer id within the file |
+| `question_number` | yes | Integer id within the file (row order in that CSV) |
+| `permanent_number` | no | Immutable cite number within the cert track; must match `permanent-number-registry.json` when set |
 | `question` | yes | Stem text (may note “Choose TWO”) |
 | `correct_choices` | yes | JSON array of correct option strings |
 | `incorrect_choices` | yes | JSON array of distractors |

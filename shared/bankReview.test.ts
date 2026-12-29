@@ -61,6 +61,11 @@ test('toStudentBankQuestion strips br tags from live Dynamo stems', () => {
   assert.ok(shown.options.includes('Hybrid cloud'))
 })
 
+test('toStudentBankQuestion exposes permanentLabel when permanentNumber is set', () => {
+  const shown = toStudentBankQuestion({ ...item, permanentNumber: 7 }, () => 0)
+  assert.equal(shown.permanentLabel, 'CLF-0007')
+})
+
 test('requireRemappedIndexes maps shuffled options and throws on miss', () => {
   assert.deepEqual(requireRemappedIndexes(['B', 'A', 'C'], ['A', 'B']), [1, 0])
   assert.throws(

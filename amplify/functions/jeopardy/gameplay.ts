@@ -312,12 +312,15 @@ export async function flagJeopardyQuestion(
   const roundNumber = session!.currentRound ?? 0
   const round = await getRound(sessionId, roundNumber)
   if (!round?.bankItemId) throw new Error('No question to flag')
+  const question = parseQuestionJson(round.questionJson)
   const flag = {
     note,
     flaggedAt: new Date().toISOString(),
     flaggedBy: hostSub,
     sessionId,
     roundNumber,
+    bankItemId: round.bankItemId,
+    ...(question?.permanentLabel ? { permanentLabel: question.permanentLabel } : {}),
   }
   const next = bumpSession(session!, {}, expected)
   const flagJson = JSON.stringify(flag)

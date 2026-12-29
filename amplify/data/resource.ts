@@ -177,6 +177,8 @@ const schema = a.schema({
       cert: a.string().required(),
       sourceFile: a.string().required(),
       questionNumber: a.integer().required(),
+      /** Immutable cite number within cert (CLF-0001). Never reuse after retire. */
+      permanentNumber: a.integer(),
       stem: a.string().required(),
       optionsJson: a.string().required(),
       correctIndexesJson: a.string().required(),

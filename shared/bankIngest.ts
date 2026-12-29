@@ -4,6 +4,13 @@
  */
 
 import { domainNumberForItem } from './domains.ts'
+import {
+  bankIdForPermanentNumber,
+  ensurePermanentNumber,
+  lookupPermanentNumber,
+  peekNextPermanentNumber,
+  type PermanentNumberRegistry,
+} from './permanentNumberRegistry.ts'
 import { parseBankRow, type BankCsvRow, type BankItemStatus, type CertTrack } from './questionBank.ts'
 
 export const DEFAULT_SOURCE_REPO = 'https://github.com/Bigessfour/aws-certification-study-helper'
@@ -24,6 +31,8 @@ export type IngestSeedItem = {
   sourceRepo: string
   sourceCommit: string
   notes?: string
+  /** Immutable display number (CLF-0001). From permanent-number-registry.json. */
+  permanentNumber: number
   /** When false, upsert must not republish a hijacked bank_id onto an existing valid row. */
   allowExistingValidPreserve?: boolean
 }
@@ -205,6 +214,11 @@ export type RowToSeedOptions = {
   defaultStatus: BankItemStatus
   bankId?: string
   manifest?: ManifestIngestMaps
+  permanentRegistry?: PermanentNumberRegistry
+  /** When true, assign the next permanent number if the registry has no entry yet. */
+  allocateMissingPermanent?: boolean
+  /** Called when a new id is written into the in-memory registry. */
+  onRegistryMutated?: () => void
 }
 
 export function rowToSeedItem(
@@ -274,6 +288,84 @@ export function rowToSeedItem(
       })
     : undefined
 
+  const permanentFromRow = parseOptionalPermanentNumber(row)
+  const permanentFromRegistry = options.permanentRegistry
+    ? lookupPermanentNumber(options.permanentRegistry, id)
+    : undefined
+  const willAllocate =
+    permanentFromRegistry == null &&
+    Boolean(options.permanentRegistry && options.allocateMissingPermanent)
+  if (
+    options.permanentRegistry &&
+    !options.allocateMissingPermanent &&
+    permanentFromRegistry == null
+  ) {
+    return {
+      ok: false,
+      reason: `bank id ${id} is not in permanent-number-registry.json (run npm run build:permanent-numbers)`,
+    }
+  }
+  if (
+    permanentFromRow != null &&
+    permanentFromRegistry == null &&
+    options.permanentRegistry &&
+    !willAllocate
+  ) {
+    return {
+      ok: false,
+      reason: `permanent_number ${permanentFromRow} on CSV is not registered for ${id}`,
+    }
+  }
+  let permanentNumber =
+    permanentFromRegistry ??
+    (willAllocate && options.permanentRegistry
+      ? peekNextPermanentNumber(options.permanentRegistry, resolvedCert)
+      : permanentFromRow)
+  if (permanentNumber == null) {
+    return {
+      ok: false,
+      reason: `missing permanent number for ${id} (run scripts/build-permanent-number-registry.ts)`,
+    }
+  }
+  if (
+    permanentFromRow != null &&
+    permanentFromRegistry != null &&
+    permanentFromRow !== permanentFromRegistry
+  ) {
+    return {
+      ok: false,
+      reason: `permanent_number ${permanentFromRow} disagrees with registry ${permanentFromRegistry} for ${id}`,
+    }
+  }
+  if (
+    permanentFromRow != null &&
+    willAllocate &&
+    permanentFromRow !== permanentNumber
+  ) {
+    return {
+      ok: false,
+      reason: `permanent_number ${permanentFromRow} disagrees with next registry slot ${permanentNumber} for ${id}`,
+    }
+  }
+  if (options.permanentRegistry) {
+    const owner = bankIdForPermanentNumber(
+      options.permanentRegistry,
+      resolvedCert,
+      permanentNumber,
+    )
+    if (owner && owner !== id) {
+      return {
+        ok: false,
+        reason: `permanent number ${permanentNumber} is already assigned to ${owner}`,
+      }
+    }
+  }
+  if (willAllocate && options.permanentRegistry) {
+    const ensured = ensurePermanentNumber(options.permanentRegistry, id)
+    permanentNumber = ensured.number
+    if (ensured.newlyAllocated) options.onRegistryMutated?.()
+  }
+
   return {
     ok: true,
     item: {
@@ -281,6 +373,7 @@ export function rowToSeedItem(
       cert: resolvedCert,
       sourceFile,
       questionNumber,
+      permanentNumber,
       stem: question.stem,
       optionsJson: JSON.stringify(question.options),
       correctIndexesJson: JSON.stringify(question.correctIndexes),
@@ -297,8 +390,17 @@ export function rowToSeedItem(
   }
 }
 
+function parseOptionalPermanentNumber(row: BankCsvRow): number | undefined {
+  const raw = (row as BankCsvRow & { permanent_number?: string }).permanent_number?.trim()
+  if (!raw) return undefined
+  const num = Number(raw)
+  if (!Number.isInteger(num) || num < 1) return undefined
+  return num
+}
+
 export type ExistingBankSnapshot = {
   id: string
+  permanentNumber?: number
   status?: BankItemStatus
   reviewedBy?: string
   notes?: string
@@ -364,9 +466,18 @@ export function mergeUpsertItem(
   }
   const bothValid = existing.status === 'valid' && status === 'valid'
   const sameContent = contentUnchanged(incoming, existing)
+  let permanentNumber = incoming.permanentNumber
+  if (
+    existing.permanentNumber != null &&
+    Number.isInteger(existing.permanentNumber) &&
+    existing.permanentNumber !== incoming.permanentNumber
+  ) {
+    permanentNumber = existing.permanentNumber
+  }
   const merged: MergedIngestItem = {
     ...incoming,
     status,
+    permanentNumber,
     notes: incoming.notes ?? existing.notes,
     domainNumber:
       incoming.domainNumber ??

@@ -22,7 +22,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 1,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 66
     },
     {
       "cert": "aif",
@@ -30,7 +31,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 10,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 67
     },
     {
       "cert": "aif",
@@ -38,7 +40,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 100,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 68
     },
     {
       "cert": "aif",
@@ -46,7 +49,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 101,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 69
     },
     {
       "cert": "aif",
@@ -54,7 +58,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 102,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 70
     },
     {
       "cert": "aif",
@@ -62,7 +67,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 103,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 71
     },
     {
       "cert": "aif",
@@ -70,7 +76,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 104,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 72
     },
     {
       "cert": "aif",
@@ -78,7 +85,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 105,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 73
     },
     {
       "cert": "aif",
@@ -86,7 +94,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 106,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 74
     },
     {
       "cert": "aif",
@@ -94,7 +103,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 107,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 75
     },
     {
       "cert": "aif",
@@ -102,7 +112,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 108,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 76
     },
     {
       "cert": "aif",
@@ -110,7 +121,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 109,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 77
     },
     {
       "cert": "aif",
@@ -118,7 +130,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 11,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 78
     },
     {
       "cert": "aif",
@@ -126,7 +139,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 110,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 79
     },
     {
       "cert": "aif",
@@ -134,7 +148,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 111,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 80
     },
     {
       "cert": "aif",
@@ -142,7 +157,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 112,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 81
     },
     {
       "cert": "aif",
@@ -150,7 +166,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 113,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 82
     },
     {
       "cert": "aif",
@@ -158,7 +175,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 114,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 83
     },
     {
       "cert": "aif",
@@ -166,7 +184,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 115,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 84
     },
     {
       "cert": "aif",
@@ -174,7 +193,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 116,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 85
     },
     {
       "cert": "aif",
@@ -182,7 +202,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 117,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 86
     },
     {
       "cert": "aif",
@@ -190,7 +211,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 118,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 87
     },
     {
       "cert": "aif",
@@ -198,7 +220,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 119,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 88
     },
     {
       "cert": "aif",
@@ -206,7 +229,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 12,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 89
     },
     {
       "cert": "aif",
@@ -214,56 +238,64 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 120,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 90
     },
     {
       "id": "aif:aip.csv:121",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 121,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 91
     },
     {
       "id": "aif:aip.csv:122",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 122,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 92
     },
     {
       "id": "aif:aip.csv:123",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 123,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 93
     },
     {
       "id": "aif:aip.csv:124",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 124,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 94
     },
     {
       "id": "aif:aip.csv:125",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 125,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 95
     },
     {
       "id": "aif:aip.csv:126",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 126,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 96
     },
     {
       "id": "aif:aip.csv:127",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 127,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 97
     },
     {
       "id": "aif:aip.csv:128",
@@ -271,14 +303,16 @@
       "file": "aip.csv",
       "question_number": 128,
       "notes": "Spot-check 2026-12-22. Renamed to Amazon EventBridge. Amazon CloudWatch Events Source: https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html",
-      "ingestFile": "aif-currency-patches-2026.csv"
+      "ingestFile": "aif-currency-patches-2026.csv",
+      "permanent_number": 98
     },
     {
       "id": "aif:aip.csv:129",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 129,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 99
     },
     {
       "cert": "aif",
@@ -286,77 +320,88 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 13,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 100
     },
     {
       "id": "aif:aip.csv:130",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 130,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 101
     },
     {
       "id": "aif:aip.csv:131",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 131,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 102
     },
     {
       "id": "aif:aip.csv:132",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 132,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 103
     },
     {
       "id": "aif:aip.csv:133",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 133,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 104
     },
     {
       "id": "aif:aip.csv:134",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 134,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 105
     },
     {
       "id": "aif:aip.csv:135",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 135,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 106
     },
     {
       "id": "aif:aip.csv:136",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 136,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 107
     },
     {
       "id": "aif:aip.csv:137",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 137,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 108
     },
     {
       "id": "aif:aip.csv:138",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 138,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 109
     },
     {
       "id": "aif:aip.csv:139",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 139,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 110
     },
     {
       "cert": "aif",
@@ -364,42 +409,48 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 14,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 111
     },
     {
       "id": "aif:aip.csv:140",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 140,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 112
     },
     {
       "id": "aif:aip.csv:141",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 141,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 113
     },
     {
       "id": "aif:aip.csv:142",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 142,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 114
     },
     {
       "id": "aif:aip.csv:143",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 143,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 115
     },
     {
       "id": "aif:aip.csv:144",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 144,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 116
     },
     {
       "id": "aif:aip.csv:145",
@@ -407,35 +458,40 @@
       "file": "aip.csv",
       "question_number": 145,
       "notes": "Spot-check 2026-12-22. Closed to new customers and in maintenance mode. AWS Data Pipeline Source: https://docs.aws.amazon.com/datapipeline/latest/DeveloperGuide/what-is-datapipeline.html",
-      "ingestFile": "aif-currency-patches-2026.csv"
+      "ingestFile": "aif-currency-patches-2026.csv",
+      "permanent_number": 117
     },
     {
       "id": "aif:aip.csv:146",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 146,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 118
     },
     {
       "id": "aif:aip.csv:147",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 147,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 119
     },
     {
       "id": "aif:aip.csv:148",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 148,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 120
     },
     {
       "id": "aif:aip.csv:149",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 149,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 121
     },
     {
       "cert": "aif",
@@ -444,77 +500,88 @@
       "file": "aip.csv",
       "question_number": 15,
       "notes": "Spot-check 2026-12-22. Renamed to Amazon SageMaker AI. Amazon SageMaker Source: https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
-      "ingestFile": "aif-currency-patches-2026.csv"
+      "ingestFile": "aif-currency-patches-2026.csv",
+      "permanent_number": 122
     },
     {
       "id": "aif:aip.csv:150",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 150,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 123
     },
     {
       "id": "aif:aip.csv:151",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 151,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 124
     },
     {
       "id": "aif:aip.csv:152",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 152,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 125
     },
     {
       "id": "aif:aip.csv:153",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 153,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 126
     },
     {
       "id": "aif:aip.csv:154",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 154,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 127
     },
     {
       "id": "aif:aip.csv:155",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 155,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 128
     },
     {
       "id": "aif:aip.csv:156",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 156,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 129
     },
     {
       "id": "aif:aip.csv:157",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 157,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 130
     },
     {
       "id": "aif:aip.csv:158",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 158,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 131
     },
     {
       "id": "aif:aip.csv:159",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 159,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 132
     },
     {
       "cert": "aif",
@@ -522,77 +589,88 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 16,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 133
     },
     {
       "id": "aif:aip.csv:160",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 160,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 134
     },
     {
       "id": "aif:aip.csv:161",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 161,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 135
     },
     {
       "id": "aif:aip.csv:162",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 162,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 136
     },
     {
       "id": "aif:aip.csv:163",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 163,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 137
     },
     {
       "id": "aif:aip.csv:164",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 164,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 138
     },
     {
       "id": "aif:aip.csv:165",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 165,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 139
     },
     {
       "id": "aif:aip.csv:166",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 166,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 140
     },
     {
       "id": "aif:aip.csv:167",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 167,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 141
     },
     {
       "id": "aif:aip.csv:168",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 168,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 142
     },
     {
       "id": "aif:aip.csv:169",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 169,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 143
     },
     {
       "cert": "aif",
@@ -600,77 +678,88 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 17,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 144
     },
     {
       "id": "aif:aip.csv:170",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 170,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 145
     },
     {
       "id": "aif:aip.csv:171",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 171,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 146
     },
     {
       "id": "aif:aip.csv:172",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 172,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 147
     },
     {
       "id": "aif:aip.csv:173",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 173,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 148
     },
     {
       "id": "aif:aip.csv:174",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 174,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 149
     },
     {
       "id": "aif:aip.csv:175",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 175,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 150
     },
     {
       "id": "aif:aip.csv:176",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 176,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 151
     },
     {
       "id": "aif:aip.csv:177",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 177,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 152
     },
     {
       "id": "aif:aip.csv:178",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 178,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 153
     },
     {
       "id": "aif:aip.csv:179",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 179,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 154
     },
     {
       "cert": "aif",
@@ -678,14 +767,16 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 18,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 155
     },
     {
       "id": "aif:aip.csv:180",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 180,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 156
     },
     {
       "cert": "aif",
@@ -694,42 +785,48 @@
       "file": "aip.csv",
       "question_number": 181,
       "notes": "Spot-check 2026-12-22. Renamed to Amazon SageMaker AI. Amazon SageMaker Source: https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
-      "ingestFile": "aif-currency-patches-2026.csv"
+      "ingestFile": "aif-currency-patches-2026.csv",
+      "permanent_number": 157
     },
     {
       "id": "aif:aip.csv:182",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 182,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 158
     },
     {
       "id": "aif:aip.csv:183",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 183,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 159
     },
     {
       "id": "aif:aip.csv:184",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 184,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 160
     },
     {
       "id": "aif:aip.csv:185",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 185,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 161
     },
     {
       "id": "aif:aip.csv:186",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 186,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 162
     },
     {
       "cert": "aif",
@@ -738,21 +835,24 @@
       "file": "aip.csv",
       "question_number": 187,
       "notes": "Spot-check 2026-12-22. Renamed to Amazon SageMaker AI. Amazon SageMaker Source: https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
-      "ingestFile": "aif-currency-patches-2026.csv"
+      "ingestFile": "aif-currency-patches-2026.csv",
+      "permanent_number": 163
     },
     {
       "id": "aif:aip.csv:188",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 188,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 164
     },
     {
       "id": "aif:aip.csv:189",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 189,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 165
     },
     {
       "cert": "aif",
@@ -760,49 +860,56 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 19,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 166
     },
     {
       "id": "aif:aip.csv:190",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 190,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 167
     },
     {
       "id": "aif:aip.csv:191",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 191,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 168
     },
     {
       "id": "aif:aip.csv:192",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 192,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 169
     },
     {
       "id": "aif:aip.csv:193",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 193,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 170
     },
     {
       "id": "aif:aip.csv:194",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 194,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 171
     },
     {
       "id": "aif:aip.csv:195",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 195,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 172
     },
     {
       "cert": "aif",
@@ -810,7 +917,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 2,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 173
     },
     {
       "cert": "aif",
@@ -818,7 +926,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 20,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 174
     },
     {
       "cert": "aif",
@@ -827,7 +936,8 @@
       "file": "aip.csv",
       "question_number": 21,
       "notes": "Spot-check 2026-12-22. Renamed to Amazon SageMaker AI. Amazon SageMaker Source: https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
-      "ingestFile": "aif-currency-patches-2026.csv"
+      "ingestFile": "aif-currency-patches-2026.csv",
+      "permanent_number": 175
     },
     {
       "cert": "aif",
@@ -835,7 +945,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 22,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 176
     },
     {
       "cert": "aif",
@@ -843,7 +954,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 23,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 177
     },
     {
       "cert": "aif",
@@ -851,7 +963,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 24,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 178
     },
     {
       "cert": "aif",
@@ -859,7 +972,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 25,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 179
     },
     {
       "cert": "aif",
@@ -867,7 +981,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 26,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 180
     },
     {
       "cert": "aif",
@@ -875,7 +990,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 27,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 181
     },
     {
       "cert": "aif",
@@ -883,7 +999,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 28,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 182
     },
     {
       "cert": "aif",
@@ -891,7 +1008,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 29,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 183
     },
     {
       "cert": "aif",
@@ -900,7 +1018,8 @@
       "file": "aip.csv",
       "question_number": 3,
       "notes": "Spot-check 2026-12-22. Renamed to Amazon SageMaker AI. Amazon SageMaker Source: https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
-      "ingestFile": "aif-currency-patches-2026.csv"
+      "ingestFile": "aif-currency-patches-2026.csv",
+      "permanent_number": 184
     },
     {
       "cert": "aif",
@@ -908,7 +1027,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 30,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 185
     },
     {
       "cert": "aif",
@@ -916,7 +1036,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 31,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 186
     },
     {
       "cert": "aif",
@@ -924,7 +1045,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 32,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 187
     },
     {
       "cert": "aif",
@@ -932,7 +1054,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 33,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 188
     },
     {
       "cert": "aif",
@@ -940,7 +1063,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 34,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 189
     },
     {
       "cert": "aif",
@@ -948,7 +1072,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 35,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 190
     },
     {
       "cert": "aif",
@@ -956,7 +1081,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 36,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 191
     },
     {
       "cert": "aif",
@@ -964,7 +1090,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 37,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 192
     },
     {
       "cert": "aif",
@@ -972,7 +1099,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 38,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 193
     },
     {
       "cert": "aif",
@@ -980,7 +1108,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 39,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 194
     },
     {
       "cert": "aif",
@@ -988,7 +1117,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 4,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 195
     },
     {
       "cert": "aif",
@@ -996,42 +1126,48 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 40,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 196
     },
     {
       "id": "aif:aip.csv:41",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 41,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 197
     },
     {
       "id": "aif:aip.csv:42",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 42,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 198
     },
     {
       "id": "aif:aip.csv:43",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 43,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 199
     },
     {
       "id": "aif:aip.csv:44",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 44,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 200
     },
     {
       "id": "aif:aip.csv:45",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 45,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 201
     },
     {
       "cert": "aif",
@@ -1040,28 +1176,32 @@
       "file": "aip.csv",
       "question_number": 46,
       "notes": "Spot-check 2026-12-22. Renamed to Amazon SageMaker AI. Amazon SageMaker Source: https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
-      "ingestFile": "aif-currency-patches-2026.csv"
+      "ingestFile": "aif-currency-patches-2026.csv",
+      "permanent_number": 202
     },
     {
       "id": "aif:aip.csv:47",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 47,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 203
     },
     {
       "id": "aif:aip.csv:48",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 48,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 204
     },
     {
       "id": "aif:aip.csv:49",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 49,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 205
     },
     {
       "cert": "aif",
@@ -1069,77 +1209,88 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 5,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 206
     },
     {
       "id": "aif:aip.csv:50",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 50,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 207
     },
     {
       "id": "aif:aip.csv:51",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 51,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 208
     },
     {
       "id": "aif:aip.csv:52",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 52,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 209
     },
     {
       "id": "aif:aip.csv:53",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 53,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 210
     },
     {
       "id": "aif:aip.csv:54",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 54,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 211
     },
     {
       "id": "aif:aip.csv:55",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 55,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 212
     },
     {
       "id": "aif:aip.csv:56",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 56,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 213
     },
     {
       "id": "aif:aip.csv:57",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 57,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 214
     },
     {
       "id": "aif:aip.csv:58",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 58,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 215
     },
     {
       "id": "aif:aip.csv:59",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 59,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 216
     },
     {
       "cert": "aif",
@@ -1147,77 +1298,88 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 6,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 217
     },
     {
       "id": "aif:aip.csv:60",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 60,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 218
     },
     {
       "id": "aif:aip.csv:61",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 61,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 219
     },
     {
       "id": "aif:aip.csv:62",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 62,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 220
     },
     {
       "id": "aif:aip.csv:63",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 63,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 221
     },
     {
       "id": "aif:aip.csv:64",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 64,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 222
     },
     {
       "id": "aif:aip.csv:65",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 65,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 223
     },
     {
       "id": "aif:aip.csv:66",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 66,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 224
     },
     {
       "id": "aif:aip.csv:67",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 67,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 225
     },
     {
       "id": "aif:aip.csv:68",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 68,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 226
     },
     {
       "id": "aif:aip.csv:69",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 69,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 227
     },
     {
       "cert": "aif",
@@ -1225,77 +1387,88 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 7,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 228
     },
     {
       "id": "aif:aip.csv:70",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 70,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 229
     },
     {
       "id": "aif:aip.csv:71",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 71,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 230
     },
     {
       "id": "aif:aip.csv:72",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 72,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 231
     },
     {
       "id": "aif:aip.csv:73",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 73,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 232
     },
     {
       "id": "aif:aip.csv:74",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 74,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 233
     },
     {
       "id": "aif:aip.csv:75",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 75,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 234
     },
     {
       "id": "aif:aip.csv:76",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 76,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 235
     },
     {
       "id": "aif:aip.csv:77",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 77,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 236
     },
     {
       "id": "aif:aip.csv:78",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 78,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 237
     },
     {
       "id": "aif:aip.csv:79",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 79,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 238
     },
     {
       "cert": "aif",
@@ -1303,14 +1476,16 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 8,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 239
     },
     {
       "id": "aif:aip.csv:80",
       "status": "valid",
       "file": "aip.csv",
       "question_number": 80,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 240
     },
     {
       "cert": "aif",
@@ -1318,7 +1493,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 81,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 241
     },
     {
       "cert": "aif",
@@ -1326,7 +1502,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 82,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 242
     },
     {
       "cert": "aif",
@@ -1334,7 +1511,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 83,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 243
     },
     {
       "cert": "aif",
@@ -1342,7 +1520,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 84,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 244
     },
     {
       "cert": "aif",
@@ -1350,7 +1529,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 85,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 245
     },
     {
       "cert": "aif",
@@ -1358,7 +1538,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 86,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 246
     },
     {
       "cert": "aif",
@@ -1366,7 +1547,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 87,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 247
     },
     {
       "cert": "aif",
@@ -1374,7 +1556,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 88,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 248
     },
     {
       "cert": "aif",
@@ -1382,7 +1565,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 89,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 249
     },
     {
       "cert": "aif",
@@ -1391,7 +1575,8 @@
       "file": "aip.csv",
       "question_number": 9,
       "notes": "Spot-check 2026-12-22. Renamed to Amazon SageMaker AI. Amazon SageMaker Source: https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
-      "ingestFile": "aif-currency-patches-2026.csv"
+      "ingestFile": "aif-currency-patches-2026.csv",
+      "permanent_number": 250
     },
     {
       "cert": "aif",
@@ -1399,7 +1584,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 90,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 251
     },
     {
       "cert": "aif",
@@ -1407,7 +1593,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 91,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 252
     },
     {
       "cert": "aif",
@@ -1415,7 +1602,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 92,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 253
     },
     {
       "cert": "aif",
@@ -1423,7 +1611,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 93,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 254
     },
     {
       "cert": "aif",
@@ -1431,7 +1620,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 94,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 255
     },
     {
       "cert": "aif",
@@ -1439,7 +1629,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 95,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 256
     },
     {
       "cert": "aif",
@@ -1447,7 +1638,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 96,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 257
     },
     {
       "cert": "aif",
@@ -1455,7 +1647,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 97,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 258
     },
     {
       "cert": "aif",
@@ -1463,7 +1656,8 @@
       "status": "valid",
       "file": "aip.csv",
       "question_number": 98,
-      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/"
+      "notes": "Spot-check 2026-12-12. The keyed answer matches responsible AI practice: bias review, human oversight, data minimization, and auditability. Source: https://aws.amazon.com/ai/responsible-ai/",
+      "permanent_number": 259
     },
     {
       "cert": "aif",
@@ -1472,7 +1666,8 @@
       "file": "aip.csv",
       "question_number": 99,
       "notes": "Spot-check 2026-12-22. Renamed to AWS Health. AWS Personal Health Dashboard Source: https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html",
-      "ingestFile": "aif-currency-patches-2026.csv"
+      "ingestFile": "aif-currency-patches-2026.csv",
+      "permanent_number": 260
     },
     {
       "cert": "aif",
@@ -1480,7 +1675,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 1,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 1
     },
     {
       "cert": "aif",
@@ -1488,7 +1684,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 2,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 12
     },
     {
       "cert": "aif",
@@ -1496,7 +1693,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 3,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 23
     },
     {
       "cert": "aif",
@@ -1504,7 +1702,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 4,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 34
     },
     {
       "cert": "aif",
@@ -1512,7 +1711,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 5,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 45
     },
     {
       "cert": "aif",
@@ -1520,7 +1720,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 6,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 56
     },
     {
       "cert": "aif",
@@ -1528,7 +1729,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 7,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 63
     },
     {
       "cert": "aif",
@@ -1536,7 +1738,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 8,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 64
     },
     {
       "cert": "aif",
@@ -1544,7 +1747,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 9,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 65
     },
     {
       "cert": "aif",
@@ -1552,7 +1756,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 10,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 2
     },
     {
       "cert": "aif",
@@ -1560,7 +1765,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 11,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 3
     },
     {
       "cert": "aif",
@@ -1568,7 +1774,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 12,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 4
     },
     {
       "cert": "aif",
@@ -1576,7 +1783,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 13,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 5
     },
     {
       "cert": "aif",
@@ -1584,7 +1792,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 14,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 6
     },
     {
       "cert": "aif",
@@ -1592,7 +1801,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 15,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 7
     },
     {
       "cert": "aif",
@@ -1600,7 +1810,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 16,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 8
     },
     {
       "cert": "aif",
@@ -1608,7 +1819,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 17,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 9
     },
     {
       "cert": "aif",
@@ -1616,7 +1828,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 18,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 10
     },
     {
       "cert": "aif",
@@ -1624,7 +1837,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 19,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 11
     },
     {
       "cert": "aif",
@@ -1632,7 +1846,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 20,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 13
     },
     {
       "cert": "aif",
@@ -1640,7 +1855,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 21,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 14
     },
     {
       "cert": "aif",
@@ -1648,7 +1864,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 22,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 15
     },
     {
       "cert": "aif",
@@ -1656,7 +1873,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 23,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 16
     },
     {
       "cert": "aif",
@@ -1664,7 +1882,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 24,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 17
     },
     {
       "cert": "aif",
@@ -1672,7 +1891,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 25,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 18
     },
     {
       "cert": "aif",
@@ -1680,7 +1900,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 26,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 19
     },
     {
       "cert": "aif",
@@ -1688,7 +1909,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 27,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 20
     },
     {
       "cert": "aif",
@@ -1696,7 +1918,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 28,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 21
     },
     {
       "cert": "aif",
@@ -1704,7 +1927,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 29,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 22
     },
     {
       "cert": "aif",
@@ -1712,7 +1936,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 30,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 24
     },
     {
       "cert": "aif",
@@ -1720,7 +1945,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 31,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 25
     },
     {
       "cert": "aif",
@@ -1728,7 +1954,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 32,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 26
     },
     {
       "cert": "aif",
@@ -1736,7 +1963,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 33,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 27
     },
     {
       "cert": "aif",
@@ -1744,7 +1972,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 34,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 28
     },
     {
       "cert": "aif",
@@ -1752,7 +1981,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 35,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 29
     },
     {
       "cert": "aif",
@@ -1760,7 +1990,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 36,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 30
     },
     {
       "cert": "aif",
@@ -1768,7 +1999,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 37,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 31
     },
     {
       "cert": "aif",
@@ -1776,7 +2008,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 38,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 32
     },
     {
       "cert": "aif",
@@ -1784,7 +2017,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 39,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 33
     },
     {
       "cert": "aif",
@@ -1792,7 +2026,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 40,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 35
     },
     {
       "cert": "aif",
@@ -1800,7 +2035,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 41,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 36
     },
     {
       "cert": "aif",
@@ -1808,7 +2044,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 42,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 37
     },
     {
       "cert": "aif",
@@ -1816,7 +2053,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 43,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 38
     },
     {
       "cert": "aif",
@@ -1824,7 +2062,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 44,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 39
     },
     {
       "cert": "aif",
@@ -1832,7 +2071,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 45,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 40
     },
     {
       "cert": "aif",
@@ -1840,7 +2080,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 46,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 41
     },
     {
       "cert": "aif",
@@ -1848,7 +2089,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 47,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 42
     },
     {
       "cert": "aif",
@@ -1856,7 +2098,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 48,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 43
     },
     {
       "cert": "aif",
@@ -1864,7 +2107,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 49,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 44
     },
     {
       "cert": "aif",
@@ -1872,7 +2116,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 50,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 46
     },
     {
       "cert": "aif",
@@ -1880,7 +2125,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 51,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 47
     },
     {
       "cert": "aif",
@@ -1888,7 +2134,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 52,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 48
     },
     {
       "cert": "aif",
@@ -1896,7 +2143,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 53,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 49
     },
     {
       "cert": "aif",
@@ -1904,7 +2152,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 54,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 50
     },
     {
       "cert": "aif",
@@ -1912,7 +2161,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 55,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 51
     },
     {
       "cert": "aif",
@@ -1920,7 +2170,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 56,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 52
     },
     {
       "cert": "aif",
@@ -1928,7 +2179,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 57,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 53
     },
     {
       "cert": "aif",
@@ -1936,7 +2188,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 58,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 54
     },
     {
       "cert": "aif",
@@ -1944,7 +2197,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 59,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 55
     },
     {
       "cert": "aif",
@@ -1952,7 +2206,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 60,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 57
     },
     {
       "cert": "aif",
@@ -1960,7 +2215,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 61,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 58
     },
     {
       "cert": "aif",
@@ -1968,7 +2224,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 62,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 59
     },
     {
       "cert": "aif",
@@ -1976,7 +2233,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 63,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 60
     },
     {
       "cert": "aif",
@@ -1984,7 +2242,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 64,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 61
     },
     {
       "cert": "aif",
@@ -1992,7 +2251,8 @@
       "status": "valid",
       "file": "aif-foxtrot-domains-1-3-2026.csv",
       "question_number": 65,
-      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv"
+      "notes": "Foxtrot expansion 2026-12. Original AIF Domain 1–3 content with explanations. Git pack in question-banks/incoming/aif-foxtrot-domains-1-3-2026.csv",
+      "permanent_number": 62
     }
   ]
 }

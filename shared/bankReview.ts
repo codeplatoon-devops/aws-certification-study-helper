@@ -10,6 +10,7 @@ import {
   parseMultiSelectAnswer,
 } from './grading.ts'
 import { isAllowedOfficialDocUrl } from './officialDocUrl.ts'
+import { permanentLabelFromStored } from './permanentQuestionNumber.ts'
 import { claimedChooseCount, sanitizeBankText } from './questionBank.ts'
 
 /** Six months. Future cohorts re-check aged items on draw. */
@@ -78,6 +79,7 @@ export type StoredBankItem = {
   status: BankStatus
   sourceFile?: string
   questionNumber?: number
+  permanentNumber?: number
   notes?: string
   sourceUrl?: string
   currencyValidatedAt?: string
@@ -176,6 +178,8 @@ export type StudentBankQuestion = {
   options: string[]
   tags: string[]
   domainNumber: number | null
+  /** Human cite id, e.g. CLF-0042 (stable across shuffles and file moves). */
+  permanentLabel?: string
 }
 
 /** Shuffled question for a student. Answer key and explanation stay on the server. */
@@ -192,6 +196,7 @@ export function toStudentBankQuestion(
     },
     random,
   )
+  const permanentLabel = permanentLabelFromStored(shown.cert, shown.permanentNumber)
   return {
     id: shown.id,
     type: shown.multiSelect ? 'multi_select' : 'multiple_choice',
@@ -199,6 +204,7 @@ export function toStudentBankQuestion(
     options: shown.options,
     tags: shown.tags,
     domainNumber: shown.domainNumber,
+    ...(permanentLabel ? { permanentLabel } : {}),
   }
 }
 
