@@ -103,6 +103,24 @@ test('first login does not open the stale walkthrough', () => {
   assert.match(login, /Checking session/)
 })
 
+test('student nav keeps five primary items and Settings stays in the account menu', () => {
+  const shell = readFileSync(
+    new URL('../components/layout/AppShell.tsx', import.meta.url),
+    'utf8',
+  )
+  assert.match(shell, /label: 'Study'/)
+  assert.match(shell, /label: 'Weekly Quiz'/)
+  assert.match(shell, /label: 'Jeopardy'/)
+  assert.match(shell, /label: 'AI Tutor'/)
+  assert.match(shell, /label: 'Progress'/)
+  const primary = shell.slice(
+    shell.indexOf('const primaryNav'),
+    shell.indexOf('const pathLabels'),
+  )
+  assert.equal(primary.includes('/settings'), false)
+  assert.equal((primary.match(/label:/g) ?? []).length, 5)
+})
+
 test('generated practice saves do not send Attempt.source to the live API', () => {
   const practice = readFileSync(
     new URL('../pages/PracticeTestPage.tsx', import.meta.url),

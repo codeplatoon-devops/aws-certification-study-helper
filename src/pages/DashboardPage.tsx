@@ -23,6 +23,7 @@ import {
 import { buildTopicBreakdown, weakTopicsScope } from '@/lib/topics'
 import { cn } from '@/lib/utils'
 import { isOfficialBankAttempt } from '../../shared/readiness.ts'
+import { weeklyQuizQuery } from '@/lib/weeklyQuizApi'
 
 export function DashboardPage() {
   const { preferredName } = useStudentProfile()
@@ -32,9 +33,28 @@ export function DashboardPage() {
   const [scheduleReady, setScheduleReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [canCertify, setCanCertify] = useState(false)
+  const [openQuiz, setOpenQuiz] = useState<{ releaseId: string; week: number } | null>(null)
 
   useEffect(() => {
     void currentUserIsBankReviewer().then(setCanCertify)
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    void weeklyQuizQuery<{ open: { releaseId: string; week: number; submitted: boolean } | null }>(
+      'weeklyQuizHome',
+    )
+      .then((home) => {
+        if (!cancelled && home.open && !home.open.submitted) {
+          setOpenQuiz({ releaseId: home.open.releaseId, week: home.open.week })
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setOpenQuiz(null)
+      })
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   useEffect(() => {
@@ -149,6 +169,15 @@ export function DashboardPage() {
 
       {error ? (
         <p className="text-destructive text-sm">{error}</p>
+      ) : null}
+
+      {openQuiz ? (
+        <Link
+          to={`/quiz/${openQuiz.releaseId}`}
+          className={cn(buttonVariants(), 'min-h-12 w-fit')}
+        >
+          Week {openQuiz.week} quiz is open
+        </Link>
       ) : null}
 
       {weakScope ? (

@@ -13,6 +13,7 @@ import {
   Presentation,
   Settings,
   Gamepad2,
+  ClipboardList,
 } from 'lucide-react'
 import { useAuth } from '@/auth/auth-context'
 import { useStudentProfile } from '@/auth/student-profile-context'
@@ -42,10 +43,10 @@ import { cn } from '@/lib/utils'
 
 const primaryNav = [
   { to: '/dashboard', label: 'Study', icon: Compass },
+  { to: '/quiz', label: 'Weekly Quiz', icon: ClipboardList },
   { to: '/jeopardy', label: 'Jeopardy', icon: Gamepad2 },
   { to: '/tutor', label: 'AI Tutor', icon: MessagesSquare },
   { to: '/progress', label: 'Progress', icon: ChartColumn },
-  { to: '/settings', label: 'Settings', icon: Settings },
 ] as const
 
 /** Labels for secondary routes so breadcrumbs stay readable after nav shrink. */
@@ -59,6 +60,9 @@ const pathLabels: Array<{ to: string; label: string }> = [
   { to: '/flashcards', label: 'Flashcards' },
   { to: '/history', label: 'History' },
   { to: '/requests', label: 'Requests' },
+  { to: '/quiz', label: 'Weekly Quiz' },
+  { to: '/quiz/history', label: 'Quiz history' },
+  { to: '/quiz/manage', label: 'Manage weekly quiz' },
   { to: '/settings', label: 'Settings' },
   { to: '/contact', label: 'Contact' },
   { to: '/about', label: 'About' },
@@ -90,6 +94,9 @@ function navItemIsActive(pathname: string, to: string): boolean {
   }
   if (to === '/jeopardy/host') {
     return pathname === '/jeopardy/host' || pathname.startsWith('/jeopardy/host/')
+  }
+  if (to === '/quiz') {
+    return pathname === '/quiz' || pathname.startsWith('/quiz/')
   }
   if (to === '/dashboard') return pathMatchesSection(pathname, studySectionPaths)
   if (to === '/progress')
@@ -123,6 +130,7 @@ function NavItems({
     primaryNav[1],
     primaryNav[2],
     primaryNav[3],
+    primaryNav[4],
   ]
   return (
     <nav className="flex flex-col gap-1">
@@ -135,7 +143,7 @@ function NavItems({
             end={to === '/dashboard' || to === '/progress'}
             onClick={onNavigate}
             className={cn(
-              'flex items-center gap-2 rounded-md py-2 text-sm transition-colors',
+              'flex min-h-12 items-center gap-2 rounded-md py-2 text-sm transition-colors',
               compact ? 'justify-center px-2' : 'px-3',
               active
                 ? 'bg-muted text-foreground font-medium'
@@ -223,7 +231,7 @@ export function AppShell() {
           <div className="flex items-center gap-2 md:hidden">
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger
-                className="border-border inline-flex size-8 items-center justify-center rounded-md border"
+                className="border-border inline-flex size-12 items-center justify-center rounded-md border"
                 aria-label="Open navigation"
               >
                 <Menu className="size-4" />

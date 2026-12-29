@@ -463,7 +463,10 @@ export function SettingsPage() {
             Learning profile and check-ins are owner-private in AWS (Amplify).
             A short summary may be sent with Tutor requests to xAI for that
             reply only — we do not store a long-term profile at xAI. Email is
-            never included in that summary.
+            never included in that summary. Weekly quiz scores are visible to
+            instructors and TAs so they can see how the class is doing. Those
+            quizzes evaluate understanding and are not official grades. Quiz
+            results are deleted 90 days after the cohort ends.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-3">
