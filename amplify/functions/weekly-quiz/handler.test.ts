@@ -18,7 +18,11 @@ const student = {
   groups: [],
 }
 
-function event(fieldName: string, args: Record<string, unknown>, identity: typeof staff | typeof student) {
+function event(
+  fieldName: string,
+  args: Record<string, unknown>,
+  identity: Record<string, unknown>,
+) {
   return { info: { fieldName }, arguments: args, identity }
 }
 
@@ -110,6 +114,20 @@ test('a second submit returns the same scored attempt', async () => {
 test('students cannot open the staff dashboard', async () => {
   await assert.rejects(
     () => handler(event('weeklyQuizStaffDashboard', {}, student)),
+    /FORBIDDEN/,
+  )
+})
+
+test('a Student holding bank-reviewers cannot list quiz keys', async () => {
+  await assert.rejects(
+    () =>
+      handler(
+        event('listWeeklyQuizQuestions', { week: 7 }, {
+          ...student,
+          groups: ['bank-reviewers'],
+          claims: { 'custom:userType': 'Student' },
+        }),
+      ),
     /FORBIDDEN/,
   )
 })

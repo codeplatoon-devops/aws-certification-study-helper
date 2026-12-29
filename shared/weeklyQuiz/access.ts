@@ -10,14 +10,15 @@ export function weeklyQuizUsername(identity: BankIdentity | null | undefined): s
   return identityCenterUsername(identity?.username)
 }
 
-export function isWeeklyQuizStaff(identity: BankIdentity | null | undefined): boolean {
-  if (!isBankReviewer(identity)) return false
-  const userType = String(
-    identity?.claims?.['custom:userType'] ?? identity?.claims?.userType ?? '',
-  )
+export function claimedUserType(identity: BankIdentity | null | undefined): string {
+  return String(identity?.claims?.['custom:userType'] ?? identity?.claims?.userType ?? '')
     .trim()
     .toLowerCase()
-  if (userType === 'student') return false
+}
+
+export function isWeeklyQuizStaff(identity: BankIdentity | null | undefined): boolean {
+  if (!isBankReviewer(identity)) return false
+  if (claimedUserType(identity) === 'student') return false
   return true
 }
 

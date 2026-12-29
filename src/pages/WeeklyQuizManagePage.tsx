@@ -20,6 +20,7 @@ type WeekStatus = {
   drafts: number
   releaseId: string | null
   status: string
+  voidedIds: string[]
 }
 
 export function WeeklyQuizManagePage() {
@@ -243,6 +244,33 @@ export function WeeklyQuizManagePage() {
           Generation: {jobStatus}
         </p>
       ) : null}
+      {jobStatus === 'failed' ? (
+        <div className="flex flex-wrap gap-2">
+          {[...new Set(files.map((file) => file.day))].map((day) => (
+            <Button
+              key={day}
+              type="button"
+              variant="outline"
+              className="min-h-12"
+              disabled={Boolean(busy)}
+              onClick={() => {
+                void weeklyQuizMutation('startWeeklyQuizGeneration', { week, retryDay: day })
+                  .then((job) => {
+                    const next = job as { id: string; status: string }
+                    setJobId(next.id)
+                    setJobStatus(next.status)
+                  })
+                  .catch((err: unknown) => {
+                    reportCaught('weekly-quiz.retry', err)
+                    setError(err instanceof Error ? err.message : 'Retry did not start.')
+                  })
+              }}
+            >
+              Retry {day}
+            </Button>
+          ))}
+        </div>
+      ) : null}
       {notices.map((notice) => (
         <p key={notice} className="text-sm">
           {notice}
@@ -292,7 +320,11 @@ export function WeeklyQuizManagePage() {
                   <Button
                     type="button"
                     className="min-h-12"
-                    disabled={Boolean(busy) || question.status === 'approved'}
+                    disabled={
+                      Boolean(busy) ||
+                      question.status === 'approved' ||
+                      approved >= 12
+                    }
                     onClick={() => void review(question.id, 'approve')}
                   >
                     Approve
@@ -312,6 +344,37 @@ export function WeeklyQuizManagePage() {
           </div>
         ))}
       </section>
+      {status?.releaseId ? (
+        <section className="space-y-3">
+          <h2 className="font-medium">Released questions</h2>
+          {questions
+            .filter((question) => question.status === 'approved')
+            .map((question) => (
+              <article key={`void-${question.id}`} className="rounded-xl border p-4">
+                <p className="text-sm">{question.prompt}</p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="mt-3 min-h-12"
+                  disabled={Boolean(busy) || status.voidedIds.includes(question.id)}
+                  onClick={() => {
+                    void weeklyQuizMutation('voidWeeklyQuizQuestion', {
+                      releaseId: status.releaseId,
+                      questionId: question.id,
+                    })
+                      .then(() => loadWeek(week))
+                      .catch((err: unknown) => {
+                        reportCaught('weekly-quiz.void', err)
+                        setError(err instanceof Error ? err.message : 'Could not void that question.')
+                      })
+                  }}
+                >
+                  {status.voidedIds.includes(question.id) ? 'Voided' : 'Void question'}
+                </Button>
+              </article>
+            ))}
+        </section>
+      ) : null}
     </div>
   )
 }

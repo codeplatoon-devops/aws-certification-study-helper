@@ -6,7 +6,7 @@ export type CurriculumFile = {
 }
 
 const SKIP_NAME =
-  /(^|\/)(solutions?|answer[-_ ]?keys?|instructor|quiz.*\.csv|.*\.csv)$/i
+  /(^|\/)([^/]*(solutions?|answer[-_ ]?keys?|instructor)[^/]*|quiz.*\.csv|.*\.csv)$/i
 const SKIP_DIR = /(^|\/)(solutions?|answer[-_]?keys?|instructor[-_]?only)(\/|$)/i
 
 export function classifyCurriculumPath(relativePath: string, day: string): CurriculumFile {
@@ -25,6 +25,12 @@ export function classifyCurriculumPath(relativePath: string, day: string): Curri
     return { relativePath: path, day, included: false, skipReason: 'not a lesson or lab brief' }
   }
   return { relativePath: path, day, included: true }
+}
+
+export function stripSolutionSections(text: string): string {
+  return text
+    .replace(/^#{1,6}\s*(solution|solutions|answer key|answers)\b[\s\S]*?(?=^#{1,6}\s|\Z)/gim, '')
+    .trim()
 }
 
 export function emptyDayNotice(day: string, files: readonly CurriculumFile[]): string | null {

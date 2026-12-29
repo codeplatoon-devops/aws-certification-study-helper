@@ -28,7 +28,7 @@ function walk(dir: string): string[] {
 }
 
 const week = Number(arg('--week'))
-const source = arg('--source', '/Users/stephenmckitrick/AICO Foxtrot/aico')
+const source = arg('--source')
 const bucket =
   process.env.CURRICULUM_BUCKET?.trim() ||
   'amplify-awscertifications-studymaterialsbuckete077-5cfmkdpn79pe'

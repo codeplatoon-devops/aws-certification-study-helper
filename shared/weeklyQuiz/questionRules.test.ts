@@ -50,6 +50,8 @@ test('solution files stay out of the quiz corpus', () => {
   assert.equal(skipped.included, false)
   const kept = classifyCurriculumPath('Day1/lessons/intro.md', 'day01')
   assert.equal(kept.included, true)
+  assert.equal(classifyCurriculumPath('Day4/labs/week7-solution.md', 'Day4').included, false)
+  assert.equal(classifyCurriculumPath('Day1/instructor.md', 'Day1').included, false)
 })
 
 test('an empty Day 4 folder is reported', () => {

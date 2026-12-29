@@ -27,6 +27,10 @@ export function metricWeeklyQuizSubmitFailed(): void {
   emitMetric('weekly-quiz', 'WeeklyQuizSubmitFailed', 1)
 }
 
+export function metricWeeklyQuizError(): void {
+  emitMetric('weekly-quiz', 'WeeklyQuizError', 1)
+}
+
 export function metricWeeklyQuizLatency(ms: number): void {
   emitMetric('weekly-quiz', 'WeeklyQuizLatencyMs', ms, 'Milliseconds')
 }

@@ -238,6 +238,9 @@ export async function listCurriculumObjects(
 
 export async function readCurriculumObject(key: string): Promise<string> {
   if (memoryStoreEnabled()) return memoryWeeklyQuizStore.curriculumFiles.get(key) ?? ''
+  if (!key.startsWith(CURRICULUM_S3_PREFIX) || key.includes('..')) {
+    throw new Error('Curriculum key is outside the quiz prefix')
+  }
   const bucket = process.env.CURRICULUM_BUCKET?.trim()
   if (!bucket) throw new Error('CURRICULUM_BUCKET is not configured')
   const page = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: key }))

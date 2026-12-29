@@ -7,11 +7,11 @@ import {
   weeklyQuizEnabled,
 } from '../../../shared/weeklyQuiz/constants.ts'
 import {
-  isWeeklyQuizStaff,
   studentMayTakeQuiz,
   weeklyQuizStudentSub,
   weeklyQuizUsername,
 } from '../../../shared/weeklyQuiz/access.ts'
+import { weeklyQuizStaffAllowed } from './staffAccess.ts'
 import { classifyCurriculumPath, emptyDayNotice } from '../../../shared/weeklyQuiz/curriculumSelect.ts'
 import { scoreReleasedQuiz } from '../../../shared/weeklyQuiz/grading.ts'
 import {
@@ -53,8 +53,8 @@ function requireEnabled(): void {
   if (!weeklyQuizEnabled()) throw new Error('Weekly quizzes are hidden.')
 }
 
-function requireStaff(identity: BankIdentity | null | undefined): string {
-  if (!isWeeklyQuizStaff(identity)) throw new Error('FORBIDDEN')
+async function requireStaff(identity: BankIdentity | null | undefined): Promise<string> {
+  if (!(await weeklyQuizStaffAllowed(identity))) throw new Error('FORBIDDEN')
   return identity?.sub?.trim() || 'staff'
 }
 
@@ -81,7 +81,7 @@ async function requireActiveMember(identity: BankIdentity | null | undefined) {
 
 export async function listWeeklyQuizWeeks(identity: BankIdentity | null | undefined) {
   requireEnabled()
-  requireStaff(identity)
+  await requireStaff(identity)
   return FOXTROT_QUIZ_WEEKS.map((week) => ({
     week,
     topic: WEEKLY_QUIZ_WEEK_TOPICS[week],
@@ -93,7 +93,7 @@ export async function weeklyQuizWeekStatus(
   week: number,
 ) {
   requireEnabled()
-  requireStaff(identity)
+  await requireStaff(identity)
   if (!isFoxtrotQuizWeek(week)) throw new Error('That week has no quiz.')
   const questions = (await listQuestions()).filter((question) => question.week === week)
   const release = (await listReleases())
@@ -114,7 +114,7 @@ export async function weeklyQuizCurriculumFiles(
   week: number,
 ) {
   requireEnabled()
-  requireStaff(identity)
+  await requireStaff(identity)
   if (!isFoxtrotQuizWeek(week)) throw new Error('That week has no quiz.')
   const objects = await listCurriculumObjects(FOXTROT_COHORT_ID, week)
   const files = objects.map((object) => {
@@ -143,10 +143,16 @@ export async function startWeeklyQuizGeneration(
   retryDay?: string,
 ) {
   requireEnabled()
-  requireStaff(identity)
+  await requireStaff(identity)
   if (!isFoxtrotQuizWeek(week)) throw new Error('That week has no quiz.')
   const objects = await listCurriculumObjects(FOXTROT_COHORT_ID, week)
   if (objects.length === 0) throw new Error('Upload this week of curriculum before generating.')
+  const leftoverDrafts = (await listQuestions()).filter(
+    (question) => question.week === week && question.status === 'draft',
+  )
+  if (!retryDay && leftoverDrafts.length > 0) {
+    throw new Error('Approve or reject the current drafts before generating again.')
+  }
   const now = new Date().toISOString()
   const job = {
     id: newId('job'),
@@ -215,9 +221,16 @@ export async function weeklyQuizGenerationStatus(
   jobId: string,
 ) {
   requireEnabled()
-  requireStaff(identity)
+  await requireStaff(identity)
   const job = await getJob(jobId)
   if (!job) throw new Error('Job not found')
+  const ageMs = Date.now() - Date.parse(job.updatedAt)
+  if ((job.status === 'queued' || job.status === 'running') && ageMs > 16 * 60 * 1000) {
+    job.status = 'failed'
+    job.error = 'Generation timed out.'
+    job.updatedAt = new Date().toISOString()
+    await putJob(job)
+  }
   return job
 }
 
@@ -226,7 +239,7 @@ export async function listWeeklyQuizQuestions(
   week: number,
 ) {
   requireEnabled()
-  requireStaff(identity)
+  await requireStaff(identity)
   return (await listQuestions()).filter((question) => question.week === week)
 }
 
@@ -237,7 +250,7 @@ export async function reviewWeeklyQuizQuestion(
   editsJson?: string,
 ) {
   requireEnabled()
-  const reviewerSub = requireStaff(identity)
+  const reviewerSub = await requireStaff(identity)
   const question = await getQuestion(questionId)
   if (!question) throw new Error('Question not found')
   if (editsJson) {
@@ -261,12 +274,12 @@ export async function releaseWeeklyQuiz(
   week: number,
 ) {
   requireEnabled()
-  requireStaff(identity)
+  await requireStaff(identity)
   const approved = (await listQuestions()).filter(
     (question) => question.week === week && question.status === 'approved',
   )
-  if (approved.length < WEEKLY_QUIZ_QUESTION_COUNT) {
-    throw new Error('Approve 12 questions before release.')
+  if (approved.length !== WEEKLY_QUIZ_QUESTION_COUNT) {
+    throw new Error('Approve exactly 12 questions before release.')
   }
   if (
     (await listQuestions()).some(
@@ -275,7 +288,7 @@ export async function releaseWeeklyQuiz(
   ) {
     throw new Error('Every draft must be approved or rejected before release.')
   }
-  const chosen = approved.slice(0, WEEKLY_QUIZ_QUESTION_COUNT)
+  const chosen = approved
   const frozen: FrozenQuizQuestion[] = chosen.map((question) => ({
     id: question.id,
     prompt: question.prompt,
@@ -295,6 +308,14 @@ export async function releaseWeeklyQuiz(
     voidedIdsJson: '[]',
     releasedAt: new Date().toISOString(),
   }
+  const openReleases = (await listReleases()).filter(
+    (row) => row.cohortId === FOXTROT_COHORT_ID && row.status === 'open',
+  )
+  for (const previous of openReleases) {
+    previous.status = 'closed'
+    previous.closedAt = new Date().toISOString()
+    await putRelease(previous)
+  }
   await putRelease(release)
   return { id: release.id, week, status: release.status, questionCount: frozen.length }
 }
@@ -304,7 +325,7 @@ export async function closeWeeklyQuiz(
   releaseId: string,
 ) {
   requireEnabled()
-  requireStaff(identity)
+  await requireStaff(identity)
   const release = await getRelease(releaseId)
   if (!release) throw new Error('Release not found')
   release.status = 'closed'
@@ -318,7 +339,7 @@ export async function reopenWeeklyQuiz(
   releaseId: string,
 ) {
   requireEnabled()
-  requireStaff(identity)
+  await requireStaff(identity)
   const release = await getRelease(releaseId)
   if (!release) throw new Error('Release not found')
   release.status = 'open'
@@ -333,7 +354,7 @@ export async function voidWeeklyQuizQuestion(
   questionId: string,
 ) {
   requireEnabled()
-  requireStaff(identity)
+  await requireStaff(identity)
   const release = await getRelease(releaseId)
   if (!release) throw new Error('Release not found')
   const voided = new Set(parseJson<string[]>(release.voidedIdsJson, []))
@@ -363,7 +384,7 @@ function openReleaseForStudent(releases: Awaited<ReturnType<typeof listReleases>
 export async function weeklyQuizHome(identity: BankIdentity | null | undefined) {
   requireEnabled()
   const sub = requireStudent(identity)
-  if (isWeeklyQuizStaff(identity)) {
+  if (await weeklyQuizStaffAllowed(identity)) {
     return { role: 'staff', open: null }
   }
   await requireActiveMember(identity)
@@ -411,7 +432,8 @@ export async function startWeeklyQuizAttempt(
   if (!release) throw new Error('This quiz is not open.')
   const id = attemptId(releaseId, sub)
   let attempt = await getAttempt(id)
-  if (release.status !== 'open') {
+  const currentOpen = openReleaseForStudent(await listReleases())
+  if (release.status !== 'open' || currentOpen?.id !== release.id) {
     if (attempt?.submitted) {
       return attemptView(attempt, frozenQuestions(release), true)
     }
@@ -491,6 +513,7 @@ export async function submitWeeklyQuizAttempt(
   if (attempt.submitted) {
     return attemptView(attempt, frozenQuestions(release), true)
   }
+  if (release.status !== 'open') throw new Error('This quiz is not open.')
   const frozen = frozenQuestions(release)
   const voided = new Set(parseJson<string[]>(release.voidedIdsJson, []))
   const answers = parseJson<Record<string, string>>(attempt.answersJson, {})
@@ -529,7 +552,7 @@ function attemptView(
 export async function weeklyQuizHistory(identity: BankIdentity | null | undefined) {
   requireEnabled()
   const sub = requireStudent(identity)
-  if (!isWeeklyQuizStaff(identity)) await requireActiveMember(identity)
+  if (!(await weeklyQuizStaffAllowed(identity))) await requireActiveMember(identity)
   const mine = (await listAttempts()).filter(
     (attempt) => attempt.studentSub === sub && attempt.submitted,
   )
@@ -558,14 +581,16 @@ export async function weeklyQuizStaffDashboard(
   week?: number,
 ) {
   requireEnabled()
-  requireStaff(identity)
+  await requireStaff(identity)
   const members = (await listMembers()).filter((member) => member.status === 'active')
   const releases = (await listReleases()).filter((release) =>
     week ? release.week === week : true,
   )
   const attempts = await listAttempts()
   const weeks = (week ? [week] : [...FOXTROT_QUIZ_WEEKS]).map((quizWeek) => {
-    const release = releases.find((row) => row.week === quizWeek)
+    const release = releases
+      .filter((row) => row.week === quizWeek)
+      .sort((a, b) => b.releasedAt.localeCompare(a.releasedAt))[0]
     const rows = members.map((member) => {
       const attempt = attempts.find(
         (row) =>

@@ -9,7 +9,7 @@ export function generationPrompt(input: {
   const excerpt = input.lessonText.slice(0, 12_000)
   return `You draft weekly quiz questions for an AWS engineering class.
 Week ${input.week}, ${input.day}, source ${input.sourceFile}.
-Write ${Math.min(6, WEEKLY_QUIZ_CANDIDATE_COUNT)} applied multiple-choice questions.
+Write 1 applied multiple-choice question. Stop after ${WEEKLY_QUIZ_CANDIDATE_COUNT} candidates for the week.
 Rules:
 - Four options, one correct answer.
 - No all of the above, none of the above, or joke options.

@@ -4,6 +4,7 @@ import {
   logWeeklyQuizError,
   logWeeklyQuizEvent,
   metricWeeklyQuizAuthDenied,
+  metricWeeklyQuizError,
   metricWeeklyQuizLatency,
   metricWeeklyQuizSubmitFailed,
 } from './observability.ts'
@@ -66,7 +67,14 @@ export const handler = async (event: AppSyncEvent) => {
     if (message === 'FORBIDDEN' || message === 'NOT_ON_ROSTER') {
       metricWeeklyQuizAuthDenied()
     }
-    if (name === 'submitWeeklyQuizAttempt') metricWeeklyQuizSubmitFailed()
+    const expected =
+      /^(FORBIDDEN|NOT_ON_ROSTER|Sign in required|Weekly quizzes are hidden|.+ is required|.+ must be an integer|This quiz is not open\.|This attempt is already submitted\.|Start the quiz first\.|Unknown question|Unknown option|Approve exactly 12 questions before release\.|Every draft must be approved or rejected before release\.|Approve or reject the current drafts before generating again\.|Upload this week of curriculum before generating\.|That week has no quiz\.|Job not found|Question not found|Release not found|Unknown review action|Unsupported field:.+)$/.test(
+        message,
+      )
+    if (!expected) {
+      metricWeeklyQuizError()
+      if (name === 'submitWeeklyQuizAttempt') metricWeeklyQuizSubmitFailed()
+    }
     logWeeklyQuizError(name, error)
     throw error instanceof Error ? error : new Error('Weekly quiz request failed')
   } finally {

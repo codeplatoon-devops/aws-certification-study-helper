@@ -339,6 +339,11 @@ const weeklyQuizTables = [
   'WeeklyQuizRelease',
   'WeeklyQuizAttempt',
 ] as const
+const weeklyQuizGenerateTables = [
+  'CurriculumWeek',
+  'WeeklyQuizJob',
+  'WeeklyQuizQuestion',
+] as const
 const weeklyQuizEnvNames = {
   CohortMember: 'COHORT_MEMBER_TABLE_NAME',
   CurriculumWeek: 'CURRICULUM_WEEK_TABLE_NAME',
@@ -350,10 +355,24 @@ const weeklyQuizEnvNames = {
 for (const model of weeklyQuizTables) {
   const quizTable = backend.data.resources.tables[model]
   backend.weeklyQuiz.addEnvironment(weeklyQuizEnvNames[model], quizTable.tableName)
-  backend.weeklyQuizGenerate.addEnvironment(weeklyQuizEnvNames[model], quizTable.tableName)
   quizTable.grantReadWriteData(weeklyQuizLambda)
+}
+for (const model of weeklyQuizGenerateTables) {
+  const quizTable = backend.data.resources.tables[model]
+  backend.weeklyQuizGenerate.addEnvironment(weeklyQuizEnvNames[model], quizTable.tableName)
   quizTable.grantReadWriteData(weeklyQuizGenerateLambda)
 }
+backend.weeklyQuiz.addEnvironment('IDENTITY_STORE_ID', studyEnv.identityStoreId)
+weeklyQuizLambda.addToRolePolicy(
+  new PolicyStatement({
+    actions: ['identitystore:GetUserId', 'identitystore:DescribeUser'],
+    resources: [
+      `arn:aws:identitystore::${studyEnv.accountId}:identitystore/${studyEnv.identityStoreId}`,
+      `arn:aws:identitystore::${studyEnv.accountId}:identitystore/${studyEnv.identityStoreId}/*`,
+      'arn:aws:identitystore:::user/*',
+    ],
+  }),
+)
 backend.weeklyQuiz.addEnvironment(
   'CURRICULUM_BUCKET',
   'amplify-awscertifications-studymaterialsbuckete077-5cfmkdpn79pe',

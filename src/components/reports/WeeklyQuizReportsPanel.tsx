@@ -98,6 +98,14 @@ export function WeeklyQuizReportsPanel() {
                 <li key={week.week} className="rounded-lg border px-3 py-2">
                   Week {week.week} · {week.topic}: {week.submitted} submitted, {week.missed}{' '}
                   missed, average {week.classAverage ?? 'n/a'}
+                  <ul className="text-muted-foreground mt-2 space-y-1">
+                    {week.students.map((student) => (
+                      <li key={`${week.week}-${student.username}`}>
+                        {student.username}:{' '}
+                        {student.submitted ? `${student.percent}%` : 'missed'}
+                      </li>
+                    ))}
+                  </ul>
                 </li>
               ))}
             </ul>

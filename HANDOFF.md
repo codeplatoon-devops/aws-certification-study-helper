@@ -178,7 +178,7 @@ Dashboard: `aws-cert-study-foxtrot`. Alarm topic: `aws-cert-study-foxtrot-alarms
 
 Git defines 27 alarms: tutor, bank, pre-token, staff-group, cohort-report, Bedrock, Jeopardy, and weekly quiz generation and submit. The live stack still has the previously deployed set until the next backend publish.
 
-Git lists those 17 alarms on `/reports`. The hosted staff panel still shows the original 12 until the cohort-progress Lambda and the frontend are republished with that catalog. Logs and traces stay in CloudWatch.
+Git lists those 27 alarms on `/reports`. The hosted staff panel still shows the previously published catalog until the cohort-progress Lambda and the frontend are republished. Logs and traces stay in CloudWatch.
 
 ## Start of a later cohort
 
@@ -196,7 +196,7 @@ Git lists those 17 alarms on `/reports`. The hosted staff panel still shows the 
 - Production still runs on the `foxtrot` Amplify sandbox.
 - Terraform state still lives on one laptop until the remote-state runbook is approved.
 - Jeopardy is live on the Foxtrot backend and hosted frontend. A `Student` join-and-submit smoke pass is still open.
-- `/reports` lists 17 alarms in git. The hosted panel still shows 12 until that catalog is published.
+- `/reports` lists 27 alarms in git. The hosted panel still shows the previously published catalog until that list is republished.
 - The class-materials RAG index was uploaded on 2026-12-21. A signed-in Student/staff browser smoke of tutor retrieval is still open. Snapshot page text under `doc-snapshots/` still expires after 21 days; the RAG index keeps the frozen 2026-12-21 copy until the next rebuild. Week 05/06 lesson wording can lag current AWS product names; official snapshots and `officialKnowledge.json` stay the authority when they disagree.
 - [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) is the original fork plan. Use this file and [PHASED_WORKFLOW.md](PHASED_WORKFLOW.md) for current status.
 

@@ -178,7 +178,8 @@ export function WeeklyQuizTakePage() {
               type="button"
               variant={selected === option.id ? 'default' : 'outline'}
               className="min-h-12 justify-start whitespace-normal"
-              aria-pressed={selected === option.id}
+              role="radio"
+              aria-checked={selected === option.id}
               disabled={busy}
               onClick={() => {
                 void choose(option.id)

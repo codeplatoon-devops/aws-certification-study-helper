@@ -9,7 +9,7 @@ export const weeklyQuizGenerate = defineFunction({
   name: 'weekly-quiz-generate',
   entry: './handler.ts',
   resourceGroupName: 'data',
-  timeoutSeconds: 300,
+  timeoutSeconds: 900,
   memoryMB: 1024,
   runtime: studyFunctionDefaults.runtime,
   architecture: studyFunctionDefaults.architecture,

@@ -1,7 +1,7 @@
 import {
   WEEKLY_QUIZ_CANDIDATE_COUNT,
 } from '../../../shared/weeklyQuiz/constants.ts'
-import { classifyCurriculumPath } from '../../../shared/weeklyQuiz/curriculumSelect.ts'
+import { classifyCurriculumPath, stripSolutionSections } from '../../../shared/weeklyQuiz/curriculumSelect.ts'
 import { parseModelJson, validateDraftQuestion } from '../../../shared/weeklyQuiz/questionRules.ts'
 import { newId } from '../shared/weeklyQuizStore/ids.ts'
 import { dayStatuses, type WeeklyQuizQuestionRow } from '../shared/weeklyQuizStore/records.ts'
@@ -21,7 +21,7 @@ import {
   metricGenerationJobFailed,
   metricGenerationLatency,
 } from './observability.ts'
-import { generationPrompt, reviewPrompt } from './prompt.ts'
+import { generationPrompt } from './prompt.ts'
 
 export type GenerateEvent = {
   jobId: string
@@ -68,7 +68,11 @@ export async function runGenerationJob(
       await putJob(job)
       const dayFiles = included.filter((file) => file.day === day)
       for (const file of dayFiles) {
-        const lessonText = await readCurriculumObject(file.key)
+        const readySoFar = (await listQuestions()).filter(
+          (question) => question.week === event.week && question.status !== 'rejected',
+        ).length
+        if (readySoFar >= WEEKLY_QUIZ_CANDIDATE_COUNT) break
+        const lessonText = stripSolutionSections(await readCurriculumObject(file.key))
         if (!lessonText.trim()) continue
         let reply: { text: string; tokens: number }
         try {
@@ -94,7 +98,7 @@ export async function runGenerationJob(
             question.sourceFile === file.relativePath &&
             question.status !== 'rejected',
         )
-        if (existing.length > 0 && event.retryDay) {
+        if (existing.length > 0) {
           continue
         }
         for (const raw of parsed.questions ?? []) {
@@ -105,17 +109,7 @@ export async function runGenerationJob(
             day,
           })
           if (!checked.ok) continue
-          let flags = checked.question.flags
-          try {
-            const review = await model(reviewPrompt(JSON.stringify(checked.question)))
-            tokenUse += review.tokens
-            const reviewJson = parseModelJson(review.text) as { flags?: unknown }
-            if (Array.isArray(reviewJson.flags)) {
-              flags = [...flags, ...reviewJson.flags.map(String)]
-            }
-          } catch (error) {
-            logGenerateError('review-pass', error)
-          }
+          const flags = checked.question.flags
           const now = new Date().toISOString()
           const row: WeeklyQuizQuestionRow = {
             id: newId('wq'),
@@ -131,6 +125,9 @@ export async function runGenerationJob(
           await putQuestion(row)
         }
       }
+      const readyAfterDay = (await listQuestions()).filter(
+        (question) => question.week === event.week && question.status !== 'rejected',
+      ).length
       const done = dayStatuses(job).map((row) =>
         row.day === day ? { ...row, status: 'ready' as const } : row,
       )
@@ -139,6 +136,7 @@ export async function runGenerationJob(
       job.updatedAt = new Date().toISOString()
       await putJob(job)
       logGenerateEvent({ action: 'day', outcome: 'ready', week: event.week, day })
+      if (readyAfterDay >= WEEKLY_QUIZ_CANDIDATE_COUNT) break
     }
 
     const readyCount = (await listQuestions()).filter(
