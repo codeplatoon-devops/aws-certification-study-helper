@@ -176,7 +176,7 @@ If a later publish breaks the live site, restore the frontend from `s3://aws-cer
 
 Dashboard: `aws-cert-study-foxtrot`. Alarm topic: `aws-cert-study-foxtrot-alarms`. Alarm names use the prefix `aws-cert-study-foxtrot-`.
 
-The live stack defines 17 alarms: tutor, bank, pre-token, staff-group, cohort-report, and Bedrock, plus Jeopardy error rate, throttles, auth denied, join failed, and mid-game void.
+Git defines 27 alarms: tutor, bank, pre-token, staff-group, cohort-report, Bedrock, Jeopardy, and weekly quiz generation and submit. The live stack still has the previously deployed set until the next backend publish.
 
 Git lists those 17 alarms on `/reports`. The hosted staff panel still shows the original 12 until the cohort-progress Lambda and the frontend are republished with that catalog. Logs and traces stay in CloudWatch.
 
