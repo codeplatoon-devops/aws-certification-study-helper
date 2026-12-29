@@ -2,6 +2,7 @@ import { type ClientSchema, a, defineData } from '@aws-amplify/backend'
 import { bankReview } from '../functions/bank-review/resource'
 import { cohortProgress } from '../functions/cohort-progress/resource'
 import { jeopardy } from '../functions/jeopardy/resource'
+import { weeklyQuiz } from '../functions/weekly-quiz/resource'
 import { xaiStudy } from '../functions/xai-study/resource'
 
 const schema = a.schema({
@@ -756,6 +757,230 @@ const schema = a.schema({
     .arguments({ sessionId: a.string().required() })
     .authorization((allow) => [allow.authenticated()])
     .handler(a.handler.custom({ entry: './jeopardy-subscription.js' })),
+
+  CohortMember: a
+    .model({
+      cohortId: a.string().required(),
+      username: a.string().required(),
+      studentSub: a.string(),
+      status: a.enum(['active', 'withdrawn']),
+      ttl: a.integer(),
+    })
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .disableOperations(['queries', 'mutations', 'subscriptions']),
+
+  CurriculumWeek: a
+    .model({
+      cohortId: a.string().required(),
+      week: a.integer().required(),
+      sourceCommit: a.string().required(),
+      filesJson: a.string().required(),
+      skippedJson: a.string().required(),
+      updatedAt: a.datetime().required(),
+    })
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .disableOperations(['queries', 'mutations', 'subscriptions']),
+
+  WeeklyQuizJob: a
+    .model({
+      cohortId: a.string().required(),
+      week: a.integer().required(),
+      status: a.enum(['queued', 'running', 'ready', 'failed']),
+      daysJson: a.string().required(),
+      tokenUse: a.integer().required(),
+      error: a.string(),
+      createdAt: a.datetime().required(),
+      updatedAt: a.datetime().required(),
+    })
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .disableOperations(['queries', 'mutations', 'subscriptions']),
+
+  WeeklyQuizQuestion: a
+    .model({
+      cohortId: a.string().required(),
+      week: a.integer().required(),
+      jobId: a.string().required(),
+      prompt: a.string().required(),
+      options: a.json().required(),
+      correctOptionId: a.string().required(),
+      explanations: a.json().required(),
+      sourceFile: a.string().required(),
+      sourceCommit: a.string().required(),
+      day: a.string().required(),
+      topic: a.string().required(),
+      status: a.enum(['draft', 'approved', 'rejected', 'voided']),
+      flags: a.string().array(),
+      reviewerSub: a.string(),
+      createdAt: a.datetime().required(),
+      updatedAt: a.datetime().required(),
+    })
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .disableOperations(['queries', 'mutations', 'subscriptions']),
+
+  WeeklyQuizRelease: a
+    .model({
+      cohortId: a.string().required(),
+      week: a.integer().required(),
+      status: a.enum(['open', 'closed']),
+      frozenJson: a.string().required(),
+      voidedIdsJson: a.string().required(),
+      releasedAt: a.datetime().required(),
+      closedAt: a.datetime(),
+    })
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .disableOperations(['queries', 'mutations', 'subscriptions']),
+
+  WeeklyQuizAttempt: a
+    .model({
+      cohortId: a.string().required(),
+      releaseId: a.string().required(),
+      week: a.integer().required(),
+      studentSub: a.string().required(),
+      orderJson: a.string().required(),
+      answersJson: a.string().required(),
+      correct: a.integer().required(),
+      total: a.integer().required(),
+      submitted: a.boolean().required(),
+      submittedAt: a.datetime(),
+      ttl: a.integer(),
+      updatedAt: a.datetime().required(),
+    })
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .disableOperations(['queries', 'mutations', 'subscriptions']),
+
+  listWeeklyQuizWeeks: a
+    .query()
+    .returns(a.json())
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(weeklyQuiz)),
+
+  weeklyQuizCurriculumFiles: a
+    .query()
+    .arguments({ week: a.integer().required() })
+    .returns(a.json())
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(weeklyQuiz)),
+
+  weeklyQuizWeekStatus: a
+    .query()
+    .arguments({ week: a.integer().required() })
+    .returns(a.json())
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(weeklyQuiz)),
+
+  startWeeklyQuizGeneration: a
+    .mutation()
+    .arguments({ week: a.integer().required(), retryDay: a.string() })
+    .returns(a.json())
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(weeklyQuiz)),
+
+  weeklyQuizGenerationStatus: a
+    .query()
+    .arguments({ jobId: a.string().required() })
+    .returns(a.json())
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(weeklyQuiz)),
+
+  listWeeklyQuizQuestions: a
+    .query()
+    .arguments({ week: a.integer().required() })
+    .returns(a.json())
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(weeklyQuiz)),
+
+  reviewWeeklyQuizQuestion: a
+    .mutation()
+    .arguments({
+      questionId: a.string().required(),
+      action: a.string().required(),
+      editsJson: a.string(),
+    })
+    .returns(a.json())
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(weeklyQuiz)),
+
+  releaseWeeklyQuiz: a
+    .mutation()
+    .arguments({ week: a.integer().required() })
+    .returns(a.json())
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(weeklyQuiz)),
+
+  closeWeeklyQuiz: a
+    .mutation()
+    .arguments({ releaseId: a.string().required() })
+    .returns(a.json())
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(weeklyQuiz)),
+
+  reopenWeeklyQuiz: a
+    .mutation()
+    .arguments({ releaseId: a.string().required() })
+    .returns(a.json())
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(weeklyQuiz)),
+
+  voidWeeklyQuizQuestion: a
+    .mutation()
+    .arguments({
+      releaseId: a.string().required(),
+      questionId: a.string().required(),
+    })
+    .returns(a.json())
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(weeklyQuiz)),
+
+  weeklyQuizStaffDashboard: a
+    .query()
+    .arguments({ week: a.integer() })
+    .returns(a.json())
+    .authorization((allow) => [allow.group('cohort-reports')])
+    .handler(a.handler.function(weeklyQuiz)),
+
+  exportWeeklyQuizCsv: a
+    .query()
+    .arguments({ week: a.integer() })
+    .returns(a.json())
+    .authorization((allow) => [allow.group('cohort-reports')])
+    .handler(a.handler.function(weeklyQuiz)),
+
+  weeklyQuizHome: a
+    .query()
+    .returns(a.json())
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(weeklyQuiz)),
+
+  startWeeklyQuizAttempt: a
+    .mutation()
+    .arguments({ releaseId: a.string().required() })
+    .returns(a.json())
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(weeklyQuiz)),
+
+  saveWeeklyQuizAnswer: a
+    .mutation()
+    .arguments({
+      releaseId: a.string().required(),
+      questionId: a.string().required(),
+      optionId: a.string().required(),
+    })
+    .returns(a.json())
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(weeklyQuiz)),
+
+  submitWeeklyQuizAttempt: a
+    .mutation()
+    .arguments({ releaseId: a.string().required() })
+    .returns(a.json())
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(weeklyQuiz)),
+
+  weeklyQuizHistory: a
+    .query()
+    .returns(a.json())
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(weeklyQuiz)),
 })
 
 export type Schema = ClientSchema<typeof schema>

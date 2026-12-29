@@ -39,6 +39,11 @@ function previewHealth(): CohortHealthReport | null {
       directoryLookupFailed: 0,
       staffGroupAddFailed: 0,
       bedrockThrottles: 0,
+      weeklyQuizInvocations: 6,
+      weeklyQuizErrors: 0,
+      weeklyQuizGenerateErrors: 0,
+      weeklyQuizSubmitFailed: 0,
+      weeklyQuizGenerationFailed: 0,
     },
   })
 }
@@ -104,7 +109,7 @@ export function CohortHealthPanel() {
         <div>
           <h2 className="text-base font-semibold tracking-tight">App health</h2>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-            Last 8 hours of tutor, question bank, sign-in, Jeopardy, and Bedrock. Instructors and TAs only.
+            Last 8 hours of tutor, question bank, sign-in, Jeopardy, weekly quiz, and Bedrock. Instructors and TAs only.
           </p>
         </div>
         {report ? (
@@ -146,6 +151,18 @@ export function CohortHealthPanel() {
             <Metric
               label="Student with staff group"
               value={formatMetric(report.signIn.staffGroupOnStudent)}
+            />
+            <Metric
+              label="Weekly quiz calls, 8 h"
+              value={formatMetric(report.weeklyQuiz.invocations)}
+            />
+            <Metric
+              label="Quiz submit failures"
+              value={formatMetric(report.weeklyQuiz.submitFailed)}
+            />
+            <Metric
+              label="Quiz generation failures"
+              value={formatMetric(report.weeklyQuiz.generationFailed)}
             />
           </div>
 

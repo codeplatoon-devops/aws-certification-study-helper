@@ -27,6 +27,9 @@ export type StudyMonitoringProps = {
   preToken: IFunction
   cohortProgress: IFunction
   jeopardy: IFunction
+  weeklyQuiz: IFunction
+  weeklyQuizGenerate: IFunction
+  weeklyQuizModel: string
   tutorChatModel: string
 }
 
@@ -117,7 +120,8 @@ export function addStudyMonitoring(stack: Stack, props: StudyMonitoringProps) {
     return created
   }
 
-  const { tutor, bankReview, preToken, cohortProgress, jeopardy } = props
+  const { tutor, bankReview, preToken, cohortProgress, jeopardy, weeklyQuiz, weeklyQuizGenerate } =
+    props
 
   add('tutor-error-rate', {
     alarmDescription: 'Tutor Lambda error rate above 5 percent.',
@@ -255,6 +259,84 @@ export function addStudyMonitoring(stack: Stack, props: StudyMonitoringProps) {
     ...immediate,
   })
 
+  add('weekly-quiz-error-rate', {
+    alarmDescription: 'Weekly quiz Lambda error rate above 5 percent.',
+    metric: errorRate(weeklyQuiz),
+    threshold: 5,
+    comparisonOperator: ComparisonOperator.GREATER_THAN_THRESHOLD,
+    ...sustained,
+  })
+  add('weekly-quiz-throttles', {
+    alarmDescription: 'Weekly quiz Lambda throttled.',
+    metric: weeklyQuiz.metricThrottles({ period: Duration.minutes(1) }),
+    threshold: 1,
+    comparisonOperator: ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+    ...sustained,
+  })
+  add('weekly-quiz-duration-p99', {
+    alarmDescription: 'Weekly quiz p99 above 15 s. AppSync cuts the request at about 26 s.',
+    metric: weeklyQuiz.metricDuration({ statistic: 'p99', period: Duration.minutes(1) }),
+    threshold: 15_000,
+    comparisonOperator: ComparisonOperator.GREATER_THAN_THRESHOLD,
+    ...sustained,
+  })
+  add('weekly-quiz-auth-denied', {
+    alarmDescription: 'Weekly quiz authorization or roster denial.',
+    metric: appMetric('weekly-quiz', 'WeeklyQuizAuthDenied', 'Sum', fiveMin),
+    threshold: 5,
+    comparisonOperator: ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+    ...immediate,
+  })
+  add('weekly-quiz-submit-failed', {
+    alarmDescription: 'Weekly quiz submit failed.',
+    metric: appMetric('weekly-quiz', 'WeeklyQuizSubmitFailed', 'Sum', fiveMin),
+    threshold: 1,
+    comparisonOperator: ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+    ...immediate,
+  })
+  add('weekly-quiz-generate-errors', {
+    alarmDescription: 'Weekly quiz generation Lambda failed.',
+    metric: weeklyQuizGenerate.metricErrors({ period: fiveMin }),
+    threshold: 1,
+    comparisonOperator: ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+    ...immediate,
+  })
+  add('weekly-quiz-generate-throttles', {
+    alarmDescription: 'Weekly quiz generation Lambda throttled.',
+    metric: weeklyQuizGenerate.metricThrottles({ period: Duration.minutes(1) }),
+    threshold: 1,
+    comparisonOperator: ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+    ...sustained,
+  })
+  add('weekly-quiz-generation-job-failed', {
+    alarmDescription: 'A weekly quiz generation job failed.',
+    metric: appMetric('weekly-quiz-generate', 'GenerationJobFailed', 'Sum', fiveMin),
+    threshold: 1,
+    comparisonOperator: ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+    ...immediate,
+  })
+  add('weekly-quiz-generation-bedrock-failed', {
+    alarmDescription: 'Bedrock failed while generating a weekly quiz.',
+    metric: appMetric('weekly-quiz-generate', 'GenerationBedrockFailed', 'Sum', fiveMin),
+    threshold: 1,
+    comparisonOperator: ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+    ...immediate,
+  })
+  const weeklyQuizBedrockThrottles = new Metric({
+    namespace: 'AWS/Bedrock',
+    metricName: 'InvocationThrottles',
+    dimensionsMap: { ModelId: props.weeklyQuizModel },
+    statistic: 'Sum',
+    period: fiveMin,
+  })
+  add('bedrock-weekly-quiz-throttles', {
+    alarmDescription: `Bedrock throttled weekly quiz generation (${props.weeklyQuizModel}).`,
+    metric: weeklyQuizBedrockThrottles,
+    threshold: 1,
+    comparisonOperator: ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+    ...immediate,
+  })
+
   const dashboard = new Dashboard(stack, 'Dashboard', {
     dashboardName: PREFIX,
     start: '-PT8H',
@@ -265,6 +347,8 @@ export function addStudyMonitoring(stack: Stack, props: StudyMonitoringProps) {
     ['Pre-token', preToken],
     ['Cohort reports', cohortProgress],
     ['Jeopardy', jeopardy],
+    ['Weekly quiz', weeklyQuiz],
+    ['Weekly quiz generate', weeklyQuizGenerate],
   ]
   dashboard.addWidgets(
     new TextWidget({
@@ -354,6 +438,21 @@ export function addStudyMonitoring(stack: Stack, props: StudyMonitoringProps) {
           statistic: 'p99',
           period: fiveMin,
         }),
+      ],
+    }),
+    new GraphWidget({
+      width: 12,
+      height: 6,
+      title: 'Weekly quiz generation and submits',
+      left: [
+        appMetric('weekly-quiz-generate', 'GenerationJobFailed', 'Sum', fiveMin),
+        appMetric('weekly-quiz-generate', 'GenerationBedrockFailed', 'Sum', fiveMin),
+        appMetric('weekly-quiz', 'WeeklyQuizSubmitFailed', 'Sum', fiveMin),
+        appMetric('weekly-quiz', 'WeeklyQuizAuthDenied', 'Sum', fiveMin),
+      ],
+      right: [
+        appMetric('weekly-quiz-generate', 'WeeklyQuizGenerationLatencyMs', 'p99', fiveMin),
+        appMetric('weekly-quiz', 'WeeklyQuizLatencyMs', 'p99', fiveMin),
       ],
     }),
     new AlarmStatusWidget({ width: 12, height: 6, title: 'Alarms', alarms }),

@@ -10,7 +10,14 @@ export type AlarmState = 'OK' | 'ALARM' | 'INSUFFICIENT_DATA'
 export type HealthAlarmDef = {
   id: string
   label: string
-  area: 'Tutor' | 'Question bank' | 'Sign-in' | 'Cohort reports' | 'Jeopardy' | 'Bedrock'
+  area:
+    | 'Tutor'
+    | 'Question bank'
+    | 'Sign-in'
+    | 'Cohort reports'
+    | 'Jeopardy'
+    | 'Weekly quiz'
+    | 'Bedrock'
 }
 
 export const HEALTH_ALARMS: readonly HealthAlarmDef[] = [
@@ -31,6 +38,20 @@ export const HEALTH_ALARMS: readonly HealthAlarmDef[] = [
   { id: 'jeopardy-join-failed', label: 'Jeopardy join failed', area: 'Jeopardy' },
   { id: 'jeopardy-midgame-void', label: 'Jeopardy mid-game void', area: 'Jeopardy' },
   { id: 'bedrock-tutor-throttles', label: 'Bedrock tutor throttles', area: 'Bedrock' },
+  { id: 'weekly-quiz-error-rate', label: 'Weekly quiz error rate', area: 'Weekly quiz' },
+  { id: 'weekly-quiz-throttles', label: 'Weekly quiz throttles', area: 'Weekly quiz' },
+  { id: 'weekly-quiz-duration-p99', label: 'Weekly quiz p99', area: 'Weekly quiz' },
+  { id: 'weekly-quiz-auth-denied', label: 'Weekly quiz auth denied', area: 'Weekly quiz' },
+  { id: 'weekly-quiz-submit-failed', label: 'Weekly quiz submit failed', area: 'Weekly quiz' },
+  { id: 'weekly-quiz-generate-errors', label: 'Quiz generation errors', area: 'Weekly quiz' },
+  { id: 'weekly-quiz-generate-throttles', label: 'Quiz generation throttles', area: 'Weekly quiz' },
+  { id: 'weekly-quiz-generation-job-failed', label: 'Quiz generation job failed', area: 'Weekly quiz' },
+  {
+    id: 'weekly-quiz-generation-bedrock-failed',
+    label: 'Quiz generation Bedrock failed',
+    area: 'Weekly quiz',
+  },
+  { id: 'bedrock-weekly-quiz-throttles', label: 'Bedrock quiz throttles', area: 'Bedrock' },
 ]
 
 export type MetricPoint = {
@@ -52,6 +73,11 @@ export type HealthMetrics = {
   directoryLookupFailed: number | null
   staffGroupAddFailed: number | null
   bedrockThrottles: number | null
+  weeklyQuizInvocations: number | null
+  weeklyQuizErrors: number | null
+  weeklyQuizGenerateErrors: number | null
+  weeklyQuizSubmitFailed: number | null
+  weeklyQuizGenerationFailed: number | null
 }
 
 export type HealthAlarm = HealthAlarmDef & {
@@ -87,6 +113,13 @@ export type CohortHealthReport = {
   bedrock: {
     throttles: number | null
   }
+  weeklyQuiz: {
+    invocations: number | null
+    errors: number | null
+    generateErrors: number | null
+    submitFailed: number | null
+    generationFailed: number | null
+  }
 }
 
 const REPORT_KEYS = [
@@ -100,6 +133,7 @@ const REPORT_KEYS = [
   'bank',
   'signIn',
   'bedrock',
+  'weeklyQuiz',
 ] as const
 
 export function healthReportKeys(): readonly string[] {
@@ -173,6 +207,13 @@ export function buildHealthReport(input: {
     },
     bedrock: {
       throttles: input.metrics.bedrockThrottles,
+    },
+    weeklyQuiz: {
+      invocations: input.metrics.weeklyQuizInvocations,
+      errors: input.metrics.weeklyQuizErrors,
+      generateErrors: input.metrics.weeklyQuizGenerateErrors,
+      submitFailed: input.metrics.weeklyQuizSubmitFailed,
+      generationFailed: input.metrics.weeklyQuizGenerationFailed,
     },
   }
 }

@@ -231,6 +231,10 @@ async function loadHealthReport() {
           metricQuery('directoryLookupFailed', METRIC_NAMESPACE, 'DirectoryLookupFailed', [{ Name: 'Function', Value: 'pre-token-generation' }], 'Sum'),
           metricQuery('staffGroupAddFailed', METRIC_NAMESPACE, 'StaffGroupAddFailed', [{ Name: 'Function', Value: 'pre-token-generation' }], 'Sum'),
           metricQuery('bedrockThrottles', 'AWS/Bedrock', 'InvocationThrottles', [{ Name: 'ModelId', Value: tutorModel }], 'Sum'),
+          metricQuery('weeklyQuizSubmitFailed', METRIC_NAMESPACE, 'WeeklyQuizSubmitFailed', [{ Name: 'Function', Value: 'weekly-quiz' }], 'Sum'),
+          metricQuery('weeklyQuizGenerationFailed', METRIC_NAMESPACE, 'GenerationJobFailed', [{ Name: 'Function', Value: 'weekly-quiz-generate' }], 'Sum'),
+          metricQuery('weeklyQuizErrors', METRIC_NAMESPACE, 'WeeklyQuizLatencyMs', [{ Name: 'Function', Value: 'weekly-quiz' }], 'SampleCount'),
+          metricQuery('weeklyQuizGenerateErrors', METRIC_NAMESPACE, 'GenerationJobFailed', [{ Name: 'Function', Value: 'weekly-quiz-generate' }], 'Sum'),
         ],
       }),
     ),
@@ -259,6 +263,11 @@ async function loadHealthReport() {
       directoryLookupFailed: sumMetricValues(series.get('directoryLookupFailed') ?? []),
       staffGroupAddFailed: sumMetricValues(series.get('staffGroupAddFailed') ?? []),
       bedrockThrottles: sumMetricValues(series.get('bedrockThrottles') ?? []),
+      weeklyQuizInvocations: sumMetricValues(series.get('weeklyQuizErrors') ?? []),
+      weeklyQuizErrors: sumMetricValues(series.get('weeklyQuizSubmitFailed') ?? []),
+      weeklyQuizGenerateErrors: sumMetricValues(series.get('weeklyQuizGenerateErrors') ?? []),
+      weeklyQuizSubmitFailed: sumMetricValues(series.get('weeklyQuizSubmitFailed') ?? []),
+      weeklyQuizGenerationFailed: sumMetricValues(series.get('weeklyQuizGenerationFailed') ?? []),
     },
   })
 }

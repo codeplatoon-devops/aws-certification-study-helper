@@ -19,6 +19,9 @@ test('defineStorage grants Lambda read on rag-index and doc-snapshots', () => {
   assert.match(source, /allow\.resource\(xaiStudy\)\.to\(\['read'\]\)/)
   assert.match(source, /'rag-index\/\*'/)
   assert.match(source, /'doc-snapshots\/\*'/)
+  assert.match(source, /'weekly-quiz-curriculum\/\*'/)
+  assert.match(source, /allow\.resource\(weeklyQuiz\)\.to\(\['read'\]\)/)
+  assert.match(source, /allow\.resource\(weeklyQuizGenerate\)\.to\(\['read'\]\)/)
   assert.equal(source.includes("allow.groups(['bank-reviewers']).to(['read', 'write'"), false)
 })
 

@@ -25,6 +25,8 @@ import { bedrockInvokeStatement } from './iam/bedrockPolicy'
 import { bankReview } from './functions/bank-review/resource'
 import { cohortProgress } from './functions/cohort-progress/resource'
 import { jeopardy } from './functions/jeopardy/resource'
+import { weeklyQuiz } from './functions/weekly-quiz/resource'
+import { weeklyQuizGenerate } from './functions/weekly-quiz-generate/resource'
 import { TUTOR_CHAT_MODEL, xaiStudy } from './functions/xai-study/resource'
 import { addStudyMonitoring, parseAlarmEmails } from './observability/monitoring'
 import { loadStudyEnv } from './envConfig'
@@ -44,6 +46,8 @@ const backend = defineBackend({
   bankReview,
   cohortProgress,
   jeopardy,
+  weeklyQuiz,
+  weeklyQuizGenerate,
   preTokenGeneration,
 })
 
@@ -56,6 +60,9 @@ addStudyMonitoring(backend.createStack('observability'), {
   preToken: backend.preTokenGeneration.resources.lambda,
   cohortProgress: backend.cohortProgress.resources.lambda,
   jeopardy: backend.jeopardy.resources.lambda,
+  weeklyQuiz: backend.weeklyQuiz.resources.lambda,
+  weeklyQuizGenerate: backend.weeklyQuizGenerate.resources.lambda,
+  weeklyQuizModel: 'amazon.nova-pro-v1:0',
   tutorChatModel: TUTOR_CHAT_MODEL,
 })
 
@@ -322,6 +329,50 @@ backend.cohortProgress.resources.lambda.addToRolePolicy(
     resources: ['*'],
   }),
 )
+const weeklyQuizLambda = backend.weeklyQuiz.resources.lambda
+const weeklyQuizGenerateLambda = backend.weeklyQuizGenerate.resources.lambda
+const weeklyQuizTables = [
+  'CohortMember',
+  'CurriculumWeek',
+  'WeeklyQuizJob',
+  'WeeklyQuizQuestion',
+  'WeeklyQuizRelease',
+  'WeeklyQuizAttempt',
+] as const
+const weeklyQuizEnvNames = {
+  CohortMember: 'COHORT_MEMBER_TABLE_NAME',
+  CurriculumWeek: 'CURRICULUM_WEEK_TABLE_NAME',
+  WeeklyQuizJob: 'WEEKLY_QUIZ_JOB_TABLE_NAME',
+  WeeklyQuizQuestion: 'WEEKLY_QUIZ_QUESTION_TABLE_NAME',
+  WeeklyQuizRelease: 'WEEKLY_QUIZ_RELEASE_TABLE_NAME',
+  WeeklyQuizAttempt: 'WEEKLY_QUIZ_ATTEMPT_TABLE_NAME',
+} as const
+for (const model of weeklyQuizTables) {
+  const quizTable = backend.data.resources.tables[model]
+  backend.weeklyQuiz.addEnvironment(weeklyQuizEnvNames[model], quizTable.tableName)
+  backend.weeklyQuizGenerate.addEnvironment(weeklyQuizEnvNames[model], quizTable.tableName)
+  quizTable.grantReadWriteData(weeklyQuizLambda)
+  quizTable.grantReadWriteData(weeklyQuizGenerateLambda)
+}
+backend.weeklyQuiz.addEnvironment(
+  'CURRICULUM_BUCKET',
+  'amplify-awscertifications-studymaterialsbuckete077-5cfmkdpn79pe',
+)
+backend.weeklyQuizGenerate.addEnvironment(
+  'CURRICULUM_BUCKET',
+  'amplify-awscertifications-studymaterialsbuckete077-5cfmkdpn79pe',
+)
+backend.weeklyQuiz.addEnvironment(
+  'GENERATE_FUNCTION_NAME',
+  weeklyQuizGenerateLambda.functionName,
+)
+weeklyQuizLambda.addToRolePolicy(
+  new PolicyStatement({
+    actions: ['lambda:InvokeFunction'],
+    resources: [weeklyQuizGenerateLambda.functionArn],
+  }),
+)
+
 attemptTable.grantWriteData(backend.bankReview.resources.lambda)
 backend.bankReview.addEnvironment('ATTEMPT_TABLE_NAME', attemptTable.tableName)
 backend.bankReview.resources.lambda.addToRolePolicy(
@@ -434,6 +485,33 @@ backend.bankReview.addEnvironment(
 )
 backend.bankReview.addEnvironment('BEDROCK_REGION', 'us-east-1')
 
+const weeklyQuizNovaProfile = addTaggedApplicationProfile(
+  Stack.of(weeklyQuizGenerateLambda),
+  'WeeklyQuizNovaProfile',
+  {
+    profileName: 'aws-cert-study-foxtrot-weekly-quiz-nova-pro',
+    foundationModelId: 'amazon.nova-pro-v1:0',
+    region: studyStack.region,
+  },
+)
+weeklyQuizGenerateLambda.addToRolePolicy(
+  bedrockInvokeStatement([
+    weeklyQuizNovaProfile.attrInferenceProfileArn,
+    foundationModelArn(studyStack.region, 'amazon.nova-pro-v1:0'),
+  ]),
+)
+backend.weeklyQuizGenerate.addEnvironment(
+  'WEEKLY_QUIZ_MODEL',
+  weeklyQuizNovaProfile.attrInferenceProfileArn,
+)
+backend.weeklyQuizGenerate.addEnvironment('BEDROCK_REGION', 'us-east-1')
+;(weeklyQuizGenerateLambda.node.defaultChild as CfnFunction).tracingConfig = {
+  mode: 'Active',
+}
+weeklyQuizGenerateLambda.role?.addManagedPolicy(
+  ManagedPolicy.fromAwsManagedPolicyName('AWSXRayDaemonWriteAccess'),
+)
+
 // Group roles replace the authenticated role. bank-reviewers (Instructors
 // and TAs) get private uploads plus class-library publish. cohort-reports
 // keeps private uploads and class-library read only — students never write
@@ -482,6 +560,11 @@ for (const construct of backend.data.stack.node.findAll()) {
   construct.deletionProtectionEnabled = true
   construct.cfnOptions.deletionPolicy = CfnDeletionPolicy.RETAIN
   construct.cfnOptions.updateReplacePolicy = CfnDeletionPolicy.RETAIN
+}
+
+for (const model of ['CohortMember', 'WeeklyQuizAttempt'] as const) {
+  const ttlTable = backend.data.resources.tables[model].node.defaultChild as CfnTable
+  ttlTable.timeToLiveSpecification = { attributeName: 'ttl', enabled: true }
 }
 
 const cfnMaterialsBucket = studyBucket.node.defaultChild as CfnBucket
