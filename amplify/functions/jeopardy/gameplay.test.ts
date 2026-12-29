@@ -795,6 +795,26 @@ test('configureJeopardyTimer persists timer settings in lobby', async () => {
   })
 })
 
+test('configureJeopardyTimer stores a 15 second duration', async () => {
+  await withMemory(async (mem) => {
+    seedLobbySession(mem, {
+      status: 'lobby',
+      phase: 'lobby',
+      stateVersion: 0,
+      timerEnabled: true,
+      timerDurationSec: 60,
+    })
+    await configureJeopardyTimer(hostIdentity(), {
+      sessionId: 'session-1',
+      timerEnabled: true,
+      timerDurationSec: 15,
+      expectedStateVersion: 0,
+    })
+    const row = mem.sessions.get('session-1')!
+    assert.equal(row.timerDurationSec, 15)
+  })
+})
+
 test('submit before host starts timer returns TIMER_NOT_STARTED', async () => {
   await withMemory(async (mem) => {
     const session = seedLobbySession(mem, {

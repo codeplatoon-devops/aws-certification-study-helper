@@ -3,10 +3,16 @@ import { test } from 'node:test'
 import {
   API_CONNECTION_STATE_EVENT,
   bufferRequiresRefetch,
+  assertTimerSaveAllowsAdvance,
+  createSerializedHostActions,
+  createTimerSaveAdvanceGate,
   hostCanOpenMainRound,
+  hostMayClickOpenMainRound,
   isDisconnectedApiConnectionState,
   mergeViewerState,
+  runWithFreshStateVersion,
   shouldRunForwardEffects,
+  TIMER_SAVE_FAILED_ADVANCE_MESSAGE,
 } from './jeopardySync.ts'
 import type { JeopardyViewerState } from './types.ts'
 
@@ -131,6 +137,94 @@ test('allDry setup blocks Open round', () => {
     hostCanOpenMainRound(true, 'tiebreak', null, null, false, undefined, false),
     true,
   )
+  assert.equal(hostMayClickOpenMainRound(false, 'active', 1, 2), true)
+  assert.equal(hostMayClickOpenMainRound(false, 'active', 1, null), false)
+  assert.equal(hostMayClickOpenMainRound(true, 'active', 1, 2), false)
+  assert.equal(hostMayClickOpenMainRound(true, 'tiebreak', null, null), true)
+})
+
+test('failed timer save blocks the next start or open', () => {
+  assert.doesNotThrow(() => assertTimerSaveAllowsAdvance(false))
+  assert.throws(
+    () => assertTimerSaveAllowsAdvance(true),
+    (err: unknown) =>
+      err instanceof Error && err.message === TIMER_SAVE_FAILED_ADVANCE_MESSAGE,
+  )
+})
+
+test('swallowed persist failure would let start run unless the advance gate is used', async () => {
+  const run = createSerializedHostActions()
+  let started = false
+  const persist = run(async () => {
+    throw new Error('save failed')
+  })
+  const start = run(async () => {
+    started = true
+  })
+  assert.equal(await persist, false)
+  assert.equal(await start, true)
+  assert.equal(started, true)
+})
+
+test('queued start after a failed 15s persist does not advance and leaves a retry error', async () => {
+  const errors: string[] = []
+  const run = createSerializedHostActions({
+    onEnqueue: () => {
+      errors.length = 0
+    },
+    onError: (err) => {
+      errors.push(err instanceof Error ? err.message : 'Action failed')
+    },
+  })
+  const gate = createTimerSaveAdvanceGate()
+  let started = false
+  const persist = run(async () => {
+    gate.markFailed()
+    throw new Error('save failed')
+  })
+  const start = run(async () => {
+    gate.assertCanAdvance()
+    started = true
+  })
+  assert.equal(await persist, false)
+  assert.equal(await start, false)
+  assert.equal(started, false)
+  assert.equal(errors.at(-1), TIMER_SAVE_FAILED_ADVANCE_MESSAGE)
+})
+
+test('queued start after a successful 15s persist advances', async () => {
+  const run = createSerializedHostActions()
+  const gate = createTimerSaveAdvanceGate()
+  let started = false
+  const persist = run(async () => {
+    gate.markSaved()
+  })
+  const start = run(async () => {
+    gate.assertCanAdvance()
+    started = true
+  })
+  assert.equal(await persist, true)
+  assert.equal(await start, true)
+  assert.equal(started, true)
+})
+
+test('queued host mutation uses the version fetched at run time', async () => {
+  let version = 4
+  const seen: number[] = []
+  await runWithFreshStateVersion(
+    async () => version,
+    async (fresh) => {
+      seen.push(fresh)
+      version = 5
+    },
+  )
+  await runWithFreshStateVersion(
+    async () => version,
+    async (fresh) => {
+      seen.push(fresh)
+    },
+  )
+  assert.deepEqual(seen, [4, 5])
 })
 
 test('cursor would not advance on stale snapshot version', () => {

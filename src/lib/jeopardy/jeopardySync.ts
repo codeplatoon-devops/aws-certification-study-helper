@@ -35,6 +35,77 @@ export function maxBufferedVersion(
   return buffer.reduce((max, ping) => Math.max(max, ping.stateVersion), 0)
 }
 
+/** Fetch the latest stateVersion, then run a host mutation against it. */
+export async function runWithFreshStateVersion<T>(
+  fetchStateVersion: () => Promise<number>,
+  run: (stateVersion: number) => Promise<T>,
+): Promise<T> {
+  const stateVersion = await fetchStateVersion()
+  return run(stateVersion)
+}
+
+export const TIMER_SAVE_FAILED_ADVANCE_MESSAGE =
+  'Round timer did not save. Retry the duration first.'
+
+/** Do not start or open a round after a failed timer persist. */
+export function assertTimerSaveAllowsAdvance(timerSaveFailed: boolean): void {
+  if (timerSaveFailed) {
+    throw new Error(TIMER_SAVE_FAILED_ADVANCE_MESSAGE)
+  }
+}
+
+export type SerializedHostActionOptions = {
+  onEnqueue?: () => void
+  afterEach?: () => Promise<void>
+  onError?: (err: unknown) => void
+}
+
+/**
+ * Serialize host mutations. Failures are reported through onError and returned
+ * as `false` so a later queued action can still run and decide whether to stop.
+ */
+export function createSerializedHostActions(
+  options: SerializedHostActionOptions = {},
+): (runner: () => Promise<unknown>) => Promise<boolean> {
+  let tail = Promise.resolve()
+  return async (runner) => {
+    options.onEnqueue?.()
+    let ok = true
+    const work = tail.then(async () => {
+      try {
+        await runner()
+        await options.afterEach?.()
+      } catch (err) {
+        ok = false
+        try {
+          await options.afterEach?.()
+        } catch {
+          // Keep the original mutation error.
+        }
+        options.onError?.(err)
+      }
+    })
+    tail = work.catch(() => {})
+    await work
+    return ok
+  }
+}
+
+export function createTimerSaveAdvanceGate() {
+  let failed = false
+  return {
+    markSaved() {
+      failed = false
+    },
+    markFailed() {
+      failed = true
+    },
+    assertCanAdvance() {
+      assertTimerSaveAllowsAdvance(failed)
+    },
+  }
+}
+
 /** Never roll viewer state backwards on stale snapshots or races. */
 export function mergeViewerState(
   current: JeopardyViewerState | null,
@@ -63,6 +134,18 @@ export type HostPendingSetup = {
   domain: number | undefined
   tier: number | undefined
   pointValue: number | undefined
+}
+
+/** Host may click Open once a tile is selected, even if setup save is in flight. */
+export function hostMayClickOpenMainRound(
+  allDry: boolean,
+  status: string,
+  selectedDomain: number | null,
+  selectedTier: number | null,
+): boolean {
+  if (status === 'tiebreak') return true
+  if (allDry) return false
+  return selectedDomain != null && selectedTier != null
 }
 
 /** Host setup: never open a main round when every domain bucket is dry. */

@@ -27,13 +27,17 @@ import { JeopardyPodiumFinish } from '@/components/jeopardy/JeopardyPodium'
 import { JeopardyReadOnlyChoices } from '@/components/jeopardy/JeopardyReadOnlyChoices'
 import { JeopardyRevealPanel } from '@/components/jeopardy/JeopardyRevealPanel'
 import { JeopardyRoundTimer } from '@/components/jeopardy/JeopardyRoundTimer'
-import { JeopardyTimerSettings } from '@/components/jeopardy/JeopardyTimerSettings'
+import {
+  JeopardyTimerSettings,
+  type JeopardyTimerSettingsHandle,
+} from '@/components/jeopardy/JeopardyTimerSettings'
 import { formatJeopardyDollars } from '../../shared/jeopardy/clueValue.ts'
 import {
   clampJeopardyTimerDurationSec,
   isPastRoundDeadline,
   sessionTimerConfig,
 } from '../../shared/jeopardy/timer.ts'
+import { mergeJeopardyTimerSettings } from '../../shared/jeopardy/timerDraft.ts'
 import { burstConfetti } from '@/lib/jeopardy/confetti'
 import { jeopardyErrorLabel, parseJeopardyError } from '@/lib/jeopardy/parseError'
 import {
@@ -49,7 +53,13 @@ import {
 } from '@/lib/jeopardy/sounds'
 import { boardHasPickableCell, jeopardyBoardColumns } from '../../shared/jeopardy/boardGrid.ts'
 import type { DomainBoardEntry, MissedReviewItem } from '@/lib/jeopardy/types'
-import { hostCanOpenMainRound } from '@/lib/jeopardy/jeopardySync'
+import {
+  createSerializedHostActions,
+  createTimerSaveAdvanceGate,
+  hostCanOpenMainRound,
+  hostMayClickOpenMainRound,
+  runWithFreshStateVersion,
+} from '@/lib/jeopardy/jeopardySync'
 import { revealOutcomeForViewer } from '@/lib/jeopardy/revealFeedback'
 import { fetchJeopardyState } from '@/lib/jeopardy/api'
 import { useJeopardySync } from '@/lib/jeopardy/useJeopardySync'
@@ -78,11 +88,19 @@ export function JeopardyRoomPage() {
   const [selectedBoardTier, setSelectedBoardTier] = useState<number | null>(null)
   const [timerEnabled, setTimerEnabled] = useState(true)
   const [timerDurationSec, setTimerDurationSec] = useState(60)
+  const timerEnabledRef = useRef(true)
+  const timerDurationSecRef = useRef(60)
+  const [timerEditing, setTimerEditing] = useState(false)
+  const [timerSaving, setTimerSaving] = useState(false)
   const [missed, setMissed] = useState<MissedReviewItem[] | null>(null)
   const [missedLoading, setMissedLoading] = useState(false)
   const [missedError, setMissedError] = useState<string | null>(null)
   const setupSaveInflightRef = useRef(0)
   const [setupSaving, setSetupSaving] = useState(false)
+  const timerSaveInflightRef = useRef(0)
+  const timerSaveGateRef = useRef(createTimerSaveAdvanceGate())
+  const timerSettingsRef = useRef<JeopardyTimerSettingsHandle>(null)
+  const refetchRef = useRef(refetch)
 
   const beginSetupSave = useCallback(() => {
     setupSaveInflightRef.current += 1
@@ -213,13 +231,22 @@ export function JeopardyRoomPage() {
 
   useEffect(() => {
     if (!state?.isHost) return
+    if (timerEditing || timerSaving) return
     const timer = sessionTimerConfig({
       timerEnabled: state.timerEnabled,
       timerDurationSec: state.timerDurationSec,
     })
+    timerEnabledRef.current = timer.timerEnabled
+    timerDurationSecRef.current = timer.timerDurationSec
     setTimerEnabled(timer.timerEnabled)
     setTimerDurationSec(timer.timerDurationSec)
-  }, [state?.isHost, state?.timerEnabled, state?.timerDurationSec])
+  }, [
+    state?.isHost,
+    state?.timerEnabled,
+    state?.timerDurationSec,
+    timerEditing,
+    timerSaving,
+  ])
 
   useEffect(() => {
     if (
@@ -242,25 +269,28 @@ export function JeopardyRoomPage() {
 
   const hostRosterMutation = useCallback(
     async <T,>(run: (stateVersion: number) => Promise<T>) => {
-      const fresh = await fetchJeopardyState(sessionId)
-      return run(fresh.stateVersion)
+      return runWithFreshStateVersion(async () => {
+        const fresh = await fetchJeopardyState(sessionId)
+        return fresh.stateVersion
+      }, run)
     },
     [sessionId],
   )
 
-  const hostActionTail = useRef(Promise.resolve())
+  useEffect(() => {
+    refetchRef.current = refetch
+  }, [refetch])
 
-  const hostAction = useCallback(
-    async (runner: () => Promise<unknown>) => {
-      setActionError(null)
-      unlockJeopardyAudio()
-      const work = hostActionTail.current.then(async () => {
-        try {
-          await runner()
-          await refetch({ silent: true })
-        } catch (err) {
+  const hostAction = useMemo(
+    () =>
+      createSerializedHostActions({
+        onEnqueue: () => {
+          setActionError(null)
+          unlockJeopardyAudio()
+        },
+        afterEach: () => refetchRef.current({ silent: true }),
+        onError: (err) => {
           const code = parseJeopardyError(err)
-          await refetch({ silent: true })
           if (code === 'STATE_VERSION_CONFLICT') {
             setActionError(jeopardyErrorLabel('STATE_VERSION_CONFLICT'))
             return
@@ -272,42 +302,54 @@ export function JeopardyRoomPage() {
                 ? err.message
                 : 'Action failed',
           )
-        }
-      })
-      hostActionTail.current = work.catch(() => {})
-      await work
-    },
-    [refetch],
+        },
+      }),
+    [],
   )
+
+  const assertCanAdvanceAfterTimerSave = useCallback(() => {
+    timerSaveGateRef.current.assertCanAdvance()
+  }, [])
 
   const persistTimerSettings = useCallback(
     async (patch: { timerEnabled?: boolean; timerDurationSec?: number }) => {
       if (!sessionId || !state?.isHost) return
-      const nextEnabled = patch.timerEnabled ?? timerEnabled
-      const nextDuration = clampJeopardyTimerDurationSec(
-        patch.timerDurationSec ?? timerDurationSec,
+      const next = mergeJeopardyTimerSettings(
+        {
+          timerEnabled: timerEnabledRef.current,
+          timerDurationSec: timerDurationSecRef.current,
+        },
+        patch,
       )
-      setTimerEnabled(nextEnabled)
-      setTimerDurationSec(nextDuration)
-      await hostAction(() =>
-        hostRosterMutation((version) =>
-          configureJeopardyTimer({
-            sessionId,
-            timerEnabled: nextEnabled,
-            timerDurationSec: nextDuration,
-            expectedStateVersion: version,
-          }),
-        ),
-      )
+      timerEnabledRef.current = next.timerEnabled
+      timerDurationSecRef.current = next.timerDurationSec
+      setTimerEnabled(next.timerEnabled)
+      setTimerDurationSec(next.timerDurationSec)
+      timerSaveInflightRef.current += 1
+      setTimerSaving(true)
+      try {
+        await hostAction(async () => {
+          try {
+            await hostRosterMutation((version) =>
+              configureJeopardyTimer({
+                sessionId,
+                timerEnabled: next.timerEnabled,
+                timerDurationSec: next.timerDurationSec,
+                expectedStateVersion: version,
+              }),
+            )
+            timerSaveGateRef.current.markSaved()
+          } catch (err) {
+            timerSaveGateRef.current.markFailed()
+            throw err
+          }
+        })
+      } finally {
+        timerSaveInflightRef.current = Math.max(0, timerSaveInflightRef.current - 1)
+        setTimerSaving(timerSaveInflightRef.current > 0)
+      }
     },
-    [
-      sessionId,
-      state?.isHost,
-      timerEnabled,
-      timerDurationSec,
-      hostAction,
-      hostRosterMutation,
-    ],
+    [sessionId, state?.isHost, hostAction, hostRosterMutation],
   )
 
   if (loading && !state) {
@@ -409,6 +451,9 @@ export function JeopardyRoomPage() {
           timerEnabled={timerEnabled}
           timerDurationSec={timerDurationSec}
           persistTimerSettings={persistTimerSettings}
+          onTimerEditingChange={setTimerEditing}
+          timerSettingsRef={timerSettingsRef}
+          assertCanAdvanceAfterTimerSave={assertCanAdvanceAfterTimerSave}
           hostAction={hostAction}
           hostRosterMutation={hostRosterMutation}
           setupSaving={setupSaving}
@@ -665,7 +710,7 @@ function RoomMain(props: {
   setDoubleJeopardy: (v: boolean) => void
   selectedDomain: number | null
   setSelectedDomain: (v: number | null) => void
-  hostAction: (runner: () => Promise<unknown>) => Promise<void>
+  hostAction: (runner: () => Promise<unknown>) => Promise<boolean>
   hostRosterMutation: <T>(run: (stateVersion: number) => Promise<T>) => Promise<T>
   actionError: string | null
   missed: MissedReviewItem[] | null
@@ -683,6 +728,9 @@ function RoomMain(props: {
     timerEnabled?: boolean
     timerDurationSec?: number
   }) => Promise<void>
+  onTimerEditingChange: (editing: boolean) => void
+  timerSettingsRef: { current: JeopardyTimerSettingsHandle | null }
+  assertCanAdvanceAfterTimerSave: () => void
   setupSaving: boolean
   beginSetupSave: () => void
   endSetupSave: () => void
@@ -711,18 +759,26 @@ function RoomMain(props: {
 function LobbyPhase({
   state,
   hostAction,
+  hostRosterMutation,
   sessionId,
   timerEnabled,
   timerDurationSec,
   persistTimerSettings,
+  onTimerEditingChange,
+  timerSettingsRef,
+  assertCanAdvanceAfterTimerSave,
 }: Pick<
   Parameters<typeof RoomMain>[0],
   | 'state'
   | 'hostAction'
+  | 'hostRosterMutation'
   | 'sessionId'
   | 'timerEnabled'
   | 'timerDurationSec'
   | 'persistTimerSettings'
+  | 'onTimerEditingChange'
+  | 'timerSettingsRef'
+  | 'assertCanAdvanceAfterTimerSave'
 >) {
   const count = state.standings.length
   return (
@@ -742,6 +798,7 @@ function LobbyPhase({
         <p>{count} player{count === 1 ? '' : 's'} on the roster</p>
         {state.isHost ? (
           <JeopardyTimerSettings
+            ref={timerSettingsRef}
             timerEnabled={timerEnabled}
             timerDurationSec={timerDurationSec}
             onToggle={(enabled) => void persistTimerSettings({ timerEnabled: enabled })}
@@ -750,19 +807,24 @@ function LobbyPhase({
                 timerDurationSec: clampJeopardyTimerDurationSec(sec),
               })
             }
+            onEditingChange={onTimerEditingChange}
           />
         ) : null}
         {state.isHost ? (
           <Button
             onClick={() => {
+              timerSettingsRef.current?.flush()
               if (count < 2 && !window.confirm('Fewer than 2 students — start anyway?')) return
-              void hostAction(() =>
-                advanceJeopardySession({
-                  sessionId,
-                  action: 'start',
-                  expectedStateVersion: state.stateVersion,
-                }),
-              )
+              void hostAction(async () => {
+                assertCanAdvanceAfterTimerSave()
+                await hostRosterMutation((version) =>
+                  advanceJeopardySession({
+                    sessionId,
+                    action: 'start',
+                    expectedStateVersion: version,
+                  }),
+                )
+              })
             }}
           >
             Start game
@@ -788,9 +850,11 @@ function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
     timerEnabled,
     timerDurationSec,
     persistTimerSettings,
+    onTimerEditingChange,
+    timerSettingsRef,
+    assertCanAdvanceAfterTimerSave,
     hostAction,
     hostRosterMutation,
-    setupSaving,
     beginSetupSave,
     endSetupSave,
     sessionId,
@@ -824,11 +888,13 @@ function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
           <Button
             onClick={() =>
               void hostAction(() =>
-                advanceJeopardySession({
-                  sessionId,
-                  action: 'startTiebreaker',
-                  expectedStateVersion: state.stateVersion,
-                }),
+                hostRosterMutation((version) =>
+                  advanceJeopardySession({
+                    sessionId,
+                    action: 'startTiebreaker',
+                    expectedStateVersion: version,
+                  }),
+                ),
               )
             }
           >
@@ -838,11 +904,13 @@ function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
             variant="secondary"
             onClick={() =>
               void hostAction(() =>
-                advanceJeopardySession({
-                  sessionId,
-                  action: 'declareCoWinners',
-                  expectedStateVersion: state.stateVersion,
-                }),
+                hostRosterMutation((version) =>
+                  advanceJeopardySession({
+                    sessionId,
+                    action: 'declareCoWinners',
+                    expectedStateVersion: version,
+                  }),
+                ),
               )
             }
           >
@@ -912,6 +980,7 @@ function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
         <div className="shrink-0 space-y-2 border-t pt-2">
         {state.isHost ? (
           <JeopardyTimerSettings
+            ref={timerSettingsRef}
             timerEnabled={timerEnabled}
             timerDurationSec={timerDurationSec}
             onToggle={(enabled) => void persistTimerSettings({ timerEnabled: enabled })}
@@ -920,6 +989,7 @@ function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
                 timerDurationSec: clampJeopardyTimerDurationSec(sec),
               })
             }
+            onEditingChange={onTimerEditingChange}
           />
         ) : null}
         {!state.round?.isTiebreaker && state.status !== 'tiebreak' ? (
@@ -951,11 +1021,13 @@ function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
             onClick={() => {
               if (!window.confirm('End the game now? All domains are exhausted.')) return
               void hostAction(() =>
-                advanceJeopardySession({
-                  sessionId,
-                  action: 'endGame',
-                  expectedStateVersion: state.stateVersion,
-                }),
+                hostRosterMutation((version) =>
+                  advanceJeopardySession({
+                    sessionId,
+                    action: 'endGame',
+                    expectedStateVersion: version,
+                  }),
+                ),
               )
             }}
           >
@@ -964,37 +1036,62 @@ function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
         ) : (
           <Button
             disabled={
-              !hostCanOpenMainRound(
+              !hostMayClickOpenMainRound(
                 allDry,
                 state.status,
                 selectedDomain,
                 selectedBoardTier,
-                doubleJeopardy,
-                state.pendingRoundSetup
-                  ? {
-                      ready: true,
-                      domain: state.pendingDomainNumber,
-                      tier: state.pendingTierIndex,
-                      pointValue: state.pendingPointValue,
-                    }
-                  : undefined,
-                setupSaving,
               )
             }
             onClick={() => {
+              timerSettingsRef.current?.flush()
               if (state.status === 'tiebreak') {
-                void hostAction(() =>
-                  advanceJeopardySession({
-                    sessionId,
-                    action: 'open',
-                    expectedStateVersion: state.stateVersion,
-                  }),
-                )
+                void hostAction(async () => {
+                  assertCanAdvanceAfterTimerSave()
+                  await hostRosterMutation((version) =>
+                    advanceJeopardySession({
+                      sessionId,
+                      action: 'open',
+                      expectedStateVersion: version,
+                    }),
+                  )
+                })
                 return
               }
               if (selectedDomain == null || selectedBoardTier == null) return
-              void hostAction(() =>
-                hostRosterMutation((stateVersion) =>
+              void hostAction(async () => {
+                assertCanAdvanceAfterTimerSave()
+                const fresh = await fetchJeopardyState(sessionId)
+                const pending = fresh.pendingRoundSetup
+                  ? {
+                      ready: true,
+                      domain: fresh.pendingDomainNumber,
+                      tier: fresh.pendingTierIndex,
+                      pointValue: fresh.pendingPointValue,
+                    }
+                  : undefined
+                if (
+                  !hostCanOpenMainRound(
+                    allDry,
+                    fresh.status,
+                    selectedDomain,
+                    selectedBoardTier,
+                    doubleJeopardy,
+                    pending,
+                    false,
+                  )
+                ) {
+                  await hostRosterMutation((version) =>
+                    setJeopardyRoundSetup({
+                      sessionId,
+                      domainNumber: selectedDomain,
+                      tierIndex: selectedBoardTier,
+                      pointValue: doubleJeopardy ? 2 : 1,
+                      expectedStateVersion: version,
+                    }),
+                  )
+                }
+                await hostRosterMutation((stateVersion) =>
                   advanceJeopardySession({
                     sessionId,
                     action: 'openMainRound',
@@ -1003,8 +1100,8 @@ function SetupPhase(props: Parameters<typeof RoomMain>[0]) {
                     pointValue: doubleJeopardy ? 2 : 1,
                     expectedStateVersion: stateVersion,
                   }),
-                ),
-              )
+                )
+              })
             }}
           >
             Open round
@@ -1039,8 +1136,16 @@ function sleepMs(ms: number) {
 }
 
 function OpenPhase(props: Parameters<typeof RoomMain>[0]) {
-  const { state, hostAction, sessionId, refetch, projectorMode, timerDurationSec, muted } =
-    props
+  const {
+    state,
+    hostAction,
+    hostRosterMutation,
+    sessionId,
+    refetch,
+    projectorMode,
+    timerDurationSec,
+    muted,
+  } = props
   const q = state.round?.question
   const roundEndsAt = state.round?.roundEndsAt
   const durationSec = state.round?.roundTimerDurationSec ?? timerDurationSec
@@ -1136,7 +1241,12 @@ function OpenPhase(props: Parameters<typeof RoomMain>[0]) {
         refetch={refetch}
         roundEndsAt={roundEndsAt}
       />
-      <HostFlagQuestion state={state} sessionId={sessionId} hostAction={hostAction} />
+      <HostFlagQuestion
+        state={state}
+        sessionId={sessionId}
+        hostAction={hostAction}
+        hostRosterMutation={hostRosterMutation}
+      />
       {state.isHost ? (
         <div className="flex flex-wrap items-center gap-2">
           {timerEnabled && timerPaused ? (
@@ -1146,11 +1256,13 @@ function OpenPhase(props: Parameters<typeof RoomMain>[0]) {
               onClick={() => {
                 unlockJeopardyAudio()
                 void hostAction(() =>
-                  advanceJeopardySession({
-                    sessionId,
-                    action: 'startTimer',
-                    expectedStateVersion: state.stateVersion,
-                  }),
+                  hostRosterMutation((version) =>
+                    advanceJeopardySession({
+                      sessionId,
+                      action: 'startTimer',
+                      expectedStateVersion: version,
+                    }),
+                  ),
                 )
               }}
             >
@@ -1169,11 +1281,13 @@ function OpenPhase(props: Parameters<typeof RoomMain>[0]) {
                 return
               }
               void hostAction(() =>
-                advanceJeopardySession({
-                  sessionId,
-                  action: 'lock',
-                  expectedStateVersion: state.stateVersion,
-                }),
+                hostRosterMutation((version) =>
+                  advanceJeopardySession({
+                    sessionId,
+                    action: 'lock',
+                    expectedStateVersion: version,
+                  }),
+                ),
               )
             }}
           >
@@ -1186,7 +1300,7 @@ function OpenPhase(props: Parameters<typeof RoomMain>[0]) {
 }
 
 function DiscussPhase(props: Parameters<typeof RoomMain>[0]) {
-  const { state, hostAction, sessionId, projectorMode } = props
+  const { state, hostAction, hostRosterMutation, sessionId, projectorMode } = props
   const votes = state.round?.voteCounts ?? []
   const q = state.round?.question
   return (
@@ -1199,16 +1313,23 @@ function DiscussPhase(props: Parameters<typeof RoomMain>[0]) {
         />
       ) : null}
       <VoteBreakdown options={q?.options ?? []} votes={votes} />
-      <HostFlagQuestion state={state} sessionId={sessionId} hostAction={hostAction} />
+      <HostFlagQuestion
+        state={state}
+        sessionId={sessionId}
+        hostAction={hostAction}
+        hostRosterMutation={hostRosterMutation}
+      />
       {state.isHost ? (
         <Button
           onClick={() =>
             void hostAction(() =>
-              advanceJeopardySession({
-                sessionId,
-                action: 'reveal',
-                expectedStateVersion: state.stateVersion,
-              }),
+              hostRosterMutation((version) =>
+                advanceJeopardySession({
+                  sessionId,
+                  action: 'reveal',
+                  expectedStateVersion: version,
+                }),
+              )
             )
           }
         >
@@ -1222,7 +1343,7 @@ function DiscussPhase(props: Parameters<typeof RoomMain>[0]) {
 }
 
 function RevealPhase(props: Parameters<typeof RoomMain>[0]) {
-  const { state, hostAction, sessionId, projectorMode } = props
+  const { state, hostAction, hostRosterMutation, sessionId, projectorMode } = props
   const q = state.round?.question
   const reveal = state.round?.reveal
   if (state.round?.voided) {
@@ -1235,7 +1356,12 @@ function RevealPhase(props: Parameters<typeof RoomMain>[0]) {
           </AlertDescription>
         </Alert>
         {state.isHost ? (
-          <HostRevealNav state={state} sessionId={sessionId} hostAction={hostAction} />
+          <HostRevealNav
+            state={state}
+            sessionId={sessionId}
+            hostAction={hostAction}
+            hostRosterMutation={hostRosterMutation}
+          />
         ) : null}
       </div>
     )
@@ -1250,9 +1376,19 @@ function RevealPhase(props: Parameters<typeof RoomMain>[0]) {
           projectorMode={projectorMode}
         />
       ) : null}
-      <HostFlagQuestion state={state} sessionId={sessionId} hostAction={hostAction} />
+      <HostFlagQuestion
+        state={state}
+        sessionId={sessionId}
+        hostAction={hostAction}
+        hostRosterMutation={hostRosterMutation}
+      />
       {state.isHost ? (
-        <HostRevealNav state={state} sessionId={sessionId} hostAction={hostAction} />
+        <HostRevealNav
+          state={state}
+          sessionId={sessionId}
+          hostAction={hostAction}
+          hostRosterMutation={hostRosterMutation}
+        />
       ) : null}
     </QuestionCard>
   )
@@ -1327,10 +1463,12 @@ function HostFlagQuestion({
   state,
   sessionId,
   hostAction,
+  hostRosterMutation,
 }: {
   state: NonNullable<ReturnType<typeof useJeopardySync>['state']>
   sessionId: string
-  hostAction: (runner: () => Promise<unknown>) => Promise<void>
+  hostAction: (runner: () => Promise<unknown>) => Promise<boolean>
+  hostRosterMutation: <T>(run: (stateVersion: number) => Promise<T>) => Promise<T>
 }) {
   if (!state.isHost) return null
   if (state.phase !== 'open' && state.phase !== 'discuss' && state.phase !== 'reveal') {
@@ -1348,11 +1486,13 @@ function HostFlagQuestion({
         const note = window.prompt('Optional note for reviewers (stem, choices, key, etc.)')
         if (note === null) return
         void hostAction(() =>
-          flagJeopardyQuestion({
-            sessionId,
-            note: note.trim() || undefined,
-            expectedStateVersion: state.stateVersion,
-          }),
+          hostRosterMutation((version) =>
+            flagJeopardyQuestion({
+              sessionId,
+              note: note.trim() || undefined,
+              expectedStateVersion: version,
+            }),
+          ),
         )
       }}
     >
@@ -1393,21 +1533,25 @@ function HostRevealNav({
   state,
   sessionId,
   hostAction,
+  hostRosterMutation,
 }: {
   state: NonNullable<ReturnType<typeof useJeopardySync>['state']>
   sessionId: string
-  hostAction: (runner: () => Promise<unknown>) => Promise<void>
+  hostAction: (runner: () => Promise<unknown>) => Promise<boolean>
+  hostRosterMutation: <T>(run: (stateVersion: number) => Promise<T>) => Promise<T>
 }) {
   return (
     <div className="flex flex-wrap gap-2">
       <Button
         onClick={() =>
           void hostAction(() =>
-            advanceJeopardySession({
-              sessionId,
-              action: 'next',
-              expectedStateVersion: state.stateVersion,
-            }),
+            hostRosterMutation((version) =>
+              advanceJeopardySession({
+                sessionId,
+                action: 'next',
+                expectedStateVersion: version,
+              }),
+            )
           )
         }
       >
@@ -1421,11 +1565,13 @@ function HostRevealNav({
           onClick={() => {
             if (!window.confirm('End the game now?')) return
             void hostAction(() =>
-              advanceJeopardySession({
-                sessionId,
-                action: 'endGame',
-                expectedStateVersion: state.stateVersion,
-              }),
+              hostRosterMutation((version) =>
+                advanceJeopardySession({
+                  sessionId,
+                  action: 'endGame',
+                  expectedStateVersion: version,
+                }),
+              ),
             )
           }}
         >
@@ -1586,7 +1732,7 @@ function StudentAnswerPanel({
           {state.mySubmissionStatus === 'watching'
             ? 'Watching this tiebreaker round.'
             : timerWaiting
-              ? 'Choose your answer — submit when the host starts the timer.'
+              ? 'Wait for the host to start the timer, then choose and submit.'
               : timerExpired
                 ? 'Time is up — answers are locked.'
                 : 'Answers locked.'}

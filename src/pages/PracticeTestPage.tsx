@@ -61,6 +61,21 @@ function clampInt(value: number, min: number, max: number, fallback: number) {
   return Math.min(max, Math.max(min, Math.round(value)))
 }
 
+function sanitizeDigitDraft(raw: string): string {
+  return raw.replace(/\D/g, '')
+}
+
+function commitIntDraft(
+  raw: string,
+  min: number,
+  max: number,
+  fallback: number,
+): number {
+  const digits = sanitizeDigitDraft(raw)
+  if (!digits) return fallback
+  return clampInt(Number(digits), min, max, fallback)
+}
+
 type Material = Schema['Material']['type']
 
 type Question = {
@@ -258,9 +273,13 @@ export function PracticeTestPage() {
     scopeFromDomain(findDomain('clf', 1)!),
   )
   const [questionCount, setQuestionCount] = useState(5)
+  const [questionCountDraft, setQuestionCountDraft] = useState('5')
+  const [questionCountEditing, setQuestionCountEditing] = useState(false)
   const appliedProfileDefaults = useRef(false)
   const [examMode, setExamMode] = useState(false)
   const [timeLimitMinutes, setTimeLimitMinutes] = useState(0)
+  const [timeLimitDraft, setTimeLimitDraft] = useState('0')
+  const [timeLimitEditing, setTimeLimitEditing] = useState(false)
   const [practiceMode] = useState<PracticeMode>('practice')
   const [questionSource, setQuestionSource] = useState<'bank' | 'generate'>(
     'bank',
@@ -345,7 +364,9 @@ export function PracticeTestPage() {
     }
     const countParam = searchParams.get('count')
     if (countParam) {
-      setQuestionCount(clampInt(Number(countParam), 3, 15, 5))
+      const next = clampInt(Number(countParam), 3, 15, 5)
+      setQuestionCount(next)
+      setQuestionCountDraft(String(next))
     }
   }, [searchParams])
 
@@ -356,10 +377,13 @@ export function PracticeTestPage() {
       return
     }
     if (typeof profile.defaultQuestionCount === 'number') {
-      setQuestionCount(clampQuestionCount(profile.defaultQuestionCount))
+      const next = clampQuestionCount(profile.defaultQuestionCount)
+      setQuestionCount(next)
+      setQuestionCountDraft(String(next))
     }
     appliedProfileDefaults.current = true
   }, [profile, searchParams])
+
 
   useEffect(() => {
     void (async () => {
@@ -530,6 +554,18 @@ export function PracticeTestPage() {
     event.preventDefault()
     setQuestionSource(source)
     setError(null)
+    const committedCount = questionCountEditing
+      ? commitIntDraft(questionCountDraft, 3, 15, questionCount)
+      : clampInt(questionCount, 3, 15, 5)
+    const committedMinutes = timeLimitEditing
+      ? commitIntDraft(timeLimitDraft, 0, 180, timeLimitMinutes)
+      : clampInt(timeLimitMinutes, 0, 180, 0)
+    setQuestionCount(committedCount)
+    setQuestionCountDraft(String(committedCount))
+    setQuestionCountEditing(false)
+    setTimeLimitMinutes(committedMinutes)
+    setTimeLimitDraft(String(committedMinutes))
+    setTimeLimitEditing(false)
     if (!scope.trim()) {
       if (source === 'generate') setShowAiPractice(true)
       else setShowMoreOptions(true)
@@ -574,7 +610,7 @@ export function PracticeTestPage() {
         try {
           const { data, errors } = await dataClient.queries.drawValidBankQuestions({
             cert: track,
-            count: fullExam ? FULL_EXAM_QUESTIONS : questionCount,
+            count: fullExam ? FULL_EXAM_QUESTIONS : committedCount,
             ...(fullExam ? { form: 'full' } : {}),
           })
           if (errors?.length) {
@@ -618,8 +654,8 @@ export function PracticeTestPage() {
         setScenarioPack([])
         setPhase('taking')
         setStartedAt(Date.now())
-        if (examMode && timeLimitMinutes > 0) {
-          setSecondsLeft(timeLimitMinutes * 60)
+        if (examMode && committedMinutes > 0) {
+          setSecondsLeft(committedMinutes * 60)
         } else {
           setSecondsLeft(null)
         }
@@ -656,7 +692,7 @@ export function PracticeTestPage() {
         )
       }
 
-      const safeCount = clampInt(questionCount, 3, 15, 5)
+      const safeCount = committedCount
       setQuestionCount(safeCount)
 
       setStatus('Writing multiple-choice questions from the course text…')
@@ -736,7 +772,7 @@ export function PracticeTestPage() {
       setWrittenGrades([])
       setStartedAt(Date.now())
       setSecondsLeft(
-        examMode && timeLimitMinutes > 0 ? timeLimitMinutes * 60 : null,
+        examMode && committedMinutes > 0 ? committedMinutes * 60 : null,
       )
       trackEvent('practice_test_generated', {
         mode: examMode ? 'exam' : 'practice',
@@ -1119,18 +1155,35 @@ export function PracticeTestPage() {
                       <Label htmlFor="count">Number of questions</Label>
                       <Input
                         id="count"
-                        type="number"
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
                         min={3}
                         max={15}
-                        value={questionCount}
-                        onChange={(e) =>
-                          setQuestionCount(
-                            clampInt(Number(e.target.value), 3, 15, 5),
+                        value={
+                          questionCountEditing
+                            ? questionCountDraft
+                            : String(questionCount)
+                        }
+                        onFocus={() => {
+                          setQuestionCountDraft(String(questionCount))
+                          setQuestionCountEditing(true)
+                        }}
+                        onChange={(e) => {
+                          setQuestionCountEditing(true)
+                          setQuestionCountDraft(sanitizeDigitDraft(e.target.value))
+                        }}
+                        onBlur={() => {
+                          const next = commitIntDraft(
+                            questionCountDraft,
+                            3,
+                            15,
+                            questionCount,
                           )
-                        }
-                        onBlur={() =>
-                          setQuestionCount((n) => clampInt(n, 3, 15, 5))
-                        }
+                          setQuestionCount(next)
+                          setQuestionCountDraft(String(next))
+                          setQuestionCountEditing(false)
+                        }}
                       />
                     </div>
                   ) : null}
@@ -1148,16 +1201,38 @@ export function PracticeTestPage() {
                     <Label htmlFor="timer">Time limit (minutes, 0 = none)</Label>
                     <Input
                       id="timer"
-                      type="number"
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
                       min={0}
                       max={180}
                       disabled={bankFullExam || !examMode}
-                      value={bankFullExam ? 90 : timeLimitMinutes}
-                      onChange={(e) =>
-                        setTimeLimitMinutes(
-                          clampInt(Number(e.target.value), 0, 180, 0),
-                        )
+                      value={
+                        bankFullExam
+                          ? '90'
+                          : timeLimitEditing
+                            ? timeLimitDraft
+                            : String(timeLimitMinutes)
                       }
+                      onFocus={() => {
+                        setTimeLimitDraft(String(timeLimitMinutes))
+                        setTimeLimitEditing(true)
+                      }}
+                      onChange={(e) => {
+                        setTimeLimitEditing(true)
+                        setTimeLimitDraft(sanitizeDigitDraft(e.target.value))
+                      }}
+                      onBlur={() => {
+                        const next = commitIntDraft(
+                          timeLimitDraft,
+                          0,
+                          180,
+                          timeLimitMinutes,
+                        )
+                        setTimeLimitMinutes(next)
+                        setTimeLimitDraft(String(next))
+                        setTimeLimitEditing(false)
+                      }}
                     />
                   </div>
                 </div>
@@ -1225,14 +1300,35 @@ export function PracticeTestPage() {
                   <Label htmlFor="ai-count">Number of questions</Label>
                   <Input
                     id="ai-count"
-                    type="number"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
                     min={3}
                     max={15}
-                    value={questionCount}
-                    onChange={(e) =>
-                      setQuestionCount(clampInt(Number(e.target.value), 3, 15, 5))
+                    value={
+                      questionCountEditing
+                        ? questionCountDraft
+                        : String(questionCount)
                     }
-                    onBlur={() => setQuestionCount((n) => clampInt(n, 3, 15, 5))}
+                    onFocus={() => {
+                      setQuestionCountDraft(String(questionCount))
+                      setQuestionCountEditing(true)
+                    }}
+                    onChange={(e) => {
+                      setQuestionCountEditing(true)
+                      setQuestionCountDraft(sanitizeDigitDraft(e.target.value))
+                    }}
+                    onBlur={() => {
+                      const next = commitIntDraft(
+                        questionCountDraft,
+                        3,
+                        15,
+                        questionCount,
+                      )
+                      setQuestionCount(next)
+                      setQuestionCountDraft(String(next))
+                      setQuestionCountEditing(false)
+                    }}
                   />
                 </div>
               </CardContent>
@@ -1259,7 +1355,12 @@ export function PracticeTestPage() {
                 variant="outline"
                 onClick={() => {
                   setShowAiPractice(true)
-                  setQuestionCount((count) => clampInt(count, 3, 15, 5))
+                  const next = questionCountEditing
+                    ? commitIntDraft(questionCountDraft, 3, 15, questionCount)
+                    : clampInt(questionCount, 3, 15, 5)
+                  setQuestionCount(next)
+                  setQuestionCountDraft(String(next))
+                  setQuestionCountEditing(false)
                   if (practiceLength === 'full' && !preserveLinkedScope) {
                     const domain = findDomain(track, domainNumber)
                     if (domain) setScope(scopeFromDomain(domain))

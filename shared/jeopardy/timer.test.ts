@@ -1,11 +1,19 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  clampJeopardyTimerDurationSec,
   computeRoundEndsAt,
   isPastRoundDeadline,
   isRoundTimerPaused,
   isRoundTimerRunning,
 } from './timer.ts'
+
+test('clampJeopardyTimerDurationSec keeps a 15 second classroom timer', () => {
+  assert.equal(clampJeopardyTimerDurationSec(15), 15)
+  assert.equal(clampJeopardyTimerDurationSec(9), 10)
+  assert.equal(clampJeopardyTimerDurationSec(601), 600)
+  assert.equal(clampJeopardyTimerDurationSec(Number.NaN), 60)
+})
 
 test('isRoundTimerPaused when timer enabled but roundEndsAt missing', () => {
   assert.equal(isRoundTimerPaused(true, 60, undefined), true)
