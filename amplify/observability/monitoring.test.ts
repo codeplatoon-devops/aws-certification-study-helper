@@ -22,6 +22,9 @@ function synth() {
     preToken: fakeFn(stack, 'PreToken'),
     cohortProgress: fakeFn(stack, 'Cohort'),
     jeopardy: fakeFn(stack, 'Jeopardy'),
+    weeklyQuiz: fakeFn(stack, 'WeeklyQuiz'),
+    weeklyQuizGenerate: fakeFn(stack, 'WeeklyQuizGenerate'),
+    weeklyQuizModel: 'amazon.nova-pro-v1:0',
     tutorChatModel: 'amazon.nova-pro-v1:0',
   })
   return Template.fromStack(stack)
@@ -37,9 +40,9 @@ test('parseAlarmEmails refuses an empty or malformed list', () => {
   ])
 })
 
-test('monitoring creates 17 alarms that all notify the topic', () => {
+test('monitoring creates 27 alarms that all notify the topic', () => {
   const template = synth()
-  template.resourceCountIs('AWS::CloudWatch::Alarm', 17)
+  template.resourceCountIs('AWS::CloudWatch::Alarm', 27)
   template.resourceCountIs('AWS::SNS::Subscription', 2)
   template.hasResourceProperties('AWS::SNS::Topic', { TopicName: 'aws-cert-study-foxtrot-alarms' })
   const alarms = template.findResources('AWS::CloudWatch::Alarm')
@@ -96,6 +99,19 @@ test('Jeopardy Lambda has error, throttle, and custom metric alarms', () => {
     MetricName: 'AuthDenied',
     Dimensions: [{ Name: 'Function', Value: 'jeopardy' }],
   })
+})
+
+test('Weekly quiz Lambdas have error, generation, and Bedrock alarms', () => {
+  const template = synth()
+  for (const id of [
+    'aws-cert-study-foxtrot-weekly-quiz-error-rate',
+    'aws-cert-study-foxtrot-weekly-quiz-throttles',
+    'aws-cert-study-foxtrot-weekly-quiz-submit-failed',
+    'aws-cert-study-foxtrot-weekly-quiz-generation-job-failed',
+    'aws-cert-study-foxtrot-bedrock-weekly-quiz-throttles',
+  ]) {
+    template.hasResourceProperties('AWS::CloudWatch::Alarm', { AlarmName: id })
+  }
 })
 
 test('the dashboard is named for the cohort', () => {

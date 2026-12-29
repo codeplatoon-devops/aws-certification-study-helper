@@ -1,4 +1,6 @@
 import { defineStorage } from '@aws-amplify/backend'
+import { weeklyQuiz } from '../functions/weekly-quiz/resource'
+import { weeklyQuizGenerate } from '../functions/weekly-quiz-generate/resource'
 import { xaiStudy } from '../functions/xai-study/resource'
 
 /**
@@ -25,5 +27,9 @@ export const storage = defineStorage({
     ],
     'rag-index/*': [allow.resource(xaiStudy).to(['read'])],
     'doc-snapshots/*': [allow.resource(xaiStudy).to(['read'])],
+    'weekly-quiz-curriculum/*': [
+      allow.resource(weeklyQuiz).to(['read']),
+      allow.resource(weeklyQuizGenerate).to(['read']),
+    ],
   }),
 })

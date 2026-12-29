@@ -9,7 +9,7 @@ import {
 } from './cohortHealth.ts'
 
 test('the staff catalog covers every Foxtrot alarm and no student identifiers', () => {
-  assert.equal(HEALTH_ALARMS.length, 17)
+  assert.equal(HEALTH_ALARMS.length, 27)
   const encoded = JSON.stringify(HEALTH_ALARMS)
   assert.equal(encoded.includes('email'), false)
   assert.equal(encoded.includes('owner'), false)
@@ -20,6 +20,7 @@ test('the staff catalog covers every Foxtrot alarm and no student identifiers', 
       'bank-error-rate',
       'bank-throttles',
       'bedrock-tutor-throttles',
+      'bedrock-weekly-quiz-throttles',
       'cohort-report-errors',
       'jeopardy-auth-denied',
       'jeopardy-error-rate',
@@ -33,6 +34,15 @@ test('the staff catalog covers every Foxtrot alarm and no student identifiers', 
       'tutor-chat-timeouts',
       'tutor-error-rate',
       'tutor-throttles',
+      'weekly-quiz-auth-denied',
+      'weekly-quiz-duration-p99',
+      'weekly-quiz-error-rate',
+      'weekly-quiz-generate-errors',
+      'weekly-quiz-generate-throttles',
+      'weekly-quiz-generation-bedrock-failed',
+      'weekly-quiz-generation-job-failed',
+      'weekly-quiz-submit-failed',
+      'weekly-quiz-throttles',
     ],
   )
 })
@@ -84,6 +94,11 @@ test('an alarm in ALARM makes the overview unhealthy and unknown alarms stay lis
       directoryLookupFailed: 0,
       staffGroupAddFailed: 0,
       bedrockThrottles: 0,
+      weeklyQuizInvocations: 4,
+      weeklyQuizErrors: 0,
+      weeklyQuizGenerateErrors: 0,
+      weeklyQuizSubmitFailed: 0,
+      weeklyQuizGenerationFailed: 0,
     },
   })
   assert.equal(report.healthy, false)
@@ -116,9 +131,14 @@ test('all known alarms OK is healthy even when a metric has no datapoints yet', 
       directoryLookupFailed: null,
       staffGroupAddFailed: null,
       bedrockThrottles: null,
+      weeklyQuizInvocations: null,
+      weeklyQuizErrors: null,
+      weeklyQuizGenerateErrors: null,
+      weeklyQuizSubmitFailed: null,
+      weeklyQuizGenerationFailed: null,
     },
   })
   assert.equal(report.healthy, true)
-  assert.equal(report.okCount, 17)
+  assert.equal(report.okCount, 27)
   assert.equal(report.tutor.chatP99Ms, null)
 })
