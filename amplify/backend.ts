@@ -360,7 +360,8 @@ for (const model of weeklyQuizTables) {
 for (const model of weeklyQuizGenerateTables) {
   const quizTable = backend.data.resources.tables[model]
   backend.weeklyQuizGenerate.addEnvironment(weeklyQuizEnvNames[model], quizTable.tableName)
-  quizTable.grantReadWriteData(weeklyQuizGenerateLambda)
+  if (model === 'CurriculumWeek') quizTable.grantReadData(weeklyQuizGenerateLambda)
+  else quizTable.grantReadWriteData(weeklyQuizGenerateLambda)
 }
 backend.weeklyQuiz.addEnvironment('IDENTITY_STORE_ID', studyEnv.identityStoreId)
 weeklyQuizLambda.addToRolePolicy(

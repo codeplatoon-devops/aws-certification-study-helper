@@ -21,6 +21,7 @@ type WeekStatus = {
   releaseId: string | null
   status: string
   voidedIds: string[]
+  frozen: Array<{ id: string; prompt: string }>
 }
 
 export function WeeklyQuizManagePage() {
@@ -205,7 +206,12 @@ export function WeeklyQuizManagePage() {
         {status?.status && status.status !== 'none' ? ` · release ${status.status}` : ''}
       </p>
       <div className="flex flex-wrap gap-3">
-        <Button type="button" className="min-h-12" disabled={Boolean(busy)} onClick={() => void generate()}>
+        <Button
+          type="button"
+          className="min-h-12"
+          disabled={Boolean(busy) || jobStatus === 'queued' || jobStatus === 'running'}
+          onClick={() => void generate()}
+        >
           {busy === 'Starting generation…' ? busy : 'Generate quiz'}
         </Button>
         <Button type="button" className="min-h-12" disabled={Boolean(busy)} onClick={() => void release()}>
@@ -347,9 +353,7 @@ export function WeeklyQuizManagePage() {
       {status?.releaseId ? (
         <section className="space-y-3">
           <h2 className="font-medium">Released questions</h2>
-          {questions
-            .filter((question) => question.status === 'approved')
-            .map((question) => (
+          {(status.frozen ?? []).map((question) => (
               <article key={`void-${question.id}`} className="rounded-xl border p-4">
                 <p className="text-sm">{question.prompt}</p>
                 <Button

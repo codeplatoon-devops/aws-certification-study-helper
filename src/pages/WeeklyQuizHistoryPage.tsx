@@ -3,7 +3,7 @@ import { reportCaught } from '@/lib/errorLog'
 import { weeklyQuizQuery } from '@/lib/weeklyQuizApi'
 
 type History = {
-  weeks: Array<{ week: number; correct: number; total: number; percent: number }>
+  weeks: Array<{ week: number; releaseId?: string; correct: number; total: number; percent: number }>
   aggregate: { correct: number; total: number; percent: number; quizzesTaken: number }
 }
 
@@ -55,7 +55,7 @@ export function WeeklyQuizHistoryPage() {
           ) : (
             <ul className="space-y-2">
               {history.weeks.map((row) => (
-                <li key={row.week} className="rounded-lg border px-3 py-3 text-sm">
+                <li key={row.releaseId ?? `${row.week}-${row.correct}`} className="rounded-lg border px-3 py-3 text-sm">
                   Week {row.week}: {row.correct}/{row.total} ({row.percent}%)
                 </li>
               ))}

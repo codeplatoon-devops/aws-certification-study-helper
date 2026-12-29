@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { classifyCurriculumPath, emptyDayNotice } from './curriculumSelect.ts'
+import { classifyCurriculumPath, emptyDayNotice, stripSolutionSections } from './curriculumSelect.ts'
 import { parseModelJson, validateDraftQuestion } from './questionRules.ts'
 import { isWeeklyQuizStaff, stripAnswersForStudent } from './access.ts'
 
@@ -52,6 +52,13 @@ test('solution files stay out of the quiz corpus', () => {
   assert.equal(kept.included, true)
   assert.equal(classifyCurriculumPath('Day4/labs/week7-solution.md', 'Day4').included, false)
   assert.equal(classifyCurriculumPath('Day1/instructor.md', 'Day1').included, false)
+  assert.equal(classifyCurriculumPath('README.md', 'root').included, false)
+})
+
+test('a trailing solution section is stripped', () => {
+  const stripped = stripSolutionSections('Lab brief\n\n### Solution\nuse the lock table\n')
+  assert.equal(stripped.includes('lock table'), false)
+  assert.match(stripped, /Lab brief/)
 })
 
 test('an empty Day 4 folder is reported', () => {

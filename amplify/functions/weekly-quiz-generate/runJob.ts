@@ -45,7 +45,9 @@ export async function runGenerationJob(
 
   const objects = await listCurriculumObjects(event.cohortId, event.week)
   const files = objects.map((object) => {
-    const day = object.relativePath.split('/')[0] || 'unknown'
+    const day = object.relativePath.includes('/')
+      ? object.relativePath.split('/')[0]
+      : 'root'
     return { ...object, ...classifyCurriculumPath(object.relativePath, day) }
   })
   const included = files.filter((file) => file.included)
@@ -87,10 +89,16 @@ export async function runGenerationJob(
         } catch (error) {
           metricGenerationBedrockFailed()
           logGenerateError('converse', error)
-          throw error
+          continue
         }
         tokenUse += reply.tokens
-        const parsed = parseModelJson(reply.text) as { questions?: unknown[] }
+        let parsed: { questions?: unknown[] }
+        try {
+          parsed = parseModelJson(reply.text) as { questions?: unknown[] }
+        } catch (error) {
+          logGenerateError('parse', error)
+          continue
+        }
         const existing = (await listQuestions()).filter(
           (question) =>
             question.week === event.week &&

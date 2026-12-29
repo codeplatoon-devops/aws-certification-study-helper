@@ -10,6 +10,7 @@ type Dashboard = {
     submitted: number
     missed: number
     classAverage: number | null
+    released?: boolean
     students: Array<{
       username: string
       submitted: boolean
@@ -96,8 +97,10 @@ export function WeeklyQuizReportsPanel() {
             <ul className="mt-2 space-y-2 text-sm">
               {dashboard.weeks.map((week) => (
                 <li key={week.week} className="rounded-lg border px-3 py-2">
-                  Week {week.week} · {week.topic}: {week.submitted} submitted, {week.missed}{' '}
-                  missed, average {week.classAverage ?? 'n/a'}
+                  Week {week.week} · {week.topic}:{' '}
+                  {week.released === false
+                    ? 'not released'
+                    : `${week.submitted} submitted, ${week.missed} missed, average ${week.classAverage ?? 'n/a'}`}
                   <ul className="text-muted-foreground mt-2 space-y-1">
                     {week.students.map((student) => (
                       <li key={`${week.week}-${student.username}`}>

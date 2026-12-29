@@ -21,9 +21,3 @@ Lesson:
 ${excerpt}`
 }
 
-export function reviewPrompt(questionJson: string): string {
-  return `Flag weak or unsupported quiz questions. Never approve or reject.
-Return JSON only: {"flags":["reason"]}
-Question:
-${questionJson}`
-}

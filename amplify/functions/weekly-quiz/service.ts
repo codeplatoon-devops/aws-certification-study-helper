@@ -106,6 +106,12 @@ export async function weeklyQuizWeekStatus(
     releaseId: release?.id ?? null,
     status: release?.status ?? 'none',
     voidedIds: release ? parseJson<string[]>(release.voidedIdsJson, []) : [],
+    frozen: release
+      ? frozenQuestions(release).map((question) => ({
+          id: question.id,
+          prompt: question.prompt,
+        }))
+      : [],
   }
 }
 
@@ -118,7 +124,9 @@ export async function weeklyQuizCurriculumFiles(
   if (!isFoxtrotQuizWeek(week)) throw new Error('That week has no quiz.')
   const objects = await listCurriculumObjects(FOXTROT_COHORT_ID, week)
   const files = objects.map((object) => {
-    const day = object.relativePath.split('/')[0] || 'unknown'
+    const day = object.relativePath.includes('/')
+      ? object.relativePath.split('/')[0]
+      : 'root'
     return classifyCurriculumPath(object.relativePath, day)
   })
   const days = [...new Set(files.map((file) => file.day))]
@@ -152,6 +160,10 @@ export async function startWeeklyQuizGeneration(
   )
   if (!retryDay && leftoverDrafts.length > 0) {
     throw new Error('Approve or reject the current drafts before generating again.')
+  }
+  const latest = await latestJobForWeek(week)
+  if (latest && (latest.status === 'queued' || latest.status === 'running')) {
+    throw new Error('Generation is already running for this week.')
   }
   const now = new Date().toISOString()
   const job = {
@@ -260,7 +272,15 @@ export async function reviewWeeklyQuizQuestion(
     if (edits.correctOptionId) question.correctOptionId = edits.correctOptionId
     if (edits.explanations) question.explanations = edits.explanations
   }
-  if (action === 'approve') question.status = 'approved'
+  if (action === 'approve') {
+    const approvedCount = (await listQuestions()).filter(
+      (row) => row.week === question.week && row.status === 'approved' && row.id !== question.id,
+    ).length
+    if (approvedCount >= WEEKLY_QUIZ_QUESTION_COUNT) {
+      throw new Error('Approve exactly 12 questions before release.')
+    }
+    question.status = 'approved'
+  }
   else if (action === 'reject') question.status = 'rejected'
   else if (action !== 'edit') throw new Error('Unknown review action')
   question.reviewerSub = reviewerSub
@@ -342,6 +362,14 @@ export async function reopenWeeklyQuiz(
   await requireStaff(identity)
   const release = await getRelease(releaseId)
   if (!release) throw new Error('Release not found')
+  const openReleases = (await listReleases()).filter(
+    (row) => row.cohortId === FOXTROT_COHORT_ID && row.status === 'open' && row.id !== release.id,
+  )
+  for (const previous of openReleases) {
+    previous.status = 'closed'
+    previous.closedAt = new Date().toISOString()
+    await putRelease(previous)
+  }
   release.status = 'open'
   release.closedAt = undefined
   await putRelease(release)
@@ -357,6 +385,8 @@ export async function voidWeeklyQuizQuestion(
   await requireStaff(identity)
   const release = await getRelease(releaseId)
   if (!release) throw new Error('Release not found')
+  const frozenIds = new Set(frozenQuestions(release).map((question) => question.id))
+  if (!frozenIds.has(questionId)) throw new Error('Unknown question')
   const voided = new Set(parseJson<string[]>(release.voidedIdsJson, []))
   voided.add(questionId)
   release.voidedIdsJson = JSON.stringify([...voided])
@@ -481,7 +511,10 @@ export async function saveWeeklyQuizAnswer(
   const sub = requireStudent(identity)
   await requireActiveMember(identity)
   const release = await getRelease(releaseId)
-  if (!release || release.status !== 'open') throw new Error('This quiz is not open.')
+  const currentOpen = openReleaseForStudent(await listReleases())
+  if (!release || release.status !== 'open' || currentOpen?.id !== release.id) {
+    throw new Error('This quiz is not open.')
+  }
   const attempt = await getAttempt(attemptId(releaseId, sub))
   if (!attempt) throw new Error('Start the quiz first.')
   if (attempt.submitted) throw new Error('This attempt is already submitted.')
@@ -513,7 +546,10 @@ export async function submitWeeklyQuizAttempt(
   if (attempt.submitted) {
     return attemptView(attempt, frozenQuestions(release), true)
   }
-  if (release.status !== 'open') throw new Error('This quiz is not open.')
+  const currentOpen = openReleaseForStudent(await listReleases())
+  if (release.status !== 'open' || currentOpen?.id !== release.id) {
+    throw new Error('This quiz is not open.')
+  }
   const frozen = frozenQuestions(release)
   const voided = new Set(parseJson<string[]>(release.voidedIdsJson, []))
   const answers = parseJson<Record<string, string>>(attempt.answersJson, {})
@@ -568,6 +604,7 @@ export async function weeklyQuizHistory(identity: BankIdentity | null | undefine
   return {
     weeks: mine.map((attempt) => ({
       week: attempt.week,
+      releaseId: attempt.releaseId,
       correct: attempt.correct,
       total: attempt.total,
       percent: weeklyScore(attempt.correct, attempt.total),
@@ -592,12 +629,14 @@ export async function weeklyQuizStaffDashboard(
       .filter((row) => row.week === quizWeek)
       .sort((a, b) => b.releasedAt.localeCompare(a.releasedAt))[0]
     const rows = members.map((member) => {
-      const attempt = attempts.find(
-        (row) =>
-          row.week === quizWeek &&
-          row.submitted &&
-          (row.studentSub === member.studentSub || row.studentSub === member.username),
-      )
+      const attempt = release
+        ? attempts.find(
+            (row) =>
+              row.releaseId === release.id &&
+              row.submitted &&
+              (row.studentSub === member.studentSub || row.studentSub === member.username),
+          )
+        : undefined
       return {
         username: member.username,
         submitted: Boolean(attempt),
@@ -613,7 +652,7 @@ export async function weeklyQuizStaffDashboard(
       released: Boolean(release),
       status: release?.status ?? 'none',
       submitted: submitted.length,
-      missed: rows.length - submitted.length,
+      missed: release ? rows.length - submitted.length : 0,
       classAverage: weeklyClassAverage(
         rows.map((row) => ({
           studentSub: row.username,
@@ -645,12 +684,17 @@ export async function weeklyQuizStaffDashboard(
       username: member.username,
       ...score,
       missed: missedQuizCount(
-        releases.map((release) => release.week),
+        [...new Set(releases.map((release) => release.week))],
         mine.map((attempt) => attempt.week),
       ),
     }
   })
   return { weeks, aggregate }
+}
+
+function csvCell(value: string): string {
+  if (/[",\n]/.test(value)) return `"${value.replaceAll('"', '""')}"`
+  return value
 }
 
 export async function exportWeeklyQuizCsv(
@@ -664,7 +708,7 @@ export async function exportWeeklyQuizCsv(
       lines.push(
         [
           weekRow.week,
-          student.username,
+          csvCell(student.username),
           student.submitted ? 'yes' : 'no',
           student.correct,
           student.total,
