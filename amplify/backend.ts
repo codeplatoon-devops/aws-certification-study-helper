@@ -1,5 +1,5 @@
 import { defineBackend } from '@aws-amplify/backend'
-import { CfnDeletionPolicy, Duration, Stack, Tags } from 'aws-cdk-lib'
+import { CfnDeletionPolicy, CfnResource, Duration, Stack, Tags } from 'aws-cdk-lib'
 import {
   CfnUserPoolDomain,
   LambdaVersion,
@@ -9,7 +9,6 @@ import {
   UserPoolIdentityProviderSamlMetadata,
   UserPoolOperation,
 } from 'aws-cdk-lib/aws-cognito'
-import { CfnTable } from 'aws-cdk-lib/aws-dynamodb'
 import { ManagedPolicy, Policy, PolicyStatement } from 'aws-cdk-lib/aws-iam'
 import type { CfnFunction } from 'aws-cdk-lib/aws-lambda'
 import { Bucket, CfnBucket } from 'aws-cdk-lib/aws-s3'
@@ -573,18 +572,21 @@ const materialsBucketArn = backend.storage.resources.bucket.bucketArn
 // used as the cohort API — treat it as durable until a separate prod stack exists.
 cfnUserPool.deletionProtection = 'ACTIVE'
 for (const construct of backend.data.stack.node.findAll()) {
-  if (!(construct instanceof CfnTable)) continue
-  construct.pointInTimeRecoverySpecification = {
+  if (!(construct instanceof CfnResource)) continue
+  if (construct.cfnResourceType !== 'Custom::AmplifyDynamoDBTable') continue
+  construct.addPropertyOverride('pointInTimeRecoverySpecification', {
     pointInTimeRecoveryEnabled: true,
-  }
-  construct.deletionProtectionEnabled = true
+  })
+  construct.addPropertyOverride('deletionProtectionEnabled', true)
   construct.cfnOptions.deletionPolicy = CfnDeletionPolicy.RETAIN
   construct.cfnOptions.updateReplacePolicy = CfnDeletionPolicy.RETAIN
-}
-
-for (const model of ['CohortMember', 'WeeklyQuizAttempt'] as const) {
-  const ttlTable = backend.data.resources.tables[model].node.defaultChild as CfnTable
-  ttlTable.timeToLiveSpecification = { attributeName: 'ttl', enabled: true }
+  const tablePath = construct.node.path
+  if (tablePath.includes('/CohortMember/') || tablePath.includes('/WeeklyQuizAttempt/')) {
+    construct.addPropertyOverride('timeToLiveSpecification', {
+      attributeName: 'ttl',
+      enabled: true,
+    })
+  }
 }
 
 const cfnMaterialsBucket = studyBucket.node.defaultChild as CfnBucket
