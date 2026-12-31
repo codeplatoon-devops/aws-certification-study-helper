@@ -4,6 +4,10 @@ import {
   scoreSavedQuestions,
   shouldKeepStoredBankScore,
 } from '../../shared/grading.ts'
+import {
+  savedExamNumber,
+  savedPermanentLabel,
+} from '../../shared/examReview.ts'
 
 export type Attempt = Schema['Attempt']['type']
 
@@ -32,6 +36,10 @@ export type AttemptQuestion = {
   sourceUrl?: string
   /** Bank review notes (may embed Source: URLs). Rarely stored on attempts. */
   notes?: string
+  /** 1-based number the student saw on the exam. */
+  examNumber?: number
+  /** Permanent bank cite, e.g. CLF-0042. */
+  permanentLabel?: string
 }
 
 export type AttemptGrade = {
@@ -63,6 +71,8 @@ export type AttemptPayload = {
   gradingVersion?: number
   /** Answer-key audit summary (gradingVersion >= 2). */
   keyAudit?: { verified: number; removed: number }
+  /** Signed bank draw token saved with new bank attempts so review can report. */
+  drawToken?: string
 }
 
 /** Normalize older prompt/choices payloads and current stem/options. */
@@ -107,6 +117,10 @@ export function normalizeAttemptQuestions(raw: unknown): AttemptQuestion[] {
     if (q.notes != null && String(q.notes).trim()) {
       question.notes = String(q.notes).trim()
     }
+    const examNumber = savedExamNumber(q.examNumber)
+    if (examNumber != null) question.examNumber = examNumber
+    const permanentLabel = savedPermanentLabel(q.permanentLabel)
+    if (permanentLabel) question.permanentLabel = permanentLabel
     out.push(question)
   })
   return out

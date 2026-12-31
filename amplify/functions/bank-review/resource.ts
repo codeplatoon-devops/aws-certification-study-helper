@@ -15,7 +15,7 @@ export const bankReview = defineFunction({
   name: 'bank-review',
   entry: './handler.ts',
   resourceGroupName: 'data',
-  // Draws cap currency checks at a 12s deadline. AppSync will not wait past ~30 s.
+  // Full exams may spend up to 20s starting currency checks. AppSync will not wait past ~30 s.
   timeoutSeconds: 30,
   memoryMB: 512,
   runtime: studyFunctionDefaults.runtime,

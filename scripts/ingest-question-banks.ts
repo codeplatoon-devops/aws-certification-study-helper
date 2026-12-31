@@ -9,7 +9,12 @@
  *
  * --write --reset-reviews replaces every upstream row and sets status pending_review.
  *
- * Incoming additive upsert (preserves existing valid review metadata):
+ * Incoming additive upsert (preserves existing valid review metadata). While a
+ * CSV question is unchanged, upsert also keeps staff repairs, quarantine,
+ * student reports, and miss stats. Reviewed rows from before that tracking
+ * whose options or key differ are skipped and listed. Pass --overwrite-reviewed
+ * to replace them with the CSV content. Retired rows are never rewritten, and
+ * needs_edit rows keep that status until their CSV content changes.
  *   node --experimental-strip-types scripts/ingest-question-banks.ts --incoming --status
  *   node --experimental-strip-types scripts/ingest-question-banks.ts --incoming --dry-run
  *   node --experimental-strip-types scripts/ingest-question-banks.ts --incoming --write --upsert \
@@ -29,7 +34,10 @@ import {
   type IngestSeedItem,
   certFromCollectDirectory,
   inferCertFromPath,
+  isAmbiguousReviewedRow,
+  isRetiredRow,
   loadManifestIngestMaps,
+  EXISTING_BANK_PROJECTION,
   mergeUpsertItem,
   rowToSeedItem,
 } from '../shared/bankIngest.ts'
@@ -54,6 +62,7 @@ const statusOnly = argv.has('--status')
 const write = argv.has('--write')
 const resetReviews = argv.has('--reset-reviews')
 const upsert = argv.has('--upsert')
+const overwriteReviewed = argv.has('--overwrite-reviewed')
 const statusFromManifest = argv.has('--status-from-manifest')
 const defaultIncomingStatusArg = (() => {
   const idx = process.argv.indexOf('--default-status')
@@ -205,8 +214,7 @@ async function loadExisting(
       ExpressionAttributeNames: Record<string, string>
     } = {
       Keys: ids.slice(i, i + 100).map((id) => ({ id })),
-      ProjectionExpression:
-          'id, permanentNumber, #st, reviewedBy, notes, currencyValidatedAt, currencyModel, sourceUrl, createdAt, domainNumber, stem, optionsJson, correctIndexesJson, explanationsJson',
+      ProjectionExpression: EXISTING_BANK_PROJECTION,
       ExpressionAttributeNames: { '#st': 'status' },
     }
     for (let attempt = 0; attempt < 5 && batchRequest.Keys.length > 0; attempt += 1) {
@@ -257,9 +265,39 @@ async function writeItems(
       : new Map<string, ExistingBankSnapshot>()
 
   const now = new Date().toISOString()
-  const merged = items.map((item) =>
-    mergeUpsertItem(item, existing.get(item.id), mode),
-  )
+  const retired =
+    mode === 'upsert'
+      ? items.filter((item) => isRetiredRow(existing.get(item.id)))
+      : []
+  if (retired.length > 0) {
+    console.warn(`left ${retired.length} retired item(s) untouched:`)
+    for (const item of retired) console.warn(`  ${item.id}`)
+  }
+  const held =
+    mode === 'upsert' && !overwriteReviewed
+      ? items.filter(
+          (item) =>
+            !isRetiredRow(existing.get(item.id)) &&
+            isAmbiguousReviewedRow(item, existing.get(item.id)),
+        )
+      : []
+  const heldIds = new Set([...retired, ...held].map((item) => item.id))
+  if (held.length > 0) {
+    console.warn(
+      `skipped ${held.length} reviewed item(s) whose stored options or key differ from the CSV. ` +
+        'Rerun with --overwrite-reviewed to replace them:',
+    )
+    for (const item of held) console.warn(`  ${item.id}`)
+  }
+  const merged = items
+    .filter((item) => !heldIds.has(item.id))
+    .map((item) => {
+      const row = mergeUpsertItem(item, existing.get(item.id), mode)
+      if (row.status === 'needs_edit' && item.status !== 'needs_edit') {
+        console.warn(`kept needs_edit on unchanged item ${item.id}`)
+      }
+      return row
+    })
 
   for (let i = 0; i < merged.length; i += 25) {
     const chunk = merged.slice(i, i + 25)
@@ -291,6 +329,7 @@ async function writeItems(
       throw new Error(`DynamoDB left ${pending.length} items unprocessed`)
     }
   }
+  return merged.length
 }
 
 function summarize(label: string, result: CollectResult) {
@@ -398,6 +437,6 @@ if (write) {
     savePermanentNumberRegistry(permanentRegistryPath, permanentRegistry)
     console.log(`updated ${path.relative(root, permanentRegistryPath)}`)
   }
-  await writeItems(table, items, mode)
-  console.log(`wrote ${items.length} item(s) (${mode})`)
+  const written = await writeItems(table, items, mode)
+  console.log(`wrote ${written} item(s) (${mode})`)
 }

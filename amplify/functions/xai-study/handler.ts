@@ -86,6 +86,8 @@ function parseJsonObject(text: string): Record<string, unknown> {
 const REQUEST_BUDGET_MS = 24_000
 /** Start a top-up round only if this much budget is still left. */
 const TOPUP_MIN_REMAINING_MS = 14_000
+/** Keep this much of the request budget for the independent answer-key audit. */
+const AUDIT_RESERVE_MS = 8_000
 const remainingMs = (started: number) => started + REQUEST_BUDGET_MS - Date.now()
 /**
  * Questions per model call. Batches run in parallel so wall time stays
@@ -296,7 +298,10 @@ async function generatePracticeTest(args: Record<string, unknown>) {
 
   // Round 2 (time permitting): top up any shortfall.
   const missing = questionCount - kept.length
-  if (missing > 0 && remainingMs(started) > TOPUP_MIN_REMAINING_MS) {
+  if (
+    missing > 0 &&
+    remainingMs(started) > TOPUP_MIN_REMAINING_MS + AUDIT_RESERVE_MS
+  ) {
     requested += missing + 1
     try {
       const r = await runBatch(Math.min(GEN_BATCH, missing + 1), [], kept.map((q) => q.stem))
@@ -308,21 +313,38 @@ async function generatePracticeTest(args: Record<string, unknown>) {
   }
 
   // Sequential, unique ids across rounds (grading is keyed by id).
-  const final = kept.map((q, i) => ({ ...q, id: `q${i + 1}` }))
+  const drafted = kept.map((q, i) => ({ ...q, id: `q${i + 1}` }))
   const minimum = Math.min(3, questionCount)
-  if (final.length < minimum) {
+  if (drafted.length < minimum) {
     throw new Error(
-      `Only ${final.length} question(s) passed answer-key checks against the course text` +
+      `Only ${drafted.length} question(s) passed answer-key checks against the course text` +
         (allDropped.length ? ` (${summarizeDrops(allDropped).join('; ')})` : '') +
         '. Try again or narrow the scope to a specific chapter.',
+    )
+  }
+
+  const audit = await auditObjectiveItems(context, drafted, started)
+  const verifiedIds = new Set(
+    audit.results.filter((row) => row.verified).map((row) => row.id),
+  )
+  const final = drafted.filter(
+    (question) =>
+      question.type !== 'multiple_choice' && question.type !== 'true_false'
+        ? true
+        : verifiedIds.has(question.id),
+  )
+  if (final.length < minimum) {
+    throw new Error(
+      `Only ${final.length} question(s) passed independent answer-key verification. Try again or narrow the scope to a specific chapter.`,
     )
   }
 
   logStudy('info', 'generatePracticeTest', {
     requested: questionCount,
     kept: final.length,
-    dropped: allDropped.length,
+    dropped: allDropped.length + (drafted.length - final.length),
     dropReasons: summarizeDrops(allDropped),
+    audited: true,
     ms: Date.now() - started,
   })
   return {
@@ -331,8 +353,10 @@ async function generatePracticeTest(args: Record<string, unknown>) {
       requestedCount: questionCount,
       keptCount: final.length,
       modelQuestionCount: requested,
-      droppedCount: allDropped.length,
+      droppedCount: allDropped.length + (drafted.length - final.length),
       dropReasons: summarizeDrops(allDropped),
+      audited: true,
+      verifiedCount: audit.verifiedCount,
     },
   }
 }
@@ -341,35 +365,47 @@ async function generatePracticeTest(args: Record<string, unknown>) {
 /* Independent answer-key audit (separate AppSync call)                */
 /* ------------------------------------------------------------------ */
 
-async function verifyPracticeTest(args: Record<string, unknown>) {
-  const started = Date.now()
-  const context = requireString(args.context, 'context')
-  const questionsJson = requireString(args.questionsJson, 'questionsJson')
-  let raw: unknown
-  try {
-    raw = JSON.parse(questionsJson)
-  } catch {
-    throw new Error('questionsJson must be valid JSON')
-  }
-  if (!Array.isArray(raw)) throw new Error('questionsJson must be a JSON array')
-
+async function auditObjectiveItems(
+  context: string,
+  questions: Array<{
+    id: string
+    type?: string
+    stem: string
+    options?: string[]
+    correctIndex?: number
+  }>,
+  started: number,
+) {
   const items: Array<AuditItem & { stem: string }> = []
-  for (const value of raw.slice(0, 20)) {
-    if (!value || typeof value !== 'object') continue
-    const row = value as Record<string, unknown>
-    const options = Array.isArray(row.options) ? row.options.map((o) => String(o)) : []
-    const correctIndex = Number(row.correctIndex)
-    const id = String(row.id ?? '').trim()
-    const type = String(row.type ?? '')
-    if (!id || (type !== 'multiple_choice' && type !== 'true_false')) continue
-    if (options.length < 2 || !Number.isInteger(correctIndex)) continue
-    items.push({ id, stem: String(row.stem ?? '').slice(0, 2000), options, correctIndex })
+  for (const question of questions.slice(0, 20)) {
+    const type = question.type ?? 'multiple_choice'
+    if (type !== 'multiple_choice' && type !== 'true_false') continue
+    const options = question.options ?? []
+    const correctIndex = Number(question.correctIndex)
+    if (!question.id || options.length < 2 || !Number.isInteger(correctIndex)) continue
+    items.push({
+      id: question.id,
+      stem: question.stem.slice(0, 2000),
+      options,
+      correctIndex,
+    })
   }
-  if (items.length === 0) return { results: [], verifiedCount: 0, rejectedCount: 0 }
+  if (items.length === 0) {
+    return { results: [] as ReturnType<typeof compareAudit>, verifiedCount: 0, rejectedCount: 0 }
+  }
+  if (remainingMs(started) < 4_000) {
+    const results = items.map((item) => ({
+      id: item.id,
+      verified: false,
+      auditorIndex: null,
+      reason: 'audit did not complete in time',
+    }))
+    return { results, verifiedCount: 0, rejectedCount: results.length }
+  }
 
   const system = `You are an independent AWS certification exam auditor. You did not write these questions and you are not told the intended answers. Using ONLY the course material provided, pick the single best answer to each question.
 Scenario questions describe a situation that may not be copied verbatim: answer them by applying the services, limits, and responsibilities the material states.
-Answer null only if the material gives no basis to prefer one option over the others, or if more than one option is equally supported. Do not use outside knowledge. Return JSON only.`
+Answer null only if the material gives no basis to prefer one option over the others. If more than one option is equally supported, list the extra letters in alsoCorrect. Do not use outside knowledge. Return JSON only.`
   const auditBatch = async (batch: typeof items) => {
     const blind = batch
       .map(
@@ -390,7 +426,7 @@ ${blind}
 Return JSON:
 {
     "answers": [
-      { "id": "q1", "choice": "A" | "B" | "C" | "D" | null, "reason": "short justification citing the material" }
+      { "id": "q1", "choice": "A" | "B" | "C" | "D" | null, "alsoCorrect": [], "reason": "short justification citing the material" }
     ]
 }`
 
@@ -400,10 +436,8 @@ Return JSON:
     return compareAudit(batch, parsed.answers)
   }
 
-  // Parallel batches keep the audit well under the AppSync time limit.
   const batches: Array<typeof items> = []
   for (let i = 0; i < items.length; i += GEN_BATCH) batches.push(items.slice(i, i + GEN_BATCH))
-  // A batch that fails or times out leaves its items unverified (removed).
   const settled = await Promise.allSettled(batches.map(auditBatch))
   const results = settled.flatMap((r, i) =>
     r.status === 'fulfilled'
@@ -416,13 +450,44 @@ Return JSON:
         })),
   )
   const verifiedCount = results.filter((r) => r.verified).length
-  const rejectedCount = results.length - verifiedCount
-  logStudy('info', 'verifyPracticeTest', {
+  return {
+    results,
     verifiedCount,
-    rejectedCount,
+    rejectedCount: results.length - verifiedCount,
+  }
+}
+
+async function verifyPracticeTest(args: Record<string, unknown>) {
+  const started = Date.now()
+  const context = requireString(args.context, 'context')
+  const questionsJson = requireString(args.questionsJson, 'questionsJson')
+  let raw: unknown
+  try {
+    raw = JSON.parse(questionsJson)
+  } catch {
+    throw new Error('questionsJson must be valid JSON')
+  }
+  if (!Array.isArray(raw)) throw new Error('questionsJson must be a JSON array')
+  const questions = raw.slice(0, 20).flatMap((value) => {
+    if (!value || typeof value !== 'object') return []
+    const row = value as Record<string, unknown>
+    return [
+      {
+        id: String(row.id ?? '').trim(),
+        type: String(row.type ?? ''),
+        stem: String(row.stem ?? ''),
+        options: Array.isArray(row.options) ? row.options.map((o) => String(o)) : [],
+        correctIndex: Number(row.correctIndex),
+      },
+    ]
+  })
+  const audit = await auditObjectiveItems(context, questions, started)
+  logStudy('info', 'verifyPracticeTest', {
+    verifiedCount: audit.verifiedCount,
+    rejectedCount: audit.rejectedCount,
     ms: Date.now() - started,
   })
-  return { results, verifiedCount, rejectedCount }
+  return audit
 }
 
 /* ------------------------------------------------------------------ */

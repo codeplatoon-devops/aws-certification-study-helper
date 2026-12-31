@@ -18,6 +18,7 @@ import {
   isObjectiveType,
 } from '../../shared/grading.ts'
 import { sourceUrlsFromNotes } from '../../shared/docSnapshots.ts'
+import { isAllowedOfficialDocUrl } from '../../shared/officialDocUrl.ts'
 
 /** Written scores below this count as a miss (matches Attempt Detail). */
 export const WRITTEN_MISS_THRESHOLD = 70
@@ -109,7 +110,7 @@ export function officialSourceUrlFromQuestion(
   question: Pick<AttemptQuestion, 'sourceUrl' | 'explanation' | 'notes'>,
 ): string | undefined {
   const direct = question.sourceUrl?.trim()
-  if (direct && /^https:\/\//i.test(direct)) return direct
+  if (direct && isAllowedOfficialDocUrl(direct)) return direct
   const fromNotes = sourceUrlsFromNotes(
     [question.notes, question.explanation].filter(Boolean) as string[],
   )

@@ -3,6 +3,7 @@
  * Used by scripts/ingest-question-banks.ts (upstream + incoming additive upsert).
  */
 
+import { bankSourceHash } from './bankSourceHash.ts'
 import { domainNumberForItem } from './domains.ts'
 import {
   bankIdForPermanentNumber,
@@ -37,12 +38,57 @@ export type IngestSeedItem = {
   allowExistingValidPreserve?: boolean
 }
 
-export type MergedIngestItem = IngestSeedItem & {
+/** Review signals bank-review writes on a BankItem row at draw and grade time. */
+export type BankReviewSignals = {
+  currencyQuarantined?: boolean
+  currencyRejectReason?: string
+  studentReportCount?: number
+  /** DynamoDB string set. DynamoDB rejects an empty set. */
+  studentReporterHashes?: Set<string>
+  missCount?: number
+  attemptCount?: number
+  wrongOptionCountsJson?: string
+}
+
+const BANK_REVIEW_SIGNAL_FIELDS = [
+  'currencyQuarantined',
+  'currencyRejectReason',
+  'studentReportCount',
+  'studentReporterHashes',
+  'missCount',
+  'attemptCount',
+  'wrongOptionCountsJson',
+] as const satisfies ReadonlyArray<keyof BankReviewSignals>
+
+/** Fields ingest reads before it rewrites a row. Anything omitted is lost. */
+export const EXISTING_BANK_PROJECTION = [
+  'id',
+  'permanentNumber',
+  '#st',
+  'reviewedBy',
+  'notes',
+  'currencyValidatedAt',
+  'currencyModel',
+  'sourceUrl',
+  'createdAt',
+  'domainNumber',
+  'stem',
+  'optionsJson',
+  'correctIndexesJson',
+  'explanationsJson',
+  'multiSelect',
+  'ingestSourceHash',
+  ...BANK_REVIEW_SIGNAL_FIELDS,
+].join(', ')
+
+export type MergedIngestItem = IngestSeedItem & BankReviewSignals & {
   reviewedBy?: string
   currencyValidatedAt?: string
   currencyModel?: string
   sourceUrl?: string
   createdAt?: string
+  /** bankSourceHash of the CSV row this item was last ingested from. */
+  ingestSourceHash?: string
 }
 
 export function bankItemId(
@@ -398,7 +444,7 @@ function parseOptionalPermanentNumber(row: BankCsvRow): number | undefined {
   return num
 }
 
-export type ExistingBankSnapshot = {
+export type ExistingBankSnapshot = BankReviewSignals & {
   id: string
   permanentNumber?: number
   status?: BankItemStatus
@@ -413,6 +459,8 @@ export type ExistingBankSnapshot = {
   optionsJson?: string
   correctIndexesJson?: string
   explanationsJson?: string
+  multiSelect?: boolean
+  ingestSourceHash?: string
 }
 
 export function bankContentFingerprint(item: {
@@ -445,16 +493,59 @@ function contentUnchanged(
   )
 }
 
+function hasStoredQuestion(existing: ExistingBankSnapshot): boolean {
+  return existing.stem != null
+}
+
 /**
- * When upserting, keep review metadata for rows that stay `valid`.
+ * True when a row ingested before `ingestSourceHash` existed has been reviewed
+ * and its options or key differ from the CSV. Ingest cannot tell a staff repair
+ * from an edited CSV here, so the caller should leave the row alone.
+ */
+export function isAmbiguousReviewedRow(
+  incoming: IngestSeedItem,
+  existing: ExistingBankSnapshot | undefined,
+): boolean {
+  if (!existing || existing.ingestSourceHash || !existing.reviewedBy) return false
+  if (!hasStoredQuestion(existing)) return false
+  const sameStem =
+    bankSourceHash({ stem: incoming.stem }) ===
+    bankSourceHash({ stem: existing.stem })
+  return sameStem && bankSourceHash(incoming) !== bankSourceHash(existing)
+}
+
+/** Retirement is final for ingest. Only staff in Validate bank can undo it. */
+export function isRetiredRow(existing: ExistingBankSnapshot | undefined): boolean {
+  return existing?.status === 'retire'
+}
+
+function copyReviewSignals(
+  target: BankReviewSignals,
+  existing: BankReviewSignals,
+): void {
+  const out = target as Record<string, unknown>
+  for (const field of BANK_REVIEW_SIGNAL_FIELDS) {
+    const value = existing[field]
+    if (value == null) continue
+    if (value instanceof Set && value.size === 0) continue
+    out[field] = value
+  }
+}
+
+/**
+ * When upserting, keep review metadata for rows that stay `valid`. While the
+ * CSV question is unchanged, also keep staff repairs, quarantine, reports, and
+ * miss stats. A retired row stays retired, and a `needs_edit` row stays there
+ * until its CSV content changes, so a stale manifest cannot republish either.
  */
 export function mergeUpsertItem(
   incoming: IngestSeedItem,
   existing: ExistingBankSnapshot | undefined,
   mode: 'reset-reviews' | 'upsert',
 ): MergedIngestItem {
+  const ingestSourceHash = bankSourceHash(incoming)
   if (mode === 'reset-reviews' || !existing) {
-    return incoming
+    return { ...incoming, ingestSourceHash }
   }
   let status = incoming.status
   if (
@@ -464,8 +555,24 @@ export function mergeUpsertItem(
   ) {
     status = 'valid'
   }
+  const storedMatches =
+    hasStoredQuestion(existing) &&
+    bankSourceHash(existing) === ingestSourceHash
+  const sourceUnchanged = existing.ingestSourceHash
+    ? hasStoredQuestion(existing) && existing.ingestSourceHash === ingestSourceHash
+    : storedMatches
+  const keepRepair = sourceUnchanged && !storedMatches
+  const sameContent = keepRepair
+    ? incoming.explanationsJson === (existing.explanationsJson ?? '[]')
+    : contentUnchanged(incoming, existing)
+  const keptDecision =
+    isRetiredRow(existing) ||
+    (existing.status === 'needs_edit' &&
+      status !== 'retire' &&
+      hasStoredQuestion(existing) &&
+      sameContent)
+  if (keptDecision && existing.status) status = existing.status
   const bothValid = existing.status === 'valid' && status === 'valid'
-  const sameContent = contentUnchanged(incoming, existing)
   let permanentNumber = incoming.permanentNumber
   if (
     existing.permanentNumber != null &&
@@ -476,14 +583,24 @@ export function mergeUpsertItem(
   }
   const merged: MergedIngestItem = {
     ...incoming,
+    ingestSourceHash,
     status,
     permanentNumber,
-    notes: incoming.notes ?? existing.notes,
+    notes: keptDecision
+      ? existing.notes ?? incoming.notes
+      : incoming.notes ?? existing.notes,
     domainNumber:
       incoming.domainNumber ??
       (typeof existing.domainNumber === 'number' ? existing.domainNumber : null),
   }
+  if (keepRepair) {
+    merged.optionsJson = existing.optionsJson ?? incoming.optionsJson
+    merged.correctIndexesJson =
+      existing.correctIndexesJson ?? incoming.correctIndexesJson
+    merged.multiSelect = existing.multiSelect ?? incoming.multiSelect
+  }
   if (existing.createdAt) merged.createdAt = existing.createdAt
+  if (keptDecision && existing.reviewedBy) merged.reviewedBy = existing.reviewedBy
   if (bothValid && sameContent) {
     if (existing.sourceUrl) merged.sourceUrl = existing.sourceUrl
     if (existing.reviewedBy) merged.reviewedBy = existing.reviewedBy
@@ -492,5 +609,6 @@ export function mergeUpsertItem(
     }
     if (existing.currencyModel) merged.currencyModel = existing.currencyModel
   }
+  if (sourceUnchanged) copyReviewSignals(merged, existing)
   return merged
 }

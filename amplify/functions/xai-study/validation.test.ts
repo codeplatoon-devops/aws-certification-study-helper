@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   compareAudit,
+  evidenceSupportsKey,
   duplicateScenarioStepIssues,
   escapeForPrompt,
   gradeFromVerdicts,
@@ -86,7 +87,54 @@ test('ungrounded evidence is dropped', () => {
   assert.equal(r.questions.length, 0)
   assert.match(r.dropped[0].reason, /evidence/)
   // Array form is accepted.
-  assert.equal(run([mc({ evidenceQuote: undefined, evidenceQuotes: ['nope nope nope nope', 'Amazon S3 Standard is designed for frequently accessed data'] })]).questions.length, 1)
+  assert.equal(run([mc({ evidenceQuote: undefined, evidenceQuotes: ['nope nope nope nope', 'Amazon S3 Standard is designed for frequently accessed data'] })]).questions.length, 0)
+  assert.equal(
+    evidenceSupportsKey(
+      'Amazon S3 Standard is designed for frequently accessed data',
+      CORRECT,
+      'The AWS shared responsibility model means:',
+    ),
+    false,
+  )
+})
+
+test('a later grounded quote can support the key when the first does not', () => {
+  const r = run([
+    mc({
+      evidenceQuote: undefined,
+      evidenceQuotes: [
+        'Amazon S3 Standard is designed for frequently accessed data',
+        CORRECT,
+      ],
+    }),
+  ])
+  assert.equal(r.questions.length, 1)
+  assert.equal(r.questions[0].evidenceQuote, CORRECT)
+})
+
+test('an evidence quote must support the keyed answer', () => {
+  assert.equal(
+    run([
+      mc({
+        evidenceQuote:
+          'Amazon S3 Standard is designed for frequently accessed data',
+      }),
+    ]).questions.length,
+    0,
+  )
+  assert.match(
+    run([
+      mc({
+        evidenceQuote:
+          'Amazon S3 Standard is designed for frequently accessed data',
+      }),
+    ]).dropped[0].reason,
+    /support the keyed answer/,
+  )
+  assert.equal(
+    evidenceSupportsKey('cloud', CORRECT, 'The AWS shared responsibility model means:'),
+    false,
+  )
 })
 
 test('true/false is strict', () => {
@@ -131,6 +179,11 @@ test('compareAudit fails closed', () => {
   assert.deepEqual(r.map((x) => x.verified), [true, false, false, false])
   assert.equal(r[1].auditorIndex, 0)
   assert.equal(r[3].reason, 'auditor skipped item')
+  const also = compareAudit(items.slice(0, 1), [
+    { id: 'q1', choice: 'B', alsoCorrect: ['C'], reason: 'both fit' },
+  ])
+  assert.equal(also[0].verified, false)
+  assert.match(also[0].reason, /more than one/)
 })
 
 test('gradeFromVerdicts computes score deterministically and caps critical errors', () => {

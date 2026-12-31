@@ -11,6 +11,37 @@ import {
   splitRubric,
 } from '../../../shared/grading.ts'
 
+const KEY_STOP = new Set([
+  'about', 'also', 'and', 'are', 'aws', 'for', 'from', 'into', 'that',
+  'the', 'this', 'with', 'your',
+])
+
+/** True when the quote names the keyed claim, not merely appearing in the material. */
+export function evidenceSupportsKey(
+  quote: string,
+  keyText: string,
+  stem: string,
+): boolean {
+  const key = normalizeAnswerText(keyText)
+  const evidence = normalizeAnswerText(quote)
+  if (!evidence) return false
+  if (key === 'true' || key === 'false') {
+    const stemTokens = normalizeAnswerText(stem)
+      .split(' ')
+      .filter((token) => token.length >= 4 && !KEY_STOP.has(token))
+    return stemTokens.filter((token) => evidence.includes(token)).length >= 2
+  }
+  if (key && evidence.includes(key)) return true
+  const tokens = [
+    ...new Set(
+      key.split(' ').filter((token) => token.length >= 4 && !KEY_STOP.has(token)),
+    ),
+  ]
+  if (tokens.length === 0) return false
+  const hits = tokens.filter((token) => evidence.includes(token)).length
+  return hits >= Math.min(2, tokens.length)
+}
+
 export type QuestionType = 'multiple_choice' | 'written' | 'true_false'
 
 export type ValidatedQuestion = {
@@ -89,8 +120,13 @@ export function validateGeneratedQuestions(
     const stemKey = normalizeAnswerText(stem)
     if (seenStems.has(stemKey)) return drop('duplicate question')
 
-    const evidence = evidenceCandidates(item).find((q) => quoteGroundedInContext(q, normalizedContext))
-    if (!evidence) return drop('evidence quote not found verbatim in course text')
+    const groundedQuotes = evidenceCandidates(item).filter((q) =>
+      quoteGroundedInContext(q, normalizedContext),
+    )
+    if (groundedQuotes.length === 0) {
+      return drop('evidence quote not found verbatim in course text')
+    }
+    let evidence = groundedQuotes[0]
 
     const explanation =
       typeof item.explanation === 'string' && item.explanation.trim()
@@ -111,8 +147,21 @@ export function validateGeneratedQuestions(
         options,
       )
       if (!key.ok) return drop(`answer key rejected: ${key.reason}`)
+      const supporting = groundedQuotes.find((quote) =>
+        evidenceSupportsKey(quote, options[key.index], stem),
+      )
+      if (!supporting) {
+        return drop('evidence quote does not support the keyed answer')
+      }
+      evidence = supporting
       seenStems.add(stemKey)
-      questions.push({ ...base, options, correctIndex: key.index, correctAnswer: options[key.index] })
+      questions.push({
+        ...base,
+        evidenceQuote: evidence,
+        options,
+        correctIndex: key.index,
+        correctAnswer: options[key.index],
+      })
       return
     }
 
@@ -123,8 +172,21 @@ export function validateGeneratedQuestions(
       })
       if (idx < 0) return drop('true/false key is not clearly True or False')
       const options = ['True', 'False']
+      const supporting = groundedQuotes.find((quote) =>
+        evidenceSupportsKey(quote, options[idx], stem),
+      )
+      if (!supporting) {
+        return drop('evidence quote does not support the keyed answer')
+      }
+      evidence = supporting
       seenStems.add(stemKey)
-      questions.push({ ...base, options, correctIndex: idx, correctAnswer: options[idx] })
+      questions.push({
+        ...base,
+        evidenceQuote: evidence,
+        options,
+        correctIndex: idx,
+        correctAnswer: options[idx],
+      })
       return
     }
 
@@ -190,6 +252,29 @@ export function compareAudit(items: AuditItem[], rawAnswers: unknown): AuditResu
     const reason = String(row.reason ?? '').trim().slice(0, 240)
     if (idx === null) {
       return { id: item.id, verified: false, auditorIndex: null, reason: reason || 'material does not support a single answer' }
+    }
+    const also = row.alsoCorrect ?? []
+    if (also != null && !Array.isArray(also)) {
+      return { id: item.id, verified: false, auditorIndex: idx, reason: 'auditor reply was unclear' }
+    }
+    const extra = (Array.isArray(also) ? also : [])
+      .map((label) => {
+        if (typeof label !== 'string') return null
+        const match = label.match(AUDIT_LETTER_RE)
+        if (!match) return null
+        const n = match[1].toUpperCase().charCodeAt(0) - 65
+        return n >= 0 && n < item.options.length ? n : null
+      })
+    if (extra.some((value) => value === null)) {
+      return { id: item.id, verified: false, auditorIndex: idx, reason: 'auditor reply was unclear' }
+    }
+    if (extra.some((value) => value !== idx)) {
+      return {
+        id: item.id,
+        verified: false,
+        auditorIndex: idx,
+        reason: 'auditor found more than one defensible answer',
+      }
     }
     return {
       id: item.id,

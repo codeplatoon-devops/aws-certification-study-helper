@@ -115,6 +115,7 @@ export function seedValidBank(
     explanationsJson: JSON.stringify(item.explanations),
     tagsJson: JSON.stringify(item.tags ?? []),
     domainNumber: item.domainNumber,
+    currencyQuarantined: item.currencyQuarantined === true,
   })
 }
 

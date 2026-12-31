@@ -3,6 +3,12 @@ import {
   collectRecentMisses,
   filterMissesForTopic,
 } from './attemptMisses.ts'
+import { isAllowedOfficialDocUrl } from '../../shared/officialDocUrl.ts'
+
+function officialPromptUrl(raw: string | undefined): string | undefined {
+  const url = raw?.trim()
+  return url && isAllowedOfficialDocUrl(url) ? url : undefined
+}
 
 /** Single missed-item hand-off from Attempt Detail. */
 export type TutorExplainMissSeed = {
@@ -106,7 +112,8 @@ export function formatExplainPrompt(seed: TutorExplainSeed): string {
     seed.tags?.length ? seed.tags.join(', ') : null,
   ].filter(Boolean)
   if (meta.length) parts.push(`Domain/tags: ${meta.join('; ')}`)
-  if (seed.sourceUrl?.trim()) parts.push(`Official source: ${seed.sourceUrl.trim()}`)
+  const explainSource = officialPromptUrl(seed.sourceUrl)
+  if (explainSource) parts.push(`Official source: ${explainSource}`)
   if (seed.rubric) parts.push(`Rubric: ${seed.rubric}`)
   if (seed.explanation) parts.push(`Provided explanation: ${seed.explanation}`)
   parts.push(
@@ -148,15 +155,16 @@ export function formatWeakDomainPrompt(seed: TutorWeakDomainSeed): string {
       miss.tags?.length ? miss.tags.join(', ') : null,
     ].filter(Boolean)
     if (meta.length) parts.push(`    Domain/tags: ${meta.join('; ')}`)
-    if (miss.sourceUrl?.trim()) {
-      parts.push(`    Official source: ${miss.sourceUrl.trim()}`)
+    const missSource = officialPromptUrl(miss.sourceUrl)
+    if (missSource) {
+      parts.push(`    Official source: ${missSource}`)
     }
   }
 
   const urls = [
     ...new Set(
       seed.misses
-        .map((m) => m.sourceUrl?.trim())
+        .map((m) => officialPromptUrl(m.sourceUrl))
         .filter((u): u is string => Boolean(u)),
     ),
   ]
@@ -209,7 +217,7 @@ export function buildWeakDomainExplainSeed(
       correctAnswer: m.correctAnswer || undefined,
       domainLabel: m.domainLabel,
       tags: m.tags.length ? m.tags : undefined,
-      sourceUrl: m.sourceUrl,
+      sourceUrl: officialPromptUrl(m.sourceUrl),
     })),
   }
 }

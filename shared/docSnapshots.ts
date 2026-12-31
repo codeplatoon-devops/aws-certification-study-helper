@@ -5,6 +5,8 @@
  * stays in git so a moved page can be retargeted.
  */
 
+import { isAllowedOfficialDocUrl } from './officialDocUrl.ts'
+
 export const DOC_SNAPSHOT_PREFIX = 'doc-snapshots/'
 /** Between cohorts. Re-upload before this many days if a class is still running. */
 export const DOC_SNAPSHOT_TTL_DAYS = 21
@@ -27,7 +29,8 @@ export type DocFetchClass =
   | { kind: 'redirected'; from: string; url: string }
   | { kind: 'missing'; url: string; status: number }
 
-const SOURCE_RE = /Source:\s*(https:\/\/\S+)/g
+const SOURCE_RE = /Sources?:\s*([\s\S]*?)(?=(?:Sources?:)|$)/gi
+const URL_RE = /https:\/\/\S+/g
 
 /** Official doc URLs cited on valid bank-review notes. */
 export function sourceUrlsFromNotes(notes: string[]): string[] {
@@ -35,10 +38,12 @@ export function sourceUrlsFromNotes(notes: string[]): string[] {
   const out: string[] = []
   for (const note of notes) {
     for (const match of note.matchAll(SOURCE_RE)) {
-      const url = cleanDocUrl(match[1] ?? '')
-      if (!url || seen.has(url)) continue
-      seen.add(url)
-      out.push(url)
+      for (const raw of (match[1] ?? '').matchAll(URL_RE)) {
+        const url = cleanDocUrl(raw[0] ?? '')
+        if (!url || seen.has(url) || !isAllowedOfficialDocUrl(url)) continue
+        seen.add(url)
+        out.push(url)
+      }
     }
   }
   return out

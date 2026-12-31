@@ -45,7 +45,7 @@ test('an empty verified bank tells the student to ask a TA', () => {
 
 test('a short full-exam draw tells the student to try a drill', () => {
   const message =
-    'Not enough validated questions for a full exam yet — try a shorter drill or ask a TA.'
+    'This full exam could not be filled with currency-checked questions. Try a shorter drill or ask a TA.'
   assert.equal(
     bankDrawStudentError({ form: 'full', available: 12, complete: false, drawn: 12 }),
     message,
@@ -53,6 +53,16 @@ test('a short full-exam draw tells the student to try a drill', () => {
   assert.equal(
     bankDrawStudentError({ form: 'full', available: 0, complete: false, drawn: 0 }),
     message,
+  )
+  assert.equal(
+    bankDrawStudentError({
+      form: 'full',
+      available: 12,
+      complete: false,
+      drawn: 12,
+      currencyValidate: false,
+    }),
+    'This full exam could not be filled from the verified bank. Try a shorter drill or ask a TA.',
   )
 })
 

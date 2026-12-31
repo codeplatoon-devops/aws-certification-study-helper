@@ -32,6 +32,7 @@ export function verifyDrawToken(
   owner: string,
   now: number,
   secret: string,
+  options?: { allowExpired?: boolean },
 ): { ok: true; ids: string[] } | { ok: false; reason: string } {
   const [payload, sig] = token.split('.')
   if (!payload || !sig || !secret) return { ok: false, reason: 'draw token is missing' }
@@ -48,7 +49,7 @@ export function verifyDrawToken(
     return { ok: false, reason: 'draw token is not valid' }
   }
   if (claims.owner !== owner) return { ok: false, reason: 'draw token is for a different student' }
-  if (!Number.isFinite(claims.exp) || claims.exp < now) {
+  if (!Number.isFinite(claims.exp) || (!options?.allowExpired && claims.exp < now)) {
     return { ok: false, reason: 'draw token expired' }
   }
   if (!Array.isArray(claims.ids) || claims.ids.length === 0) {

@@ -200,6 +200,14 @@ const schema = a.schema({
       currencyValidatedAt: a.datetime(),
       /** Model id used for the last currency pass. */
       currencyModel: a.string(),
+      /** Set when a currency check disagrees. Students cannot draw the item until staff clear it. */
+      currencyQuarantined: a.boolean(),
+      currencyRejectReason: a.string(),
+      studentReportCount: a.integer(),
+      missCount: a.integer(),
+      attemptCount: a.integer(),
+      /** JSON map of option index to how often students picked that wrong choice. */
+      wrongOptionCountsJson: a.string(),
     })
     .secondaryIndexes((index) => [
       index('cert').sortKeys(['status']).queryField('listBankItemsByCert'),
@@ -277,9 +285,27 @@ const schema = a.schema({
       cert: a.string().required(),
       status: a.string(),
       limit: a.integer(),
+      flagged: a.boolean(),
+      offset: a.integer(),
     })
     .returns(a.json())
     .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(bankReview)),
+
+  /**
+   * Student flag from exam review. Increments a staff-only count.
+   * Does not change status or show other students' reports.
+   */
+  reportBankItem: a
+    .mutation()
+    .arguments({
+      itemId: a.string(),
+      permanentLabel: a.string(),
+      drawToken: a.string().required(),
+      reason: a.string(),
+    })
+    .returns(a.json())
+    .authorization((allow) => [allow.authenticated()])
     .handler(a.handler.function(bankReview)),
 
   setBankItemStatus: a
@@ -377,9 +403,9 @@ const schema = a.schema({
     .handler(a.handler.function(xaiStudy)),
 
   /**
-   * Independent blind audit of objective answer keys (separate call so it
-   * has its own AppSync time budget). Items whose key the auditor does not
-   * reproduce are removed by the client before the student sees them.
+   * Independent blind audit of objective answer keys. generatePracticeTest
+   * also runs this audit before returning items, so a skipped client call
+   * cannot serve an unaudited multiple-choice question.
    */
   verifyPracticeTest: a
     .mutation()
