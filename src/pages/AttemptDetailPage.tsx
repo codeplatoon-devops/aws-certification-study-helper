@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { PermanentQuestionBadge } from '@/components/bank/PermanentQuestionBadge'
+import { ReportQuestionButton } from '@/components/bank/ReportQuestionButton'
 import { dataClient } from '@/lib/amplifyData'
+import {
+  examReviewHeading,
+  missingSavedExamOrder,
+} from '../../shared/examReview.ts'
 import {
   parseAttemptPayload,
   withCorrectedScore,
@@ -45,6 +51,7 @@ export function AttemptDetailPage() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [exportMsg, setExportMsg] = useState<string | null>(null)
+  const [showIncorrectOnly, setShowIncorrectOnly] = useState(false)
 
   useEffect(() => {
     if (!attemptId) return
@@ -215,6 +222,21 @@ export function AttemptDetailPage() {
       ))}
 
       <div className="flex flex-col gap-4">
+        {missingSavedExamOrder(payload.questions ?? []) ? (
+          <p className="text-muted-foreground text-sm">
+            This attempt was saved before exam numbers were stored. The
+            numbers below follow the saved list, which may not match the
+            order you saw on the exam.
+          </p>
+        ) : null}
+        <label className="flex items-center gap-2 text-sm font-medium">
+          <input
+            type="checkbox"
+            checked={showIncorrectOnly}
+            onChange={(event) => setShowIncorrectOnly(event.target.checked)}
+          />
+          Show incorrect only
+        </label>
         {(payload.questions ?? []).map((q, index) => {
           const answer = payload.answers?.[q.id] ?? ''
           const shownAnswer =
@@ -228,12 +250,22 @@ export function AttemptDetailPage() {
           const writtenMiss =
             !isObjective && grade != null && grade.score < 70
           const missed = correct === false || writtenMiss
+          if (showIncorrectOnly && !missed) return null
 
           return (
             <Card key={q.id}>
               <CardHeader className="pb-2">
+                <div className="mb-1 flex flex-wrap items-center gap-2">
+                  <PermanentQuestionBadge label={q.permanentLabel} />
+                </div>
                 <CardDescription>
-                  Q{index + 1} · {q.type.replaceAll('_', ' ')}
+                  {examReviewHeading({
+                    examNumber: q.examNumber,
+                    index,
+                    total: payload.questions?.length ?? 0,
+                    permanentLabel: q.permanentLabel,
+                  })}{' '}
+                  · {q.type.replaceAll('_', ' ')}
                   {correct === true
                     ? ' · correct'
                     : correct === false
@@ -290,6 +322,13 @@ export function AttemptDetailPage() {
                 ) : null}
                 {q.explanation ? (
                   <p className="text-muted-foreground">{q.explanation}</p>
+                ) : null}
+                {payload.drawToken ? (
+                  <ReportQuestionButton
+                    itemId={q.id}
+                    permanentLabel={q.permanentLabel}
+                    drawToken={payload.drawToken}
+                  />
                 ) : null}
                 {missed ? (
                   <Button

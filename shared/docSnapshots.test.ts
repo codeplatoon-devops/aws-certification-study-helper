@@ -22,6 +22,31 @@ test('valid notes yield each official source URL once', () => {
   ])
 })
 
+test('Sources notes yield every listed official URL', () => {
+  const urls = sourceUrlsFromNotes([
+    'Spot-check. Sources: https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html and https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html',
+  ])
+  assert.deepEqual(urls, [
+    'https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html',
+    'https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html',
+  ])
+})
+
+test('source notes drop unofficial URLs and keep a later official cite', () => {
+  assert.deepEqual(
+    sourceUrlsFromNotes([
+      'Source: https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html see also https://example.com/not-aws',
+    ]),
+    ['https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html'],
+  )
+  assert.deepEqual(
+    sourceUrlsFromNotes([
+      'Source: https://example.com/not-aws and https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html',
+    ]),
+    ['https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html'],
+  )
+})
+
 test('a redirect replaces the stored URL and keeps the old one', () => {
   const source: DocSource = {
     id: 'docs-aws-amazon-global-infrastructure',

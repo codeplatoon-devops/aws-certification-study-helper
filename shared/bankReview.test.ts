@@ -10,7 +10,14 @@ import {
   CURRENCY_TTL_MS,
   gradeStoredBankAnswer,
   isBankReviewer,
+  bumpWrongOptionCounts,
+  dominantWrongOption,
+  drawableValidItems,
   isCurrencyFresh,
+  isCurrencyQuarantined,
+  isStaffFlagged,
+  missRateSummary,
+  wrongOptionIndexes,
   notesWithSource,
   optionsArePermutation,
   preferCurrencyFresh,
@@ -130,12 +137,14 @@ test('buildBoundBankSaveQuestions binds ids, forces type, and rejects tampering'
     results,
   })
   assert.equal(ok.length, 2)
-  assert.equal(ok[0].id, single.id)
-  assert.equal(ok[0].type, 'multiple_choice')
-  assert.deepEqual(ok[0].correctIndexes, [1])
-  assert.equal(ok[1].id, multi.id)
-  assert.equal(ok[1].type, 'multi_select')
-  assert.deepEqual(ok[1].correctIndexes, [1, 0])
+  assert.equal(ok[0].id, multi.id)
+  assert.equal(ok[0].examNumber, 1)
+  assert.equal(ok[0].type, 'multi_select')
+  assert.deepEqual(ok[0].correctIndexes, [1, 0])
+  assert.equal(ok[1].id, single.id)
+  assert.equal(ok[1].examNumber, 2)
+  assert.equal(ok[1].type, 'multiple_choice')
+  assert.deepEqual(ok[1].correctIndexes, [1])
 
   assert.throws(
     () =>
@@ -190,6 +199,7 @@ test('buildBoundBankSaveQuestions keeps tags and official source URL from notes'
     tags: ['CLF-C02', 'infrastructure'],
     notes:
       'Spot-check. Source: https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html',
+    permanentNumber: 42,
   }
   const saved = buildBoundBankSaveQuestions({
     clientQuestions: [
@@ -216,6 +226,8 @@ test('buildBoundBankSaveQuestions keeps tags and official source URL from notes'
     saved[0].sourceUrl,
     'https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html',
   )
+  assert.equal(saved[0].examNumber, 1)
+  assert.equal(saved[0].permanentLabel, 'CLF-0042')
 })
 
 test('gradeStoredBankAnswer matches sanitized student options to raw stored keys', () => {
@@ -298,6 +310,32 @@ test('a full exam fills each domain before using untagged items', () => {
   ])
 })
 
+test('a full exam prefers currency-fresh items inside each domain', () => {
+  const items = [
+    { id: 'd1-stale-a', domainNumber: 1, fresh: false },
+    { id: 'd1-stale-b', domainNumber: 1, fresh: false },
+    { id: 'd1-fresh', domainNumber: 1, fresh: true },
+    { id: 'd2-stale', domainNumber: 2, fresh: false },
+    { id: 'u-stale', domainNumber: null, fresh: false },
+    { id: 'u-fresh', domainNumber: null, fresh: true },
+  ]
+  const result = allocateFullExam(
+    items,
+    [
+      { number: 1, count: 2 },
+      { number: 2, count: 2 },
+    ],
+    () => 0.999,
+    (row) => row.fresh,
+  )
+  const ids = result.picked.map((row) => row.id)
+  assert.deepEqual(ids, ['d1-fresh', 'd1-stale-a', 'd2-stale', 'u-fresh'])
+  assert.deepEqual(result.counts, [
+    { number: 1, count: 2 },
+    { number: 2, count: 1 },
+  ])
+})
+
 test('a short bank does not borrow another domain', () => {
   const result = allocateFullExam(
     [{ id: 'd1', domainNumber: 1 }],
@@ -353,6 +391,12 @@ test('a draw token grades only its own questions for that student', () => {
     false,
   )
   assert.equal(verifyDrawToken(token, 'sub::codeplatoonidc_testy', now + 5 * 60 * 60 * 1000, secret).ok, false)
+  assert.equal(
+    verifyDrawToken(token, 'sub::codeplatoonidc_testy', now + 5 * 60 * 60 * 1000, secret, {
+      allowExpired: true,
+    }).ok,
+    true,
+  )
   assert.equal(verifyDrawToken(`${token}x`, 'sub::codeplatoonidc_testy', now, secret).ok, false)
   assert.equal(attemptOwner({ sub: 'sub', username: 'codeplatoonidc_testy' }), 'sub::codeplatoonidc_testy')
 })
@@ -514,6 +558,56 @@ test('currency freshness needs an official cite and a recent pass', () => {
   )
   assert.equal(bankItemSourceUrl({ notes: `Source: ${url}` }), url.replace(/\/$/, '') || url)
   assert.match(notesWithSource('Prior note.', url), /Prior note\. Source: https:\/\//)
+})
+
+test('drawableValidItems drops quarantined valid rows', () => {
+  const rows = [
+    { id: 'a', status: 'valid' as const, currencyQuarantined: false },
+    { id: 'b', status: 'valid' as const, currencyQuarantined: true },
+    { id: 'c', status: 'needs_edit' as const },
+  ]
+  assert.deepEqual(
+    drawableValidItems(rows).map((row) => row.id),
+    ['a'],
+  )
+  assert.equal(isCurrencyQuarantined({ currencyQuarantined: true }), true)
+  assert.equal(
+    isStaffFlagged({ currencyQuarantined: false, studentReportCount: 2 }),
+    true,
+  )
+})
+
+test('miss-rate and wrong-option counts stay deterministic', () => {
+  assert.equal(missRateSummary({ attemptCount: 0, missCount: 0 }), null)
+  assert.deepEqual(missRateSummary({ attemptCount: 4, missCount: 1 }), {
+    attempts: 4,
+    misses: 1,
+    missRate: 25,
+  })
+  assert.deepEqual(
+    wrongOptionIndexes(
+      { options: ['A', 'B', 'C', 'D'], correctIndexes: [0] },
+      'C',
+    ),
+    [2],
+  )
+  assert.deepEqual(
+    wrongOptionIndexes(
+      { options: ['Amazon S3.', 'Amazon EC2'], correctIndexes: [0] },
+      'amazon   s3',
+    ),
+    [],
+  )
+  assert.deepEqual(
+    wrongOptionIndexes(
+      { options: ['Amazon S3.', 'Amazon EC2'], correctIndexes: [0] },
+      'amazon   ec2',
+    ),
+    [1],
+  )
+  const bumped = bumpWrongOptionCounts('{"2":1}', [2, 2])
+  assert.equal(bumped, '{"2":3}')
+  assert.deepEqual(dominantWrongOption(bumped), { index: 2, count: 3 })
 })
 
 test('preferCurrencyFresh fills from stale only after fresh is exhausted', () => {

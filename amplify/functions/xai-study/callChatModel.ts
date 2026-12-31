@@ -55,12 +55,29 @@ async function callBedrockConverse(
   return text
 }
 
+type ChatModelFn = (
+  system: string,
+  user: string,
+  temperature?: number,
+  timeoutMs?: number,
+) => Promise<string>
+
+let chatModelForTests: ChatModelFn | null = null
+
+/** Tests install a stub so generatePracticeTest does not call Bedrock. */
+export function installChatModelForTests(next: ChatModelFn | null): void {
+  chatModelForTests = next
+}
+
 export async function callChatModel(
   system: string,
   user: string,
   temperature = 0.3,
   timeoutMs = 26_000,
 ): Promise<string> {
+  if (chatModelForTests) {
+    return chatModelForTests(system, user, temperature, timeoutMs)
+  }
   const { model, region } = resolveChatConfig()
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), Math.max(1000, timeoutMs))

@@ -17,6 +17,8 @@ import { currentUserIsBankReviewer } from '@/lib/bankAccess'
 import {
   answerKeyMode,
   applyAnswerSelection,
+  dominantWrongOption,
+  missRateSummary,
   repairStoredChoices,
 } from '../../shared/bankReview.ts'
 import { PermanentQuestionBadge } from '@/components/bank/PermanentQuestionBadge'
@@ -38,6 +40,12 @@ type ReviewItem = {
   questionNumber?: number
   permanentNumber?: number
   notes?: string
+  currencyQuarantined?: boolean
+  currencyRejectReason?: string
+  studentReportCount?: number
+  missCount?: number
+  attemptCount?: number
+  wrongOptionCountsJson?: string
 }
 
 const STATUSES = ['pending_review', 'valid', 'needs_edit', 'retire'] as const
@@ -75,6 +83,7 @@ export function BankReviewPage() {
   const [cert, setCert] = useState<CertTrackId>('clf')
   // Review ingest is complete: pending_review is empty. Default to remaining edit work.
   const [status, setStatus] = useState<(typeof STATUSES)[number]>('needs_edit')
+  const [flagged, setFlagged] = useState(false)
   const [items, setItems] = useState<ReviewItem[]>([])
   const [counts, setCounts] = useState<StatusCounts>(EMPTY_COUNTS)
   const [notes, setNotes] = useState<Record<string, string>>({})
@@ -83,12 +92,16 @@ export function BankReviewPage() {
   const [busy, setBusy] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [flaggedTotal, setFlaggedTotal] = useState(0)
+  const [nextOffset, setNextOffset] = useState<number | null>(null)
 
   useEffect(() => {
     void currentUserIsBankReviewer().then(setAllowed)
   }, [])
 
-  async function loadQueue() {
+  async function loadQueue(opts?: { append?: boolean; offset?: number }) {
+    const append = Boolean(opts?.append)
+    const offset = append ? (opts?.offset ?? nextOffset ?? 0) : 0
     setBusy(true)
     setError(null)
     try {
@@ -96,20 +109,35 @@ export function BankReviewPage() {
         cert,
         status,
         limit: 20,
+        flagged,
+        ...(flagged ? { offset } : {}),
       })
       if (errors?.length) {
         throw new Error(errors.map((item) => item.message).join('; '))
       }
       const payload = readPayload(data)
-      setItems(Array.isArray(payload.items) ? (payload.items as ReviewItem[]) : [])
+      const nextItems = Array.isArray(payload.items)
+        ? (payload.items as ReviewItem[])
+        : []
+      setItems((current) => (append ? [...current, ...nextItems] : nextItems))
       setCounts(readCounts(payload.counts))
-      setKeys({})
-      setChoices({})
-      setNotes({})
+      setFlaggedTotal(Number(payload.flaggedTotal) || 0)
+      setNextOffset(
+        typeof payload.nextOffset === 'number' ? payload.nextOffset : null,
+      )
+      if (!append) {
+        setKeys({})
+        setChoices({})
+        setNotes({})
+      }
       setLoaded(true)
     } catch (err) {
-      setItems([])
-      setCounts(EMPTY_COUNTS)
+      if (!append) {
+        setItems([])
+        setCounts(EMPTY_COUNTS)
+        setFlaggedTotal(0)
+        setNextOffset(null)
+      }
       setLoaded(true)
       setError(err instanceof Error ? err.message : 'Could not load the queue')
     } finally {
@@ -121,7 +149,7 @@ export function BankReviewPage() {
     if (!allowed) return
     void loadQueue()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reload when filters or access change
-  }, [allowed, cert, status])
+  }, [allowed, cert, status, flagged])
 
   async function decide(item: ReviewItem, next: 'valid' | 'needs_edit' | 'retire') {
     const selected = keys[item.id] ?? item.correctIndexes ?? []
@@ -150,14 +178,15 @@ export function BankReviewPage() {
       if (errors?.length) {
         throw new Error(errors.map((item) => item.message).join('; '))
       }
-      setItems((current) => current.filter((row) => row.id !== item.id))
-      setCounts((current) => {
-        const from = status
-        const nextCounts = { ...current }
-        if (from in nextCounts && nextCounts[from] > 0) nextCounts[from] -= 1
-        nextCounts[next] += 1
-        return nextCounts
-      })
+      if (flagged) {
+        setItems((current) => current.filter((row) => row.id !== item.id))
+        setFlaggedTotal((total) => Math.max(0, total - 1))
+        setNextOffset((offset) =>
+          offset == null ? null : Math.max(0, offset - 1),
+        )
+      } else {
+        await loadQueue()
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save the decision')
     } finally {
@@ -193,7 +222,11 @@ export function BankReviewPage() {
           many keys. Practice stays closed to anything that is not valid. The
           first ingest is already reviewed, so pending review is empty — use
           needs edit (or valid / retire) to browse the remaining items. Each
-          load returns up to 20 rows.
+          load returns up to 20 rows. Flagged only can load more when a burst
+          of reports is waiting. For the offline quality pass, run{' '}
+          <code>npm run quality:banks</code> and open{' '}
+          <code>question-banks/quality-reports/dry-run.md</code>. This hosted
+          page cannot read that local file.
         </p>
       </div>
 
@@ -216,6 +249,7 @@ export function BankReviewPage() {
             id="review-status"
             className="border-input bg-background h-9 rounded-md border px-3 text-sm"
             value={status}
+            disabled={flagged}
             onChange={(event) =>
               setStatus(event.target.value as (typeof STATUSES)[number])
             }
@@ -227,6 +261,14 @@ export function BankReviewPage() {
             ))}
           </select>
         </div>
+        <label className="flex h-9 items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={flagged}
+            onChange={(event) => setFlagged(event.target.checked)}
+          />
+          Flagged only
+        </label>
         <Button type="button" disabled={busy} onClick={() => void loadQueue()}>
           {busy ? <Loader2 className="size-4 animate-spin" /> : null}
           Load queue
@@ -252,6 +294,18 @@ export function BankReviewPage() {
         <span className="text-muted-foreground">
           ({cert.toUpperCase()})
         </span>
+        {flagged && loaded ? (
+          <>
+            <span className="text-muted-foreground">·</span>
+            <span className="text-muted-foreground">
+              Flagged: {items.length.toLocaleString()} of{' '}
+              {flaggedTotal.toLocaleString()}
+              {flaggedTotal > items.length
+                ? ` · ${(flaggedTotal - items.length).toLocaleString()} remaining`
+                : ''}
+            </span>
+          </>
+        ) : null}
       </div>
 
       {error ? (
@@ -263,9 +317,11 @@ export function BankReviewPage() {
 
       {loaded && items.length === 0 && !error ? (
         <p className="text-muted-foreground text-sm">
-          {status === 'pending_review'
-            ? 'No pending items — the CLF/AIF ingest has already been classified. Switch status to needs edit to work the remaining queue, or valid / retire to browse those sets.'
-            : `No ${status.replaceAll('_', ' ')} items for ${cert.toUpperCase()} in this page. Try the other track or status.`}
+          {flagged
+            ? `No flagged ${cert.toUpperCase()} items in this page. Currency rejects and student reports show here after staff load the flagged queue.`
+            : status === 'pending_review'
+              ? 'No pending items — the CLF/AIF ingest has already been classified. Switch status to needs edit to work the remaining queue, or valid / retire to browse those sets.'
+              : `No ${status.replaceAll('_', ' ')} items for ${cert.toUpperCase()} in this page. Try the other track or status.`}
         </p>
       ) : null}
 
@@ -364,6 +420,36 @@ export function BankReviewPage() {
               {item.explanations?.[0] ? (
                 <p className="text-sm">{item.explanations[0]}</p>
               ) : null}
+              {item.currencyQuarantined ? (
+                <p className="text-sm">
+                  Currency check flagged this item
+                  {item.currencyRejectReason
+                    ? `: ${item.currencyRejectReason}`
+                    : '.'}{' '}
+                  Marking it valid clears the flag. Students cannot draw it
+                  until then.
+                </p>
+              ) : null}
+              {(item.studentReportCount ?? 0) > 0 ? (
+                <p className="text-sm">
+                  Students reported this item {item.studentReportCount} time
+                  {item.studentReportCount === 1 ? '' : 's'}.
+                </p>
+              ) : null}
+              {(() => {
+                const rate = missRateSummary(item)
+                const dominant = dominantWrongOption(item.wrongOptionCountsJson)
+                if (!rate) return null
+                return (
+                  <p className="text-muted-foreground text-xs">
+                    Missed {rate.misses} of {rate.attempts} attempts (
+                    {rate.missRate}%)
+                    {dominant
+                      ? ` · most common wrong choice is option ${dominant.index + 1} (${dominant.count})`
+                      : ''}
+                  </p>
+                )
+              })()}
               <Label htmlFor={`notes-${item.id}`}>Review note</Label>
               <textarea
                 id={`notes-${item.id}`}
@@ -406,6 +492,21 @@ export function BankReviewPage() {
           </Card>
         )
       })}
+
+      {flagged && nextOffset != null ? (
+        <Button
+          type="button"
+          variant="outline"
+          disabled={busy}
+          onClick={() => void loadQueue({ append: true, offset: nextOffset })}
+        >
+          {busy ? <Loader2 className="size-4 animate-spin" /> : null}
+          Load more flagged
+          {flaggedTotal > items.length
+            ? ` (${(flaggedTotal - items.length).toLocaleString()} remaining)`
+            : ''}
+        </Button>
+      ) : null}
     </div>
   )
 }

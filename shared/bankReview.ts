@@ -84,6 +84,13 @@ export type StoredBankItem = {
   sourceUrl?: string
   currencyValidatedAt?: string
   currencyModel?: string
+  /** True when a currency check disagreed and staff have not cleared it. */
+  currencyQuarantined?: boolean
+  currencyRejectReason?: string
+  studentReportCount?: number
+  missCount?: number
+  attemptCount?: number
+  wrongOptionCountsJson?: string
 }
 
 /** Official cite on the item field or mirrored in notes. */
@@ -114,6 +121,105 @@ export function isCurrencyFresh(
   const ts = Date.parse(raw)
   if (!Number.isFinite(ts)) return false
   return now - ts <= CURRENCY_TTL_MS
+}
+
+export function isCurrencyQuarantined(
+  item: Pick<StoredBankItem, 'currencyQuarantined'>,
+): boolean {
+  return item.currencyQuarantined === true
+}
+
+/** Valid items a student may be served. Quarantined rows stay off the draw. */
+export function drawableValidItems<T extends Pick<StoredBankItem, 'status' | 'currencyQuarantined'>>(
+  items: readonly T[],
+): T[] {
+  return items.filter(
+    (item) => item.status === 'valid' && !isCurrencyQuarantined(item),
+  )
+}
+
+export function isStaffFlagged(
+  item: Pick<StoredBankItem, 'currencyQuarantined' | 'studentReportCount'>,
+): boolean {
+  return isCurrencyQuarantined(item) || (item.studentReportCount ?? 0) > 0
+}
+
+export function missRateSummary(input: {
+  missCount?: number
+  attemptCount?: number
+}): { attempts: number; misses: number; missRate: number } | null {
+  const attempts = Number(input.attemptCount) || 0
+  const misses = Number(input.missCount) || 0
+  if (attempts <= 0) return null
+  return {
+    attempts,
+    misses,
+    missRate: Math.round((misses / attempts) * 1000) / 10,
+  }
+}
+
+/** Count selected option indexes that were not part of the key. */
+export function wrongOptionIndexes(
+  item: Pick<StoredBankItem, 'options' | 'correctIndexes'>,
+  given: string,
+): number[] {
+  const selected = parseMultiSelectAnswer(given)
+  const texts = selected.length > 0 ? selected : given.trim() ? [given.trim()] : []
+  const wrong: number[] = []
+  for (const text of texts) {
+    const needle = normalizeAnswerText(sanitizeBankText(text))
+    const index = item.options.findIndex(
+      (option) => normalizeAnswerText(sanitizeBankText(option)) === needle,
+    )
+    if (index >= 0 && !item.correctIndexes.includes(index)) wrong.push(index)
+  }
+  return wrong
+}
+
+export function bumpWrongOptionCounts(
+  currentJson: string | undefined,
+  indexes: readonly number[],
+): string {
+  let counts: Record<string, number> = {}
+  if (currentJson?.trim()) {
+    try {
+      const parsed = JSON.parse(currentJson) as unknown
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        counts = Object.fromEntries(
+          Object.entries(parsed as Record<string, unknown>).map(([key, value]) => [
+            key,
+            Number(value) || 0,
+          ]),
+        )
+      }
+    } catch {
+      counts = {}
+    }
+  }
+  for (const index of indexes) {
+    const key = String(index)
+    counts[key] = (counts[key] ?? 0) + 1
+  }
+  return JSON.stringify(counts)
+}
+
+export function dominantWrongOption(
+  countsJson: string | undefined,
+): { index: number; count: number } | null {
+  if (!countsJson?.trim()) return null
+  try {
+    const parsed = JSON.parse(countsJson) as Record<string, unknown>
+    let best: { index: number; count: number } | null = null
+    for (const [key, value] of Object.entries(parsed)) {
+      const index = Number(key)
+      const count = Number(value) || 0
+      if (!Number.isInteger(index) || count <= 0) continue
+      if (!best || count > best.count) best = { index, count }
+    }
+    return best
+  } catch {
+    return null
+  }
 }
 
 /** Keep or add a Source: line for tutor / miss hand-offs. */
@@ -448,6 +554,10 @@ export type BoundBankSaveQuestion = {
   /** First official docs URL from bank review notes, when present. */
   sourceUrl?: string
   explanation?: string
+  /** 1-based number the student saw on the exam. */
+  examNumber: number
+  /** Human cite id, e.g. CLF-0042. */
+  permanentLabel?: string
 }
 
 /**
@@ -461,7 +571,14 @@ export function buildBoundBankSaveQuestions(input: {
     string,
     Pick<
       StoredBankItem,
-      'options' | 'multiSelect' | 'domainNumber' | 'tags' | 'notes' | 'sourceUrl'
+      | 'options'
+      | 'multiSelect'
+      | 'domainNumber'
+      | 'tags'
+      | 'notes'
+      | 'sourceUrl'
+      | 'cert'
+      | 'permanentNumber'
     >
   >
   results: Array<{ id: string; correctAnswers: string[]; explanation: string }>
@@ -507,8 +624,10 @@ export function buildBoundBankSaveQuestions(input: {
       return Number.isInteger(n) && n >= 1 && n <= 4 ? n : null
     })
 
-  return expected.map((id) => {
-    const question = byClientId.get(id)!
+  // Keep the order the student saw. The draw token sorts ids, so saving in
+  // token order would scramble review numbers.
+  return input.clientQuestions.map((question, index) => {
+    const id = String(question.id ?? '').trim()
     const graded = resultsById.get(id)
     if (!graded) {
       throw new Error(`Missing grade for question ${id}.`)
@@ -533,6 +652,10 @@ export function buildBoundBankSaveQuestions(input: {
       ? stored.tags.map(String).map((tag) => tag.trim()).filter(Boolean)
       : []
     const sourceUrl = bankItemSourceUrl(stored)
+    const permanentLabel = permanentLabelFromStored(
+      stored.cert,
+      stored.permanentNumber,
+    )
     return {
       id,
       type: multi ? 'multi_select' : 'multiple_choice',
@@ -544,6 +667,8 @@ export function buildBoundBankSaveQuestions(input: {
       correctAnswers: graded.correctAnswers,
       domainNumber:
         stored.domainNumber ?? domainNumberOf(question.domainNumber),
+      examNumber: index + 1,
+      ...(permanentLabel ? { permanentLabel } : {}),
       ...(tags.length ? { tags } : {}),
       ...(sourceUrl ? { sourceUrl } : {}),
       explanation: graded.explanation
@@ -555,15 +680,21 @@ export function buildBoundBankSaveQuestions(input: {
 
 export type ExamPoolItem = { id: string; domainNumber: number | null }
 
-/** Fill each domain from tagged items, then from untagged items. Untagged rows stay untagged. */
+/**
+ * Fill each domain from tagged items, then from untagged items. Untagged rows
+ * stay untagged. `prefer` only reorders inside a pool, so domain quotas hold.
+ */
 export function allocateFullExam<T extends ExamPoolItem>(
   items: T[],
   quotas: Array<{ number: number; count: number }>,
   random: () => number = Math.random,
+  prefer?: (item: T) => boolean,
 ): { picked: T[]; untagged: number; counts: Array<{ number: number; count: number }> } {
   const unused = [...items]
   const take = (pool: T[], need: number): T[] => {
-    const chosen = sampleItems(pool, need, random)
+    const chosen = prefer
+      ? preferCurrencyFresh(pool, need, prefer, random)
+      : sampleItems(pool, need, random)
     for (const item of chosen) {
       const index = unused.indexOf(item)
       if (index >= 0) unused.splice(index, 1)

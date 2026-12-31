@@ -36,6 +36,17 @@ test('formatExplainPrompt includes miss facts and official source for the hand-o
   assert.match(prompt, /Provided explanation: IAM manages users/)
 })
 
+test('formatExplainPrompt drops an unofficial source URL', () => {
+  const prompt = formatExplainPrompt({
+    scope: 'CLF Domain 3',
+    stem: 'Which AWS database service is Amazon Redshift?',
+    userAnswer: 'Amazon S3 Glacier',
+    sourceUrl: 'https://www.sisense.com/glossary/redshift-database/',
+  })
+  assert.equal(prompt.includes('sisense.com'), false)
+  assert.equal(prompt.includes('Official source:'), false)
+})
+
 test('handoffTopicFromExplainSeed prefers domain then tags then scope', () => {
   assert.equal(
     handoffTopicFromExplainSeed({

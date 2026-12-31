@@ -1,5 +1,8 @@
 import { CERT_DOMAINS } from '../../../shared/domains.ts'
-import type { StoredBankItem } from '../../../shared/bankReview.ts'
+import {
+  drawableValidItems,
+  type StoredBankItem,
+} from '../../../shared/bankReview.ts'
 import { domainAllowed, toStoredBank } from './bankHelpers.ts'
 import { queryValidBankRows } from './repo.ts'
 import { cellRandom } from '../../../shared/jeopardy/deckSeed.ts'
@@ -20,7 +23,8 @@ export async function buildDomainBoard(
   const counts = new Map<number | 'untagged', number>()
   for (const raw of rows) {
     const item = toStoredBank(raw)
-    if (!item || item.status !== 'valid' || used.has(item.id)) continue
+    if (!item || used.has(item.id)) continue
+    if (drawableValidItems([item]).length === 0) continue
     const domain = item.domainNumber
     if (domain == null || !domainAllowed(session.cert, domain)) {
       counts.set('untagged', (counts.get('untagged') ?? 0) + 1)
@@ -40,9 +44,11 @@ export async function loadValidBankItems(
   session: SessionRow,
 ): Promise<StoredBankItem[]> {
   const rows = await queryValidBankRows(session.cert)
-  return rows
-    .map((raw) => toStoredBank(raw))
-    .filter((item): item is StoredBankItem => Boolean(item && item.status === 'valid'))
+  return drawableValidItems(
+    rows
+      .map((raw) => toStoredBank(raw))
+      .filter((item): item is StoredBankItem => Boolean(item)),
+  )
 }
 
 export function pickBankForDomain(

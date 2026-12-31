@@ -86,6 +86,7 @@ export function toStoredBank(row: Record<string, unknown>): StoredBankItem | nul
         : undefined,
     currencyModel:
       typeof row.currencyModel === 'string' ? row.currencyModel : undefined,
+    currencyQuarantined: row.currencyQuarantined === true,
   }
 }
 

@@ -16,6 +16,8 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { PermanentQuestionBadge } from '@/components/bank/PermanentQuestionBadge'
+import { ReportQuestionButton } from '@/components/bank/ReportQuestionButton'
+import { examReviewHeading } from '../../shared/examReview.ts'
 import { DomainFeedback } from '@/components/DomainFeedback'
 import { ExamBreakdown } from '@/components/ExamBreakdown'
 import { dataClient } from '@/lib/amplifyData'
@@ -100,6 +102,7 @@ type Question = {
   domainNumber?: number | null
   tags?: string[]
   permanentLabel?: string
+  examNumber?: number
 }
 
 type KeyAudit = { verified: number; removed: number; requested?: number }
@@ -142,6 +145,7 @@ function withoutAnswerKey(question: Question): Question {
     domainNumber: question.domainNumber,
     tags: question.tags,
     permanentLabel: question.permanentLabel,
+    examNumber: question.examNumber,
   }
 }
 
@@ -225,7 +229,7 @@ async function attachBankKeys(
       'Grading returned an incomplete key set. Start the practice set again.',
     )
   }
-  const scored = questions.map((question) => {
+  const scored = questions.map((question, index) => {
     const row = byId.get(question.id)
     if (!row) {
       throw new Error(
@@ -249,6 +253,7 @@ async function attachBankKeys(
       explanation: row.explanation
         ? sanitizeBankText(row.explanation)
         : undefined,
+      examNumber: index + 1,
     }
   })
   return {
@@ -318,6 +323,7 @@ export function PracticeTestPage() {
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null)
   const [startedAt, setStartedAt] = useState<number | null>(null)
   const [drawToken, setDrawToken] = useState<string | null>(null)
+  const [showIncorrectOnly, setShowIncorrectOnly] = useState(false)
   const autoSubmitRef = useRef(false)
   const submitRef = useRef<
     ((opts?: { forcePartial?: boolean }) => Promise<void>) | null
@@ -500,7 +506,10 @@ export function PracticeTestPage() {
       startedAt != null ? Math.max(0, Math.round((Date.now() - startedAt) / 1000)) : undefined
 
     const payloadJson = JSON.stringify({
-      questions: opts.questions,
+      questions: opts.questions.map((question, index) => ({
+        ...question,
+        examNumber: question.examNumber ?? index + 1,
+      })),
       answers,
       grades: opts.grades,
       usedSample,
@@ -519,6 +528,7 @@ export function PracticeTestPage() {
       gradingVersion: 2,
       keyAudit: keyAudit ?? undefined,
       retrievalNote: retrievalNote ?? undefined,
+      ...(questionSource === 'bank' && drawToken ? { drawToken } : {}),
     })
 
     if (!opts.alreadySaved) {
@@ -629,13 +639,19 @@ export function PracticeTestPage() {
           available: payload.available,
           complete: payload.complete,
           drawn: next.length,
+          currencyValidate: payload.currencyValidate,
         })
         if (blocker) throw new Error(blocker)
         if (!payload.drawToken) {
           throw new Error('Practice draw did not include a grading token. Start again.')
         }
         setDrawToken(payload.drawToken)
-        setQuestions(next)
+        setQuestions(
+          next.map((question, index) => ({
+            ...question,
+            examNumber: index + 1,
+          })),
+        )
         setAnswers({})
         setWrittenGrades([])
         setUsedSample(false)
@@ -709,8 +725,14 @@ export function PracticeTestPage() {
 
       const payload =
         typeof data === 'string'
-          ? (JSON.parse(data) as { questions?: Question[] })
-          : ((data ?? {}) as { questions?: Question[] })
+          ? (JSON.parse(data) as {
+              questions?: Question[]
+              generation?: { audited?: boolean; verifiedCount?: number }
+            })
+          : ((data ?? {}) as {
+              questions?: Question[]
+              generation?: { audited?: boolean; verifiedCount?: number }
+            })
 
       const generated = Array.isArray(payload.questions)
         ? payload.questions
@@ -719,11 +741,17 @@ export function PracticeTestPage() {
         throw new Error('No questions were generated. Try a broader scope.')
       }
 
-      // Independent blind audit of every objective answer key. Items the
-      // auditor cannot reproduce from the course text are removed.
+      // The server already audited keys when generation.audited is true.
+      // Older backends still need the separate verify call.
       const objectiveForAudit = generated.filter((q) => isObjectiveType(q.type))
       let nextQuestions = generated
-      if (objectiveForAudit.length > 0) {
+      if (payload.generation?.audited) {
+        setKeyAudit({
+          verified: payload.generation.verifiedCount ?? generated.length,
+          removed: 0,
+          requested: safeCount,
+        })
+      } else if (objectiveForAudit.length > 0) {
         setStatus('Verifying answer keys against the course text…')
         const audit = await dataClient.mutations.verifyPracticeTest({
           context: selected.context,
@@ -1463,15 +1491,24 @@ export function PracticeTestPage() {
           {(practiceMode === 'scenario'
             ? currentScenarioQuestions
             : questions
-          ).map((q, index) => (
+          ).map((q, index) => {
+            const packIndex = questions.findIndex((row) => row.id === q.id)
+            return (
             <Card key={q.id}>
               <CardHeader>
                 <div className="flex flex-wrap items-center gap-2">
                   <PermanentQuestionBadge label={q.permanentLabel} />
                 </div>
                 <CardTitle className="text-base">
-                  {index + 1}. {q.stem}
+                  {examReviewHeading({
+                    examNumber:
+                      q.examNumber ?? (packIndex >= 0 ? packIndex + 1 : index + 1),
+                    index: packIndex >= 0 ? packIndex : index,
+                    total: questions.length,
+                    permanentLabel: q.permanentLabel,
+                  })}
                 </CardTitle>
+                <p className="text-sm">{q.stem}</p>
                 <CardDescription className="capitalize">
                   {q.type.replace('_', ' ')}
                 </CardDescription>
@@ -1528,7 +1565,8 @@ export function PracticeTestPage() {
                 )}
               </CardContent>
             </Card>
-          ))}
+            )
+          })}
           <div className="flex flex-wrap gap-2">
             {practiceMode === 'scenario' &&
             scenarioIndex < scenarioPack.length - 1 ? (
@@ -1646,6 +1684,7 @@ export function PracticeTestPage() {
                   setPhase('setup')
                   setSecondsLeft(null)
                   setStartedAt(null)
+                  setShowIncorrectOnly(false)
                 }}
               >
                 New practice test
@@ -1680,7 +1719,16 @@ export function PracticeTestPage() {
             </Card>
           ))}
 
-          {questions.map((q) => {
+          <label className="flex items-center gap-2 text-sm font-medium">
+            <input
+              type="checkbox"
+              checked={showIncorrectOnly}
+              onChange={(event) => setShowIncorrectOnly(event.target.checked)}
+            />
+            Show incorrect only
+          </label>
+
+          {questions.map((q, index) => {
             const grade = writtenGrades.find((g) => g.id === q.id)
             const givenRaw = (answers[q.id] ?? '').trim()
             const given =
@@ -1694,13 +1742,22 @@ export function PracticeTestPage() {
                 ? q.serverCorrect
                 : isObjectiveCorrect(givenRaw, q) === true
               : false
+            if (showIncorrectOnly && isObjective && objectiveOk) return null
             return (
               <Card key={q.id}>
                 <CardHeader>
                   <div className="mb-1 flex flex-wrap items-center gap-2">
                     <PermanentQuestionBadge label={q.permanentLabel} />
                   </div>
-                  <CardTitle className="text-base">{q.stem}</CardTitle>
+                  <CardTitle className="text-base">
+                    {examReviewHeading({
+                      examNumber: q.examNumber ?? index + 1,
+                      index,
+                      total: questions.length,
+                      permanentLabel: q.permanentLabel,
+                    })}
+                  </CardTitle>
+                  <p className="text-sm">{q.stem}</p>
                   <CardDescription>
                     Your answer: {given || '—'}
                     {isObjective ? (
@@ -1715,6 +1772,13 @@ export function PracticeTestPage() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="text-sm">
+                  {q.options?.length ? (
+                    <ul className="text-muted-foreground mb-2 list-disc space-y-1 pl-5">
+                      {q.options.map((option) => (
+                        <li key={option}>{option}</li>
+                      ))}
+                    </ul>
+                  ) : null}
                   {grade ? (
                     <div className="space-y-1">
                       <p>
@@ -1749,6 +1813,15 @@ export function PracticeTestPage() {
                     <p className="text-muted-foreground mt-2 border-l-2 pl-2 text-xs italic">
                       Course text: “{q.evidenceQuote}”
                     </p>
+                  ) : null}
+                  {questionSource === 'bank' ? (
+                    <div className="mt-2">
+                      <ReportQuestionButton
+                        itemId={q.id}
+                        permanentLabel={q.permanentLabel}
+                        drawToken={drawToken}
+                      />
+                    </div>
                   ) : null}
                 </CardContent>
               </Card>

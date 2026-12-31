@@ -5,6 +5,10 @@ import {
   isObjectiveCorrect,
   isObjectiveType,
 } from '../../shared/grading.ts'
+import {
+  examReviewHeading,
+  missingSavedExamOrder,
+} from '../../shared/examReview.ts'
 
 export function attemptToMarkdown(
   attempt: Attempt,
@@ -36,6 +40,13 @@ export function attemptToMarkdown(
     )
   }
   lines.push('', '---', '')
+
+  if (missingSavedExamOrder(payload.questions ?? [])) {
+    lines.push(
+      'This attempt was saved before exam numbers were stored. The numbers below follow the saved list, which may not match the order you saw on the exam.',
+      '',
+    )
+  }
 
   const vignettes =
     payload.vignettes?.length
@@ -69,7 +80,16 @@ export function attemptToMarkdown(
     const correct = isObjective ? isObjectiveCorrect(answer, q) : null
     const keyText = isObjective ? correctOptionText(q) : ''
 
-    lines.push(`## Q${index + 1}. ${q.stem}`)
+    lines.push(
+      `## ${examReviewHeading({
+        examNumber: q.examNumber,
+        index,
+        total: payload.questions?.length ?? 0,
+        permanentLabel: q.permanentLabel,
+      })}`,
+    )
+    lines.push('')
+    lines.push(q.stem)
     lines.push('')
     lines.push(`_Type: ${q.type.replaceAll('_', ' ')}_`)
     if (q.options?.length) {

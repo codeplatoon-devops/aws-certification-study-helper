@@ -39,6 +39,19 @@ test('officialSourceUrlFromQuestion prefers sourceUrl then notes Source links', 
     'https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html',
   )
   assert.equal(officialSourceUrlFromQuestion({ explanation: 'No link' }), undefined)
+  assert.equal(
+    officialSourceUrlFromQuestion({
+      sourceUrl: 'https://www.sisense.com/glossary/redshift-database/',
+    }),
+    undefined,
+  )
+  assert.equal(
+    officialSourceUrlFromQuestion({
+      notes:
+        'Source: https://example.com/not-aws and https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html',
+    }),
+    'https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html',
+  )
 })
 
 test('collectRecentMisses surfaces stem, choice contrast, domain/tags, and source', () => {
