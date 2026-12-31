@@ -514,6 +514,11 @@ export function isAmbiguousReviewedRow(
   return sameStem && bankSourceHash(incoming) !== bankSourceHash(existing)
 }
 
+/** Retirement is final for ingest. Only staff in Validate bank can undo it. */
+export function isRetiredRow(existing: ExistingBankSnapshot | undefined): boolean {
+  return existing?.status === 'retire'
+}
+
 function copyReviewSignals(
   target: BankReviewSignals,
   existing: BankReviewSignals,
@@ -530,7 +535,8 @@ function copyReviewSignals(
 /**
  * When upserting, keep review metadata for rows that stay `valid`. While the
  * CSV question is unchanged, also keep staff repairs, quarantine, reports, and
- * miss stats.
+ * miss stats. A retired row stays retired, and a `needs_edit` row stays there
+ * until its CSV content changes, so a stale manifest cannot republish either.
  */
 export function mergeUpsertItem(
   incoming: IngestSeedItem,
@@ -549,7 +555,6 @@ export function mergeUpsertItem(
   ) {
     status = 'valid'
   }
-  const bothValid = existing.status === 'valid' && status === 'valid'
   const storedMatches =
     hasStoredQuestion(existing) &&
     bankSourceHash(existing) === ingestSourceHash
@@ -560,6 +565,14 @@ export function mergeUpsertItem(
   const sameContent = keepRepair
     ? incoming.explanationsJson === (existing.explanationsJson ?? '[]')
     : contentUnchanged(incoming, existing)
+  const keptDecision =
+    isRetiredRow(existing) ||
+    (existing.status === 'needs_edit' &&
+      status !== 'retire' &&
+      hasStoredQuestion(existing) &&
+      sameContent)
+  if (keptDecision && existing.status) status = existing.status
+  const bothValid = existing.status === 'valid' && status === 'valid'
   let permanentNumber = incoming.permanentNumber
   if (
     existing.permanentNumber != null &&
@@ -573,7 +586,9 @@ export function mergeUpsertItem(
     ingestSourceHash,
     status,
     permanentNumber,
-    notes: incoming.notes ?? existing.notes,
+    notes: keptDecision
+      ? existing.notes ?? incoming.notes
+      : incoming.notes ?? existing.notes,
     domainNumber:
       incoming.domainNumber ??
       (typeof existing.domainNumber === 'number' ? existing.domainNumber : null),
@@ -585,6 +600,7 @@ export function mergeUpsertItem(
     merged.multiSelect = existing.multiSelect ?? incoming.multiSelect
   }
   if (existing.createdAt) merged.createdAt = existing.createdAt
+  if (keptDecision && existing.reviewedBy) merged.reviewedBy = existing.reviewedBy
   if (bothValid && sameContent) {
     if (existing.sourceUrl) merged.sourceUrl = existing.sourceUrl
     if (existing.reviewedBy) merged.reviewedBy = existing.reviewedBy

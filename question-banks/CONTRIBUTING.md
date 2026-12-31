@@ -32,6 +32,8 @@ npm run ingest:banks -- --incoming --status-from-manifest --write --upsert
 
 When a CSV question's stem, options, and key are unchanged, upsert keeps any staff repair made in Validate bank, plus quarantine flags, student reports, and miss counts. If those parts of the CSV change, the new content replaces them. A reviewed row ingested before this tracking existed is skipped and listed when its stored options or key differ from the CSV. Add `--overwrite-reviewed` to replace those rows.
 
+Upsert leaves retired questions untouched, even with `--overwrite-reviewed`. A `needs_edit` question keeps that status until its CSV stem, options, key, or explanations change. To bring either back without editing the CSV, mark it valid in Validate bank.
+
 Currency repairs can set optional column `bank_id` (for example `aif:aip.csv:3`) so the existing DynamoDB id is updated. The manifest row must list `ingestFile` matching your CSV name or `--status-from-manifest` keeps the row `pending_review`. See `question-banks/validated/aif/CURRENCY_FIXES.md`.
 
 ## Do not contribute

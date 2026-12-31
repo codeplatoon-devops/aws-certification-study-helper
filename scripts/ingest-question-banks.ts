@@ -13,7 +13,8 @@
  * CSV question is unchanged, upsert also keeps staff repairs, quarantine,
  * student reports, and miss stats. Reviewed rows from before that tracking
  * whose options or key differ are skipped and listed. Pass --overwrite-reviewed
- * to replace them with the CSV content.
+ * to replace them with the CSV content. Retired rows are never rewritten, and
+ * needs_edit rows keep that status until their CSV content changes.
  *   node --experimental-strip-types scripts/ingest-question-banks.ts --incoming --status
  *   node --experimental-strip-types scripts/ingest-question-banks.ts --incoming --dry-run
  *   node --experimental-strip-types scripts/ingest-question-banks.ts --incoming --write --upsert \
@@ -34,6 +35,7 @@ import {
   certFromCollectDirectory,
   inferCertFromPath,
   isAmbiguousReviewedRow,
+  isRetiredRow,
   loadManifestIngestMaps,
   EXISTING_BANK_PROJECTION,
   mergeUpsertItem,
@@ -263,21 +265,39 @@ async function writeItems(
       : new Map<string, ExistingBankSnapshot>()
 
   const now = new Date().toISOString()
+  const retired =
+    mode === 'upsert'
+      ? items.filter((item) => isRetiredRow(existing.get(item.id)))
+      : []
+  if (retired.length > 0) {
+    console.warn(`left ${retired.length} retired item(s) untouched:`)
+    for (const item of retired) console.warn(`  ${item.id}`)
+  }
   const held =
     mode === 'upsert' && !overwriteReviewed
-      ? items.filter((item) => isAmbiguousReviewedRow(item, existing.get(item.id)))
+      ? items.filter(
+          (item) =>
+            !isRetiredRow(existing.get(item.id)) &&
+            isAmbiguousReviewedRow(item, existing.get(item.id)),
+        )
       : []
-  const heldIds = new Set(held.map((item) => item.id))
-  if (heldIds.size > 0) {
+  const heldIds = new Set([...retired, ...held].map((item) => item.id))
+  if (held.length > 0) {
     console.warn(
-      `skipped ${heldIds.size} reviewed item(s) whose stored options or key differ from the CSV. ` +
+      `skipped ${held.length} reviewed item(s) whose stored options or key differ from the CSV. ` +
         'Rerun with --overwrite-reviewed to replace them:',
     )
-    for (const id of heldIds) console.warn(`  ${id}`)
+    for (const item of held) console.warn(`  ${item.id}`)
   }
   const merged = items
     .filter((item) => !heldIds.has(item.id))
-    .map((item) => mergeUpsertItem(item, existing.get(item.id), mode))
+    .map((item) => {
+      const row = mergeUpsertItem(item, existing.get(item.id), mode)
+      if (row.status === 'needs_edit' && item.status !== 'needs_edit') {
+        console.warn(`kept needs_edit on unchanged item ${item.id}`)
+      }
+      return row
+    })
 
   for (let i = 0; i < merged.length; i += 25) {
     const chunk = merged.slice(i, i + 25)

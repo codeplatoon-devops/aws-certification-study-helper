@@ -7,6 +7,7 @@ import {
   certFromCollectDirectory,
   inferCertFromPath,
   isAmbiguousReviewedRow,
+  isRetiredRow,
   loadManifestIngestMaps,
   manifestStatusForIngest,
   mergeUpsertItem,
@@ -650,6 +651,64 @@ describe('bankIngest', () => {
     assert.equal(
       isAmbiguousReviewedRow(reviewed, { ...legacy, ingestSourceHash: bankSourceHash(legacy) }),
       false,
+    )
+  })
+
+  test('mergeUpsertItem never brings a retired question back', () => {
+    const retired = {
+      ...reviewedRow,
+      status: 'retire' as const,
+      reviewedBy: 'ta',
+      notes: 'Service shut down',
+    }
+    for (const status of ['valid', 'pending_review', 'needs_edit'] as const) {
+      for (const stem of [reviewed.stem, 'Edited stem']) {
+        const merged = mergeUpsertItem(
+          { ...reviewed, stem, status, notes: 'from manifest' },
+          retired,
+          'upsert',
+        )
+        assert.equal(merged.status, 'retire')
+        assert.equal(merged.reviewedBy, 'ta')
+        assert.equal(merged.notes, 'Service shut down')
+      }
+    }
+    assert.equal(isRetiredRow(retired), true)
+    assert.equal(isRetiredRow(reviewedRow), false)
+    assert.equal(isRetiredRow(undefined), false)
+    assert.equal(mergeUpsertItem(reviewed, retired, 'reset-reviews').status, 'valid')
+  })
+
+  test('mergeUpsertItem keeps needs_edit until the CSV content changes', () => {
+    const flagged = {
+      ...reviewedRow,
+      status: 'needs_edit' as const,
+      reviewedBy: 'ta',
+      notes: 'Key is ambiguous',
+    }
+    const same = mergeUpsertItem(
+      { ...reviewed, notes: 'from manifest' },
+      flagged,
+      'upsert',
+    )
+    assert.equal(same.status, 'needs_edit')
+    assert.equal(same.reviewedBy, 'ta')
+    assert.equal(same.notes, 'Key is ambiguous')
+    assert.equal(
+      mergeUpsertItem({ ...reviewed, status: 'pending_review' }, flagged, 'upsert').status,
+      'needs_edit',
+    )
+    assert.equal(
+      mergeUpsertItem({ ...reviewed, status: 'retire' }, flagged, 'upsert').status,
+      'retire',
+    )
+    assert.equal(
+      mergeUpsertItem({ ...reviewed, correctIndexesJson: '[1]' }, flagged, 'upsert').status,
+      'valid',
+    )
+    assert.equal(
+      mergeUpsertItem({ ...reviewed, explanationsJson: '["fixed"]' }, flagged, 'upsert').status,
+      'valid',
     )
   })
 
