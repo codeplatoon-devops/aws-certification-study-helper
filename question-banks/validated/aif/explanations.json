@@ -1,18 +1,418 @@
 {
   "cert": "aif",
   "generatedAt": "2026-12-22",
-  "upstreamAipCsvPresent": false,
+  "upstreamAipCsvPresent": true,
   "counts": {
     "manifestValid": 260,
-    "explained": 75
+    "explained": 260
   },
   "items": {
+    "aif:aip.csv:1": {
+      "whyCorrect": "Implement regular bias audits across demographic groups. and Establish human review processes for high-stakes decisions. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Maximize model accuracy as the primary objective.": "Maximize model accuracy as the primary objective does not best match what the question asks for compared with the correct choice.",
+        "Deploy the model immediately after achieving target accuracy.": "Deploy the model immediately after achieving target accuracy does not best match what the question asks for compared with the correct choice.",
+        "Use historical loan data without adjusting for known biases.": "Use historical loan data without adjusting for known biases does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:10": {
+      "whyCorrect": "Oversee ethical implications of AI development and deployment. and Review high-risk AI applications before production release. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Optimize GPU utilization across all projects.": "Optimize GPU utilization across all projects does not best match what the question asks for compared with the correct choice.",
+        "Manage cloud infrastructure costs.": "Manage cloud infrastructure costs does not best match what the question asks for compared with the correct choice.",
+        "Conduct daily code reviews for all ML engineers.": "Conduct daily code reviews for all ML engineers does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:100": {
+      "whyCorrect": "Bias can compound through the system, potentially amplifying unfair outcomes in final decisions. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Bias in one component is automatically corrected by subsequent models.": "Bias in one component is automatically corrected by subsequent models does not best match what the question asks for compared with the correct choice.",
+        "Only the specific biased component's outputs are affected.": "Only the specific biased component's outputs are affected does not best match what the question asks for compared with the correct choice.",
+        "Multiple models always average out bias across the pipeline.": "Multiple models always average out bias across the pipeline does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:101": {
+      "whyCorrect": "Detect emerging fairness issues as data distributions and social contexts evolve over time. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Meet minimum annual compliance requirements.": "Meet minimum annual compliance requirements does not best match what the question asks for compared with the correct choice.",
+        "Generate reports for marketing purposes.": "Generate reports for marketing purposes does not best match what the question asks for compared with the correct choice.",
+        "Reduce computational costs through optimization.": "Reduce computational costs through optimization does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:102": {
+      "whyCorrect": "Training data representativeness is crucial for model generalization. and Healthcare disparities and different patient populations can affect model performance. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Rural clinics are using the AI system incorrectly.": "Rural clinics are using the AI system incorrectly does not best match what the question asks for compared with the correct choice.",
+        "Academic medical centers have inherently better quality data.": "Academic medical centers have inherently better quality data does not best match what the question asks for compared with the correct choice.",
+        "The model's architecture needs to be more complex.": "The model's architecture needs to be more complex does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:103": {
+      "whyCorrect": "Convene diverse stakeholders including ethicists, domain experts, and affected communities. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Defer to the most senior technical leader's judgment.": "Defer to the most senior technical leader's judgment does not best match what the question asks for compared with the correct choice.",
+        "Follow whatever approach maximizes business value.": "Follow whatever approach maximizes business value does not best match what the question asks for compared with the correct choice.",
+        "Default to the most common industry practice.": "Default to the most common industry practice does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:104": {
+      "whyCorrect": "Ensure serious issues are quickly elevated to appropriate decision-makers who can authorize remedial action. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Reduce the number of incidents that need to be documented.": "Reduce the number of incidents that need to be documented does not best match what the question asks for compared with the correct choice.",
+        "Limit organizational liability by restricting who knows about issues.": "Limit organizational liability by restricting who knows about issues does not best match what the question asks for compared with the correct choice.",
+        "Speed up incident resolution by minimizing communication.": "Speed up incident resolution by minimizing communication does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:105": {
+      "whyCorrect": "Ensure generated faces represent diverse demographic characteristics. and Clearly disclose to audiences that images are AI-generated, not real people. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Generate only faces of the demographic most common in training data.": "Generate only faces of the demographic most common in training data does not best match what the question asks for compared with the correct choice.",
+        "Present synthetic faces as real people to maximize authenticity.": "Present synthetic faces as real people to maximize authenticity does not best match what the question asks for compared with the correct choice.",
+        "Prioritize generating conventionally attractive faces exclusively.": "Prioritize generating conventionally attractive faces exclusively does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:106": {
+      "whyCorrect": "Explicitly incorporating fairness constraints and objectives into the model training and evaluation process. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Removing all demographic variables from the training data.": "Removing all demographic variables from the training data does not best match what the question asks for compared with the correct choice.",
+        "Training models exclusively on perfectly balanced datasets.": "Training models exclusively on perfectly balanced datasets does not best match what the question asks for compared with the correct choice.",
+        "Achieving identical predictions for all individuals regardless of context.": "Achieving identical predictions for all individuals regardless of context does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:107": {
+      "whyCorrect": "Bring diverse perspectives including technical, legal, ethical, and business expertise to AI decisions. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Distribute accountability so no single person is responsible.": "Distribute accountability so no single person is responsible does not best match what the question asks for compared with the correct choice.",
+        "Slow down development to ensure thorough bureaucratic review.": "Slow down development to ensure thorough bureaucratic review does not best match what the question asks for compared with the correct choice.",
+        "Create additional management layers for organizational hierarchy.": "Create additional management layers for organizational hierarchy does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:108": {
+      "whyCorrect": "Whether training data reflects diversity of available content and user preferences. and If the recommendation algorithm inadvertently reinforces historical viewing patterns. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Whether recommendations maximize user engagement above all else.": "Whether recommendations maximize user engagement above all else does not best match what the question asks for compared with the correct choice.",
+        "If the content delivery network has sufficient bandwidth.": "If the content delivery network has sufficient bandwidth does not best match what the question asks for compared with the correct choice.",
+        "Whether the algorithm uses the latest collaborative filtering techniques.": "Whether the algorithm uses the latest collaborative filtering techniques does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:109": {
+      "whyCorrect": "AWS Secrets Manager. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "AWS Systems Manager Parameter Store.": "AWS Systems Manager Parameter Store does not best match what the question asks for compared with the correct choice.",
+        "Amazon S3 with encryption.": "Amazon S3 with encryption does not best match what the question asks for compared with the correct choice.",
+        "AWS Certificate Manager.": "AWS Certificate Manager does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:11": {
+      "whyCorrect": "Model drift; implement continuous monitoring and periodic retraining with recent data. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Model bias; increase the dataset size immediately.": "Model bias; increase the dataset size immediately does not best match what the question asks for compared with the correct choice.",
+        "Overfitting; reduce model complexity permanently.": "Overfitting; reduce model complexity permanently does not best match what the question asks for compared with the correct choice.",
+        "Data leakage; rebuild the model from scratch.": "Data leakage; rebuild the model from scratch does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:110": {
+      "whyCorrect": "Explainable systems enable users to understand and validate decisions, building appropriate trust and confidence. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Explainability reduces trust by revealing system limitations.": "Explainability reduces trust by revealing system limitations does not best match what the question asks for compared with the correct choice.",
+        "Trust and explainability are completely independent factors.": "Trust and explainability are completely independent factors does not best match what the question asks for compared with the correct choice.",
+        "Black-box systems generate more trust through mystique.": "Black-box systems generate more trust through mystique does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:111": {
+      "whyCorrect": "Transparent criteria so employees understand how they're evaluated. and Human review of evaluations before any consequential employment decisions. and Regular audits to ensure evaluations are fair across different employee groups. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Fully automated decisions with no human involvement for objectivity.": "Fully automated decisions with no human involvement for objectivity does not best match what the question asks for compared with the correct choice.",
+        "Keeping evaluation criteria secret to prevent gaming the system.": "Keeping evaluation criteria secret to prevent gaming the system does not best match what the question asks for compared with the correct choice.",
+        "Using any available employee data without specific consent.": "Using any available employee data without specific consent does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:112": {
+      "whyCorrect": "Provide standardized information about models' intended use, performance, limitations, and ethical considerations. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Satisfy minimum documentation requirements with minimal effort.": "Satisfy minimum documentation requirements with minimal effort does not best match what the question asks for compared with the correct choice.",
+        "Create marketing materials highlighting model capabilities.": "Create marketing materials highlighting model capabilities does not best match what the question asks for compared with the correct choice.",
+        "Protect intellectual property by limiting information disclosure.": "Protect intellectual property by limiting information disclosure does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:113": {
+      "whyCorrect": "Regular monitoring with feedback loops enabling iterative refinement based on real-world outcomes. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "One-time fairness testing before deployment without ongoing monitoring.": "One-time fairness testing before deployment without ongoing monitoring does not best match what the question asks for compared with the correct choice.",
+        "Assuming fairness improves automatically as more data is collected.": "Assuming fairness improves automatically as more data is collected does not best match what the question asks for compared with the correct choice.",
+        "Relying exclusively on pre-deployment testing and validation.": "Relying exclusively on pre-deployment testing and validation does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:114": {
+      "whyCorrect": "Recommendations systematically differ for students with similar academic performance but different demographics. and Advanced course recommendations are disproportionately made for certain student groups. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Different students receive different learning recommendations.": "Different students receive different learning recommendations does not best match what the question asks for compared with the correct choice.",
+        "The system personalizes recommendations based on learning history.": "The system personalizes recommendations based on learning history does not best match what the question asks for compared with the correct choice.",
+        "Some students progress faster than others following recommendations.": "Some students progress faster than others following recommendations does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:115": {
+      "whyCorrect": "Define appropriate use cases and explicitly identify scenarios where the system should not be deployed. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Maximize potential applications to increase return on investment.": "Maximize potential applications to increase return on investment does not best match what the question asks for compared with the correct choice.",
+        "Restrict use only when legally required.": "Restrict use only when legally required does not best match what the question asks for compared with the correct choice.",
+        "Allow unrestricted use once the system passes initial testing.": "Allow unrestricted use once the system passes initial testing does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:116": {
+      "whyCorrect": "The system operates in a regulated industry or makes legally consequential decisions. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "The system uses a complex neural network architecture.": "The system uses a complex neural network architecture does not best match what the question asks for compared with the correct choice.",
+        "The development team is particularly large.": "The development team is particularly large does not best match what the question asks for compared with the correct choice.",
+        "The training dataset exceeds one terabyte.": "The training dataset exceeds one terabyte does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:117": {
+      "whyCorrect": "Societal changes and evolving norms may not be reflected in the historical training data. and The model may not perform well on current data distributions that differ from training data. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Older data is always more reliable than recent data.": "Older data is always more reliable than recent data does not best match what the question asks for compared with the correct choice.",
+        "Five years is insufficient time for any meaningful data changes.": "Five years is insufficient time for any meaningful data changes does not best match what the question asks for compared with the correct choice.",
+        "Historical data automatically accounts for future trends.": "Historical data automatically accounts for future trends does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:118": {
+      "whyCorrect": "Systematically evaluate potential positive and negative effects of AI systems on stakeholders and society. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Calculate expected financial returns from AI investments.": "Calculate expected financial returns from AI investments does not best match what the question asks for compared with the correct choice.",
+        "Estimate infrastructure requirements for model deployment.": "Estimate infrastructure requirements for model deployment does not best match what the question asks for compared with the correct choice.",
+        "Determine optimal hyperparameters for model training.": "Determine optimal hyperparameters for model training does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:119": {
+      "whyCorrect": "Amazon GuardDuty. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "AWS Shield Standard.": "AWS Shield Standard does not best match what the question asks for compared with the correct choice.",
+        "AWS Firewall Manager.": "AWS Firewall Manager does not best match what the question asks for compared with the correct choice.",
+        "Amazon Detective.": "Amazon Detective does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:12": {
+      "whyCorrect": "An ML model analyzing patient medical records to predict treatment outcomes. and A chatbot providing medication reminders based on prescription data. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "A fitness app recommending workout routines based on user preferences.": "A fitness app recommending workout routines based on user preferences does not best match what the question asks for compared with the correct choice.",
+        "An AI system optimizing hospital parking lot usage.": "An AI system optimizing hospital parking lot usage does not best match what the question asks for compared with the correct choice.",
+        "A model predicting weather patterns for outdoor event planning.": "A model predicting weather patterns for outdoor event planning does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:120": {
+      "whyCorrect": "The system is regularly tested for bias across different demographic groups. and Human recruiters can override AI decisions and understand the reasoning. and Candidates have transparency about AI use and can request human review. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "AI decisions are final to ensure consistency and objectivity.": "AI decisions are final to ensure consistency and objectivity does not best match what the question asks for compared with the correct choice.",
+        "The system operates as a black box to prevent gaming.": "The system operates as a black box to prevent gaming does not best match what the question asks for compared with the correct choice.",
+        "Speed of filtering is prioritized over fairness considerations.": "Speed of filtering is prioritized over fairness considerations does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:121": {
+      "whyCorrect": "Techniques that enable model training and inference while protecting individual data privacy. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Using smaller datasets to reduce privacy risks.": "Using smaller datasets to reduce privacy risks does not best match what the question asks for compared with the correct choice.",
+        "Training models exclusively on public data.": "Training models exclusively on public data does not best match what the question asks for compared with the correct choice.",
+        "Avoiding all use of personal data in AI systems.": "Avoiding all use of personal data in AI systems does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:122": {
+      "whyCorrect": "Comprehensive documentation is essential for establishing accountability by creating traceable records of decisions. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Accountability and documentation are unrelated governance concepts.": "Accountability and documentation are unrelated governance concepts does not best match what the question asks for compared with the correct choice.",
+        "Documentation reduces accountability by creating evidence of errors.": "Documentation reduces accountability by creating evidence of errors does not best match what the question asks for compared with the correct choice.",
+        "Strong accountability eliminates the need for detailed documentation.": "Strong accountability eliminates the need for detailed documentation does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:123": {
+      "whyCorrect": "Enhanced consent processes ensuring understanding of data use and implications. and Additional oversight and review by ethics boards or community representatives. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "No special safeguards are needed if standard practices are followed.": "No special safeguards are needed if standard practices are followed does not best match what the question asks for compared with the correct choice.",
+        "Vulnerable populations should be excluded from AI systems entirely.": "Vulnerable populations should be excluded from AI systems entirely does not best match what the question asks for compared with the correct choice.",
+        "Higher accuracy thresholds are sufficient additional protection.": "Higher accuracy thresholds are sufficient additional protection does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:124": {
+      "whyCorrect": "Define criteria and processes for retiring AI systems that no longer serve their intended purpose responsibly. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Maximize the operational lifetime of all AI systems.": "Maximize the operational lifetime of all AI systems does not best match what the question asks for compared with the correct choice.",
+        "Reduce documentation burdens by deleting historical records.": "Reduce documentation burdens by deleting historical records does not best match what the question asks for compared with the correct choice.",
+        "Transfer liability by selling deprecated systems to third parties.": "Transfer liability by selling deprecated systems to third parties does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:125": {
+      "whyCorrect": "Historical routing patterns may reflect and perpetuate segregation or inequitable access. and Optimization for efficiency might disadvantage underserved communities disproportionately. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Route optimization always produces fair outcomes for all communities.": "Route optimization always produces fair outcomes for all communities does not best match what the question asks for compared with the correct choice.",
+        "Efficiency and fairness objectives are always perfectly aligned.": "Efficiency and fairness objectives are always perfectly aligned does not best match what the question asks for compared with the correct choice.",
+        "Historical data automatically represents optimal fair routing.": "Historical data automatically represents optimal fair routing does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:126": {
+      "whyCorrect": "Evaluate vendors using established criteria covering ethics, fairness, security, and compliance alongside technical capabilities. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Select the vendor offering the highest advertised accuracy.": "Select the vendor offering the highest advertised accuracy does not best match what the question asks for compared with the correct choice.",
+        "Choose the lowest-cost option to maximize budget efficiency.": "Choose the lowest-cost option to maximize budget efficiency does not best match what the question asks for compared with the correct choice.",
+        "Prioritize vendors using the newest AI technologies.": "Prioritize vendors using the newest AI technologies does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:127": {
+      "whyCorrect": "Define how data can be used, ensuring all parties understand rights, restrictions, and responsibilities. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Reduce legal costs by minimizing contract complexity.": "Reduce legal costs by minimizing contract complexity does not best match what the question asks for compared with the correct choice.",
+        "Enable unrestricted data sharing across all organizational units.": "Enable unrestricted data sharing across all organizational units does not best match what the question asks for compared with the correct choice.",
+        "Transfer all liability to data providers.": "Transfer all liability to data providers does not best match what the question asks for compared with the correct choice."
+      }
+    },
     "aif:aip.csv:128": {
       "whyCorrect": "AWS Security Hub with automated response playbooks. best matches the scenario described in the question.",
       "wrongOptionReasons": {
         "AWS Step Functions.": "AWS Step Functions does not best match what the question asks for compared with the correct choice.",
         "Amazon EventBridge.": "Amazon EventBridge does not best match what the question asks for compared with the correct choice.",
         "Amazon SNS.": "Amazon SNS does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:129": {
+      "whyCorrect": "The importance of regular model updates and retraining to reflect evolving populations and contexts. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Training data from any time period is sufficient for all future scenarios.": "Training data from any time period is sufficient for all future scenarios does not best match what the question asks for compared with the correct choice.",
+        "Demographic composition never changes meaningfully over time.": "Demographic composition never changes meaningfully over time does not best match what the question asks for compared with the correct choice.",
+        "Initial training data automatically generalizes to all future populations.": "Initial training data automatically generalizes to all future populations does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:13": {
+      "whyCorrect": "Enable transparency, accountability, and auditability for stakeholders and regulators. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Reduce storage costs by compressing model artifacts.": "Reduce storage costs by compressing model artifacts does not best match what the question asks for compared with the correct choice.",
+        "Improve model training speed in future iterations.": "Improve model training speed in future iterations does not best match what the question asks for compared with the correct choice.",
+        "Decrease the need for human oversight.": "Decrease the need for human oversight does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:130": {
+      "whyCorrect": "Proactively identify vulnerabilities, failure modes, and adversarial risks before malicious actors exploit them. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Reduce testing costs by combining security and functional testing.": "Reduce testing costs by combining security and functional testing does not best match what the question asks for compared with the correct choice.",
+        "Generate marketing materials about security practices.": "Generate marketing materials about security practices does not best match what the question asks for compared with the correct choice.",
+        "Satisfy audit requirements with minimal resource investment.": "Satisfy audit requirements with minimal resource investment does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:131": {
+      "whyCorrect": "Use explainability tools to understand which factors most influence decisions. and Establish additional validation processes given the interpretability limitations. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Accept the black-box nature if accuracy metrics are satisfactory.": "Accept the black-box nature if accuracy metrics are satisfactory does not best match what the question asks for compared with the correct choice.",
+        "Avoid all complex models in favor of simple linear approaches.": "Avoid all complex models in favor of simple linear approaches does not best match what the question asks for compared with the correct choice.",
+        "Deploy without special governance since complexity indicates sophistication.": "Deploy without special governance since complexity indicates sophistication does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:132": {
+      "whyCorrect": "Ensuring AI systems produce equitable outcomes and don't discriminate against protected groups. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Treating all individuals identically regardless of context or needs.": "Treating all individuals identically regardless of context or needs does not best match what the question asks for compared with the correct choice.",
+        "Achieving perfect equality in all predictions and outcomes.": "Achieving perfect equality in all predictions and outcomes does not best match what the question asks for compared with the correct choice.",
+        "Maximizing overall accuracy across the entire population.": "Maximizing overall accuracy across the entire population does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:133": {
+      "whyCorrect": "Continuous monitoring enables detection of performance degradation, bias drift, and compliance issues over time. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Monitoring and responsible AI are completely separate concerns.": "Monitoring and responsible AI are completely separate concerns does not best match what the question asks for compared with the correct choice.",
+        "Initial testing eliminates the need for ongoing monitoring.": "Initial testing eliminates the need for ongoing monitoring does not best match what the question asks for compared with the correct choice.",
+        "Monitoring is only necessary for poorly designed systems.": "Monitoring is only necessary for poorly designed systems does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:134": {
+      "whyCorrect": "Centralized policies and standards with distributed implementation and unit-specific oversight. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Completely centralized control with all decisions made by a single team.": "Completely centralized control with all decisions made by a single team does not best match what the question asks for compared with the correct choice.",
+        "Fully decentralized approach with each unit establishing independent standards.": "Fully decentralized approach with each unit establishing independent standards does not best match what the question asks for compared with the correct choice.",
+        "No formal structure, relying on individual engineers' judgment.": "No formal structure, relying on individual engineers' judgment does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:135": {
+      "whyCorrect": "AWS Artifact. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "AWS Audit Manager.": "AWS Audit Manager does not best match what the question asks for compared with the correct choice.",
+        "AWS Security Hub.": "AWS Security Hub does not best match what the question asks for compared with the correct choice.",
+        "AWS Config.": "AWS Config does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:136": {
+      "whyCorrect": "Ensure the system doesn't disadvantage historically underserved communities. and Provide transparency to citizens about how allocation decisions are made. and Regular audits to verify equitable distribution across different neighborhoods. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Maximize efficiency without considering distributional fairness.": "Maximize efficiency without considering distributional fairness does not best match what the question asks for compared with the correct choice.",
+        "Keep decision-making algorithms completely confidential.": "Keep decision-making algorithms completely confidential does not best match what the question asks for compared with the correct choice.",
+        "Prioritize wealthy areas to maximize resource utilization.": "Prioritize wealthy areas to maximize resource utilization does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:137": {
+      "whyCorrect": "Enable team members to raise issues to appropriate authorities who can evaluate and address ethical problems. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Reduce the number of concerns raised by making reporting difficult.": "Reduce the number of concerns raised by making reporting difficult does not best match what the question asks for compared with the correct choice.",
+        "Limit organizational awareness of potential issues.": "Limit organizational awareness of potential issues does not best match what the question asks for compared with the correct choice.",
+        "Transfer responsibility from developers to management.": "Transfer responsibility from developers to management does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:138": {
+      "whyCorrect": "Controlled pilots with clear success criteria, risk mitigation, and ethical review before scaling. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Immediate full-scale deployment to maximize competitive advantage.": "Immediate full-scale deployment to maximize competitive advantage does not best match what the question asks for compared with the correct choice.",
+        "Experimenting directly in production with live user data.": "Experimenting directly in production with live user data does not best match what the question asks for compared with the correct choice.",
+        "Skipping testing phases to accelerate innovation.": "Skipping testing phases to accelerate innovation does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:139": {
+      "whyCorrect": "Cultural differences may not be adequately represented in training data. and Local validation and potentially region-specific models may be necessary. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Global models always work equally well in all cultural contexts.": "Global models always work equally well in all cultural contexts does not best match what the question asks for compared with the correct choice.",
+        "Lower performance in some regions is acceptable if global accuracy is high.": "Lower performance in some regions is acceptable if global accuracy is high does not best match what the question asks for compared with the correct choice.",
+        "Cultural factors are irrelevant to AI system performance.": "Cultural factors are irrelevant to AI system performance does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:14": {
+      "whyCorrect": "Public transparency about decision criteria and processes. and Regular independent audits of system outputs and impacts. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Automated processing with no human review for efficiency.": "Automated processing with no human review for efficiency does not best match what the question asks for compared with the correct choice.",
+        "Using historical data without adjustment for systemic biases.": "Using historical data without adjustment for systemic biases does not best match what the question asks for compared with the correct choice.",
+        "Limiting access to audit results to internal teams only.": "Limiting access to audit results to internal teams only does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:140": {
+      "whyCorrect": "Provide centralized visibility into model performance, compliance status, and risks across the organization. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Display GPU utilization metrics for cost optimization.": "Display GPU utilization metrics for cost optimization does not best match what the question asks for compared with the correct choice.",
+        "Show only successful deployments to stakeholders.": "Show only successful deployments to stakeholders does not best match what the question asks for compared with the correct choice.",
+        "Track developer productivity and code commits.": "Track developer productivity and code commits does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:141": {
+      "whyCorrect": "Analyze whether zip code serves as a proxy for protected characteristics. and Examine historical lending patterns and potential systemic biases in the data. and Assess whether denial rates correlate with actual default risk or reflect discrimination. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Accept the pattern since the model achieved target accuracy.": "Accept the pattern since the model achieved target accuracy does not best match what the question asks for compared with the correct choice.",
+        "Increase denial rates uniformly across all zip codes.": "Increase denial rates uniformly across all zip codes does not best match what the question asks for compared with the correct choice.",
+        "Remove zip code without investigating underlying patterns.": "Remove zip code without investigating underlying patterns does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:142": {
+      "whyCorrect": "The ability to maintain reliable performance under varied, unexpected, or adversarial conditions. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Achieving the highest possible accuracy on test datasets.": "Achieving the highest possible accuracy on test datasets does not best match what the question asks for compared with the correct choice.",
+        "Using the most computationally efficient algorithms.": "Using the most computationally efficient algorithms does not best match what the question asks for compared with the correct choice.",
+        "Minimizing model complexity to reduce errors.": "Minimizing model complexity to reduce errors does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:143": {
+      "whyCorrect": "Informed consent ensures individuals understand and agree to how their data will be used in AI systems. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Consent is unnecessary if data is anonymized.": "Consent is unnecessary if data is anonymized does not best match what the question asks for compared with the correct choice.",
+        "Implicit consent through terms of service is always sufficient.": "Implicit consent through terms of service is always sufficient does not best match what the question asks for compared with the correct choice.",
+        "AI systems don't require consent if used for research purposes.": "AI systems don't require consent if used for research purposes does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:144": {
+      "whyCorrect": "Employee privacy rights and expectations of reasonable privacy in the workplace. and Transparency about what is monitored, why, and how data is used. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Maximizing data collection to improve surveillance effectiveness.": "Maximizing data collection to improve surveillance effectiveness does not best match what the question asks for compared with the correct choice.",
+        "Keeping surveillance practices secret to prevent circumvention.": "Keeping surveillance practices secret to prevent circumvention does not best match what the question asks for compared with the correct choice.",
+        "Monitoring all employee activities without restriction.": "Monitoring all employee activities without restriction does not best match what the question asks for compared with the correct choice."
       }
     },
     "aif:aip.csv:145": {
@@ -23,12 +423,316 @@
         "Amazon Managed Workflows for Apache Airflow.": "Amazon Managed Workflows for Apache Airflow does not best match what the question asks for compared with the correct choice."
       }
     },
+    "aif:aip.csv:146": {
+      "whyCorrect": "Define responsibility for data quality, accuracy, privacy compliance, and appropriate use. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Enable unrestricted data sharing across all projects.": "Enable unrestricted data sharing across all projects does not best match what the question asks for compared with the correct choice.",
+        "Reduce storage costs through centralized management.": "Reduce storage costs through centralized management does not best match what the question asks for compared with the correct choice.",
+        "Eliminate the need for data governance policies.": "Eliminate the need for data governance policies does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:147": {
+      "whyCorrect": "Validation data may not represent the full complexity of real clinical scenarios. and Metrics used in validation may not capture clinically relevant failure modes. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Physicians are using the system incorrectly.": "Physicians are using the system incorrectly does not best match what the question asks for compared with the correct choice.",
+        "Validation testing is always more reliable than clinical experience.": "Validation testing is always more reliable than clinical experience does not best match what the question asks for compared with the correct choice.",
+        "The AI is correct and physicians' concerns are unfounded.": "The AI is correct and physicians' concerns are unfounded does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:148": {
+      "whyCorrect": "Establish clear evaluation criteria covering technical performance, ethics, security, and vendor practices. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Select based solely on vendor reputation and market presence.": "Select based solely on vendor reputation and market presence does not best match what the question asks for compared with the correct choice.",
+        "Choose the solution with the highest published accuracy scores.": "Choose the solution with the highest published accuracy scores does not best match what the question asks for compared with the correct choice.",
+        "Prioritize speed of procurement over thorough evaluation.": "Prioritize speed of procurement over thorough evaluation does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:149": {
+      "whyCorrect": "Ensure staff understand responsible AI principles and can identify and address ethical issues. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Meet minimum compliance requirements with training documentation.": "Meet minimum compliance requirements with training documentation does not best match what the question asks for compared with the correct choice.",
+        "Reduce legal liability by documenting training completion.": "Reduce legal liability by documenting training completion does not best match what the question asks for compared with the correct choice.",
+        "Replace the need for formal governance processes.": "Replace the need for formal governance processes does not best match what the question asks for compared with the correct choice."
+      }
+    },
     "aif:aip.csv:15": {
       "whyCorrect": "AWS Key Management Service (KMS). best matches the scenario described in the question.",
       "wrongOptionReasons": {
         "Amazon SageMaker AI Autopilot.": "Amazon SageMaker AI Autopilot does not best match what the question asks for compared with the correct choice.",
         "AWS Lambda.": "AWS Lambda does not best match what the question asks for compared with the correct choice.",
         "Amazon Kinesis.": "Amazon Kinesis does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:150": {
+      "whyCorrect": "Transparency about how the system determines earnings and assignments. and Mechanisms for workers to understand, appeal, and contest algorithmic decisions. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Maximizing platform efficiency without worker consultation.": "Maximizing platform efficiency without worker consultation does not best match what the question asks for compared with the correct choice.",
+        "Keeping algorithm details confidential to prevent gaming.": "Keeping algorithm details confidential to prevent gaming does not best match what the question asks for compared with the correct choice.",
+        "Automated decisions without human review to ensure consistency.": "Automated decisions without human review to ensure consistency does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:151": {
+      "whyCorrect": "Tracking the origin, transformations, and movement of data throughout the AI system lifecycle. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Organizing data chronologically by collection date.": "Organizing data chronologically by collection date does not best match what the question asks for compared with the correct choice.",
+        "Storing data in hierarchical folder structures.": "Storing data in hierarchical folder structures does not best match what the question asks for compared with the correct choice.",
+        "Compressing historical data to reduce storage costs.": "Compressing historical data to reduce storage costs does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:152": {
+      "whyCorrect": "Appropriate transparency helps users understand system capabilities and limitations, building calibrated trust. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Transparency always reduces trust by revealing weaknesses.": "Transparency always reduces trust by revealing weaknesses does not best match what the question asks for compared with the correct choice.",
+        "Users trust black-box systems more than transparent ones.": "Users trust black-box systems more than transparent ones does not best match what the question asks for compared with the correct choice.",
+        "Transparency and trust are completely independent factors.": "Transparency and trust are completely independent factors does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:153": {
+      "whyCorrect": "Clear appeal processes for individuals to contest adverse decisions. and Regular audits to ensure equitable treatment across demographic groups. and Human review capability for complex or borderline cases. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Fully automated decisions to eliminate human bias.": "Fully automated decisions to eliminate human bias does not best match what the question asks for compared with the correct choice.",
+        "Keeping decision criteria confidential to prevent fraud.": "Keeping decision criteria confidential to prevent fraud does not best match what the question asks for compared with the correct choice.",
+        "Prioritizing administrative efficiency over individual fairness.": "Prioritizing administrative efficiency over individual fairness does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:154": {
+      "whyCorrect": "Amazon Macie. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "AWS Glue.": "AWS Glue does not best match what the question asks for compared with the correct choice.",
+        "Amazon Athena.": "Amazon Athena does not best match what the question asks for compared with the correct choice.",
+        "AWS Lake Formation.": "AWS Lake Formation does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:155": {
+      "whyCorrect": "Define measurable objectives that include not only performance but also fairness, safety, and compliance goals. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Focus exclusively on accuracy to simplify evaluation.": "Focus exclusively on accuracy to simplify evaluation does not best match what the question asks for compared with the correct choice.",
+        "Minimize the number of metrics to reduce measurement overhead.": "Minimize the number of metrics to reduce measurement overhead does not best match what the question asks for compared with the correct choice.",
+        "Use only technical metrics that engineers can optimize.": "Use only technical metrics that engineers can optimize does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:156": {
+      "whyCorrect": "Inconsistency may undermine user trust and perceived fairness of decisions. and Unpredictable behavior makes it difficult to validate and audit system decisions. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "High variance indicates optimal model flexibility.": "High variance indicates optimal model flexibility does not best match what the question asks for compared with the correct choice.",
+        "Inconsistency is desirable to prevent gaming the system.": "Inconsistency is desirable to prevent gaming the system does not best match what the question asks for compared with the correct choice.",
+        "Variance has no implications for governance or fairness.": "Variance has no implications for governance or fairness does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:157": {
+      "whyCorrect": "Scheduled reviews with monitoring for drift, bias, performance, and changing regulatory requirements. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Deploy once and only update when critical failures occur.": "Deploy once and only update when critical failures occur does not best match what the question asks for compared with the correct choice.",
+        "Continuous automated updates without human oversight.": "Continuous automated updates without human oversight does not best match what the question asks for compared with the correct choice.",
+        "Maintenance only when users report problems.": "Maintenance only when users report problems does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:158": {
+      "whyCorrect": "Ensure consistent, comprehensive information is available for understanding, auditing, and governing AI systems. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Satisfy minimum documentation requirements with least effort.": "Satisfy minimum documentation requirements with least effort does not best match what the question asks for compared with the correct choice.",
+        "Create marketing materials about AI capabilities.": "Create marketing materials about AI capabilities does not best match what the question asks for compared with the correct choice.",
+        "Protect intellectual property through documentation restrictions.": "Protect intellectual property through documentation restrictions does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:159": {
+      "whyCorrect": "Clear disclosure about what data is collected and how it affects premiums. and Customer control over data collection with opt-in or opt-out mechanisms. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Collecting maximum data without customer notification.": "Collecting maximum data without customer notification does not best match what the question asks for compared with the correct choice.",
+        "Using data for any purpose once collected.": "Using data for any purpose once collected does not best match what the question asks for compared with the correct choice.",
+        "Sharing data with third parties without consent.": "Sharing data with third parties without consent does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:16": {
+      "whyCorrect": "Sampling bias; actively collect more diverse data or apply reweighting techniques during training. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Confirmation bias; ignore the issue as the model will self-correct.": "Confirmation bias; ignore the issue as the model will self-correct does not best match what the question asks for compared with the correct choice.",
+        "Measurement bias; increase the model size to compensate.": "Measurement bias; increase the model size to compensate does not best match what the question asks for compared with the correct choice.",
+        "Algorithmic bias; switch to a simpler model architecture.": "Algorithmic bias; switch to a simpler model architecture does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:160": {
+      "whyCorrect": "Data should be collected and used only for specified, explicit, and legitimate purposes. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Any data collected can be used for any AI application.": "Any data collected can be used for any AI application does not best match what the question asks for compared with the correct choice.",
+        "Purpose can be redefined flexibly after data collection.": "Purpose can be redefined flexibly after data collection does not best match what the question asks for compared with the correct choice.",
+        "Broad, undefined purposes maximize data utility.": "Broad, undefined purposes maximize data utility does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:161": {
+      "whyCorrect": "Effective governance enables responsible innovation by managing risks while supporting experimentation. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Governance and innovation are fundamentally opposing forces.": "Governance and innovation are fundamentally opposing forces does not best match what the question asks for compared with the correct choice.",
+        "Strong governance always slows innovation significantly.": "Strong governance always slows innovation significantly does not best match what the question asks for compared with the correct choice.",
+        "Innovation requires eliminating all governance constraints.": "Innovation requires eliminating all governance constraints does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:162": {
+      "whyCorrect": "Enhanced testing and validation before deployment. and Strong human oversight and review of high-stakes decisions. and Clear incident response procedures with rapid escalation. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Fully automated operation to ensure consistency.": "Fully automated operation to ensure consistency does not best match what the question asks for compared with the correct choice.",
+        "Minimal testing to accelerate deployment timelines.": "Minimal testing to accelerate deployment timelines does not best match what the question asks for compared with the correct choice.",
+        "Limited documentation to maintain flexibility.": "Limited documentation to maintain flexibility does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:163": {
+      "whyCorrect": "AWS Security Hub. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "AWS Config Rules.": "AWS Config Rules does not best match what the question asks for compared with the correct choice.",
+        "Amazon Inspector.": "Amazon Inspector does not best match what the question asks for compared with the correct choice.",
+        "AWS Systems Manager Compliance.": "AWS Systems Manager Compliance does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:164": {
+      "whyCorrect": "Enable early identification of potential ethical, fairness, and compliance issues before implementation. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Delay projects to satisfy bureaucratic processes.": "Delay projects to satisfy bureaucratic processes does not best match what the question asks for compared with the correct choice.",
+        "Generate additional documentation for audit purposes.": "Generate additional documentation for audit purposes does not best match what the question asks for compared with the correct choice.",
+        "Distribute accountability across multiple reviewers.": "Distribute accountability across multiple reviewers does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:165": {
+      "whyCorrect": "Price discrimination may unfairly exploit vulnerable consumers. and Lack of transparency about personalized pricing may erode consumer trust. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Personalized pricing always maximizes consumer welfare.": "Personalized pricing always maximizes consumer welfare does not best match what the question asks for compared with the correct choice.",
+        "Dynamic pricing is inherently unethical in all contexts.": "Dynamic pricing is inherently unethical in all contexts does not best match what the question asks for compared with the correct choice.",
+        "Revenue optimization eliminates ethical concerns.": "Revenue optimization eliminates ethical concerns does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:166": {
+      "whyCorrect": "Comprehensive governance from conception through development, deployment, monitoring, and retirement. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Managing only the initial development and deployment phases.": "Managing only the initial development and deployment phases does not best match what the question asks for compared with the correct choice.",
+        "Focusing exclusively on the production operation phase.": "Focusing exclusively on the production operation phase does not best match what the question asks for compared with the correct choice.",
+        "Handling each phase independently without overall coordination.": "Handling each phase independently without overall coordination does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:167": {
+      "whyCorrect": "More complex models often require enhanced governance due to reduced interpretability and increased risk. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Complex models require less governance due to superior performance.": "Complex models require less governance due to superior performance does not best match what the question asks for compared with the correct choice.",
+        "Governance requirements are independent of model complexity.": "Governance requirements are independent of model complexity does not best match what the question asks for compared with the correct choice.",
+        "Simple models always require more governance oversight.": "Simple models always require more governance oversight does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:168": {
+      "whyCorrect": "Ensuring training data represents diverse geographic and cultural contexts. and Validating performance across different languages, cultures, and user groups. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Assuming a single global model works equally well everywhere.": "Assuming a single global model works equally well everywhere does not best match what the question asks for compared with the correct choice.",
+        "Optimizing only for the largest user population.": "Optimizing only for the largest user population does not best match what the question asks for compared with the correct choice.",
+        "Cultural differences are negligible for technical systems.": "Cultural differences are negligible for technical systems does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:169": {
+      "whyCorrect": "Pre-established ethical guidelines and decision frameworks that can be quickly applied to urgent situations. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Making rapid decisions without ethical consideration to maintain speed.": "Making rapid decisions without ethical consideration to maintain speed does not best match what the question asks for compared with the correct choice.",
+        "Deferring all ethical review until after urgent deployments.": "Deferring all ethical review until after urgent deployments does not best match what the question asks for compared with the correct choice.",
+        "Eliminating governance requirements during time-sensitive situations.": "Eliminating governance requirements during time-sensitive situations does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:17": {
+      "whyCorrect": "SHAP (SHapley Additive exPlanations). and LIME (Local Interpretable Model-agnostic Explanations). best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Amazon CloudWatch Logs.": "Amazon CloudWatch Logs does not best match what the question asks for compared with the correct choice.",
+        "AWS Cost Explorer.": "AWS Cost Explorer does not best match what the question asks for compared with the correct choice.",
+        "Amazon GuardDuty.": "Amazon GuardDuty does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:170": {
+      "whyCorrect": "Provide reference points for detecting performance degradation, drift, and anomalies over time. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Demonstrate superior performance for marketing purposes.": "Demonstrate superior performance for marketing purposes does not best match what the question asks for compared with the correct choice.",
+        "Set minimum thresholds that eliminate governance review.": "Set minimum thresholds that eliminate governance review does not best match what the question asks for compared with the correct choice.",
+        "Create targets for developer performance evaluations.": "Create targets for developer performance evaluations does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:171": {
+      "whyCorrect": "The system may perpetuate historical biases in criminal justice systems. and Predictions about individuals' future behavior raise fundamental fairness and ethical questions. and High-stakes decisions require exceptional transparency and human oversight. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Algorithmic decisions are always more objective than human judges.": "Algorithmic decisions are always more objective than human judges does not best match what the question asks for compared with the correct choice.",
+        "Higher accuracy justifies eliminating human judicial discretion.": "Higher accuracy justifies eliminating human judicial discretion does not best match what the question asks for compared with the correct choice.",
+        "Historical criminal justice data is an unbiased reflection of criminality.": "Historical criminal justice data is an unbiased reflection of criminality does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:172": {
+      "whyCorrect": "Amazon GuardDuty. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "AWS WAF.": "AWS WAF does not best match what the question asks for compared with the correct choice.",
+        "AWS Shield.": "AWS Shield does not best match what the question asks for compared with the correct choice.",
+        "Amazon Inspector.": "Amazon Inspector does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:173": {
+      "whyCorrect": "Ensure stakeholders are informed appropriately and timely about issues, impacts, and remediation efforts. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Minimize organizational awareness of problems.": "Minimize organizational awareness of problems does not best match what the question asks for compared with the correct choice.",
+        "Delay disclosure until all issues are fully resolved.": "Delay disclosure until all issues are fully resolved does not best match what the question asks for compared with the correct choice.",
+        "Limit communication to avoid negative publicity.": "Limit communication to avoid negative publicity does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:174": {
+      "whyCorrect": "Human review processes for appeals and borderline cases. and Regular audits to detect bias in moderation decisions across different communities. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Fully automated moderation with no human oversight to ensure consistency.": "Fully automated moderation with no human oversight to ensure consistency does not best match what the question asks for compared with the correct choice.",
+        "Keeping moderation criteria completely confidential from users.": "Keeping moderation criteria completely confidential from users does not best match what the question asks for compared with the correct choice.",
+        "Prioritizing speed over accuracy in all moderation decisions.": "Prioritizing speed over accuracy in all moderation decisions does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:175": {
+      "whyCorrect": "The ability to examine, verify, and validate AI system behavior, decisions, and compliance through documented evidence. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Passing annual compliance audits with minimum viable documentation.": "Passing annual compliance audits with minimum viable documentation does not best match what the question asks for compared with the correct choice.",
+        "Providing access only to summary statistics about system performance.": "Providing access only to summary statistics about system performance does not best match what the question asks for compared with the correct choice.",
+        "Maintaining any documentation regardless of usefulness.": "Maintaining any documentation regardless of usefulness does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:176": {
+      "whyCorrect": "Engaging diverse stakeholders helps identify potential harms and ensures systems reflect varied perspectives and values. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Stakeholder engagement unnecessarily delays AI development.": "Stakeholder engagement unnecessarily delays AI development does not best match what the question asks for compared with the correct choice.",
+        "Technical teams alone have sufficient perspective for responsible AI.": "Technical teams alone have sufficient perspective for responsible AI does not best match what the question asks for compared with the correct choice.",
+        "External stakeholder input compromises system objectivity.": "External stakeholder input compromises system objectivity does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:177": {
+      "whyCorrect": "Whether sensor placement and data collection are equitable across areas. and If prediction differences reflect actual conditions or data and algorithmic biases. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Prediction differences always indicate accurate environmental variation.": "Prediction differences always indicate accurate environmental variation does not best match what the question asks for compared with the correct choice.",
+        "The model should be adjusted to show uniform predictions across neighborhoods.": "The model should be adjusted to show uniform predictions across neighborhoods does not best match what the question asks for compared with the correct choice.",
+        "Environmental AI systems cannot exhibit bias.": "Environmental AI systems cannot exhibit bias does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:178": {
+      "whyCorrect": "Regular training, case study reviews, and incorporation of emerging best practices and lessons learned. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "One-time training during employee onboarding.": "One-time training during employee onboarding does not best match what the question asks for compared with the correct choice.",
+        "Assuming responsible AI practices remain constant over time.": "Assuming responsible AI practices remain constant over time does not best match what the question asks for compared with the correct choice.",
+        "Relying exclusively on individual research and learning.": "Relying exclusively on individual research and learning does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:179": {
+      "whyCorrect": "Ensure accountability by defining who is responsible for specific governance activities and decisions. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Distribute work to minimize individual workload.": "Distribute work to minimize individual workload does not best match what the question asks for compared with the correct choice.",
+        "Create organizational hierarchy and reporting structures.": "Create organizational hierarchy and reporting structures does not best match what the question asks for compared with the correct choice.",
+        "Document organizational structure for compliance purposes.": "Document organizational structure for compliance purposes does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:18": {
+      "whyCorrect": "Regular audits to detect bias in content removal decisions. and Clear appeal processes for users whose content is flagged. and Human review of edge cases and high-stakes moderation decisions. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Automatic permanent bans for all flagged content.": "Automatic permanent bans for all flagged content does not best match what the question asks for compared with the correct choice.",
+        "Prioritizing moderation speed over accuracy.": "Prioritizing moderation speed over accuracy does not best match what the question asks for compared with the correct choice.",
+        "Eliminating all manual oversight to reduce costs.": "Eliminating all manual oversight to reduce costs does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:180": {
+      "whyCorrect": "Retraining with debiased data that corrects for historical discrimination. and Implementing fairness constraints during model training. and Establishing human review of hiring decisions to catch and correct biased outcomes. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Accepting the bias since it reflects historical patterns.": "Accepting the bias since it reflects historical patterns does not best match what the question asks for compared with the correct choice.",
+        "Deploying the model only for groups where it performs well.": "Deploying the model only for groups where it performs well does not best match what the question asks for compared with the correct choice.",
+        "Removing all demographic data without addressing underlying bias.": "Removing all demographic data without addressing underlying bias does not best match what the question asks for compared with the correct choice."
       }
     },
     "aif:aip.csv:181": {
@@ -39,12 +743,140 @@
         "AWS Batch.": "AWS Batch runs batch compute jobs and is not purpose-built for managed ML development and deployment governance."
       }
     },
+    "aif:aip.csv:182": {
+      "whyCorrect": "Ensure changes are reviewed, tested, and approved to maintain system reliability, safety, and compliance. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Slow down development to create bureaucratic overhead.": "Slow down development to create bureaucratic overhead does not best match what the question asks for compared with the correct choice.",
+        "Document all changes regardless of risk or impact.": "Document all changes regardless of risk or impact does not best match what the question asks for compared with the correct choice.",
+        "Prevent any modifications to deployed systems.": "Prevent any modifications to deployed systems does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:183": {
+      "whyCorrect": "The algorithm may inadvertently discriminate based on driver location or demographics. and Systematic earnings disparities may result from biased order assignment. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Any earnings variation indicates the system is working optimally.": "Any earnings variation indicates the system is working optimally does not best match what the question asks for compared with the correct choice.",
+        "Efficiency optimization automatically produces fair outcomes.": "Efficiency optimization automatically produces fair outcomes does not best match what the question asks for compared with the correct choice.",
+        "Driver location is never a relevant fairness consideration.": "Driver location is never a relevant fairness consideration does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:184": {
+      "whyCorrect": "Specific individuals and organizations can and should be held responsible for AI system behavior and impacts. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "AI systems are autonomous and therefore accountability is impossible.": "AI systems are autonomous and therefore accountability is impossible does not best match what the question asks for compared with the correct choice.",
+        "Accountability is distributed so diffusely that no one is responsible.": "Accountability is distributed so diffusely that no one is responsible does not best match what the question asks for compared with the correct choice.",
+        "Technical complexity eliminates the possibility of accountability.": "Technical complexity eliminates the possibility of accountability does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:185": {
+      "whyCorrect": "Higher governance maturity typically corresponds to better risk management and reduced likelihood of harmful outcomes. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Governance maturity and risk are completely independent.": "Governance maturity and risk are completely independent does not best match what the question asks for compared with the correct choice.",
+        "More mature governance always increases risk through bureaucracy.": "More mature governance always increases risk through bureaucracy does not best match what the question asks for compared with the correct choice.",
+        "Risk decreases automatically regardless of governance maturity.": "Risk decreases automatically regardless of governance maturity does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:186": {
+      "whyCorrect": "Risk-based approach with governance intensity proportional to potential impact and consequences. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Identical governance for all systems regardless of risk.": "Identical governance for all systems regardless of risk does not best match what the question asks for compared with the correct choice.",
+        "Minimal governance for all systems to maximize efficiency.": "Minimal governance for all systems to maximize efficiency does not best match what the question asks for compared with the correct choice.",
+        "Maximum governance for all systems regardless of necessity.": "Maximum governance for all systems regardless of necessity does not best match what the question asks for compared with the correct choice."
+      }
+    },
     "aif:aip.csv:187": {
       "whyCorrect": "AWS Step Functions with approval steps. best matches the scenario described in the question.",
       "wrongOptionReasons": {
         "Amazon SageMaker AI Pipelines.": "Amazon SageMaker AI Pipelines does not best match what the question asks for compared with the correct choice.",
         "AWS CodePipeline.": "AWS CodePipeline does not best match what the question asks for compared with the correct choice.",
         "AWS Service Catalog.": "AWS Service Catalog does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:188": {
+      "whyCorrect": "Ensure consistent, comprehensive evaluation covering functionality, performance, fairness, and safety. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Meet minimum testing requirements with least effort.": "Meet minimum testing requirements with least effort does not best match what the question asks for compared with the correct choice.",
+        "Generate documentation for audit purposes.": "Generate documentation for audit purposes does not best match what the question asks for compared with the correct choice.",
+        "Satisfy deployment checklist requirements.": "Satisfy deployment checklist requirements does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:189": {
+      "whyCorrect": "The system may contribute to filter bubbles and polarization. and Users may not be exposed to diverse perspectives and information. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Personalization that matches preferences is always optimal.": "Personalization that matches preferences is always optimal does not best match what the question asks for compared with the correct choice.",
+        "Exposing users to agreeable content has no societal implications.": "Exposing users to agreeable content has no societal implications does not best match what the question asks for compared with the correct choice.",
+        "Recommendation systems have no responsibility for information diversity.": "Recommendation systems have no responsibility for information diversity does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:19": {
+      "whyCorrect": "Enable human oversight to review, correct, and validate AI outputs, especially for high-stakes decisions. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Reduce computational costs by offloading processing to humans.": "Reduce computational costs by offloading processing to humans does not best match what the question asks for compared with the correct choice.",
+        "Eliminate the need for model retraining.": "Eliminate the need for model retraining does not best match what the question asks for compared with the correct choice.",
+        "Speed up inference by parallelizing human and machine decisions.": "Speed up inference by parallelizing human and machine decisions does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:190": {
+      "whyCorrect": "Governance measures should be scaled to match the risks and potential impacts of specific AI systems. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "All AI systems require identical governance regardless of risk.": "All AI systems require identical governance regardless of risk does not best match what the question asks for compared with the correct choice.",
+        "Governance should always be maximized for comprehensiveness.": "Governance should always be maximized for comprehensiveness does not best match what the question asks for compared with the correct choice.",
+        "Governance should always be minimized to reduce costs.": "Governance should always be minimized to reduce costs does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:191": {
+      "whyCorrect": "Explainable models help developers identify root causes of errors and unexpected behaviors more efficiently. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Explainability makes debugging more difficult by exposing complexity.": "Explainability makes debugging more difficult by exposing complexity does not best match what the question asks for compared with the correct choice.",
+        "Debugging tools eliminate any need for model explainability.": "Debugging tools eliminate any need for model explainability does not best match what the question asks for compared with the correct choice.",
+        "Explainability and debugging are completely unrelated activities.": "Explainability and debugging are completely unrelated activities does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:192": {
+      "whyCorrect": "Comprehensive documentation demonstrating regulatory compliance. and Regular audits by qualified internal and external parties. and Clear processes for regulatory reporting and incident disclosure. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Minimizing documentation to protect trade secrets.": "Minimizing documentation to protect trade secrets does not best match what the question asks for compared with the correct choice.",
+        "Deploying quickly before regulations become more stringent.": "Deploying quickly before regulations become more stringent does not best match what the question asks for compared with the correct choice.",
+        "Keeping regulatory interactions to an absolute minimum.": "Keeping regulatory interactions to an absolute minimum does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:193": {
+      "whyCorrect": "AWS Backup. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Amazon S3 Versioning.": "Amazon S3 Versioning does not best match what the question asks for compared with the correct choice.",
+        "AWS Storage Gateway.": "AWS Storage Gateway does not best match what the question asks for compared with the correct choice.",
+        "Amazon EBS Snapshots.": "Amazon EBS Snapshots does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:194": {
+      "whyCorrect": "Ensure systems are retired responsibly with proper data handling, documentation retention, and stakeholder notification. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Delete all artifacts immediately to reduce storage costs.": "Delete all artifacts immediately to reduce storage costs does not best match what the question asks for compared with the correct choice.",
+        "Maintain all systems indefinitely regardless of utility.": "Maintain all systems indefinitely regardless of utility does not best match what the question asks for compared with the correct choice.",
+        "Transfer systems to third parties without oversight.": "Transfer systems to third parties without oversight does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:195": {
+      "whyCorrect": "Whether the system's design assumptions match the resources and contexts of all student groups. and If effectiveness metrics adequately capture learning outcomes across diverse student populations. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Effectiveness differences definitively indicate students' inherent abilities.": "Effectiveness differences definitively indicate students' inherent abilities does not best match what the question asks for compared with the correct choice.",
+        "The system should only be used with the most responsive student groups.": "The system should only be used with the most responsive student groups does not best match what the question asks for compared with the correct choice.",
+        "Socioeconomic factors are irrelevant to educational AI performance.": "Socioeconomic factors are irrelevant to educational AI performance does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:2": {
+      "whyCorrect": "Documentation showing how customer data is collected, processed, and stored. and Mechanisms for customers to request deletion of their personal data. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Encryption of all GPU memory during model training.": "Encryption of all GPU memory during model training does not best match what the question asks for compared with the correct choice.",
+        "Regular audits of model inference speed.": "Regular audits of model inference speed does not best match what the question asks for compared with the correct choice.",
+        "Deployment across multiple AWS Regions for redundancy.": "Deployment across multiple AWS Regions for redundancy does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:20": {
+      "whyCorrect": "The vendor conducts regular bias testing and mitigation. and The solution complies with relevant data protection regulations. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "The model uses the most recent AI architecture.": "The model uses the most recent AI architecture does not best match what the question asks for compared with the correct choice.",
+        "Training was completed using the largest available dataset.": "Training was completed using the largest available dataset does not best match what the question asks for compared with the correct choice.",
+        "The vendor offers the lowest subscription price.": "The vendor offers the lowest subscription price does not best match what the question asks for compared with the correct choice."
       }
     },
     "aif:aip.csv:21": {
@@ -55,12 +887,212 @@
         "Amazon QuickSight.": "Amazon QuickSight does not best match what the question asks for compared with the correct choice."
       }
     },
+    "aif:aip.csv:22": {
+      "whyCorrect": "Conduct fairness analysis using appropriate metrics for each demographic group. and Adjust the model or decision thresholds to reduce disparate impact. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Deploy the model immediately since it meets accuracy targets.": "Deploy the model immediately since it meets accuracy targets does not best match what the question asks for compared with the correct choice.",
+        "Increase the confidence threshold uniformly across all predictions.": "Increase the confidence threshold uniformly across all predictions does not best match what the question asks for compared with the correct choice.",
+        "Remove demographic data from the training set without further analysis.": "Remove demographic data from the training set without further analysis does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:23": {
+      "whyCorrect": "XAI provides interpretable insights into how specific features influence model predictions. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "XAI models always achieve higher accuracy than black-box models.": "XAI models always achieve higher accuracy than black-box models does not best match what the question asks for compared with the correct choice.",
+        "XAI requires less training data than traditional approaches.": "XAI requires less training data than traditional approaches does not best match what the question asks for compared with the correct choice.",
+        "XAI eliminates all potential for model bias.": "XAI eliminates all potential for model bias does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:24": {
+      "whyCorrect": "Comprehensive documentation of model development, training, and deployment. and Regular testing and validation against regulatory requirements. and Clear audit trails showing all system changes and decisions. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Encryption of all model outputs regardless of sensitivity.": "Encryption of all model outputs regardless of sensitivity does not best match what the question asks for compared with the correct choice.",
+        "Quarterly model retraining regardless of performance.": "Quarterly model retraining regardless of performance does not best match what the question asks for compared with the correct choice.",
+        "Limiting model documentation to reduce storage costs.": "Limiting model documentation to reduce storage costs does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:25": {
+      "whyCorrect": "Collect only the minimum data necessary for the intended purpose with informed consent. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Collect all available data to maximize model training options.": "Collect all available data to maximize model training options does not best match what the question asks for compared with the correct choice.",
+        "Prioritize data collection speed over consent documentation.": "Prioritize data collection speed over consent documentation does not best match what the question asks for compared with the correct choice.",
+        "Use publicly available data without additional privacy considerations.": "Use publicly available data without additional privacy considerations does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:26": {
+      "whyCorrect": "Evaluation metrics were insufficient; fairness metrics across demographic groups are needed. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "The model requires more training data to improve accuracy further.": "The model requires more training data to improve accuracy further does not best match what the question asks for compared with the correct choice.",
+        "The deployment infrastructure needs optimization.": "The deployment infrastructure needs optimization does not best match what the question asks for compared with the correct choice.",
+        "The model architecture should be simplified.": "The model architecture should be simplified does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:27": {
+      "whyCorrect": "Amazon GuardDuty. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Amazon Macie.": "Amazon Macie does not best match what the question asks for compared with the correct choice.",
+        "AWS Trusted Advisor.": "AWS Trusted Advisor does not best match what the question asks for compared with the correct choice.",
+        "Amazon Inspector.": "Amazon Inspector does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:28": {
+      "whyCorrect": "Before deploying AI systems that make consequential decisions affecting individuals. and When introducing significant changes to existing AI systems. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Only after negative outcomes have been identified.": "Only after negative outcomes have been identified does not best match what the question asks for compared with the correct choice.",
+        "Exclusively for systems with accuracy below 95%.": "Exclusively for systems with accuracy below 95% does not best match what the question asks for compared with the correct choice.",
+        "After every minor bug fix or patch.": "After every minor bug fix or patch does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:29": {
+      "whyCorrect": "Enable reproducibility, traceability, and the ability to rollback to previous versions if needed. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Reduce storage costs by compressing older model versions.": "Reduce storage costs by compressing older model versions does not best match what the question asks for compared with the correct choice.",
+        "Automatically improve model performance over time.": "Automatically improve model performance over time does not best match what the question asks for compared with the correct choice.",
+        "Eliminate the need for model retraining.": "Eliminate the need for model retraining does not best match what the question asks for compared with the correct choice."
+      }
+    },
     "aif:aip.csv:3": {
       "whyCorrect": "Amazon SageMaker AI Model Registry. best matches the scenario described in the question.",
       "wrongOptionReasons": {
         "Amazon CloudWatch.": "Amazon CloudWatch does not best match what the question asks for compared with the correct choice.",
         "AWS CloudTrail.": "AWS CloudTrail does not best match what the question asks for compared with the correct choice.",
         "Amazon Comprehend.": "Amazon Comprehend does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:30": {
+      "whyCorrect": "Whether the training data adequately represents all patient populations. and If the model exhibits bias based on demographic or socioeconomic factors. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Whether the model is using the latest ML architecture.": "Whether the model is using the latest ML architecture does not best match what the question asks for compared with the correct choice.",
+        "If the inference infrastructure has sufficient compute capacity.": "If the inference infrastructure has sufficient compute capacity does not best match what the question asks for compared with the correct choice.",
+        "Whether predictions are being cached inappropriately.": "Whether predictions are being cached inappropriately does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:31": {
+      "whyCorrect": "Clearly documenting responsible parties for model decisions and their impacts. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Maximizing automation to reduce human involvement.": "Maximizing automation to reduce human involvement does not best match what the question asks for compared with the correct choice.",
+        "Using the most complex models available.": "Using the most complex models available does not best match what the question asks for compared with the correct choice.",
+        "Prioritizing inference speed over all other considerations.": "Prioritizing inference speed over all other considerations does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:32": {
+      "whyCorrect": "Continuous monitoring with periodic compliance reviews and updates to policies and practices. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "One-time compliance certification at initial deployment.": "One-time compliance certification at initial deployment does not best match what the question asks for compared with the correct choice.",
+        "Annual reviews conducted only by internal teams.": "Annual reviews conducted only by internal teams does not best match what the question asks for compared with the correct choice.",
+        "Compliance checks only when regulations explicitly require them.": "Compliance checks only when regulations explicitly require them does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:33": {
+      "whyCorrect": "Testing models with intentionally challenging inputs to identify weaknesses and vulnerabilities. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Having different teams compete to build the most accurate model.": "Having different teams compete to build the most accurate model does not best match what the question asks for compared with the correct choice.",
+        "Testing models only with standard validation datasets.": "Testing models only with standard validation datasets does not best match what the question asks for compared with the correct choice.",
+        "Comparing model performance against competitor solutions.": "Comparing model performance against competitor solutions does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:34": {
+      "whyCorrect": "Establish content review processes before publication. and Implement automated checks for factual accuracy and compliance. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Increase content generation volume to dilute errors.": "Increase content generation volume to dilute errors does not best match what the question asks for compared with the correct choice.",
+        "Deploy the model more frequently to fix issues faster.": "Deploy the model more frequently to fix issues faster does not best match what the question asks for compared with the correct choice.",
+        "Remove all human oversight to improve efficiency.": "Remove all human oversight to improve efficiency does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:35": {
+      "whyCorrect": "Amazon CloudWatch. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "AWS Config.": "AWS Config does not best match what the question asks for compared with the correct choice.",
+        "Amazon Detective.": "Amazon Detective does not best match what the question asks for compared with the correct choice.",
+        "AWS Security Hub.": "AWS Security Hub does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:36": {
+      "whyCorrect": "The model may perpetuate historical biases and discrimination present in older lending practices. and The model may not reflect current economic conditions and lending standards. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "The model will have better accuracy due to larger historical dataset.": "The model will have better accuracy due to larger historical dataset does not best match what the question asks for compared with the correct choice.",
+        "Older data always provides more reliable predictions.": "Older data always provides more reliable predictions does not best match what the question asks for compared with the correct choice.",
+        "Historical data eliminates the need for ongoing monitoring.": "Historical data eliminates the need for ongoing monitoring does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:37": {
+      "whyCorrect": "Ensure stakeholders understand how AI systems make decisions and what data they use. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Reduce computational costs of model training.": "Reduce computational costs of model training does not best match what the question asks for compared with the correct choice.",
+        "Improve model accuracy through better optimization.": "Improve model accuracy through better optimization does not best match what the question asks for compared with the correct choice.",
+        "Eliminate all proprietary information about models.": "Eliminate all proprietary information about models does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:38": {
+      "whyCorrect": "Activate incident response procedures to contain and mitigate the issue. and Document the incident details for post-mortem analysis. and Communicate transparently with affected stakeholders. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Delete all logs to avoid liability concerns.": "Delete all logs to avoid liability concerns does not best match what the question asks for compared with the correct choice.",
+        "Immediately deploy a new untested model version.": "Immediately deploy a new untested model version does not best match what the question asks for compared with the correct choice.",
+        "Wait for user complaints before taking action.": "Wait for user complaints before taking action does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:39": {
+      "whyCorrect": "Identify and document potential risks before deployment, with mitigation strategies for each. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Address risks only after they materialize in production.": "Address risks only after they materialize in production does not best match what the question asks for compared with the correct choice.",
+        "Rely on post-deployment monitoring as the sole risk management strategy.": "Rely on post-deployment monitoring as the sole risk management strategy does not best match what the question asks for compared with the correct choice.",
+        "Assume models trained on large datasets have minimal risk.": "Assume models trained on large datasets have minimal risk does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:4": {
+      "whyCorrect": "Validation of model accuracy with clinical experts. and Obtaining necessary regulatory approvals such as FDA clearance. and Ensuring model decisions can be explained to healthcare professionals. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Maximizing inference speed to reduce wait times.": "Maximizing inference speed to reduce wait times does not best match what the question asks for compared with the correct choice.",
+        "Using the largest available model for best performance.": "Using the largest available model for best performance does not best match what the question asks for compared with the correct choice.",
+        "Deploying across all hospitals simultaneously for efficiency.": "Deploying across all hospitals simultaneously for efficiency does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:40": {
+      "whyCorrect": "Predictions are used to provide support resources, not punitive measures. and Students and faculty receive clear explanations of how predictions are made. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Predictions are kept secret from students to avoid influencing behavior.": "Predictions are kept secret from students to avoid influencing behavior does not best match what the question asks for compared with the correct choice.",
+        "The model is deployed without faculty consultation to maintain objectivity.": "The model is deployed without faculty consultation to maintain objectivity does not best match what the question asks for compared with the correct choice.",
+        "All students flagged as at-risk are automatically enrolled in remedial programs.": "All students flagged as at-risk are automatically enrolled in remedial programs does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:41": {
+      "whyCorrect": "Protect models from unauthorized access, tampering, and adversarial attacks. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Increase inference speed through optimized routing.": "Increase inference speed through optimized routing does not best match what the question asks for compared with the correct choice.",
+        "Reduce cloud infrastructure costs.": "Reduce cloud infrastructure costs does not best match what the question asks for compared with the correct choice.",
+        "Enable automatic model updates without validation.": "Enable automatic model updates without validation does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:42": {
+      "whyCorrect": "The specific context and potential harms relevant to the application domain. and Stakeholder input on what constitutes fair treatment for affected groups. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Which metric produces the highest overall accuracy score.": "Which metric produces the highest overall accuracy score does not best match what the question asks for compared with the correct choice.",
+        "Which metric requires the least computational resources.": "Which metric requires the least computational resources does not best match what the question asks for compared with the correct choice.",
+        "Industry standard metrics regardless of application context.": "Industry standard metrics regardless of application context does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:43": {
+      "whyCorrect": "Safely retire the model while maintaining documentation and records for audit purposes. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Immediately delete all model artifacts to reduce storage costs.": "Immediately delete all model artifacts to reduce storage costs does not best match what the question asks for compared with the correct choice.",
+        "Keep the model running indefinitely to avoid disruption.": "Keep the model running indefinitely to avoid disruption does not best match what the question asks for compared with the correct choice.",
+        "Transfer the model to third parties without documentation.": "Transfer the model to third parties without documentation does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:44": {
+      "whyCorrect": "Legitimate customer transactions are being incorrectly flagged, causing poor user experience. and The decision threshold should be adjusted and the model retrained with balanced data. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "High false positives indicate the model is working as designed.": "High false positives indicate the model is working as designed does not best match what the question asks for compared with the correct choice.",
+        "The model should be made more sensitive to catch all potential fraud.": "The model should be made more sensitive to catch all potential fraud does not best match what the question asks for compared with the correct choice.",
+        "False positives are acceptable as long as true positives are caught.": "False positives are acceptable as long as true positives are caught does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:45": {
+      "whyCorrect": "Focus on ethical practices, bias mitigation, regulatory compliance, and social impact considerations. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Emphasis on achieving the highest possible model accuracy.": "Emphasis on achieving the highest possible model accuracy does not best match what the question asks for compared with the correct choice.",
+        "Concentration on the latest ML algorithms and architectures.": "Concentration on the latest ML algorithms and architectures does not best match what the question asks for compared with the correct choice.",
+        "Priority on reducing training time and computational costs.": "Priority on reducing training time and computational costs does not best match what the question asks for compared with the correct choice."
       }
     },
     "aif:aip.csv:46": {
@@ -71,12 +1103,460 @@
         "AWS Glue DataBrew.": "AWS Glue DataBrew does not best match what the question asks for compared with the correct choice."
       }
     },
+    "aif:aip.csv:47": {
+      "whyCorrect": "Whether the training data contains demographic imbalances. and If the recommendation algorithm inadvertently uses demographic signals. and Whether the business objectives of the system align with fairness goals. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "If recommendations are generating sufficient revenue overall.": "If recommendations are generating sufficient revenue overall does not best match what the question asks for compared with the correct choice.",
+        "Whether the system is using the latest recommendation algorithm.": "Whether the system is using the latest recommendation algorithm does not best match what the question asks for compared with the correct choice.",
+        "If the infrastructure can handle current request volumes.": "If the infrastructure can handle current request volumes does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:48": {
+      "whyCorrect": "Document identified risks, their potential impacts, and planned mitigation measures. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Track GPU utilization across all ML training jobs.": "Track GPU utilization across all ML training jobs does not best match what the question asks for compared with the correct choice.",
+        "Monitor model accuracy metrics over time.": "Monitor model accuracy metrics over time does not best match what the question asks for compared with the correct choice.",
+        "Record all API calls made to ML services.": "Record all API calls made to ML services does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:49": {
+      "whyCorrect": "Encrypt data at rest and in transit using AWS KMS. and Implement strict access controls using AWS IAM with least privilege principles. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Store all data in unencrypted format for faster processing.": "Store all data in unencrypted format for faster processing does not best match what the question asks for compared with the correct choice.",
+        "Share encryption keys across all team members for convenience.": "Share encryption keys across all team members for convenience does not best match what the question asks for compared with the correct choice.",
+        "Disable logging to prevent potential data leakage.": "Disable logging to prevent potential data leakage does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:5": {
+      "whyCorrect": "Conduct a comprehensive bias audit examining outcomes across protected demographic groups. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Increase the size of the training dataset.": "Increase the size of the training dataset does not best match what the question asks for compared with the correct choice.",
+        "Switch to a different ML algorithm.": "Switch to a different ML algorithm does not best match what the question asks for compared with the correct choice.",
+        "Reduce the model's confidence threshold for all predictions.": "Reduce the model's confidence threshold for all predictions does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:50": {
+      "whyCorrect": "Organizations and individuals can be held responsible for the decisions and impacts of their AI systems. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Algorithms should be optimized primarily for computational efficiency.": "Algorithms should be optimized primarily for computational efficiency does not best match what the question asks for compared with the correct choice.",
+        "Model performance metrics should be maximized regardless of consequences.": "Model performance metrics should be maximized regardless of consequences does not best match what the question asks for compared with the correct choice.",
+        "AI systems are autonomous and therefore not subject to human responsibility.": "AI systems are autonomous and therefore not subject to human responsibility does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:51": {
+      "whyCorrect": "Investigate whether training data adequately represents underperforming patient groups. and Consider partnering with diverse healthcare institutions to improve data representativeness. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Continue using the model since it performs well on average.": "Continue using the model since it performs well on average does not best match what the question asks for compared with the correct choice.",
+        "Deploy additional models to replace the existing one without investigation.": "Deploy additional models to replace the existing one without investigation does not best match what the question asks for compared with the correct choice.",
+        "Limit the system's use only to populations where it performs best.": "Limit the system's use only to populations where it performs best does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:52": {
+      "whyCorrect": "Define how data is collected, stored, processed, and used in compliance with legal and ethical standards. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Maximize the amount of data collected for future use cases.": "Maximize the amount of data collected for future use cases does not best match what the question asks for compared with the correct choice.",
+        "Reduce data storage costs through aggressive compression.": "Reduce data storage costs through aggressive compression does not best match what the question asks for compared with the correct choice.",
+        "Eliminate all data retention policies to improve flexibility.": "Eliminate all data retention policies to improve flexibility does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:53": {
+      "whyCorrect": "Continuous automated monitoring with alerts for anomalies in key performance and fairness metrics. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Annual manual reviews of model accuracy.": "Annual manual reviews of model accuracy does not best match what the question asks for compared with the correct choice.",
+        "Monitoring only when users report issues.": "Monitoring only when users report issues does not best match what the question asks for compared with the correct choice.",
+        "Reviewing system logs on a quarterly basis.": "Reviewing system logs on a quarterly basis does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:54": {
+      "whyCorrect": "Documentation of bias testing across protected demographic groups. and Analysis showing similar qualification metrics lead to similar outcomes across groups. and Records of human review processes for flagged decisions. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Proof that the model achieves high overall accuracy.": "Proof that the model achieves high overall accuracy does not best match what the question asks for compared with the correct choice.",
+        "Evidence that the model processes applications quickly.": "Evidence that the model processes applications quickly does not best match what the question asks for compared with the correct choice.",
+        "Certification that the latest ML framework was used.": "Certification that the latest ML framework was used does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:55": {
+      "whyCorrect": "Many regulations require organizations to explain automated decisions, making explainability essential for compliance. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Explainability and compliance are unrelated concepts.": "Explainability and compliance are unrelated concepts does not best match what the question asks for compared with the correct choice.",
+        "High model accuracy eliminates the need for explainability in regulated industries.": "High model accuracy eliminates the need for explainability in regulated industries does not best match what the question asks for compared with the correct choice.",
+        "Compliance only requires documentation, not actual explainability.": "Compliance only requires documentation, not actual explainability does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:56": {
+      "whyCorrect": "Implement graceful degradation with fallback mechanisms and clear user communication about limitations. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Hide failures from users to maintain confidence in the system.": "Hide failures from users to maintain confidence in the system does not best match what the question asks for compared with the correct choice.",
+        "Automatically retry failed operations indefinitely.": "Automatically retry failed operations indefinitely does not best match what the question asks for compared with the correct choice.",
+        "Disable error logging to avoid negative audit findings.": "Disable error logging to avoid negative audit findings does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:57": {
+      "whyCorrect": "Whether moderation decisions are consistent across different demographic groups and topics. and If human review processes are adequate for appeals and edge cases. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Whether the model is using sufficient computational resources.": "Whether the model is using sufficient computational resources does not best match what the question asks for compared with the correct choice.",
+        "If the moderation team has access to the latest hardware.": "If the moderation team has access to the latest hardware does not best match what the question asks for compared with the correct choice.",
+        "Whether automated decisions are made faster than manual review.": "Whether automated decisions are made faster than manual review does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:58": {
+      "whyCorrect": "Ensure AI systems continue to align with organizational values and societal ethical standards. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Reduce infrastructure costs through optimization.": "Reduce infrastructure costs through optimization does not best match what the question asks for compared with the correct choice.",
+        "Improve model training speed.": "Improve model training speed does not best match what the question asks for compared with the correct choice.",
+        "Meet arbitrary review frequency requirements.": "Meet arbitrary review frequency requirements does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:59": {
+      "whyCorrect": "AWS Identity and Access Management (IAM). best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Amazon Cognito.": "Amazon Cognito does not best match what the question asks for compared with the correct choice.",
+        "AWS Organizations.": "AWS Organizations does not best match what the question asks for compared with the correct choice.",
+        "AWS Service Catalog.": "AWS Service Catalog does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:6": {
+      "whyCorrect": "Clear policies defining responsible AI usage and accountability. and Regular auditing processes for bias and compliance. and Incident response procedures for AI system failures. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Automatic approval of all model deployments.": "Automatic approval of all model deployments does not best match what the question asks for compared with the correct choice.",
+        "Maximization of model training speed.": "Maximization of model training speed does not best match what the question asks for compared with the correct choice.",
+        "Elimination of all human oversight to reduce costs.": "Elimination of all human oversight to reduce costs does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:60": {
+      "whyCorrect": "Comprehensive testing for fairness and bias before deployment. and Clear processes for individuals to appeal or contest decisions. and Regular auditing by independent parties to ensure ongoing compliance. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Fully automated decision-making with no human involvement.": "Fully automated decision-making with no human involvement does not best match what the question asks for compared with the correct choice.",
+        "Deploying the most complex model available.": "Deploying the most complex model available does not best match what the question asks for compared with the correct choice.",
+        "Minimizing documentation to protect intellectual property.": "Minimizing documentation to protect intellectual property does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:61": {
+      "whyCorrect": "Create artificial data that preserves statistical properties while protecting individual privacy. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Replace all real data to eliminate storage costs.": "Replace all real data to eliminate storage costs does not best match what the question asks for compared with the correct choice.",
+        "Generate unlimited training data without privacy considerations.": "Generate unlimited training data without privacy considerations does not best match what the question asks for compared with the correct choice.",
+        "Avoid the need for data collection entirely.": "Avoid the need for data collection entirely does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:62": {
+      "whyCorrect": "Extensive safety testing under diverse real-world conditions. and Clear accountability frameworks for system failures and accidents. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Maximizing vehicle speed and efficiency above all else.": "Maximizing vehicle speed and efficiency above all else does not best match what the question asks for compared with the correct choice.",
+        "Minimizing development time to reach market quickly.": "Minimizing development time to reach market quickly does not best match what the question asks for compared with the correct choice.",
+        "Using the newest ML algorithms regardless of proven reliability.": "Using the newest ML algorithms regardless of proven reliability does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:63": {
+      "whyCorrect": "Automated compliance monitoring with regular reviews and updates as regulations evolve. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "One-time compliance certification without ongoing monitoring.": "One-time compliance certification without ongoing monitoring does not best match what the question asks for compared with the correct choice.",
+        "Relying solely on vendor compliance certifications.": "Relying solely on vendor compliance certifications does not best match what the question asks for compared with the correct choice.",
+        "Compliance reviews only when explicitly required by auditors.": "Compliance reviews only when explicitly required by auditors does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:64": {
+      "whyCorrect": "Ensures specific individuals or teams can be identified as responsible for system behavior and outcomes. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Reduces the need for documentation and oversight.": "Reduces the need for documentation and oversight does not best match what the question asks for compared with the correct choice.",
+        "Eliminates the need for cross-functional collaboration.": "Eliminates the need for cross-functional collaboration does not best match what the question asks for compared with the correct choice.",
+        "Allows organizations to avoid liability for AI decisions.": "Allows organizations to avoid liability for AI decisions does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:65": {
+      "whyCorrect": "Using fairness constraints during model training to balance outcomes across groups. and Regular testing with fairness metrics specific to your application domain. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Removing all demographic information from the dataset without further analysis.": "Removing all demographic information from the dataset without further analysis does not best match what the question asks for compared with the correct choice.",
+        "Focusing solely on overall accuracy without group-specific evaluation.": "Focusing solely on overall accuracy without group-specific evaluation does not best match what the question asks for compared with the correct choice.",
+        "Assuming that unbiased data automatically produces fair models.": "Assuming that unbiased data automatically produces fair models does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:66": {
+      "whyCorrect": "The potential impact and consequences of the system's decisions on individuals and society. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "The computational complexity of the underlying model.": "The computational complexity of the underlying model does not best match what the question asks for compared with the correct choice.",
+        "The size of the training dataset used.": "The size of the training dataset used does not best match what the question asks for compared with the correct choice.",
+        "The number of users expected to interact with the system.": "The number of users expected to interact with the system does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:67": {
+      "whyCorrect": "Ensure the system doesn't discriminate against drivers based on protected characteristics. and Provide transparency to drivers about how routes and schedules are determined. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Maximize route efficiency regardless of impact on individual drivers.": "Maximize route efficiency regardless of impact on individual drivers does not best match what the question asks for compared with the correct choice.",
+        "Implement the system without driver consultation or feedback.": "Implement the system without driver consultation or feedback does not best match what the question asks for compared with the correct choice.",
+        "Prioritize algorithmic decisions over all human input.": "Prioritize algorithmic decisions over all human input does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:68": {
+      "whyCorrect": "Enable gradual deployment with monitoring to identify and address issues before full-scale release. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Reduce deployment costs through parallel processing.": "Reduce deployment costs through parallel processing does not best match what the question asks for compared with the correct choice.",
+        "Eliminate the need for testing before production.": "Eliminate the need for testing before production does not best match what the question asks for compared with the correct choice.",
+        "Speed up the overall deployment timeline.": "Speed up the overall deployment timeline does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:69": {
+      "whyCorrect": "Amazon Macie. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Amazon GuardDuty.": "Amazon GuardDuty does not best match what the question asks for compared with the correct choice.",
+        "AWS Shield.": "AWS Shield does not best match what the question asks for compared with the correct choice.",
+        "AWS WAF.": "AWS WAF does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:7": {
+      "whyCorrect": "Provide customers with clear explanations of the factors influencing their premium calculations. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Display only the final premium amount without explanation.": "Display only the final premium amount without explanation does not best match what the question asks for compared with the correct choice.",
+        "Increase model complexity to improve accuracy regardless of interpretability.": "Increase model complexity to improve accuracy regardless of interpretability does not best match what the question asks for compared with the correct choice.",
+        "Share the complete model architecture and weights publicly.": "Share the complete model architecture and weights publicly does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:70": {
+      "whyCorrect": "High accuracy doesn't guarantee fairness; disparate impact can exist even with equal error rates. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "The model is fair because accuracy is equal across groups.": "The model is fair because accuracy is equal across groups does not best match what the question asks for compared with the correct choice.",
+        "Different approval rates always indicate data quality issues.": "Different approval rates always indicate data quality issues does not best match what the question asks for compared with the correct choice.",
+        "This scenario is impossible if the model is properly trained.": "This scenario is impossible if the model is properly trained does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:71": {
+      "whyCorrect": "Identify potential ethical, social, and legal risks before they materialize in production. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Estimate infrastructure costs for model deployment.": "Estimate infrastructure costs for model deployment does not best match what the question asks for compared with the correct choice.",
+        "Calculate expected model accuracy improvements.": "Calculate expected model accuracy improvements does not best match what the question asks for compared with the correct choice.",
+        "Determine optimal hyperparameters for training.": "Determine optimal hyperparameters for training does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:72": {
+      "whyCorrect": "Implement emergency controls to limit or pause the system. and Document all instances for incident analysis and learning. and Communicate proactively with affected users and stakeholders. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Delete all conversation logs to minimize liability.": "Delete all conversation logs to minimize liability does not best match what the question asks for compared with the correct choice.",
+        "Immediately deploy an untested replacement model.": "Immediately deploy an untested replacement model does not best match what the question asks for compared with the correct choice.",
+        "Ignore minor incidents and only respond to major complaints.": "Ignore minor incidents and only respond to major complaints does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:73": {
+      "whyCorrect": "Optimize for both accuracy and fairness metrics, accepting tradeoffs where necessary for ethical outcomes. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Maximize accuracy exclusively, as performance is the only relevant metric.": "Maximize accuracy exclusively, as performance is the only relevant metric does not best match what the question asks for compared with the correct choice.",
+        "Prioritize fairness even if it completely eliminates model utility.": "Prioritize fairness even if it completely eliminates model utility does not best match what the question asks for compared with the correct choice.",
+        "Use the simplest model regardless of accuracy or fairness.": "Use the simplest model regardless of accuracy or fairness does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:74": {
+      "whyCorrect": "The model may be using location as a proxy for protected characteristics like race. and Geographic disparities could indicate systematic bias requiring investigation and mitigation. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Different denial rates always indicate the model is working correctly.": "Different denial rates always indicate the model is working correctly does not best match what the question asks for compared with the correct choice.",
+        "Location-based risk assessment is always appropriate regardless of correlation.": "Location-based risk assessment is always appropriate regardless of correlation does not best match what the question asks for compared with the correct choice.",
+        "This pattern is acceptable if overall model accuracy is high.": "This pattern is acceptable if overall model accuracy is high does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:75": {
+      "whyCorrect": "Collecting only necessary data reduces privacy risks and aligns with regulatory requirements like GDPR. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "More data always leads to more responsible AI systems.": "More data always leads to more responsible AI systems does not best match what the question asks for compared with the correct choice.",
+        "Data minimization is only relevant for reducing storage costs.": "Data minimization is only relevant for reducing storage costs does not best match what the question asks for compared with the correct choice.",
+        "Responsible AI requires collecting all available data for comprehensiveness.": "Responsible AI requires collecting all available data for comprehensiveness does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:76": {
+      "whyCorrect": "Disparate impact ratios comparing selection rates across demographic groups. and Equal opportunity metrics ensuring similar false negative rates across groups. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Total processing time for all applications.": "Total processing time for all applications does not best match what the question asks for compared with the correct choice.",
+        "GPU utilization during model inference.": "GPU utilization during model inference does not best match what the question asks for compared with the correct choice.",
+        "Number of candidates processed per hour.": "Number of candidates processed per hour does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:77": {
+      "whyCorrect": "Provide clear, intuitive explanations using business-relevant terms rather than technical jargon. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Share complete model architecture diagrams and hyperparameters.": "Share complete model architecture diagrams and hyperparameters does not best match what the question asks for compared with the correct choice.",
+        "Provide mathematical formulas for all model calculations.": "Provide mathematical formulas for all model calculations does not best match what the question asks for compared with the correct choice.",
+        "Explain using only technical ML terminology for precision.": "Explain using only technical ML terminology for precision does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:78": {
+      "whyCorrect": "Model drift may have degraded performance and fairness over time. and Changes in regulations or societal norms may not be reflected in the system. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "The model will have automatically improved through continuous learning.": "The model will have automatically improved through continuous learning does not best match what the question asks for compared with the correct choice.",
+        "Two years is too soon for any meaningful review.": "Two years is too soon for any meaningful review does not best match what the question asks for compared with the correct choice.",
+        "Established systems don't require ongoing monitoring.": "Established systems don't require ongoing monitoring does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:79": {
+      "whyCorrect": "Provide a framework of principles to guide responsible development and deployment of AI systems. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Meet minimum legal requirements for AI deployment.": "Meet minimum legal requirements for AI deployment does not best match what the question asks for compared with the correct choice.",
+        "Reduce development costs through standardized processes.": "Reduce development costs through standardized processes does not best match what the question asks for compared with the correct choice.",
+        "Eliminate the need for case-by-case ethical review.": "Eliminate the need for case-by-case ethical review does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:8": {
+      "whyCorrect": "Protect individual privacy by adding controlled noise to data while maintaining statistical utility. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Improve model accuracy by reducing overfitting.": "Improve model accuracy by reducing overfitting does not best match what the question asks for compared with the correct choice.",
+        "Increase training speed by reducing dataset size.": "Increase training speed by reducing dataset size does not best match what the question asks for compared with the correct choice.",
+        "Enhance model interpretability for stakeholders.": "Enhance model interpretability for stakeholders does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:80": {
+      "whyCorrect": "Amazon Inspector. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "AWS Audit Manager.": "AWS Audit Manager does not best match what the question asks for compared with the correct choice.",
+        "Amazon Detective.": "Amazon Detective does not best match what the question asks for compared with the correct choice.",
+        "AWS Artifact.": "AWS Artifact does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:81": {
+      "whyCorrect": "Representation of different patient groups in training data. and Whether outcome measures are defined consistently across populations. and If the model inadvertently optimizes for outcomes more common in some groups. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Whether the model uses the latest neural network architecture.": "Whether the model uses the latest neural network architecture does not best match what the question asks for compared with the correct choice.",
+        "If the inference server has sufficient memory.": "If the inference server has sufficient memory does not best match what the question asks for compared with the correct choice.",
+        "Whether predictions are returned within 100ms.": "Whether predictions are returned within 100ms does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:82": {
+      "whyCorrect": "Proactive risk management with continuous monitoring, rather than reactive responses to issues. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Focus solely on meeting minimum regulatory requirements.": "Focus solely on meeting minimum regulatory requirements does not best match what the question asks for compared with the correct choice.",
+        "One-time assessments conducted only at deployment.": "One-time assessments conducted only at deployment does not best match what the question asks for compared with the correct choice.",
+        "Documentation created only when requested by auditors.": "Documentation created only when requested by auditors does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:83": {
+      "whyCorrect": "The system makes consequential decisions affecting individuals' rights, opportunities, or wellbeing. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "The model has high computational requirements.": "The model has high computational requirements does not best match what the question asks for compared with the correct choice.",
+        "The training dataset is particularly large.": "The training dataset is particularly large does not best match what the question asks for compared with the correct choice.",
+        "The system processes requests very quickly.": "The system processes requests very quickly does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:84": {
+      "whyCorrect": "Verify that consent and legal basis exist for all combined data uses. and Document data lineage showing origin, transformations, and usage of all data. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Combine all data immediately to maximize dataset size.": "Combine all data immediately to maximize dataset size does not best match what the question asks for compared with the correct choice.",
+        "Ignore differences in collection methods and contexts.": "Ignore differences in collection methods and contexts does not best match what the question asks for compared with the correct choice.",
+        "Assume historical consent covers all future AI applications.": "Assume historical consent covers all future AI applications does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:85": {
+      "whyCorrect": "Create tamper-evident records enabling investigation of system behavior and accountability. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Improve model inference performance.": "Improve model inference performance does not best match what the question asks for compared with the correct choice.",
+        "Reduce cloud storage costs through compression.": "Reduce cloud storage costs through compression does not best match what the question asks for compared with the correct choice.",
+        "Speed up model training iterations.": "Speed up model training iterations does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:86": {
+      "whyCorrect": "Transparency about personalized pricing practices and their basis. and Ensuring pricing doesn't discriminate based on protected characteristics. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Maximizing revenue regardless of customer perception.": "Maximizing revenue regardless of customer perception does not best match what the question asks for compared with the correct choice.",
+        "Keeping pricing algorithms completely secret from all stakeholders.": "Keeping pricing algorithms completely secret from all stakeholders does not best match what the question asks for compared with the correct choice.",
+        "Using any available data to optimize prices without restrictions.": "Using any available data to optimize prices without restrictions does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:87": {
+      "whyCorrect": "Stakeholders should understand what AI systems do, how they work, and what data they use. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "All model code and algorithms must be open-sourced publicly.": "All model code and algorithms must be open-sourced publicly does not best match what the question asks for compared with the correct choice.",
+        "Technical documentation should be available only to developers.": "Technical documentation should be available only to developers does not best match what the question asks for compared with the correct choice.",
+        "Transparency is only required when explicitly mandated by regulations.": "Transparency is only required when explicitly mandated by regulations does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:88": {
+      "whyCorrect": "Interpretable models enable developers to identify and fix problematic behaviors more effectively. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Interpretability and debugging are completely unrelated concerns.": "Interpretability and debugging are completely unrelated concerns does not best match what the question asks for compared with the correct choice.",
+        "Black-box models are always easier to debug than interpretable ones.": "Black-box models are always easier to debug than interpretable ones does not best match what the question asks for compared with the correct choice.",
+        "Debugging tools eliminate the need for model interpretability.": "Debugging tools eliminate the need for model interpretability does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:89": {
+      "whyCorrect": "Design the system to comply with the strictest applicable regulations across all jurisdictions. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Implement different compliance measures for each country separately.": "Implement different compliance measures for each country separately does not best match what the question asks for compared with the correct choice.",
+        "Follow only the regulations of your company's headquarters location.": "Follow only the regulations of your company's headquarters location does not best match what the question asks for compared with the correct choice.",
+        "Deploy first and address compliance issues when raised.": "Deploy first and address compliance issues when raised does not best match what the question asks for compared with the correct choice."
+      }
+    },
     "aif:aip.csv:9": {
       "whyCorrect": "Amazon SageMaker AI Clarify. best matches the scenario described in the question.",
       "wrongOptionReasons": {
         "Amazon Personalize.": "Amazon Personalize does not best match what the question asks for compared with the correct choice.",
         "Amazon Forecast.": "Amazon Forecast does not best match what the question asks for compared with the correct choice.",
         "AWS Glue.": "AWS Glue does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:90": {
+      "whyCorrect": "AWS Config. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "AWS CloudFormation.": "AWS CloudFormation does not best match what the question asks for compared with the correct choice.",
+        "AWS Systems Manager.": "AWS Systems Manager does not best match what the question asks for compared with the correct choice.",
+        "AWS Service Catalog.": "AWS Service Catalog does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:91": {
+      "whyCorrect": "The model may perpetuate historical biases in policing and arrest patterns. and Higher risk scores could create self-fulfilling prophecies through increased enforcement. and The system's use raises fundamental questions about fairness and civil rights. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Higher risk scores definitively indicate higher actual crime rates.": "Higher risk scores definitively indicate higher actual crime rates does not best match what the question asks for compared with the correct choice.",
+        "The model's accuracy is the only relevant evaluation metric.": "The model's accuracy is the only relevant evaluation metric does not best match what the question asks for compared with the correct choice.",
+        "Algorithmic predictions are always more objective than human judgment.": "Algorithmic predictions are always more objective than human judgment does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:92": {
+      "whyCorrect": "Enable users to report issues, contest decisions, and contribute to system improvement. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Reduce the need for internal testing and quality assurance.": "Reduce the need for internal testing and quality assurance does not best match what the question asks for compared with the correct choice.",
+        "Shift accountability for errors from developers to users.": "Shift accountability for errors from developers to users does not best match what the question asks for compared with the correct choice.",
+        "Generate positive testimonials for marketing purposes.": "Generate positive testimonials for marketing purposes does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:93": {
+      "whyCorrect": "Implement staged development with regular ethical reviews and risk assessments at key milestones. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Move as quickly as possible to maintain competitive advantage.": "Move as quickly as possible to maintain competitive advantage does not best match what the question asks for compared with the correct choice.",
+        "Complete all development before conducting any risk assessment.": "Complete all development before conducting any risk assessment does not best match what the question asks for compared with the correct choice.",
+        "Prioritize innovation exclusively without risk considerations.": "Prioritize innovation exclusively without risk considerations does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:94": {
+      "whyCorrect": "The test data may not adequately represent real-world diversity and edge cases. and The production environment may expose the model to data distributions not present in testing. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Production data is always less reliable than test data.": "Production data is always less reliable than test data does not best match what the question asks for compared with the correct choice.",
+        "This scenario indicates the model was overtrained.": "This scenario indicates the model was overtrained does not best match what the question asks for compared with the correct choice.",
+        "Testing accuracy is irrelevant to production performance.": "Testing accuracy is irrelevant to production performance does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:95": {
+      "whyCorrect": "Define how long data is kept, balancing operational needs with privacy rights and regulatory requirements. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Maximize data retention to support any possible future use case.": "Maximize data retention to support any possible future use case does not best match what the question asks for compared with the correct choice.",
+        "Minimize retention to reduce storage costs exclusively.": "Minimize retention to reduce storage costs exclusively does not best match what the question asks for compared with the correct choice.",
+        "Retention duration is irrelevant if data is encrypted.": "Retention duration is irrelevant if data is encrypted does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:96": {
+      "whyCorrect": "The potential harm and impact to individuals and society from system failures. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "The computational cost of training the models.": "The computational cost of training the models does not best match what the question asks for compared with the correct choice.",
+        "The size of the development team working on the system.": "The size of the development team working on the system does not best match what the question asks for compared with the correct choice.",
+        "The technical sophistication of the algorithms used.": "The technical sophistication of the algorithms used does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:97": {
+      "whyCorrect": "Review the vendor's testing and validation methodologies for bias and fairness. and Verify the vendor's data governance and security practices. and Assess whether the vendor's solution complies with applicable financial regulations. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Focus exclusively on the solution's advertised accuracy metrics.": "Focus exclusively on the solution's advertised accuracy metrics does not best match what the question asks for compared with the correct choice.",
+        "Accept the vendor's claims without independent verification.": "Accept the vendor's claims without independent verification does not best match what the question asks for compared with the correct choice.",
+        "Prioritize lowest cost over governance considerations.": "Prioritize lowest cost over governance considerations does not best match what the question asks for compared with the correct choice."
+      }
+    },
+    "aif:aip.csv:98": {
+      "whyCorrect": "Effective governance requires a culture that values responsibility, ethics, and accountability. best matches the scenario described in the question.",
+      "wrongOptionReasons": {
+        "Governance and culture are completely independent factors.": "Governance and culture are completely independent factors does not best match what the question asks for compared with the correct choice.",
+        "Strong governance policies eliminate the need for cultural considerations.": "Strong governance policies eliminate the need for cultural considerations does not best match what the question asks for compared with the correct choice.",
+        "Culture is only relevant for small organizations, not enterprises.": "Culture is only relevant for small organizations, not enterprises does not best match what the question asks for compared with the correct choice."
       }
     },
     "aif:aip.csv:99": {

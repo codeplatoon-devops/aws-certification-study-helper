@@ -1,19 +1,23 @@
 import { useEffect, useMemo, useState } from 'react'
+import { QuizText } from '@/components/QuizText'
 import { Button } from '@/components/ui/button'
 import { reportCaught } from '@/lib/errorLog'
 import { weeklyQuizMutation, weeklyQuizQuery } from '@/lib/weeklyQuizApi'
 
 type Week = { week: number; topic: string }
 type FileRow = { relativePath: string; day: string; included: boolean; skipReason?: string }
+type Option = { id: string; text: string }
 type Question = {
   id: string
   prompt: string
   status: string
   day: string
   sourceFile: string
+  sourceQuote?: string
   flags: string[]
-  options: Array<{ id: string; text: string }>
+  options: Option[]
   correctOptionId: string
+  explanations: Record<string, string>
 }
 type WeekStatus = {
   approved: number
@@ -33,8 +37,11 @@ export function WeeklyQuizManagePage() {
   const [status, setStatus] = useState<WeekStatus | null>(null)
   const [jobId, setJobId] = useState<string | null>(null)
   const [jobStatus, setJobStatus] = useState<string | null>(null)
+  const [regenerating, setRegenerating] = useState(false)
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [editDraft, setEditDraft] = useState<Question | null>(null)
 
   useEffect(() => {
     void weeklyQuizQuery<Week[]>('listWeeklyQuizWeeks')
@@ -79,6 +86,7 @@ export function WeeklyQuizManagePage() {
         'startWeeklyQuizGeneration',
         { week },
       )
+      setRegenerating(false)
       setJobId(job.id)
       setJobStatus(job.status)
     } catch (err) {
@@ -105,14 +113,34 @@ export function WeeklyQuizManagePage() {
     return () => window.clearInterval(timer)
   }, [jobId, week])
 
-  async function review(questionId: string, action: string) {
+  async function review(questionId: string, action: string, editsJson?: string) {
     setBusy(action === 'approve' ? 'Approving…' : 'Saving review…')
     try {
-      await weeklyQuizMutation('reviewWeeklyQuizQuestion', { questionId, action })
+      await weeklyQuizMutation('reviewWeeklyQuizQuestion', { questionId, action, editsJson })
+      setEditingId(null)
+      setEditDraft(null)
       await loadWeek(week)
     } catch (err) {
       reportCaught('weekly-quiz.review', err)
       setError(err instanceof Error ? err.message : 'Review failed.')
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function regenerate(questionId: string) {
+    setBusy('Regenerating…')
+    try {
+      const job = await weeklyQuizMutation<{ id: string; status: string }>(
+        'regenerateWeeklyQuizQuestion',
+        { questionId },
+      )
+      setRegenerating(true)
+      setJobId(job.id)
+      setJobStatus(job.status)
+    } catch (err) {
+      reportCaught('weekly-quiz.regenerate', err)
+      setError(err instanceof Error ? err.message : 'Could not regenerate that question.')
     } finally {
       setBusy(null)
     }
@@ -250,7 +278,12 @@ export function WeeklyQuizManagePage() {
           Generation: {jobStatus}
         </p>
       ) : null}
-      {jobStatus === 'failed' ? (
+      {jobStatus === 'failed' && regenerating ? (
+        <p className="text-sm">
+          No usable replacement was found, so the original draft was kept.
+        </p>
+      ) : null}
+      {jobStatus === 'failed' && !regenerating ? (
         <div className="flex flex-wrap gap-2">
           {[...new Set(files.map((file) => file.day))].map((day) => (
             <Button
@@ -307,46 +340,197 @@ export function WeeklyQuizManagePage() {
         {draftsByDay.map(([day, rows]) => (
           <div key={day} className="space-y-3">
             <h3 className="text-sm font-medium">{day}</h3>
-            {rows.map((question) => (
-              <article key={question.id} className="rounded-xl border p-4">
-                <p className="font-medium">{question.prompt}</p>
-                <p className="text-muted-foreground text-xs">
-                  {question.status} · {question.sourceFile}
-                  {question.flags?.length ? ` · ${question.flags.join(', ')}` : ''}
-                </p>
-                <ul className="mt-2 text-sm">
-                  {question.options.map((option) => (
-                    <li key={option.id}>
-                      {option.id === question.correctOptionId ? '✓ ' : ''}
-                      {option.text}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    className="min-h-12"
-                    disabled={
-                      Boolean(busy) ||
-                      question.status === 'approved' ||
-                      approved >= 12
-                    }
-                    onClick={() => void review(question.id, 'approve')}
-                  >
-                    Approve
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="min-h-12"
-                    disabled={Boolean(busy) || question.status === 'rejected'}
-                    onClick={() => void review(question.id, 'reject')}
-                  >
-                    Reject
-                  </Button>
-                </div>
-              </article>
-            ))}
+            {rows.map((question) => {
+              const editing = editingId === question.id && editDraft
+              return (
+                <article key={question.id} className="rounded-xl border p-4">
+                  {editing ? (
+                    <div className="space-y-3">
+                      <label className="block text-sm">
+                        Prompt
+                        <textarea
+                          className="border-input mt-1 min-h-24 w-full rounded-md border px-3 py-2"
+                          value={editDraft.prompt}
+                          onChange={(event) =>
+                            setEditDraft({ ...editDraft, prompt: event.target.value })
+                          }
+                        />
+                      </label>
+                      {editDraft.options.map((option, index) => (
+                        <label key={option.id} className="block text-sm">
+                          Option {index + 1}
+                          <input
+                            className="border-input mt-1 flex min-h-12 w-full rounded-md border px-3"
+                            value={option.text}
+                            onChange={(event) => {
+                              const options = editDraft.options.map((row) =>
+                                row.id === option.id ? { ...row, text: event.target.value } : row,
+                              )
+                              setEditDraft({ ...editDraft, options })
+                            }}
+                          />
+                          <textarea
+                            className="border-input mt-1 min-h-16 w-full rounded-md border px-3 py-2"
+                            value={editDraft.explanations[option.id] ?? ''}
+                            onChange={(event) =>
+                              setEditDraft({
+                                ...editDraft,
+                                explanations: {
+                                  ...editDraft.explanations,
+                                  [option.id]: event.target.value,
+                                },
+                              })
+                            }
+                          />
+                        </label>
+                      ))}
+                      <label className="block text-sm">
+                        Correct option
+                        <select
+                          className="border-input mt-1 flex min-h-12 w-full rounded-md border px-3"
+                          value={editDraft.correctOptionId}
+                          onChange={(event) =>
+                            setEditDraft({ ...editDraft, correctOptionId: event.target.value })
+                          }
+                        >
+                          {editDraft.options.map((option) => (
+                            <option key={option.id} value={option.id}>
+                              {option.text}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+                  ) : (
+                    <>
+                      <p className="font-medium">
+                        <QuizText text={question.prompt} />
+                      </p>
+                      <p className="text-muted-foreground text-xs">
+                        {question.status} · {question.sourceFile}
+                        {question.flags?.length ? ` · ${question.flags.join(', ')}` : ''}
+                      </p>
+                      {question.sourceQuote ? (
+                        <figure className="mt-2 text-xs">
+                          <figcaption className="text-muted-foreground">
+                            {question.flags?.includes('quote-unverified')
+                              ? 'Passage found before the prompt was edited. Students will not see it.'
+                              : 'Passage found in that file'}
+                          </figcaption>
+                          <blockquote className="mt-1 border-l-2 pl-3 whitespace-pre-wrap">
+                            {question.sourceQuote}
+                          </blockquote>
+                        </figure>
+                      ) : null}
+                      <ul className="mt-2 text-sm">
+                        {question.options.map((option) => (
+                          <li key={option.id}>
+                            {option.id === question.correctOptionId ? '✓ ' : ''}
+                            <QuizText text={option.text} />
+                            {question.explanations?.[option.id] ? (
+                              <span className="text-muted-foreground block">
+                                {question.explanations[option.id]}
+                              </span>
+                            ) : null}
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {editing ? (
+                      <>
+                        <Button
+                          type="button"
+                          className="min-h-12"
+                          disabled={Boolean(busy)}
+                          onClick={() =>
+                            void review(
+                              question.id,
+                              'edit',
+                              JSON.stringify({
+                                prompt: editDraft.prompt,
+                                options: editDraft.options,
+                                correctOptionId: editDraft.correctOptionId,
+                                explanations: editDraft.explanations,
+                              }),
+                            )
+                          }
+                        >
+                          Save edit
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="min-h-12"
+                          disabled={Boolean(busy)}
+                          onClick={() => {
+                            setEditingId(null)
+                            setEditDraft(null)
+                          }}
+                        >
+                          Cancel
+                        </Button>
+                      </>
+                    ) : (
+                      <>
+                        <Button
+                          type="button"
+                          className="min-h-12"
+                          disabled={
+                            Boolean(busy) ||
+                            question.status === 'approved' ||
+                            approved >= 12
+                          }
+                          onClick={() => void review(question.id, 'approve')}
+                        >
+                          Approve
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="min-h-12"
+                          disabled={Boolean(busy) || question.status === 'rejected'}
+                          onClick={() => void review(question.id, 'reject')}
+                        >
+                          Reject
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="min-h-12"
+                          disabled={Boolean(busy) || question.status === 'rejected'}
+                          onClick={() => {
+                            setEditingId(question.id)
+                            setEditDraft({
+                              ...question,
+                              explanations: { ...question.explanations },
+                              options: question.options.map((option) => ({ ...option })),
+                            })
+                          }}
+                        >
+                          Edit
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="min-h-12"
+                          disabled={
+                            Boolean(busy) ||
+                            question.status !== 'draft' ||
+                            jobStatus === 'queued' ||
+                            jobStatus === 'running'
+                          }
+                          onClick={() => void regenerate(question.id)}
+                        >
+                          Regenerate
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                </article>
+              )
+            })}
           </div>
         ))}
       </section>
@@ -355,7 +539,9 @@ export function WeeklyQuizManagePage() {
           <h2 className="font-medium">Released questions</h2>
           {(status.frozen ?? []).map((question) => (
               <article key={`void-${question.id}`} className="rounded-xl border p-4">
-                <p className="text-sm">{question.prompt}</p>
+                <p className="text-sm">
+                  <QuizText text={question.prompt} />
+                </p>
                 <Button
                   type="button"
                   variant="outline"

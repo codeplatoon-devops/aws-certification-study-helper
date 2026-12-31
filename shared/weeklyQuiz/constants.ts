@@ -2,7 +2,19 @@
 
 export const WEEKLY_QUIZ_QUESTION_COUNT = 12
 export const WEEKLY_QUIZ_CANDIDATE_COUNT = 20
+export const WEEKLY_QUIZ_MIN_READY_COUNT = 12
 export const WEEKLY_QUIZ_OPTION_COUNT = 4
+export const WEEKLY_QUIZ_CHUNK_CHARS = 10_000
+export const WEEKLY_QUIZ_RECALL_MAX_RATIO = 0.2
+/** Drafts requested per open slot. The checks drop some, so the writer is asked for more. */
+export const WEEKLY_QUIZ_OVER_ASK = 2
+/** Write rounds per day before the week is balanced. A short day gets one more after. */
+export const WEEKLY_QUIZ_WRITE_ROUNDS = 2
+/**
+ * No model call starts after this. A call already in flight can take 120 seconds more,
+ * which still ends the run before the Lambda is stopped at 900 seconds.
+ */
+export const WEEKLY_QUIZ_RUN_BUDGET_MS = 660_000
 export const FOXTROT_COHORT_ID = 'foxtrot'
 export const FOXTROT_COHORT_END = '2027-06-30'
 export const RESULT_RETENTION_DAYS = 90

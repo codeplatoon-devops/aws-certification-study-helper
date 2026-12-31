@@ -1,4 +1,5 @@
 import { clampJeopardyTimerDurationSec } from './timer.ts'
+import { logTimer, logTimerFailure } from './timerLog.ts'
 
 export type JeopardyTimerSettingsValue = {
   timerEnabled: boolean
@@ -12,7 +13,12 @@ export type JeopardyTimerSettingsPatch = {
 
 /** Keep only digits so the host can type a duration without clamping mid-entry. */
 export function sanitizeTimerDraft(raw: string): string {
-  return raw.replace(/\D/g, '')
+  try {
+    return raw.replace(/\D/g, '')
+  } catch (err) {
+    logTimerFailure('sanitizeTimerDraft', err, { draft: String(raw) })
+    return ''
+  }
 }
 
 /**
@@ -20,11 +26,37 @@ export function sanitizeTimerDraft(raw: string): string {
  * value; otherwise clamp into the allowed Jeopardy timer range.
  */
 export function commitTimerDraft(raw: string, fallbackSec: number): number {
-  const digits = sanitizeTimerDraft(raw)
-  if (!digits) return clampJeopardyTimerDurationSec(fallbackSec)
-  const parsed = Number(digits)
-  if (!Number.isFinite(parsed)) return clampJeopardyTimerDurationSec(fallbackSec)
-  return clampJeopardyTimerDurationSec(parsed)
+  try {
+    const digits = sanitizeTimerDraft(raw)
+    if (!digits) {
+      const restored = clampJeopardyTimerDurationSec(fallbackSec)
+      logTimer('warn', 'commitTimerDraft', 'restored_fallback', {
+        draft: raw,
+        fallbackSec,
+        timerDurationSec: restored,
+      })
+      return restored
+    }
+    const parsed = Number(digits)
+    if (!Number.isFinite(parsed)) {
+      const restored = clampJeopardyTimerDurationSec(fallbackSec)
+      logTimer('warn', 'commitTimerDraft', 'non_numeric', {
+        draft: raw,
+        fallbackSec,
+        timerDurationSec: restored,
+      })
+      return restored
+    }
+    const committed = clampJeopardyTimerDurationSec(parsed)
+    logTimer('info', 'commitTimerDraft', 'committed', {
+      draft: raw,
+      timerDurationSec: committed,
+    })
+    return committed
+  } catch (err) {
+    logTimerFailure('commitTimerDraft', err, { draft: raw, fallbackSec })
+    return clampJeopardyTimerDurationSec(fallbackSec)
+  }
 }
 
 /** Merge a queued timer patch onto the latest committed settings. */
@@ -32,11 +64,24 @@ export function mergeJeopardyTimerSettings(
   current: JeopardyTimerSettingsValue,
   patch: JeopardyTimerSettingsPatch,
 ): JeopardyTimerSettingsValue {
-  return {
-    timerEnabled: patch.timerEnabled ?? current.timerEnabled,
-    timerDurationSec: clampJeopardyTimerDurationSec(
-      patch.timerDurationSec ?? current.timerDurationSec,
-    ),
+  try {
+    const next = {
+      timerEnabled: patch.timerEnabled ?? current.timerEnabled,
+      timerDurationSec: clampJeopardyTimerDurationSec(
+        patch.timerDurationSec ?? current.timerDurationSec,
+      ),
+    }
+    logTimer('info', 'mergeJeopardyTimerSettings', 'merged', {
+      timerEnabled: next.timerEnabled,
+      timerDurationSec: next.timerDurationSec,
+    })
+    return next
+  } catch (err) {
+    logTimerFailure('mergeJeopardyTimerSettings', err, {
+      timerEnabled: current.timerEnabled,
+      timerDurationSec: current.timerDurationSec,
+    })
+    return current
   }
 }
 
@@ -50,5 +95,19 @@ export function resyncLastCommittedTimerDuration(
   lastCommittedSec: number,
   timerDurationSec: number,
 ): number {
-  return editing ? lastCommittedSec : timerDurationSec
+  try {
+    const next = editing ? lastCommittedSec : timerDurationSec
+    if (!editing && lastCommittedSec !== timerDurationSec) {
+      logTimer('info', 'resyncLastCommittedTimerDuration', 'resynced', {
+        input: lastCommittedSec,
+        timerDurationSec,
+      })
+    }
+    return next
+  } catch (err) {
+    logTimerFailure('resyncLastCommittedTimerDuration', err, {
+      timerDurationSec,
+    })
+    return timerDurationSec
+  }
 }

@@ -17,7 +17,10 @@ import type {
   WeeklyQuizReleaseRow,
 } from './records.ts'
 
-const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}))
+// A finished job clears `error` by setting it to undefined, which DynamoDB rejects by default.
+const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}), {
+  marshallOptions: { removeUndefinedValues: true },
+})
 const s3 = new S3Client({})
 
 function memoryStoreEnabled(): boolean {

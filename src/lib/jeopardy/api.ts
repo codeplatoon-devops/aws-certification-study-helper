@@ -5,6 +5,7 @@ import type {
   JeopardyViewerState,
   MissedReviewItem,
 } from './types.ts'
+import { logTimer, logTimerFailure } from '../../../shared/jeopardy/timerLog.ts'
 import { parseJeopardyError } from './parseError.ts'
 
 function parseJsonPayload<T>(data: unknown): T {
@@ -124,9 +125,32 @@ export async function advanceJeopardySession(input: {
   tierIndex?: number
   pointValue?: number
 }): Promise<JeopardyEventPing> {
-  const { data, errors } = await dataClient.mutations.advanceJeopardySession(input)
-  throwIfErrors(errors, data)
-  return data as JeopardyEventPing
+  const isTimerStart = input.action === 'startTimer'
+  if (isTimerStart) {
+    logTimer('info', 'advanceJeopardySession.startTimer', 'request', {
+      sessionId: input.sessionId,
+      expectedStateVersion: input.expectedStateVersion,
+    })
+  }
+  try {
+    const { data, errors } = await dataClient.mutations.advanceJeopardySession(input)
+    throwIfErrors(errors, data)
+    if (isTimerStart) {
+      logTimer('info', 'advanceJeopardySession.startTimer', 'started', {
+        sessionId: input.sessionId,
+        expectedStateVersion: input.expectedStateVersion,
+      })
+    }
+    return data as JeopardyEventPing
+  } catch (err) {
+    if (isTimerStart) {
+      logTimerFailure('advanceJeopardySession.startTimer', err, {
+        sessionId: input.sessionId,
+        expectedStateVersion: input.expectedStateVersion,
+      })
+    }
+    throw err
+  }
 }
 
 export async function submitJeopardyAnswer(input: {
@@ -148,9 +172,31 @@ export async function configureJeopardyTimer(input: {
     dataClient.mutations.configureJeopardyTimer,
     'Jeopardy timer settings',
   )
-  const { data, errors } = await configure(input)
-  throwIfErrors(errors, data)
-  return data as JeopardyEventPing
+  logTimer('info', 'configureJeopardyTimer', 'request', {
+    sessionId: input.sessionId,
+    timerEnabled: input.timerEnabled,
+    timerDurationSec: input.timerDurationSec,
+    expectedStateVersion: input.expectedStateVersion,
+  })
+  try {
+    const { data, errors } = await configure(input)
+    throwIfErrors(errors, data)
+    logTimer('info', 'configureJeopardyTimer', 'saved', {
+      sessionId: input.sessionId,
+      timerEnabled: input.timerEnabled,
+      timerDurationSec: input.timerDurationSec,
+      expectedStateVersion: input.expectedStateVersion,
+    })
+    return data as JeopardyEventPing
+  } catch (err) {
+    logTimerFailure('configureJeopardyTimer', err, {
+      sessionId: input.sessionId,
+      timerEnabled: input.timerEnabled,
+      timerDurationSec: input.timerDurationSec,
+      expectedStateVersion: input.expectedStateVersion,
+    })
+    throw err
+  }
 }
 
 export async function flagJeopardyQuestion(input: {

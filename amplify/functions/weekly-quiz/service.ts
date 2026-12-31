@@ -13,6 +13,10 @@ import {
 } from '../../../shared/weeklyQuiz/access.ts'
 import { weeklyQuizStaffAllowed } from './staffAccess.ts'
 import { classifyCurriculumPath, emptyDayNotice } from '../../../shared/weeklyQuiz/curriculumSelect.ts'
+import {
+  looksLikeSimpleRecall,
+  validateDraftQuestion,
+} from '../../../shared/weeklyQuiz/questionRules.ts'
 import { scoreReleasedQuiz } from '../../../shared/weeklyQuiz/grading.ts'
 import {
   aggregateScore,
@@ -28,6 +32,7 @@ import {
   frozenQuestions,
   parseJson,
   type WeeklyQuizAttemptRow,
+  type WeeklyQuizJobRow,
   type WeeklyQuizQuestionRow,
 } from '../shared/weeklyQuizStore/records.ts'
 import {
@@ -51,6 +56,31 @@ import {
 
 function requireEnabled(): void {
   if (!weeklyQuizEnabled()) throw new Error('Weekly quizzes are hidden.')
+}
+
+/** The generate Lambda is stopped at 15 minutes. A run that was cut off never reports back. */
+const GENERATION_STALE_MS = 16 * 60 * 1000
+
+/** Fails a queued or running job that has not been heard from for too long. */
+async function failIfStale(job: WeeklyQuizJobRow): Promise<void> {
+  const inProgress = job.status === 'queued' || job.status === 'running'
+  const quietMs = Date.now() - Date.parse(job.updatedAt)
+  if (inProgress && quietMs > GENERATION_STALE_MS) {
+    job.status = 'failed'
+    job.error = 'Generation timed out.'
+    job.updatedAt = new Date().toISOString()
+    await putJob(job)
+  }
+}
+
+/** One run at a time for a week. A run that was cut off does not count. */
+async function requireNoRunInProgress(week: number): Promise<void> {
+  const latest = await latestJobForWeek(week)
+  if (!latest) return
+  await failIfStale(latest)
+  if (latest.status === 'queued' || latest.status === 'running') {
+    throw new Error('Generation is already running for this week.')
+  }
 }
 
 async function requireStaff(identity: BankIdentity | null | undefined): Promise<string> {
@@ -161,10 +191,7 @@ export async function startWeeklyQuizGeneration(
   if (!retryDay && leftoverDrafts.length > 0) {
     throw new Error('Approve or reject the current drafts before generating again.')
   }
-  const latest = await latestJobForWeek(week)
-  if (latest && (latest.status === 'queued' || latest.status === 'running')) {
-    throw new Error('Generation is already running for this week.')
-  }
+  await requireNoRunInProgress(week)
   const now = new Date().toISOString()
   const job = {
     id: newId('job'),
@@ -197,32 +224,10 @@ export async function startWeeklyQuizGeneration(
     )
   } else if (process.env.WEEKLY_QUIZ_STORE === 'memory') {
     const { runGenerationJob } = await import('../weekly-quiz-generate/runJob.ts')
+    const { memoryGenerateModel } = await import('../weekly-quiz-generate/memoryModel.ts')
     await runGenerationJob(
       { jobId: job.id, week, cohortId: FOXTROT_COHORT_ID, retryDay },
-      async () => ({
-        text: JSON.stringify({
-          questions: [
-            {
-              prompt: 'A plan wants to replace a subnet. What is the first check?',
-              options: [
-                { id: 'opt-1', text: 'The lock table' },
-                { id: 'opt-2', text: 'Force-new attributes' },
-                { id: 'opt-3', text: 'The region label' },
-                { id: 'opt-4', text: 'The provider pin' },
-              ],
-              correctOptionId: 'opt-2',
-              explanations: {
-                'opt-1': 'Locks stop concurrent applies.',
-                'opt-2': 'Force-new attributes replace resources.',
-                'opt-3': 'The region stays unless changed.',
-                'opt-4': 'A pin change does not replace by itself.',
-              },
-              topic: 'plan',
-            },
-          ],
-        }),
-        tokens: 10,
-      }),
+      memoryGenerateModel,
     )
   }
   return (await getJob(job.id)) ?? job
@@ -236,13 +241,7 @@ export async function weeklyQuizGenerationStatus(
   await requireStaff(identity)
   const job = await getJob(jobId)
   if (!job) throw new Error('Job not found')
-  const ageMs = Date.now() - Date.parse(job.updatedAt)
-  if ((job.status === 'queued' || job.status === 'running') && ageMs > 16 * 60 * 1000) {
-    job.status = 'failed'
-    job.error = 'Generation timed out.'
-    job.updatedAt = new Date().toISOString()
-    await putJob(job)
-  }
+  await failIfStale(job)
   return job
 }
 
@@ -267,10 +266,44 @@ export async function reviewWeeklyQuizQuestion(
   if (!question) throw new Error('Question not found')
   if (editsJson) {
     const edits = parseJson<Partial<WeeklyQuizQuestionRow>>(editsJson, {})
+    const keyed = (row: Pick<WeeklyQuizQuestionRow, 'options' | 'correctOptionId'>) =>
+      row.options.find((option) => option.id === row.correctOptionId)?.text
+    const promptBefore = question.prompt
+    const keyBefore = keyed(question)
+    // A recall flag the wording rules did not raise came from the model's `kind`.
+    const modelRecall =
+      question.flags.includes('simple-recall') && !looksLikeSimpleRecall(promptBefore)
     if (edits.prompt) question.prompt = edits.prompt
     if (edits.options) question.options = edits.options
     if (edits.correctOptionId) question.correctOptionId = edits.correctOptionId
     if (edits.explanations) question.explanations = edits.explanations
+    const checked = validateDraftQuestion({
+      ...question,
+      kind: modelRecall ? 'recall' : undefined,
+    })
+    if (!checked.ok) throw new Error('Edit is not valid')
+    const flags = [
+      ...new Set([
+        ...checked.question.flags,
+        ...question.flags.filter(
+          (flag) => flag === 'unsupported-key' || flag === 'quote-unverified',
+        ),
+      ]),
+    ]
+    if (question.sourceQuote) {
+      if (keyed(checked.question) !== keyBefore) {
+        // The quote supported the old answer.
+        delete question.sourceQuote
+        if (flags.includes('quote-unverified')) flags.splice(flags.indexOf('quote-unverified'), 1)
+      } else if (checked.question.prompt !== promptBefore && !flags.includes('quote-unverified')) {
+        flags.push('quote-unverified')
+      }
+    }
+    question.prompt = checked.question.prompt
+    question.options = checked.question.options
+    question.correctOptionId = checked.question.correctOptionId
+    question.explanations = checked.question.explanations
+    question.flags = flags
   }
   if (action === 'approve') {
     const approvedCount = (await listQuestions()).filter(
@@ -287,6 +320,54 @@ export async function reviewWeeklyQuizQuestion(
   question.updatedAt = new Date().toISOString()
   await putQuestion(question)
   return question
+}
+
+export async function regenerateWeeklyQuizQuestion(
+  identity: BankIdentity | null | undefined,
+  questionId: string,
+) {
+  requireEnabled()
+  await requireStaff(identity)
+  const question = await getQuestion(questionId)
+  if (!question) throw new Error('Question not found')
+  if (question.status === 'rejected') throw new Error('That question is already rejected')
+  if (question.status !== 'draft') throw new Error('Only a draft can be regenerated')
+  await requireNoRunInProgress(question.week)
+  const now = new Date().toISOString()
+  const job = {
+    id: newId('job'),
+    cohortId: FOXTROT_COHORT_ID,
+    week: question.week,
+    status: 'queued' as const,
+    daysJson: '[]',
+    tokenUse: 0,
+    createdAt: now,
+    updatedAt: now,
+  }
+  await putJob(job)
+  const generateName = process.env.GENERATE_FUNCTION_NAME?.trim()
+  const payload = {
+    jobId: job.id,
+    week: question.week,
+    cohortId: FOXTROT_COHORT_ID,
+    regenerateQuestionId: question.id,
+  }
+  if (generateName) {
+    const { LambdaClient, InvokeCommand } = await import('@aws-sdk/client-lambda')
+    const lambda = new LambdaClient({})
+    await lambda.send(
+      new InvokeCommand({
+        FunctionName: generateName,
+        InvocationType: 'Event',
+        Payload: Buffer.from(JSON.stringify(payload)),
+      }),
+    )
+  } else if (process.env.WEEKLY_QUIZ_STORE === 'memory') {
+    const { runGenerationJob } = await import('../weekly-quiz-generate/runJob.ts')
+    const { memoryGenerateModel } = await import('../weekly-quiz-generate/memoryModel.ts')
+    await runGenerationJob(payload, memoryGenerateModel)
+  }
+  return (await getJob(job.id)) ?? job
 }
 
 export async function releaseWeeklyQuiz(
@@ -316,6 +397,8 @@ export async function releaseWeeklyQuiz(
     correctOptionId: question.correctOptionId,
     explanations: question.explanations,
     sourceFile: question.sourceFile,
+    // Students see the quote as support for the answer, so an unchecked one stays out.
+    sourceQuote: question.flags?.includes('quote-unverified') ? undefined : question.sourceQuote,
     day: question.day,
     topic: question.topic,
   }))
@@ -445,8 +528,14 @@ function studentQuestions(
       .map((optionId) => question.options.find((option) => option.id === optionId))
       .filter((option): option is NonNullable<typeof option> => Boolean(option))
     const view = { id: question.id, prompt: question.prompt, options, day: question.day, topic: question.topic, sourceFile: question.sourceFile }
+    // The quote shows why the answer is right, so it waits for the answers.
     return includeAnswers
-      ? { ...view, correctOptionId: question.correctOptionId, explanations: question.explanations }
+      ? {
+          ...view,
+          correctOptionId: question.correctOptionId,
+          explanations: question.explanations,
+          sourceQuote: question.sourceQuote,
+        }
       : view
   })
 }

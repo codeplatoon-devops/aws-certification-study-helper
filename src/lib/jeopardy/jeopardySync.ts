@@ -1,3 +1,4 @@
+import { logTimer, logTimerFailure } from '../../../shared/jeopardy/timerLog.ts'
 import type { JeopardyEventPing, JeopardyViewerState } from './types.ts'
 
 export type SyncCursor = {
@@ -50,6 +51,9 @@ export const TIMER_SAVE_FAILED_ADVANCE_MESSAGE =
 /** Do not start or open a round after a failed timer persist. */
 export function assertTimerSaveAllowsAdvance(timerSaveFailed: boolean): void {
   if (timerSaveFailed) {
+    logTimer('error', 'assertTimerSaveAllowsAdvance', 'blocked', {
+      message: TIMER_SAVE_FAILED_ADVANCE_MESSAGE,
+    })
     throw new Error(TIMER_SAVE_FAILED_ADVANCE_MESSAGE)
   }
 }
@@ -77,6 +81,7 @@ export function createSerializedHostActions(
         await options.afterEach?.()
       } catch (err) {
         ok = false
+        logTimerFailure('createSerializedHostActions', err)
         try {
           await options.afterEach?.()
         } catch {
@@ -99,6 +104,7 @@ export function createTimerSaveAdvanceGate() {
     },
     markFailed() {
       failed = true
+      logTimer('error', 'createTimerSaveAdvanceGate', 'save_failed')
     },
     assertCanAdvance() {
       assertTimerSaveAllowsAdvance(failed)

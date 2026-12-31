@@ -30,8 +30,9 @@ import {
   currencyDrawNote,
   launchFromSearch,
 } from '@/lib/practiceLaunch'
+import { logTimer, logTimerFailure } from '../../shared/jeopardy/timerLog.ts'
 import { clampQuestionCount } from '@/lib/studentProfile'
-import { reportError } from '@/lib/errorLog'
+import { reportCaught, reportError } from '@/lib/errorLog'
 import { scrollToLocationHash } from '@/lib/hashScroll'
 import { track as trackEvent } from '@/lib/telemetry'
 import { inferTopicsFromScope } from '@/lib/topics'
@@ -424,7 +425,15 @@ export function PracticeTestPage() {
     if (secondsLeft <= 0) {
       if (!autoSubmitRef.current) {
         autoSubmitRef.current = true
-        void submitRef.current?.({ forcePartial: true })
+        logTimer('info', 'PracticeTestPage.examTimer', 'expired', {
+          timerDurationSec: timeLimitMinutes * 60,
+        })
+        void Promise.resolve(submitRef.current?.({ forcePartial: true })).catch((err) => {
+          logTimerFailure('PracticeTestPage.examTimer', err, {
+            timerDurationSec: timeLimitMinutes * 60,
+          })
+          reportCaught('practice-exam-timer', err)
+        })
       }
       return
     }
@@ -570,6 +579,10 @@ export function PracticeTestPage() {
     const committedMinutes = timeLimitEditing
       ? commitIntDraft(timeLimitDraft, 0, 180, timeLimitMinutes)
       : clampInt(timeLimitMinutes, 0, 180, 0)
+    logTimer('info', 'PracticeTestPage.onGenerate', 'time_limit_committed', {
+      timerDurationSec: committedMinutes * 60,
+      draft: timeLimitDraft,
+    })
     setQuestionCount(committedCount)
     setQuestionCountDraft(String(committedCount))
     setQuestionCountEditing(false)
@@ -671,6 +684,9 @@ export function PracticeTestPage() {
         setPhase('taking')
         setStartedAt(Date.now())
         if (examMode && committedMinutes > 0) {
+          logTimer('info', 'PracticeTestPage.examTimer', 'started', {
+            timerDurationSec: committedMinutes * 60,
+          })
           setSecondsLeft(committedMinutes * 60)
         } else {
           setSecondsLeft(null)
@@ -799,6 +815,11 @@ export function PracticeTestPage() {
       setAnswers({})
       setWrittenGrades([])
       setStartedAt(Date.now())
+      if (examMode && committedMinutes > 0) {
+        logTimer('info', 'PracticeTestPage.examTimer', 'started', {
+          timerDurationSec: committedMinutes * 60,
+        })
+      }
       setSecondsLeft(
         examMode && committedMinutes > 0 ? committedMinutes * 60 : null,
       )
@@ -1257,6 +1278,10 @@ export function PracticeTestPage() {
                           180,
                           timeLimitMinutes,
                         )
+                        logTimer('info', 'PracticeTestPage.timeLimit', 'committed', {
+                          draft: timeLimitDraft,
+                          timerDurationSec: next * 60,
+                        })
                         setTimeLimitMinutes(next)
                         setTimeLimitDraft(String(next))
                         setTimeLimitEditing(false)

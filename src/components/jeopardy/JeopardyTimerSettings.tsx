@@ -17,6 +17,7 @@ import {
   resyncLastCommittedTimerDuration,
   sanitizeTimerDraft,
 } from '../../../shared/jeopardy/timerDraft.ts'
+import { logTimer, logTimerFailure } from '../../../shared/jeopardy/timerLog.ts'
 
 export type JeopardyTimerSettingsHandle = {
   flush: () => void
@@ -76,19 +77,41 @@ export const JeopardyTimerSettings = forwardRef<
   }, [onEditingChange])
 
   const commitDraft = () => {
-    const next = commitTimerDraft(draftRef.current, durationRef.current)
-    draftRef.current = String(next)
-    setDraft(String(next))
-    setEditingState(false)
-    if (next !== lastCommittedRef.current) {
-      lastCommittedRef.current = next
-      onDuration(next)
+    try {
+      const next = commitTimerDraft(draftRef.current, durationRef.current)
+      draftRef.current = String(next)
+      setDraft(String(next))
+      setEditingState(false)
+      if (next !== lastCommittedRef.current) {
+        lastCommittedRef.current = next
+        logTimer('info', 'JeopardyTimerSettings.commitDraft', 'duration_committed', {
+          timerDurationSec: next,
+        })
+        onDuration(next)
+        return
+      }
+      logTimer('info', 'JeopardyTimerSettings.commitDraft', 'unchanged', {
+        timerDurationSec: next,
+      })
+    } catch (err) {
+      logTimerFailure('JeopardyTimerSettings.commitDraft', err, {
+        draft: draftRef.current,
+        timerDurationSec: durationRef.current,
+      })
     }
   }
 
   useImperativeHandle(ref, () => ({
     flush: () => {
-      if (!editingRef.current) return
+      if (!editingRef.current) {
+        logTimer('info', 'JeopardyTimerSettings.flush', 'skipped_not_editing', {
+          timerDurationSec: durationRef.current,
+        })
+        return
+      }
+      logTimer('info', 'JeopardyTimerSettings.flush', 'flushing', {
+        draft: draftRef.current,
+      })
       commitDraft()
     },
   }))
@@ -100,7 +123,13 @@ export const JeopardyTimerSettings = forwardRef<
           type="checkbox"
           checked={timerEnabled}
           disabled={disabled}
-          onChange={(e) => onToggle(e.target.checked)}
+          onChange={(e) => {
+            logTimer('info', 'JeopardyTimerSettings.onToggle', 'toggled', {
+              timerEnabled: e.target.checked,
+              timerDurationSec,
+            })
+            onToggle(e.target.checked)
+          }}
         />
         Auto-lock round timer
       </label>
@@ -117,12 +146,21 @@ export const JeopardyTimerSettings = forwardRef<
               variant={timerDurationSec === sec ? 'default' : 'outline'}
               disabled={durationDisabled}
               onClick={() => {
-                draftRef.current = String(sec)
-                setDraft(String(sec))
-                setEditingState(false)
-                if (sec !== lastCommittedRef.current) {
-                  lastCommittedRef.current = sec
-                  onDuration(sec)
+                try {
+                  draftRef.current = String(sec)
+                  setDraft(String(sec))
+                  setEditingState(false)
+                  logTimer('info', 'JeopardyTimerSettings.preset', 'selected', {
+                    timerDurationSec: sec,
+                  })
+                  if (sec !== lastCommittedRef.current) {
+                    lastCommittedRef.current = sec
+                    onDuration(sec)
+                  }
+                } catch (err) {
+                  logTimerFailure('JeopardyTimerSettings.preset', err, {
+                    timerDurationSec: sec,
+                  })
                 }
               }}
             >
