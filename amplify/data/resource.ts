@@ -831,6 +831,7 @@ const schema = a.schema({
       correctOptionId: a.string().required(),
       explanations: a.json().required(),
       sourceFile: a.string().required(),
+      sourceQuote: a.string(),
       sourceCommit: a.string().required(),
       day: a.string().required(),
       topic: a.string().required(),
@@ -922,6 +923,13 @@ const schema = a.schema({
       action: a.string().required(),
       editsJson: a.string(),
     })
+    .returns(a.json())
+    .authorization((allow) => [allow.group('bank-reviewers')])
+    .handler(a.handler.function(weeklyQuiz)),
+
+  regenerateWeeklyQuizQuestion: a
+    .mutation()
+    .arguments({ questionId: a.string().required() })
     .returns(a.json())
     .authorization((allow) => [allow.group('bank-reviewers')])
     .handler(a.handler.function(weeklyQuiz)),

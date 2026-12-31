@@ -76,6 +76,37 @@ test('generation drafts questions and students never see keys before submit', as
   assert.ok(submitted.questions[0]?.correctOptionId)
 })
 
+test('the source quote reaches staff at review and students only after they submit', async () => {
+  const lesson = 'Terraform plan output can show a replacement when a force-new attribute changes.'
+  await handler(event('startWeeklyQuizGeneration', { week: 7 }, staff))
+  const drafts = (await handler(
+    event('listWeeklyQuizQuestions', { week: 7 }, staff),
+  )) as Array<{ id: string; sourceQuote?: string }>
+  assert.equal(drafts[0]?.sourceQuote, lesson)
+  for (const draft of drafts.slice(0, 12)) {
+    await handler(event('reviewWeeklyQuizQuestion', { questionId: draft.id, action: 'approve' }, staff))
+  }
+  for (const draft of drafts.slice(12)) {
+    await handler(event('reviewWeeklyQuizQuestion', { questionId: draft.id, action: 'reject' }, staff))
+  }
+  const released = (await handler(event('releaseWeeklyQuiz', { week: 7 }, staff))) as { id: string }
+  const started = (await handler(
+    event('startWeeklyQuizAttempt', { releaseId: released.id }, student),
+  )) as { questions: Array<{ sourceQuote?: string }> }
+  assert.equal(started.questions.length, 12)
+  assert.equal(
+    started.questions.some((question) => 'sourceQuote' in question),
+    false,
+  )
+  const submitted = (await handler(
+    event('submitWeeklyQuizAttempt', { releaseId: released.id }, student),
+  )) as { questions: Array<{ sourceQuote?: string }> }
+  assert.equal(
+    submitted.questions.every((question) => question.sourceQuote === lesson),
+    true,
+  )
+})
+
 test('a second submit returns the same scored attempt', async () => {
   const job = (await handler(
     event('startWeeklyQuizGeneration', { week: 7 }, staff),
@@ -116,6 +147,131 @@ test('students cannot open the staff dashboard', async () => {
     () => handler(event('weeklyQuizStaffDashboard', {}, student)),
     /FORBIDDEN/,
   )
+})
+
+test('staff can edit and regenerate a draft', async () => {
+  await handler(event('startWeeklyQuizGeneration', { week: 7 }, staff))
+  const drafts = (await handler(
+    event('listWeeklyQuizQuestions', { week: 7 }, staff),
+  )) as Array<{
+    id: string
+    prompt: string
+    options: Array<{ id: string; text: string }>
+    correctOptionId: string
+    explanations: Record<string, string>
+    status: string
+  }>
+  const draft = drafts.find((row) => row.status === 'draft')
+  assert.ok(draft)
+  const edited = (await handler(
+    event(
+      'reviewWeeklyQuizQuestion',
+      {
+        questionId: draft.id,
+        action: 'edit',
+        editsJson: JSON.stringify({
+          prompt: 'A replacement appears in the plan. What should you inspect first?',
+          options: draft.options,
+          correctOptionId: draft.correctOptionId,
+          explanations: draft.explanations,
+        }),
+      },
+      staff,
+    ),
+  )) as { prompt: string }
+  assert.match(edited.prompt, /inspect first/)
+  const regen = (await handler(
+    event('regenerateWeeklyQuizQuestion', { questionId: draft.id }, staff),
+  )) as { status: string }
+  assert.equal(regen.status, 'ready')
+  const after = (await handler(
+    event('listWeeklyQuizQuestions', { week: 7 }, staff),
+  )) as Array<{ id: string; status: string }>
+  assert.equal(after.find((row) => row.id === draft.id)?.status, 'rejected')
+  assert.ok(after.some((row) => row.status === 'draft' && row.id !== draft.id))
+})
+
+test('a staff edit is not blocked by wording the generator would drop', async () => {
+  await handler(event('startWeeklyQuizGeneration', { week: 7 }, staff))
+  const drafts = (await handler(
+    event('listWeeklyQuizQuestions', { week: 7 }, staff),
+  )) as Array<{
+    id: string
+    options: Array<{ id: string; text: string }>
+    correctOptionId: string
+    explanations: Record<string, string>
+    status: string
+  }>
+  const draft = drafts.find((row) => row.status === 'draft')
+  assert.ok(draft)
+  const edited = (await handler(
+    event(
+      'reviewWeeklyQuizQuestion',
+      {
+        questionId: draft.id,
+        action: 'edit',
+        editsJson: JSON.stringify({
+          prompt: 'Given the provided configuration, which change replaces the resource?',
+          options: draft.options,
+          correctOptionId: draft.correctOptionId,
+          explanations: draft.explanations,
+        }),
+      },
+      staff,
+    ),
+  )) as { prompt: string }
+  assert.match(edited.prompt, /provided configuration/)
+})
+
+function seedJob(id: string, createdAt: string, updatedAt: string) {
+  memoryWeeklyQuizStore.jobs.set(id, {
+    id,
+    cohortId: 'foxtrot',
+    week: 7,
+    status: 'running',
+    daysJson: '[]',
+    tokenUse: 0,
+    createdAt,
+    updatedAt,
+  })
+}
+
+const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60 * 1000).toISOString()
+
+test('a run that never finished stops blocking the week after sixteen minutes', async () => {
+  seedJob('job-stuck', minutesAgo(17), minutesAgo(17))
+  const job = (await handler(
+    event('startWeeklyQuizGeneration', { week: 7 }, staff),
+  )) as { id: string; status: string }
+  assert.notEqual(job.id, 'job-stuck')
+  assert.equal(job.status, 'ready')
+  assert.equal(memoryWeeklyQuizStore.jobs.get('job-stuck')?.status, 'failed')
+  assert.equal(memoryWeeklyQuizStore.jobs.get('job-stuck')?.error, 'Generation timed out.')
+})
+
+test('a run still in progress blocks a second start', async () => {
+  seedJob('job-live', minutesAgo(1), minutesAgo(1))
+  await assert.rejects(
+    () => handler(event('startWeeklyQuizGeneration', { week: 7 }, staff)),
+    /already running/,
+  )
+  assert.equal(memoryWeeklyQuizStore.jobs.get('job-live')?.status, 'running')
+})
+
+test('a run that never finished does not block regenerating a question', async () => {
+  await handler(event('startWeeklyQuizGeneration', { week: 7 }, staff))
+  const drafts = (await handler(
+    event('listWeeklyQuizQuestions', { week: 7 }, staff),
+  )) as Array<{ id: string; status: string }>
+  const draft = drafts.find((row) => row.status === 'draft')
+  assert.ok(draft)
+  // The newest job for the week, last heard from seventeen minutes ago.
+  seedJob('job-stuck', new Date(Date.now() + 1000).toISOString(), minutesAgo(17))
+  const regen = (await handler(
+    event('regenerateWeeklyQuizQuestion', { questionId: draft.id }, staff),
+  )) as { status: string }
+  assert.equal(regen.status, 'ready')
+  assert.equal(memoryWeeklyQuizStore.jobs.get('job-stuck')?.status, 'failed')
 })
 
 test('a Student holding bank-reviewers cannot list quiz keys', async () => {

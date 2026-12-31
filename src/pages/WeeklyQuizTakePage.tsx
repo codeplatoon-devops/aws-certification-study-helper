@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { QuizText } from '@/components/QuizText'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { reportCaught } from '@/lib/errorLog'
 import { weeklyQuizMutation } from '@/lib/weeklyQuizApi'
@@ -11,6 +12,7 @@ type Question = {
   prompt: string
   options: Option[]
   sourceFile?: string
+  sourceQuote?: string
   correctOptionId?: string
   explanations?: Record<string, string>
 }
@@ -32,6 +34,7 @@ export function WeeklyQuizTakePage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [saveState, setSaveState] = useState<string | null>(null)
+  const stemId = useId()
 
   useEffect(() => {
     let cancelled = false
@@ -131,12 +134,12 @@ export function WeeklyQuizTakePage() {
           return (
             <section key={row.id} className="rounded-xl border p-4">
               <h2 className="font-medium">
-                {rowIndex + 1}. {row.prompt}
+                {rowIndex + 1}. <QuizText text={row.prompt} />
               </h2>
               <ul className="mt-3 space-y-2">
                 {row.options.map((option) => (
                   <li key={option.id} className="text-sm">
-                    {option.text}
+                    <QuizText text={option.text} />
                     {option.id === row.correctOptionId ? ' · correct' : ''}
                     {option.id === given && option.id !== row.correctOptionId ? ' · your answer' : ''}
                     {row.explanations?.[option.id] ? (
@@ -147,6 +150,11 @@ export function WeeklyQuizTakePage() {
               </ul>
               {row.sourceFile ? (
                 <p className="text-muted-foreground mt-2 text-xs">Source: {row.sourceFile}</p>
+              ) : null}
+              {row.sourceQuote ? (
+                <blockquote className="text-muted-foreground mt-1 border-l-2 pl-3 text-xs whitespace-pre-wrap">
+                  {row.sourceQuote}
+                </blockquote>
               ) : null}
             </section>
           )
@@ -170,14 +178,18 @@ export function WeeklyQuizTakePage() {
         </p>
       ) : null}
       <section className="rounded-xl border p-4">
-        <h2 className="text-lg font-medium">{question.prompt}</h2>
-        <div className="mt-4 flex flex-col gap-3" role="radiogroup" aria-label={question.prompt}>
+        <h2 id={stemId} className="text-lg font-medium">
+          <QuizText text={question.prompt} />
+        </h2>
+        {/* Named by the stem as shown, so the code fence marks are not read aloud. */}
+        <div className="mt-4 flex flex-col gap-3" role="radiogroup" aria-labelledby={stemId}>
           {question.options.map((option) => (
             <Button
               key={option.id}
               type="button"
               variant={selected === option.id ? 'default' : 'outline'}
-              className="min-h-12 justify-start whitespace-normal"
+              // An option can run to several lines, so the button grows with it.
+              className="h-auto min-h-12 justify-start py-2 text-left whitespace-normal"
               role="radio"
               aria-checked={selected === option.id}
               disabled={busy}
@@ -185,7 +197,7 @@ export function WeeklyQuizTakePage() {
                 void choose(option.id)
               }}
             >
-              {option.text}
+              <QuizText text={option.text} />
             </Button>
           ))}
         </div>

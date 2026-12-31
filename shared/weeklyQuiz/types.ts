@@ -12,6 +12,8 @@ export type WeeklyQuizQuestion = {
   correctOptionId: string
   explanations: Record<string, string>
   sourceFile: string
+  /** A passage found word for word in sourceFile when the draft was generated. */
+  sourceQuote?: string
   sourceCommit: string
   day: string
   topic: string
@@ -28,6 +30,7 @@ export type FrozenQuizQuestion = {
   correctOptionId: string
   explanations: Record<string, string>
   sourceFile: string
+  sourceQuote?: string
   day: string
   topic: string
 }
@@ -38,6 +41,10 @@ export type WeeklyQuizDayStatus = {
   day: string
   status: WeeklyQuizJobStatus
   error?: string
+  /** Drafts dropped during generation, counted by reason. */
+  dropped?: Record<string, number>
+  /** Extracted objectives left out because their evidence was not in the lesson. */
+  skippedObjectives?: number
 }
 
 export type CohortMemberStatus = 'active' | 'withdrawn'
