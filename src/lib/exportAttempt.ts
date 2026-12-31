@@ -7,7 +7,7 @@ import {
 } from '../../shared/grading.ts'
 import {
   examReviewHeading,
-  missingSavedExamOrder,
+  bankOrderWasLost,
 } from '../../shared/examReview.ts'
 
 export function attemptToMarkdown(
@@ -41,7 +41,7 @@ export function attemptToMarkdown(
   }
   lines.push('', '---', '')
 
-  if (missingSavedExamOrder(payload.questions ?? [])) {
+  if (bankOrderWasLost(payload)) {
     lines.push(
       'This attempt was saved before exam numbers were stored. The numbers below follow the saved list, which may not match the order you saw on the exam.',
       '',

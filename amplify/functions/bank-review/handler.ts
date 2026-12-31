@@ -190,6 +190,8 @@ function toStored(row: Record<string, unknown>): StoredBankItem | null {
     currencyModel:
       typeof row.currencyModel === 'string' ? row.currencyModel : undefined,
     currencyQuarantined: row.currencyQuarantined === true,
+    staffReviewedAt:
+      typeof row.staffReviewedAt === 'string' ? row.staffReviewedAt : undefined,
     currencyRejectReason:
       typeof row.currencyRejectReason === 'string'
         ? row.currencyRejectReason
@@ -214,16 +216,29 @@ export function installCurrencyCheckForTests(next: CurrencyCheckFn | null): void
   checkCurrency = next ?? checkBankItemCurrency
 }
 
+/** A verdict only applies if staff have not decided on the item since the read. */
+function sameStaffDecision(item: StoredBankItem): {
+  condition: string
+  values: Record<string, string>
+} {
+  return item.staffReviewedAt
+    ? {
+        condition: 'staffReviewedAt = :seenReview',
+        values: { ':seenReview': item.staffReviewedAt },
+      }
+    : { condition: 'attribute_not_exists(staffReviewedAt)', values: {} }
+}
+
 async function persistCurrencyPass(
   item: StoredBankItem,
   fields: NonNullable<ReturnType<typeof currencyPassFields>>,
 ): Promise<StoredBankItem> {
+  const seen = sameStaffDecision(item)
   await client.send(
     new UpdateCommand({
       TableName: tableName(),
       Key: { id: item.id },
-      ConditionExpression:
-        'attribute_exists(id) AND (attribute_not_exists(currencyQuarantined) OR currencyQuarantined = :notQuarantined)',
+      ConditionExpression: `attribute_exists(id) AND ${seen.condition} AND (attribute_not_exists(currencyQuarantined) OR currencyQuarantined = :notQuarantined)`,
       UpdateExpression:
         'SET sourceUrl = :sourceUrl, currencyValidatedAt = :currencyValidatedAt, currencyModel = :currencyModel, notes = :notes, currencyQuarantined = :currencyQuarantined, updatedAt = :updatedAt REMOVE currencyRejectReason',
       ExpressionAttributeValues: {
@@ -233,6 +248,7 @@ async function persistCurrencyPass(
         ':notes': fields.notes,
         ':currencyQuarantined': false,
         ':notQuarantined': false,
+        ...seen.values,
         ':updatedAt': fields.currencyValidatedAt,
       },
     }),
@@ -260,7 +276,8 @@ function isConditionalCheckFailed(err: unknown): boolean {
 async function quarantineCurrencyReject(
   item: StoredBankItem,
   reason: string,
-): Promise<void> {
+): Promise<boolean> {
+  const seen = sameStaffDecision(item)
   let lastError: unknown
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
@@ -268,18 +285,21 @@ async function quarantineCurrencyReject(
         new UpdateCommand({
           TableName: tableName(),
           Key: { id: item.id },
-          ConditionExpression: 'attribute_exists(id)',
+          ConditionExpression: `attribute_exists(id) AND ${seen.condition}`,
           UpdateExpression:
             'SET currencyQuarantined = :currencyQuarantined, currencyRejectReason = :currencyRejectReason, updatedAt = :updatedAt',
           ExpressionAttributeValues: {
+            ...seen.values,
             ':currencyQuarantined': true,
             ':currencyRejectReason': reason.slice(0, 240),
             ':updatedAt': new Date().toISOString(),
           },
         }),
       )
-      return
+      return true
     } catch (err) {
+      // Staff decided on this item, or it is gone, while the check ran.
+      if (isConditionalCheckFailed(err)) return false
       lastError = err
     }
   }
@@ -395,46 +415,44 @@ async function pickCurrencyReady(
       }
       started += 1
       const verdict = await checkCurrency(item)
-    currencyChecked += 1
-    used.add(item.id)
-    if (verdict.rejected) {
-      // Keep status=valid. Quarantine so the item cannot be drawn until staff clear it.
-      emitMetric('bank-review', 'CurrencyRejected', 1)
-      console.warn(
-        JSON.stringify({
-          event: 'currency_rejected',
-          id: item.id,
-          reason: verdict.reason,
-          demoted: shouldDemoteForCurrency(verdict),
-        }),
-      )
-      await quarantineCurrencyReject(item, verdict.reason)
-      if (shouldDemoteForCurrency(verdict)) {
-        await markCurrencyFailed(item, verdict.reason)
-        demoted.push(item.id)
+      currencyChecked += 1
+      used.add(item.id)
+      if (verdict.rejected) {
+        // Keep status=valid. Quarantine so the item cannot be drawn until staff clear it.
+        emitMetric('bank-review', 'CurrencyRejected', 1)
+        console.warn(
+          JSON.stringify({
+            event: 'currency_rejected',
+            id: item.id,
+            reason: verdict.reason,
+            demoted: shouldDemoteForCurrency(verdict),
+          }),
+        )
+        const quarantined = await quarantineCurrencyReject(item, verdict.reason)
+        if (quarantined && shouldDemoteForCurrency(verdict)) {
+          await markCurrencyFailed(item, verdict.reason)
+          demoted.push(item.id)
+        }
+        return null
       }
-      return null
-    }
-    const fields = currencyPassFields(item, verdict, new Date().toISOString())
-    if (!fields) return null
-    try {
-      return await persistCurrencyPass(item, fields)
-    } catch (err) {
-      if (isConditionalCheckFailed(err)) {
-        const latest = await getValidItem(item.id)
-        if (!latest || latest.currencyQuarantined) return null
+      const fields = currencyPassFields(item, verdict, new Date().toISOString())
+      if (!fields) return null
+      try {
+        return await persistCurrencyPass(item, fields)
+      } catch (err) {
+        // Quarantined, reviewed by staff, or removed while the check ran.
+        if (isConditionalCheckFailed(err)) return null
+        // A failed save must not cost the student their question.
+        emitMetric('bank-review', 'CurrencyPersistFailed', 1)
+        console.error(
+          JSON.stringify({
+            event: 'currency_persist_failed',
+            id: item.id,
+            message: err instanceof Error ? err.message : 'persist failed',
+          }),
+        )
+        return item
       }
-      // A failed save must not cost the student their question.
-      emitMetric('bank-review', 'CurrencyPersistFailed', 1)
-      console.error(
-        JSON.stringify({
-          event: 'currency_persist_failed',
-          id: item.id,
-          message: err instanceof Error ? err.message : 'persist failed',
-        }),
-      )
-      return item
-    }
     })
     if (started === 0) break
     for (const item of saved) if (item) picked.push(item)
@@ -1176,8 +1194,9 @@ async function setBankItemStatus(
     ':reviewedBy': reviewerId(identity),
     ':updatedAt': new Date().toISOString(),
   }
+  // staffReviewedAt changes only here, so in-flight currency checks can tell.
   let updateExpression =
-    'SET #status = :status, reviewedBy = :reviewedBy, updatedAt = :updatedAt'
+    'SET #status = :status, reviewedBy = :reviewedBy, updatedAt = :updatedAt, staffReviewedAt = :updatedAt'
   if (status === 'valid') {
     updateExpression +=
       ', currencyQuarantined = :currencyQuarantined, studentReportCount = :studentReportCount'
@@ -1205,13 +1224,17 @@ async function setBankItemStatus(
     if (!stored) throw new Error('Question cannot be repaired')
     const indexes = hasKey ? parseRepairIndexes(rawKey) : stored.correctIndexes
     // Remember the ingested content so a later upsert keeps this repair.
-    updateExpression +=
-      ', ingestSourceHash = if_not_exists(ingestSourceHash, :ingestSourceHash)'
-    values[':ingestSourceHash'] = bankSourceHash({
-      stem: String(page.Item.stem ?? ''),
-      optionsJson: String(page.Item.optionsJson ?? '[]'),
-      correctIndexesJson: String(page.Item.correctIndexesJson ?? '[]'),
-    })
+    // A row reviewed earlier may already hold a repair, so leave its hash
+    // unset and let ingest hold it when it differs from the CSV.
+    if (!page.Item.ingestSourceHash && !page.Item.reviewedBy) {
+      updateExpression +=
+        ', ingestSourceHash = if_not_exists(ingestSourceHash, :ingestSourceHash)'
+      values[':ingestSourceHash'] = bankSourceHash({
+        stem: String(page.Item.stem ?? ''),
+        optionsJson: String(page.Item.optionsJson ?? '[]'),
+        correctIndexesJson: String(page.Item.correctIndexesJson ?? '[]'),
+      })
+    }
     const storedKeyCount = stored.correctIndexes.length
     if (hasOptions) {
       const repaired = repairStoredChoices(

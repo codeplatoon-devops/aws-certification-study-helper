@@ -5,7 +5,7 @@ import { ReportQuestionButton } from '@/components/bank/ReportQuestionButton'
 import { dataClient } from '@/lib/amplifyData'
 import {
   examReviewHeading,
-  missingSavedExamOrder,
+  bankOrderWasLost,
 } from '../../shared/examReview.ts'
 import {
   parseAttemptPayload,
@@ -222,7 +222,7 @@ export function AttemptDetailPage() {
       ))}
 
       <div className="flex flex-col gap-4">
-        {missingSavedExamOrder(payload.questions ?? []) ? (
+        {bankOrderWasLost(payload) ? (
           <p className="text-muted-foreground text-sm">
             This attempt was saved before exam numbers were stored. The
             numbers below follow the saved list, which may not match the

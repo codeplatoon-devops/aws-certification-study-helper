@@ -42,6 +42,28 @@ export function savedPermanentLabel(raw: unknown): string | undefined {
   return label ? label : undefined
 }
 
+/**
+ * True when a bank attempt is missing its exam order. Only the server's bank
+ * save path reordered questions, and it always tagged the payload. AI practice
+ * and older client-saved attempts never get this warning.
+ */
+export function bankOrderWasLost(payload: {
+  questions?: ReadonlyArray<{ examNumber?: number | null }>
+  questionSource?: unknown
+  retrieval?: unknown
+  form?: unknown
+}): boolean {
+  const questions = payload.questions ?? []
+  if (!missingSavedExamOrder(questions)) return false
+  if (payload.questionSource === 'generate') return false
+  return (
+    payload.questionSource === 'bank' ||
+    payload.retrieval === 'bank' ||
+    payload.form === 'full' ||
+    payload.form === 'drill'
+  )
+}
+
 /** True when any saved question is missing a usable exam number. */
 export function missingSavedExamOrder(
   questions: ReadonlyArray<{ examNumber?: number | null }>,

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  bankOrderWasLost,
   examQuestionNumber,
   examReviewHeading,
   missingSavedExamOrder,
@@ -38,6 +39,19 @@ test('missingSavedExamOrder is true when any question lacks a usable number', ()
   assert.equal(missingSavedExamOrder([{ examNumber: 1 }, {}]), true)
   assert.equal(
     missingSavedExamOrder([{ examNumber: 1 }, { examNumber: 2 }]),
+    false,
+  )
+})
+
+test('bankOrderWasLost warns for older bank attempts only', () => {
+  const old = [{ examNumber: null }]
+  assert.equal(bankOrderWasLost({ questions: old, questionSource: 'bank' }), true)
+  assert.equal(bankOrderWasLost({ questions: old, retrieval: 'bank' }), true)
+  assert.equal(bankOrderWasLost({ questions: old, form: 'full' }), true)
+  assert.equal(bankOrderWasLost({ questions: old, questionSource: 'generate' }), false)
+  assert.equal(bankOrderWasLost({ questions: old, retrieval: 'semantic' }), false)
+  assert.equal(
+    bankOrderWasLost({ questions: [{ examNumber: 1 }], questionSource: 'bank' }),
     false,
   )
 })

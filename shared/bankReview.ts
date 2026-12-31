@@ -84,6 +84,8 @@ export type StoredBankItem = {
   sourceUrl?: string
   currencyValidatedAt?: string
   currencyModel?: string
+  /** Last staff decision. A currency verdict from before it is discarded. */
+  staffReviewedAt?: string
   /** True when a currency check disagreed and staff have not cleared it. */
   currencyQuarantined?: boolean
   currencyRejectReason?: string

@@ -308,6 +308,47 @@ test('a staff repair records the content it replaced', async () => {
   assert.equal(saved?.ingestSourceHash, bankSourceHash(row as Record<string, string>))
 })
 
+test('a staff save on an earlier-reviewed row does not invent a source hash', async () => {
+  const row = { ...seedValid(1)[0]!, reviewedBy: 'earlier-reviewer' }
+  const store = withMemory([row])
+  await handler({
+    fieldName: 'setBankItemStatus',
+    arguments: { id: 'clf:file:1', status: 'valid', correctIndexesJson: '[0]' },
+    identity: reviewer,
+  })
+  assert.equal(store.getRow(BANK_TABLE, 'clf:file:1')?.ingestSourceHash, undefined)
+})
+
+for (const [label, verdict] of [
+  ['reject', REJECT],
+  ['pass', PASS],
+] as const) {
+  test(`a late currency ${label} does not override a newer staff decision`, async () => {
+    const store = withCurrency(
+      [{ ...seedValid(1)[0]!, staffReviewedAt: '2026-12-01T00:00:00.000Z' }],
+      async (item) => {
+        await handler({
+          fieldName: 'setBankItemStatus',
+          arguments: { id: item.id, status: 'valid' },
+          identity: reviewer,
+        })
+        return verdict
+      },
+    )
+    setEnv('CURRENCY_DEMOTE', '1')
+    const draw = (await handler({
+      fieldName: 'drawValidBankQuestions',
+      arguments: { cert: 'clf', count: 1 },
+      identity: student,
+    })) as DrawResult
+    assert.deepEqual(draw.questions, [])
+    const saved = store.getRow(BANK_TABLE, 'clf:file:1')
+    assert.equal(saved?.currencyQuarantined, false)
+    assert.equal(saved?.status, 'valid')
+    assert.equal(saved?.currencyValidatedAt, undefined)
+  })
+}
+
 test('flagged queue pages remaining staff items', async () => {
   withMemory(
     Array.from({ length: 25 }, (_, index) =>
