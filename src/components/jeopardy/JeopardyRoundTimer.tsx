@@ -4,6 +4,7 @@ import {
   isPastRoundDeadline,
   isRoundTimerPaused,
 } from '../../../shared/jeopardy/timer.ts'
+import { logTimer, logTimerFailure } from '../../../shared/jeopardy/timerLog.ts'
 import { cn } from '@/lib/utils'
 
 export function JeopardyRoundTimer({
@@ -48,8 +49,19 @@ export function JeopardyRoundTimer({
   useEffect(() => {
     if (!expired || !onExpired || expiredFired.current) return
     expiredFired.current = true
-    onExpired()
-  }, [expired, onExpired])
+    try {
+      logTimer('info', 'JeopardyRoundTimer.onExpired', 'deadline_reached', {
+        timerDurationSec: durationSec,
+        input: roundEndsAt,
+      })
+      onExpired()
+    } catch (err) {
+      logTimerFailure('JeopardyRoundTimer.onExpired', err, {
+        timerDurationSec: durationSec,
+        input: roundEndsAt,
+      })
+    }
+  }, [expired, onExpired, durationSec, roundEndsAt])
 
   const progress = paused ? 1 : expired ? 0 : Math.min(1, Math.max(0, remaining / totalMs))
   const urgent = !paused && !expired && remaining <= 10_000

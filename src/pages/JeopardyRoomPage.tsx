@@ -38,6 +38,8 @@ import {
   sessionTimerConfig,
 } from '../../shared/jeopardy/timer.ts'
 import { mergeJeopardyTimerSettings } from '../../shared/jeopardy/timerDraft.ts'
+import { logTimer, logTimerFailure } from '../../shared/jeopardy/timerLog.ts'
+import { reportCaught } from '@/lib/errorLog'
 import { burstConfetti } from '@/lib/jeopardy/confetti'
 import { jeopardyErrorLabel, parseJeopardyError } from '@/lib/jeopardy/parseError'
 import {
@@ -290,6 +292,7 @@ export function JeopardyRoomPage() {
         },
         afterEach: () => refetchRef.current({ silent: true }),
         onError: (err) => {
+          logTimerFailure('hostAction', err, { sessionId })
           const code = parseJeopardyError(err)
           if (code === 'STATE_VERSION_CONFLICT') {
             setActionError(jeopardyErrorLabel('STATE_VERSION_CONFLICT'))
@@ -304,16 +307,28 @@ export function JeopardyRoomPage() {
           )
         },
       }),
-    [],
+    [sessionId],
   )
 
   const assertCanAdvanceAfterTimerSave = useCallback(() => {
-    timerSaveGateRef.current.assertCanAdvance()
-  }, [])
+    try {
+      timerSaveGateRef.current.assertCanAdvance()
+    } catch (err) {
+      logTimerFailure('assertCanAdvanceAfterTimerSave', err, { sessionId })
+      reportCaught('jeopardy-timer-advance-gate', err)
+      throw err
+    }
+  }, [sessionId])
 
   const persistTimerSettings = useCallback(
     async (patch: { timerEnabled?: boolean; timerDurationSec?: number }) => {
-      if (!sessionId || !state?.isHost) return
+      if (!sessionId || !state?.isHost) {
+        logTimer('warn', 'persistTimerSettings', 'skipped', {
+          sessionId,
+          outcome: !sessionId ? 'missing_session' : 'not_host',
+        })
+        return
+      }
       const next = mergeJeopardyTimerSettings(
         {
           timerEnabled: timerEnabledRef.current,
@@ -327,8 +342,13 @@ export function JeopardyRoomPage() {
       setTimerDurationSec(next.timerDurationSec)
       timerSaveInflightRef.current += 1
       setTimerSaving(true)
+      logTimer('info', 'persistTimerSettings', 'saving', {
+        sessionId,
+        timerEnabled: next.timerEnabled,
+        timerDurationSec: next.timerDurationSec,
+      })
       try {
-        await hostAction(async () => {
+        const saved = await hostAction(async () => {
           try {
             await hostRosterMutation((version) =>
               configureJeopardyTimer({
@@ -341,9 +361,28 @@ export function JeopardyRoomPage() {
             timerSaveGateRef.current.markSaved()
           } catch (err) {
             timerSaveGateRef.current.markFailed()
+            logTimerFailure('persistTimerSettings', err, {
+              sessionId,
+              timerEnabled: next.timerEnabled,
+              timerDurationSec: next.timerDurationSec,
+            })
+            reportCaught('jeopardy-timer-save', err)
             throw err
           }
         })
+        if (saved) {
+          logTimer('info', 'persistTimerSettings', 'saved', {
+            sessionId,
+            timerEnabled: next.timerEnabled,
+            timerDurationSec: next.timerDurationSec,
+          })
+        } else {
+          logTimer('error', 'persistTimerSettings', 'save_failed', {
+            sessionId,
+            timerEnabled: next.timerEnabled,
+            timerDurationSec: next.timerDurationSec,
+          })
+        }
       } finally {
         timerSaveInflightRef.current = Math.max(0, timerSaveInflightRef.current - 1)
         setTimerSaving(timerSaveInflightRef.current > 0)
@@ -1180,6 +1219,12 @@ function OpenPhase(props: Parameters<typeof RoomMain>[0]) {
           await refetch()
           return
         } catch (err) {
+          logTimerFailure('autoLockAtDeadline', err, {
+            sessionId,
+            roundNumber: target.roundNumber,
+            attempt: attempt + 1,
+            input: target.roundEndsAt,
+          })
           const code = parseJeopardyError(err)
           const fresh = await fetchJeopardyState(sessionId).catch(() => null)
           if (fresh && !autoLockTargetMatches(fresh, target)) {
@@ -1191,6 +1236,12 @@ function OpenPhase(props: Parameters<typeof RoomMain>[0]) {
             continue
           }
           if (fresh && autoLockTargetMatches(fresh, target)) {
+            logTimer('error', 'autoLockAtDeadline', 'gave_up', {
+              sessionId,
+              roundNumber: target.roundNumber,
+              attempt: attempt + 1,
+            })
+            reportCaught('jeopardy-timer-autolock', err)
             setAutoLockNotice(
               'Timer auto-lock could not complete. Use “Lock answers for discussion” when you are ready.',
             )
@@ -1255,6 +1306,11 @@ function OpenPhase(props: Parameters<typeof RoomMain>[0]) {
               className="bg-sky-600 hover:bg-sky-600"
               onClick={() => {
                 unlockJeopardyAudio()
+                logTimer('info', 'startTimer', 'clicked', {
+                  sessionId,
+                  timerDurationSec: durationSec,
+                  roundNumber: state.round?.roundNumber,
+                })
                 void hostAction(() =>
                   hostRosterMutation((version) =>
                     advanceJeopardySession({

@@ -81,6 +81,7 @@ import {
   normalizeJeopardyTimerEnabled,
   sessionTimerConfig,
 } from '../../../shared/jeopardy/timer.ts'
+import { logTimer, logTimerFailure } from '../../../shared/jeopardy/timerLog.ts'
 import {
   assertOnRoster,
   assertSessionExists,
@@ -250,48 +251,80 @@ export async function configureJeopardyTimer(
 ) {
   const sessionId = requireString(args, 'sessionId')
   const expected = requireInt(args, 'expectedStateVersion')
-  const session = await getSession(sessionId)
-  assertSessionFound(session)
-  requireHost(identity, session!)
-  if (session!.phase !== 'lobby' && session!.phase !== 'setup') {
-    throw new Error('Timer settings can only change in the lobby or between rounds')
-  }
-  if (session!.status === 'finished') {
-    throw new JeopardyError('SESSION_FINISHED')
-  }
-  const timerEnabled =
-    args.timerEnabled === undefined
-      ? sessionTimerConfig(session!).timerEnabled
-      : normalizeJeopardyTimerEnabled(args.timerEnabled)
-  const durationRaw =
-    args.timerDurationSec === undefined
-      ? sessionTimerConfig(session!).timerDurationSec
-      : clampJeopardyTimerDurationSec(requireInt(args, 'timerDurationSec'))
-  const next = bumpSession(
-    session!,
-    { timerEnabled, timerDurationSec: durationRaw },
-    expected,
-  )
-  await transact({
-    TransactItems: [
-      {
-        Update: {
-          TableName: sessionTableName(),
-          Key: { id: sessionId },
-          UpdateExpression:
-            'SET timerEnabled = :enabled, timerDurationSec = :dur, stateVersion = :next',
-          ConditionExpression: 'stateVersion = :expected',
-          ExpressionAttributeValues: {
-            ':enabled': timerEnabled,
-            ':dur': durationRaw,
-            ':next': next.stateVersion,
-            ':expected': expected,
+  logTimer('info', 'configureJeopardyTimer', 'received', {
+    sessionId,
+    expectedStateVersion: expected,
+    timerEnabled:
+      typeof args.timerEnabled === 'boolean' ? args.timerEnabled : undefined,
+    timerDurationSec:
+      typeof args.timerDurationSec === 'number' ? args.timerDurationSec : undefined,
+  })
+  try {
+    const session = await getSession(sessionId)
+    assertSessionFound(session)
+    requireHost(identity, session!)
+    if (session!.phase !== 'lobby' && session!.phase !== 'setup') {
+      throw new Error('Timer settings can only change in the lobby or between rounds')
+    }
+    if (session!.status === 'finished') {
+      throw new JeopardyError('SESSION_FINISHED')
+    }
+    const timerEnabled =
+      args.timerEnabled === undefined
+        ? sessionTimerConfig(session!).timerEnabled
+        : normalizeJeopardyTimerEnabled(args.timerEnabled)
+    const durationRaw =
+      args.timerDurationSec === undefined
+        ? sessionTimerConfig(session!).timerDurationSec
+        : clampJeopardyTimerDurationSec(requireInt(args, 'timerDurationSec'))
+    const next = bumpSession(
+      session!,
+      { timerEnabled, timerDurationSec: durationRaw },
+      expected,
+    )
+    await transact({
+      TransactItems: [
+        {
+          Update: {
+            TableName: sessionTableName(),
+            Key: { id: sessionId },
+            UpdateExpression:
+              'SET timerEnabled = :enabled, timerDurationSec = :dur, stateVersion = :next',
+            ConditionExpression: 'stateVersion = :expected',
+            ExpressionAttributeValues: {
+              ':enabled': timerEnabled,
+              ':dur': durationRaw,
+              ':next': next.stateVersion,
+              ':expected': expected,
+            },
           },
         },
-      },
-    ],
-  })
-  return sessionEvent(next, 'timer_configured')
+      ],
+    })
+    logTimer('info', 'configureJeopardyTimer', 'saved', {
+      sessionId,
+      timerEnabled,
+      timerDurationSec: durationRaw,
+      expectedStateVersion: expected,
+    })
+    logJeopardyEvent({
+      action: 'configureJeopardyTimer',
+      outcome: 'saved',
+      sessionId,
+    })
+    return sessionEvent(next, 'timer_configured')
+  } catch (err) {
+    logTimerFailure('configureJeopardyTimer', err, {
+      sessionId,
+      expectedStateVersion: expected,
+    })
+    logJeopardyEvent({
+      action: 'configureJeopardyTimer',
+      outcome: 'failed',
+      sessionId,
+    })
+    throw err
+  }
 }
 
 export async function flagJeopardyQuestion(
@@ -646,54 +679,92 @@ async function persistOpenRound(
 }
 
 async function startRoundTimer(session: SessionRow, expected: number) {
-  if (session.phase !== 'open') {
-    throw new Error('Start timer is only allowed while a clue is open')
-  }
-  const roundNumber = session.currentRound ?? 0
-  const round = await getRound(session.id, roundNumber)
-  if (!round || round.phase !== 'open') throw new Error('Round not open')
-  const timer = sessionTimerConfig(session)
-  if (!timer.timerEnabled || timer.timerDurationSec <= 0) {
-    throw new Error('Timer is disabled for this session')
-  }
-  if (round.roundEndsAt) {
-    return sessionEvent(session, 'timer_started')
-  }
-  const now = new Date().toISOString()
-  const roundEndsAt = computeRoundEndsAt(now, timer.timerDurationSec)
-  const next = bumpSession(session, {}, expected)
-  await transact({
-    TransactItems: [
-      {
-        Update: {
-          TableName: sessionTableName(),
-          Key: { id: session.id },
-          UpdateExpression: 'SET stateVersion = :next',
-          ConditionExpression: '#phase = :open AND stateVersion = :expected',
-          ExpressionAttributeNames: { '#phase': 'phase' },
-          ExpressionAttributeValues: {
-            ':open': 'open',
-            ':next': next.stateVersion,
-            ':expected': expected,
-          },
-        },
-      },
-      {
-        Update: {
-          TableName: roundTableName(),
-          Key: { sessionId: session.id, roundNumber },
-          UpdateExpression: 'SET roundEndsAt = :ends',
-          ConditionExpression: '#phase = :open AND attribute_not_exists(roundEndsAt)',
-          ExpressionAttributeNames: { '#phase': 'phase' },
-          ExpressionAttributeValues: {
-            ':open': 'open',
-            ':ends': roundEndsAt,
-          },
-        },
-      },
-    ],
+  logTimer('info', 'startRoundTimer', 'received', {
+    sessionId: session.id,
+    roundNumber: session.currentRound ?? 0,
+    expectedStateVersion: expected,
   })
-  return sessionEvent(next, 'timer_started')
+  try {
+    if (session.phase !== 'open') {
+      throw new Error('Start timer is only allowed while a clue is open')
+    }
+    const roundNumber = session.currentRound ?? 0
+    const round = await getRound(session.id, roundNumber)
+    if (!round || round.phase !== 'open') throw new Error('Round not open')
+    const timer = sessionTimerConfig(session)
+    if (!timer.timerEnabled || timer.timerDurationSec <= 0) {
+      throw new Error('Timer is disabled for this session')
+    }
+    if (round.roundEndsAt) {
+      logTimer('info', 'startRoundTimer', 'already_started', {
+        sessionId: session.id,
+        roundNumber,
+        timerDurationSec: timer.timerDurationSec,
+        input: round.roundEndsAt,
+      })
+      return sessionEvent(session, 'timer_started')
+    }
+    const now = new Date().toISOString()
+    const roundEndsAt = computeRoundEndsAt(now, timer.timerDurationSec)
+    const next = bumpSession(session, {}, expected)
+    await transact({
+      TransactItems: [
+        {
+          Update: {
+            TableName: sessionTableName(),
+            Key: { id: session.id },
+            UpdateExpression: 'SET stateVersion = :next',
+            ConditionExpression: '#phase = :open AND stateVersion = :expected',
+            ExpressionAttributeNames: { '#phase': 'phase' },
+            ExpressionAttributeValues: {
+              ':open': 'open',
+              ':next': next.stateVersion,
+              ':expected': expected,
+            },
+          },
+        },
+        {
+          Update: {
+            TableName: roundTableName(),
+            Key: { sessionId: session.id, roundNumber },
+            UpdateExpression: 'SET roundEndsAt = :ends',
+            ConditionExpression: '#phase = :open AND attribute_not_exists(roundEndsAt)',
+            ExpressionAttributeNames: { '#phase': 'phase' },
+            ExpressionAttributeValues: {
+              ':open': 'open',
+              ':ends': roundEndsAt,
+            },
+          },
+        },
+      ],
+    })
+    logTimer('info', 'startRoundTimer', 'started', {
+      sessionId: session.id,
+      roundNumber,
+      timerDurationSec: timer.timerDurationSec,
+      input: roundEndsAt,
+    })
+    logJeopardyEvent({
+      action: 'startTimer',
+      outcome: 'started',
+      sessionId: session.id,
+      roundNumber,
+    })
+    return sessionEvent(next, 'timer_started')
+  } catch (err) {
+    logTimerFailure('startRoundTimer', err, {
+      sessionId: session.id,
+      roundNumber: session.currentRound ?? 0,
+      expectedStateVersion: expected,
+    })
+    logJeopardyEvent({
+      action: 'startTimer',
+      outcome: 'failed',
+      sessionId: session.id,
+      roundNumber: session.currentRound ?? 0,
+    })
+    throw err
+  }
 }
 
 async function persistLockedVoteCounts(
@@ -1237,9 +1308,20 @@ export async function submitJeopardyAnswer(
   if (
     isRoundTimerPaused(timer.timerEnabled, timer.timerDurationSec, round.roundEndsAt)
   ) {
+    logTimer('warn', 'submitJeopardyAnswer', 'timer_not_started', {
+      sessionId,
+      roundNumber,
+      timerEnabled: timer.timerEnabled,
+      timerDurationSec: timer.timerDurationSec,
+    })
     throw new JeopardyError('TIMER_NOT_STARTED')
   }
   if (isPastRoundDeadline(round.roundEndsAt)) {
+    logTimer('warn', 'submitJeopardyAnswer', 'deadline_passed', {
+      sessionId,
+      roundNumber,
+      input: round.roundEndsAt,
+    })
     const existing = await getSubmission(sessionId, roundNumber, studentSub)
     throw new JeopardyError('ANSWERS_LOCKED', existing?.answerJson ?? '[]')
   }
