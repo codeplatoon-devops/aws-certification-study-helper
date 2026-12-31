@@ -69,7 +69,7 @@ export const handler = async (event: AppSyncEvent) => {
       metricWeeklyQuizAuthDenied()
     }
     const expected =
-      /^(FORBIDDEN|NOT_ON_ROSTER|Sign in required|Weekly quizzes are hidden|.+ is required|.+ must be an integer|This quiz is not open\.|This attempt is already submitted\.|Start the quiz first\.|Unknown question|Unknown option|Approve exactly 12 questions before release\.|Every draft must be approved or rejected before release\.|Approve or reject the current drafts before generating again\.|Generation is already running for this week\.|Upload this week of curriculum before generating\.|That week has no quiz\.|Job not found|Question not found|Release not found|Unknown review action|Edit is not valid|That question is already rejected|Unsupported field:.+)$/.test(
+      /^(FORBIDDEN|NOT_ON_ROSTER|Sign in required|Weekly quizzes are hidden|.+ is required|.+ must be an integer|This quiz is not open\.|This attempt is already submitted\.|Start the quiz first\.|Unknown question|Unknown option|Approve exactly 12 questions before release\.|Every draft must be approved or rejected before release\.|Approve or reject the current drafts before generating again\.|Generation is already running for this week\.|Upload this week of curriculum before generating\.|That week has no quiz\.|Job not found|Question not found|Release not found|Unknown review action|Edit is not valid|That question is already rejected|Only a draft can be regenerated|Unsupported field:.+)$/.test(
         message,
       )
     if (!expected) {

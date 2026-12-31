@@ -37,6 +37,7 @@ export function WeeklyQuizManagePage() {
   const [status, setStatus] = useState<WeekStatus | null>(null)
   const [jobId, setJobId] = useState<string | null>(null)
   const [jobStatus, setJobStatus] = useState<string | null>(null)
+  const [regenerating, setRegenerating] = useState(false)
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -85,6 +86,7 @@ export function WeeklyQuizManagePage() {
         'startWeeklyQuizGeneration',
         { week },
       )
+      setRegenerating(false)
       setJobId(job.id)
       setJobStatus(job.status)
     } catch (err) {
@@ -133,6 +135,7 @@ export function WeeklyQuizManagePage() {
         'regenerateWeeklyQuizQuestion',
         { questionId },
       )
+      setRegenerating(true)
       setJobId(job.id)
       setJobStatus(job.status)
     } catch (err) {
@@ -275,7 +278,12 @@ export function WeeklyQuizManagePage() {
           Generation: {jobStatus}
         </p>
       ) : null}
-      {jobStatus === 'failed' ? (
+      {jobStatus === 'failed' && regenerating ? (
+        <p className="text-sm">
+          No usable replacement was found, so the original draft was kept.
+        </p>
+      ) : null}
+      {jobStatus === 'failed' && !regenerating ? (
         <div className="flex flex-wrap gap-2">
           {[...new Set(files.map((file) => file.day))].map((day) => (
             <Button
@@ -405,7 +413,9 @@ export function WeeklyQuizManagePage() {
                       {question.sourceQuote ? (
                         <figure className="mt-2 text-xs">
                           <figcaption className="text-muted-foreground">
-                            Passage found in that file
+                            {question.flags?.includes('quote-unverified')
+                              ? 'Passage found before the prompt was edited. Students will not see it.'
+                              : 'Passage found in that file'}
                           </figcaption>
                           <blockquote className="mt-1 border-l-2 pl-3 whitespace-pre-wrap">
                             {question.sourceQuote}
@@ -505,7 +515,12 @@ export function WeeklyQuizManagePage() {
                           type="button"
                           variant="outline"
                           className="min-h-12"
-                          disabled={Boolean(busy) || question.status === 'rejected'}
+                          disabled={
+                            Boolean(busy) ||
+                            question.status !== 'draft' ||
+                            jobStatus === 'queued' ||
+                            jobStatus === 'running'
+                          }
                           onClick={() => void regenerate(question.id)}
                         >
                           Regenerate

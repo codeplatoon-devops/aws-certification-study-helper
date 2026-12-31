@@ -240,10 +240,26 @@ export function parseModelJson(text: string): unknown {
 }
 
 function repairModelJson(slice: string): string {
+  const plain = repairStructure(convertSingleQuotedStrings(slice))
+  try {
+    JSON.parse(plain)
+    return plain
+  } catch {
+    // Curly quotes may be the delimiters, so straighten them only as a last resort.
+  }
   const normalized = slice.replace(/[\u201C\u201D]/g, '"').replace(/[\u2018\u2019]/g, "'")
-  const quoted = convertSingleQuotedStrings(normalized)
-  const keyed = quoted.replace(/([{,]\s*)([A-Za-z_][\w]*)\s*:/g, '$1"$2":')
-  return keyed.replace(/,\s*([}\]])/g, '$1')
+  return repairStructure(convertSingleQuotedStrings(normalized))
+}
+
+/** Quotes bare keys and drops trailing commas. Text inside strings is left alone. */
+function repairStructure(text: string): string {
+  return text.replace(
+    /"(?:\\.|[^"\\])*"|(?<=[{,]\s*)[A-Za-z_]\w*(?=\s*:)|,(?=\s*[}\]])/g,
+    (token) => {
+      if (token.startsWith('"')) return token
+      return token === ',' ? '' : `"${token}"`
+    },
+  )
 }
 
 function convertSingleQuotedStrings(text: string): string {

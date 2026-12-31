@@ -13,7 +13,10 @@ import {
 } from '../../../shared/weeklyQuiz/access.ts'
 import { weeklyQuizStaffAllowed } from './staffAccess.ts'
 import { classifyCurriculumPath, emptyDayNotice } from '../../../shared/weeklyQuiz/curriculumSelect.ts'
-import { validateDraftQuestion } from '../../../shared/weeklyQuiz/questionRules.ts'
+import {
+  looksLikeSimpleRecall,
+  validateDraftQuestion,
+} from '../../../shared/weeklyQuiz/questionRules.ts'
 import { scoreReleasedQuiz } from '../../../shared/weeklyQuiz/grading.ts'
 import {
   aggregateScore,
@@ -263,17 +266,44 @@ export async function reviewWeeklyQuizQuestion(
   if (!question) throw new Error('Question not found')
   if (editsJson) {
     const edits = parseJson<Partial<WeeklyQuizQuestionRow>>(editsJson, {})
+    const keyed = (row: Pick<WeeklyQuizQuestionRow, 'options' | 'correctOptionId'>) =>
+      row.options.find((option) => option.id === row.correctOptionId)?.text
+    const promptBefore = question.prompt
+    const keyBefore = keyed(question)
+    // A recall flag the wording rules did not raise came from the model's `kind`.
+    const modelRecall =
+      question.flags.includes('simple-recall') && !looksLikeSimpleRecall(promptBefore)
     if (edits.prompt) question.prompt = edits.prompt
     if (edits.options) question.options = edits.options
     if (edits.correctOptionId) question.correctOptionId = edits.correctOptionId
     if (edits.explanations) question.explanations = edits.explanations
-    const checked = validateDraftQuestion(question)
+    const checked = validateDraftQuestion({
+      ...question,
+      kind: modelRecall ? 'recall' : undefined,
+    })
     if (!checked.ok) throw new Error('Edit is not valid')
+    const flags = [
+      ...new Set([
+        ...checked.question.flags,
+        ...question.flags.filter(
+          (flag) => flag === 'unsupported-key' || flag === 'quote-unverified',
+        ),
+      ]),
+    ]
+    if (question.sourceQuote) {
+      if (keyed(checked.question) !== keyBefore) {
+        // The quote supported the old answer.
+        delete question.sourceQuote
+        if (flags.includes('quote-unverified')) flags.splice(flags.indexOf('quote-unverified'), 1)
+      } else if (checked.question.prompt !== promptBefore && !flags.includes('quote-unverified')) {
+        flags.push('quote-unverified')
+      }
+    }
     question.prompt = checked.question.prompt
     question.options = checked.question.options
     question.correctOptionId = checked.question.correctOptionId
     question.explanations = checked.question.explanations
-    question.flags = [...new Set([...checked.question.flags, ...question.flags.filter((flag) => flag === 'unsupported-key')])]
+    question.flags = flags
   }
   if (action === 'approve') {
     const approvedCount = (await listQuestions()).filter(
@@ -301,6 +331,7 @@ export async function regenerateWeeklyQuizQuestion(
   const question = await getQuestion(questionId)
   if (!question) throw new Error('Question not found')
   if (question.status === 'rejected') throw new Error('That question is already rejected')
+  if (question.status !== 'draft') throw new Error('Only a draft can be regenerated')
   await requireNoRunInProgress(question.week)
   const now = new Date().toISOString()
   const job = {
@@ -366,7 +397,8 @@ export async function releaseWeeklyQuiz(
     correctOptionId: question.correctOptionId,
     explanations: question.explanations,
     sourceFile: question.sourceFile,
-    sourceQuote: question.sourceQuote,
+    // Students see the quote as support for the answer, so an unchecked one stays out.
+    sourceQuote: question.flags?.includes('quote-unverified') ? undefined : question.sourceQuote,
     day: question.day,
     topic: question.topic,
   }))

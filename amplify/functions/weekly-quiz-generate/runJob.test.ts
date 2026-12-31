@@ -804,3 +804,66 @@ test('no grounding pass runs and every model call names its task', async () => {
   })
   assert.deepEqual([...tasks].sort(), ['check-answers', 'extract-objectives', 'write-questions'])
 })
+
+async function regenerateSetup() {
+  seedDay('Day1-TF_Intro', 'lessons/plan.md', PLAN_LESSON)
+  await runGenerationJob({ jobId: 'job-1', week: 7, cohortId: 'foxtrot' }, memoryGenerateModel)
+  const [original, other] = savedQuestions().filter((question) => question.status === 'draft')
+  assert.ok(original && other)
+  memoryWeeklyQuizStore.jobs.set('job-2', {
+    ...memoryWeeklyQuizStore.jobs.get('job-1')!,
+    id: 'job-2',
+    status: 'queued',
+  })
+  return {
+    original,
+    other,
+    event: { jobId: 'job-2', week: 7, cohortId: 'foxtrot', regenerateQuestionId: original.id },
+  }
+}
+
+test('a draft approved while its replacement is written stays approved', async () => {
+  const { original, event } = await regenerateSetup()
+  await runGenerationJob(event, async (prompt, system) => {
+    memoryWeeklyQuizStore.questions.set(original.id, { ...original, status: 'approved' })
+    return memoryGenerateModel(prompt, system)
+  })
+  assert.equal(memoryWeeklyQuizStore.questions.get(original.id)?.status, 'approved')
+  assert.equal(savedQuestions().find((row) => row.jobId === 'job-2')?.status, 'rejected')
+  assert.equal(memoryWeeklyQuizStore.jobs.get('job-2')?.status, 'failed')
+})
+
+test('a replacement that duplicates another draft is the one dropped', async () => {
+  const { original, other, event } = await regenerateSetup()
+  // List the other draft last so list order cannot decide the outcome.
+  await runGenerationJob(event, async (prompt, system) => {
+    const reply = await memoryGenerateModel(prompt, system)
+    if (prompt.includes('TASK: write-questions')) {
+      const written = JSON.parse(reply.text) as { questions: Array<{ prompt: string }> }
+      memoryWeeklyQuizStore.questions.delete(other.id)
+      memoryWeeklyQuizStore.questions.set(other.id, { ...other, prompt: written.questions[0].prompt })
+    }
+    return reply
+  })
+  assert.equal(memoryWeeklyQuizStore.questions.get(other.id)?.status, 'draft')
+  assert.equal(memoryWeeklyQuizStore.questions.get(original.id)?.status, 'draft')
+  assert.equal(memoryWeeklyQuizStore.jobs.get('job-2')?.status, 'failed')
+})
+
+test('regeneration ignores a question another job saved meanwhile', async () => {
+  const { original, other, event } = await regenerateSetup()
+  await runGenerationJob(event, async (prompt, system) => {
+    if (prompt.includes('TASK: check-answers')) {
+      memoryWeeklyQuizStore.questions.set('foreign', {
+        ...other,
+        id: 'foreign',
+        jobId: 'job-other',
+        prompt: 'Which unrelated storage choice keeps audit logs for seven years?',
+      })
+    }
+    return memoryGenerateModel(prompt, system)
+  })
+  assert.equal(memoryWeeklyQuizStore.questions.get('foreign')?.status, 'draft')
+  assert.equal(memoryWeeklyQuizStore.questions.get(original.id)?.status, 'rejected')
+  assert.equal(memoryWeeklyQuizStore.jobs.get('job-2')?.status, 'ready')
+})

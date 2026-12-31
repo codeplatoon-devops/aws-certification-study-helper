@@ -413,3 +413,10 @@ test('students never receive the key before submit', () => {
   assert.equal('correctOptionId' in stripped, false)
   assert.equal('explanations' in stripped, false)
 })
+
+test('JSON repair leaves text inside strings alone', () => {
+  const stem = 'Given { env: "dev", tier: 2, } and the “prod” tag'
+  const parsed = parseModelJson(`{questions:[{"prompt":${JSON.stringify(stem)},}],}`)
+  assert.deepEqual(parsed, { questions: [{ prompt: stem }] })
+  assert.deepEqual(parseModelJson('{“a”: 1}'), { a: 1 })
+})

@@ -287,3 +287,49 @@ test('a Student holding bank-reviewers cannot list quiz keys', async () => {
     /FORBIDDEN/,
   )
 })
+
+async function firstDraft() {
+  await handler(event('startWeeklyQuizGeneration', { week: 7 }, staff))
+  const draft = [...memoryWeeklyQuizStore.questions.values()].find((row) => row.status === 'draft')
+  assert.ok(draft)
+  return { ...draft }
+}
+
+async function editDraft(questionId: string, edits: Record<string, unknown>) {
+  return (await handler(
+    event(
+      'reviewWeeklyQuizQuestion',
+      { questionId, action: 'edit', editsJson: JSON.stringify(edits) },
+      staff,
+    ),
+  )) as { flags: string[]; sourceQuote?: string }
+}
+
+test('an approved question cannot be regenerated', async () => {
+  const draft = await firstDraft()
+  await handler(event('reviewWeeklyQuizQuestion', { questionId: draft.id, action: 'approve' }, staff))
+  await assert.rejects(
+    () => handler(event('regenerateWeeklyQuizQuestion', { questionId: draft.id }, staff)),
+    /Only a draft can be regenerated/,
+  )
+})
+
+test('an edit keeps a recall flag that came from the model', async () => {
+  const draft = await firstDraft()
+  memoryWeeklyQuizStore.questions.set(draft.id, { ...draft, flags: ['simple-recall'] })
+  const edited = await editDraft(draft.id, { prompt: draft.prompt })
+  assert.ok(edited.flags.includes('simple-recall'))
+  assert.equal(edited.sourceQuote, draft.sourceQuote)
+  assert.equal(edited.flags.includes('quote-unverified'), false)
+})
+
+test('an edited prompt marks its quote unverified and a changed answer drops it', async () => {
+  const draft = await firstDraft()
+  const reworded = await editDraft(draft.id, { prompt: `${draft.prompt} Pick the best one.` })
+  assert.equal(reworded.sourceQuote, draft.sourceQuote)
+  assert.ok(reworded.flags.includes('quote-unverified'))
+  const other = draft.options.find((option) => option.id !== draft.correctOptionId)!
+  const rekeyed = await editDraft(draft.id, { correctOptionId: other.id })
+  assert.equal('sourceQuote' in rekeyed, false)
+  assert.equal(rekeyed.flags.includes('quote-unverified'), false)
+})

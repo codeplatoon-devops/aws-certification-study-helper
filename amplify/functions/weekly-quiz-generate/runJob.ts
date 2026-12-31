@@ -221,14 +221,7 @@ export async function runGenerationJob(
       const regenerated = await regenerateOne(run, included)
       tokenUse += regenerated.tokens
       if (regenerated.replacementId) {
-        await balanceWeek(event)
-        const replacement = await getQuestion(regenerated.replacementId)
-        const original = await getQuestion(event.regenerateQuestionId)
-        if (replacement && replacement.status !== 'rejected' && original && original.status !== 'rejected') {
-          original.status = 'rejected'
-          original.updatedAt = new Date().toISOString()
-          await putQuestion(original)
-        }
+        await swapInReplacement(event, event.regenerateQuestionId, regenerated.replacementId)
       }
     } else {
       const quota = dayCandidateQuota(days.length)
@@ -500,6 +493,7 @@ async function writeRound(input: {
   batch: Objective[]
   keep: number
   plan: DayPlan
+  onSaved?: (id: string) => void
 }): Promise<number> {
   const { run, day, batch, plan } = input
   const { event } = run
@@ -592,7 +586,8 @@ async function writeRound(input: {
       continue
     }
     if (saved >= input.keep) continue
-    await saveQuestion(event, candidate.question)
+    const id = await saveQuestion(event, candidate.question)
+    input.onSaved?.(id)
     saved += 1
   }
   return tokens
@@ -647,7 +642,7 @@ async function markDay(
   )
 }
 
-async function saveQuestion(event: GenerateEvent, question: DraftQuestion): Promise<void> {
+async function saveQuestion(event: GenerateEvent, question: DraftQuestion): Promise<string> {
   const now = new Date().toISOString()
   const row: WeeklyQuizQuestionRow = {
     id: newId('wq'),
@@ -660,6 +655,53 @@ async function saveQuestion(event: GenerateEvent, question: DraftQuestion): Prom
     updatedAt: now,
   }
   await putQuestion(row)
+  return row.id
+}
+
+/**
+ * Replaces one draft. Only the replacement and the original can change, and
+ * the original is swapped out only while it is still a draft.
+ */
+async function swapInReplacement(
+  event: GenerateEvent,
+  originalId: string,
+  replacementId: string,
+): Promise<void> {
+  const replacement = await getQuestion(replacementId)
+  if (!replacement || replacement.status !== 'draft') return
+  const original = await getQuestion(originalId)
+  const reject = async (row: WeeklyQuizQuestionRow, flag?: string) => {
+    row.status = 'rejected'
+    if (flag) row.flags = [...new Set([...row.flags, flag])]
+    row.updatedAt = new Date().toISOString()
+    await putQuestion(row)
+  }
+  if (!original || original.status !== 'draft') {
+    await reject(replacement)
+    return
+  }
+  // Every other question is weighed as fixed, and the replacement goes last.
+  const others = (await listQuestions())
+    .filter(
+      (row) =>
+        row.week === event.week &&
+        row.id !== originalId &&
+        row.id !== replacementId &&
+        row.status !== 'rejected',
+    )
+    .map((row) => ({ ...row, status: 'approved' as const }))
+  const weighed = [...others, replacement]
+  const checks: Array<[string, string[]]> = [
+    ['duplicate-stem', duplicateRejectIds(weighed)],
+    ['recall-cap', recallRejectIds(weighed)],
+    ['recall-surplus', surplusRecallRejectIds(weighed)],
+  ]
+  const failed = checks.find(([, ids]) => ids.includes(replacementId))
+  if (failed) {
+    await reject(replacement, failed[0])
+    return
+  }
+  await reject(original)
 }
 
 async function regenerateOne(
@@ -669,6 +711,7 @@ async function regenerateOne(
   const { event } = run
   const question = await getQuestion(event.regenerateQuestionId ?? '')
   if (!question) throw new Error('Question not found')
+  if (question.status !== 'draft') return { tokens: 0 }
   const file = included.find((row) => row.relativePath === question.sourceFile)
   if (!file) throw new Error('Source lesson is missing')
   const text = stripSolutionSections(await readCurriculumObject(file.key))
@@ -682,7 +725,7 @@ async function regenerateOne(
     skippedObjectives: extracted.skipped,
     dropped: {},
   }
-  const beforeIds = new Set((await listQuestions()).map((row) => row.id))
+  let replacementId: string | undefined
   const tokens =
     extracted.tokens +
     (await writeRound({
@@ -692,9 +735,11 @@ async function regenerateOne(
       batch: plan.pool.splice(0, 2 * WEEKLY_QUIZ_OVER_ASK),
       keep: 1,
       plan,
+      onSaved: (id) => {
+        replacementId = id
+      },
     }))
-  const replacement = (await listQuestions()).find((row) => !beforeIds.has(row.id))
-  return { tokens, replacementId: replacement?.id }
+  return { tokens, replacementId }
 }
 
 /**
